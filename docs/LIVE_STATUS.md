@@ -78,10 +78,13 @@ and compilation pass.
 
 Claude's saved data-agent command/path now points to this repository rather
 than the November 1 copy. Other settings and MCP registrations were preserved.
-The Mac was locked when desktop refresh was attempted, so an already-open
-Claude session must restart before the updated configuration is assumed loaded.
-See [client routing/readback](../evidence/2026-11-06/response-presentation-e2e/client-configuration.json)
-for the separately recorded activation status.
+After the user unlocked the Mac, Claude was restarted and its Extensions
+settings confirmed **arvelis-fabric-data-agent — Running** with this repository's
+command and arguments at **17:26:59 UTC**. No further restart is pending. See
+[client routing and activation](../evidence/2026-11-06/response-presentation-e2e/client-configuration.json)
+and [the screenshot](../evidence/2026-11-06/response-presentation-e2e/claude-connection-running.jpg).
+The earlier live question tests remain separately dated; activation was a UI
+verification, not a new business-data query.
 
 See [the complete delivery evidence](../evidence/2026-11-06/response-presentation-e2e/README.md),
 [actual upstream and delivered answers](../evidence/2026-11-06/response-presentation-e2e/ordinary-delivery.json),

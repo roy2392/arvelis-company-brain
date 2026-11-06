@@ -71,12 +71,13 @@ question through that **exact saved production command** completed at
 checks. Its [answer](desktop-entry-smoke.json) and
 [separate business review](desktop-entry-review.json) are retained. The
 configuration readback is recorded in
-[client configuration](client-configuration.json). A running Claude process must
-reload the configuration; see that record for whether desktop activation was
-verified. A successful fresh stdio test does not establish that an already-open
-Claude session has restarted. The Mac was locked, so the desktop app's restart
-remains a user action; the saved registration and fresh-process delivery are
-verified independently of that UI step.
+[client configuration](client-configuration.json). After the user unlocked the
+Mac, Claude was restarted. At **17:26:59 UTC**, its Extensions settings showed
+**arvelis-fabric-data-agent — Running** with this repository's Python command and
+`server.py agent` arguments. The [activation screenshot](claude-connection-running.jpg)
+records that UI state. No further restart is pending. This activation check did
+not repeat the earlier live business questions; their original smoke/review
+records retain the then-unverified UI status as dated historical evidence.
 
 The raw Microsoft endpoint can still misname filenames. Clients bypassing this
 bridge do not receive its deterministic correction. The strengthened cloud

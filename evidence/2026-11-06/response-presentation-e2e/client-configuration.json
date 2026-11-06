@@ -26,10 +26,14 @@
   "prerequisitePresentationStatus": "passed",
   "prerequisiteBusinessReviewStatus": "passed-business-and-presentation-review",
   "otherSettingsPreserved": true,
-  "runtimeReloadVerified": false,
-  "runtimeNote": "Mac was locked when desktop refresh was attempted. The saved launch command will be tested separately; a running Claude app needs a restart to reload configuration.",
+  "runtimeReloadVerified": true,
+  "runtimeNote": "After the user unlocked the Mac, Claude was restarted through its native app controls. Settings > Desktop app > Extensions showed arvelis-fabric-data-agent Running with this repository Python command and server.py agent arguments. This verifies desktop activation; the separately dated live question tests were not repeated.",
   "registeredCommandSmokeVerified": true,
   "registeredCommandSmokeEvidence": "desktop-entry-smoke.json",
   "registeredServerVersion": "1.2.0",
-  "registeredCommandSmokeCompletedAt": "2026-11-06T15:48:38.843852+00:00"
+  "registeredCommandSmokeCompletedAt": "2026-11-06T15:48:38.843852+00:00",
+  "runtimeReloadVerifiedAt": "2026-11-06T17:26:59Z",
+  "runtimeState": "Running",
+  "runtimeEvidence": "claude-connection-running.jpg",
+  "runtimeEvidenceSha256": "355d5d96a182b23d3a1a15e6e3f9d13631c6d8145ef60c284d02ca97719b27e7"
 }

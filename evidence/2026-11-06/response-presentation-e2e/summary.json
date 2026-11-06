@@ -18,9 +18,12 @@
   "promptsContainExpectedValues": false,
   "automaticBusinessTableStatus": "presentation-passed-business-review-required",
   "desktopConfigurationUpdated": true,
-  "desktopUiReloadVerified": false,
-  "remainingUserAction": "Restart Claude Desktop to load its updated connection; the Mac was locked during the attempted UI refresh.",
+  "desktopUiReloadVerified": true,
+  "remainingUserAction": null,
   "correctionBoundary": "Local Company Brain MCP bridge; direct raw Fabric clients bypass it.",
   "terraformChanged": false,
-  "details": "README.md"
+  "details": "README.md",
+  "desktopUiReloadVerifiedAt": "2026-11-06T17:26:59Z",
+  "desktopUiState": "Running",
+  "desktopUiEvidence": "claude-connection-running.jpg"
 }
