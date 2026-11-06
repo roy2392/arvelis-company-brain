@@ -1,0 +1,457 @@
+"""Reviewable Azure Container Apps deployment; credentials never enter Terraform.
+
+The Azure CLI is a deployment-time dependency only. The running service uses
+managed identity for Azure and delegated Entra OBO for Fabric. Every mutating
+operation is an explicit subcommand; `plan` and `auth-plan` do not create cloud
+resources. See infra/azure/README.md for the ordered deployment workflow.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+TERRAFORM = ROOT / "infra/azure"
+FABRIC_RESOURCE = "00000009-0000-0000-c000-000000000000"
+FABRIC_PERMISSIONS = {
+    "Item.Execute.All": "caf40b1a-f10e-4da1-86e4-5fda17eb2b07",
+    "Item.Read.All": "d2bc95fc-440e-4b0e-bafd-97182de7aef5",
+    "DataAgent.Execute.All": "c6756612-6853-4145-a661-90c1d045b2dc",
+}
+CLAUDE_CALLBACK = "https://claude.ai/api/mcp/auth_callback"
+GRAPH = "https://graph.microsoft.com/v1.0"
+TF_KEYS = {
+    "subscription_id", "tenant_id", "resource_group_name", "location",
+    "container_app_name", "name_prefix", "operator_object_id", "enable_service",
+    "image", "entra_client_id", "allowed_client_ids", "obo_secret_name",
+    "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id",
+    "fabric_agent_tool_name", "min_replicas", "max_replicas", "query_ttl_seconds", "tags",
+}
+GUID_KEYS = {"subscription_id", "tenant_id", "operator_object_id", "entra_client_id",
+             "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id"}
+SECRET_KEYS = re.compile(r"(?i)(secret(?!_name$)|password|token|credential|private.?key|connection.?string)")
+
+
+def private_directory(path: Path) -> Path:
+    path = path.expanduser().resolve()
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(path, 0o700)
+    return path
+
+
+def private_write(path: Path, value, *, json_value=True):
+    """Atomic owner-only writes, including plan journals and temporary secrets."""
+    parent = path.parent.expanduser().resolve()
+    parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".mcp-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(value, indent=2) + "\n" if json_value else value)
+        os.chmod(temp_name, 0o600)
+        os.replace(temp_name, path)
+    finally:
+        Path(temp_name).unlink(missing_ok=True)
+
+
+def run(args, *, env=None, json_result=False):
+    """Never echo CLI arguments or stderr: upstream errors can contain secrets."""
+    result = subprocess.run([str(a) for a in args], capture_output=True, text=True,
+                            env=env, cwd=ROOT, check=False)
+    if result.returncode:
+        raise RuntimeError(f"{Path(str(args[0])).name} failed (exit {result.returncode}); inspect the service's diagnostic logs")
+    if json_result:
+        return json.loads(result.stdout) if result.stdout.strip() else None
+    return result.stdout.strip()
+
+
+def az(*args, json_result=True):
+    return run(["az", *args, "--only-show-errors", "--output", "json" if json_result else "tsv"],
+               json_result=json_result)
+
+
+def validate_config(config):
+    if not isinstance(config, dict) or set(config) - TF_KEYS:
+        raise ValueError("Configuration must contain only documented Terraform input names")
+    def scan(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if SECRET_KEYS.search(key):
+                    raise ValueError("Credential material is forbidden in deployment configuration")
+                scan(child)
+        elif isinstance(value, list):
+            for child in value:
+                scan(child)
+        elif isinstance(value, str) and ("PRIVATE KEY" in value or re.search(r"eyJ[\w-]+\.eyJ[\w-]+\.", value)):
+            raise ValueError("Credential material is forbidden in deployment configuration")
+    scan(config)
+    for key in ("subscription_id", "tenant_id", "operator_object_id"):
+        if not config.get(key):
+            raise ValueError("Missing required input: " + key)
+    for key in GUID_KEYS:
+        if config.get(key):
+            uuid.UUID(config[key])
+    for value in config.get("allowed_client_ids", []):
+        uuid.UUID(value)
+    for key in ("resource_group_name", "container_app_name", "name_prefix", "location", "obo_secret_name"):
+        if key in config and not re.fullmatch(r"[A-Za-z0-9_.-]{1,90}", config[key]):
+            raise ValueError("Invalid Azure resource name: " + key)
+    if config.get("enable_service"):
+        if not re.fullmatch(r"[a-z0-9.-]+\.azurecr\.io/[a-z0-9/_.-]+@sha256:[a-f0-9]{64}", config.get("image", "")):
+            raise ValueError("Service image must be an immutable Azure Container Registry digest")
+        for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id"):
+            if not config.get(key):
+                raise ValueError("Service deployment requires " + key)
+        if not config.get("allowed_client_ids"):
+            raise ValueError("Service deployment requires explicitly allowed OAuth clients")
+    return config
+
+
+def assert_account(config):
+    account = az("account", "show", "--query", "{subscription:id,tenant:tenantId}")
+    if account != {"subscription": config["subscription_id"], "tenant": config["tenant_id"]}:
+        raise ValueError("Azure CLI subscription/tenant differs from the reviewed deployment; select the intended account first")
+
+
+def tf_environment(workdir):
+    env = os.environ.copy()
+    env.update(TF_DATA_DIR=str(private_directory(workdir / "terraform-data")), TF_IN_AUTOMATION="true")
+    return env
+
+
+def tf(workdir, *args, json_result=False):
+    return run(["terraform", f"-chdir={TERRAFORM}", *args], env=tf_environment(workdir), json_result=json_result)
+
+
+def init(workdir):
+    tf(workdir, "init", "-input=false", "-reconfigure", f"-backend-config=path={workdir / 'azure.tfstate'}")
+
+
+def config_hash(config):
+    return hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def template_hash():
+    digest = hashlib.sha256()
+    for path in sorted(TERRAFORM.glob("*.tf")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def assert_plan_safe(plan, config):
+    """Reject destructive plans and accidental adoption outside the named group."""
+    summary = []
+    expected_rg = config.get("resource_group_name", "rg-arvelis-brain-prod-westus")
+    for resource in plan.get("resource_changes", []):
+        change = resource["change"]
+        actions = change["actions"]
+        if "delete" in actions:
+            raise ValueError("Plan contains a deletion or replacement: " + resource["address"])
+        if resource.get("mode", "managed") != "managed":
+            continue
+        after = change.get("after") or {}
+        if "resource_group_name" in after and after["resource_group_name"] != expected_rg:
+            raise ValueError("Plan targets another resource group")
+        if resource["type"] == "azurerm_resource_group" and after.get("name") != expected_rg:
+            raise ValueError("Plan creates another resource group")
+        for block in after.get("secret", []):
+            if block.get("value"):
+                raise ValueError("Secret values must not enter Terraform")
+        if resource["type"] == "azurerm_key_vault_secret":
+            raise ValueError("Secret values must be provisioned outside Terraform")
+        if actions != ["no-op"]:
+            summary.append({"address": resource["address"], "actions": actions})
+    return summary
+
+
+def plan(workdir, config, phase):
+    config = dict(config, enable_service=(phase == "service"))
+    validate_config(config)
+    assert_account(config)
+    init(workdir)
+    state_path = workdir / "azure.tfstate"
+    if phase == "foundation" and state_path.exists():
+        state = json.loads(state_path.read_text())
+        if any(r.get("type") == "azurerm_container_app" and r.get("instances") for r in state.get("resources", [])):
+            raise ValueError("Foundation phase cannot be run after the service exists; use the service phase")
+    vars_path = workdir / "deployment.tfvars.json"
+    private_write(vars_path, config)
+    plan_path = workdir / f"{phase}.tfplan"
+    tf(workdir, "plan", "-input=false", "-no-color", f"-var-file={vars_path}", f"-out={plan_path}")
+    os.chmod(plan_path, 0o600)
+    decoded = tf(workdir, "show", "-json", plan_path, json_result=True)
+    changes = assert_plan_safe(decoded, config)
+    review = {"phase": phase, "config": config, "config_sha256": config_hash(config),
+              "template_sha256": template_hash(), "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
+              "changes": changes, "deletions": 0, "secret_values_in_state": False}
+    private_write(workdir / f"{phase}-review.json", review)
+    return review
+
+
+def apply(workdir, phase):
+    review = json.loads((workdir / f"{phase}-review.json").read_text())
+    config = validate_config(review["config"])
+    plan_path = workdir / f"{phase}.tfplan"
+    if (review["config_sha256"] != config_hash(config) or review["template_sha256"] != template_hash()
+            or review["plan_sha256"] != hashlib.sha256(plan_path.read_bytes()).hexdigest()):
+        raise ValueError("Plan, configuration or Terraform files changed; generate and review a fresh plan")
+    assert_account(config)
+    init(workdir)
+    assert_plan_safe(tf(workdir, "show", "-json", plan_path, json_result=True), config)
+    tf(workdir, "apply", "-input=false", "-no-color", plan_path)
+    return outputs(workdir)
+
+
+def outputs(workdir):
+    values = tf(workdir, "output", "-json", json_result=True)
+    return {key: value["value"] for key, value in values.items() if not value.get("sensitive")}
+
+
+def valid_mcp_url(value):
+    url = urllib.parse.urlsplit(value)
+    if url.scheme != "https" or not url.hostname or url.path != "/mcp" or url.query or url.fragment or url.username or url.password:
+        raise ValueError("MCP URL must be a canonical HTTPS endpoint ending exactly in /mcp")
+    return value
+
+
+def auth_spec(config, mcp_url, include_validation=True):
+    validate_config(config)
+    valid_mcp_url(mcp_url)
+    prefix = config.get("container_app_name", "arvelis-brain-mcp")
+    scope_id = str(uuid.uuid5(uuid.NAMESPACE_URL, mcp_url + "#tool.execute"))
+    return {"tenant_id": config["tenant_id"], "resource_url": mcp_url, "scope_id": scope_id,
+            "scope": mcp_url + "/tool.execute", "login_scope": mcp_url + "/.default", "backend_name": prefix + "-api",
+            "claude_name": prefix + "-claude", "validation_name": prefix + "-validation" if include_validation else None,
+            "claude_redirect": CLAUDE_CALLBACK, "validation_redirect": "http://localhost" if include_validation else None,
+            "fabric_resource_app_id": FABRIC_RESOURCE, "fabric_delegated_permissions": FABRIC_PERMISSIONS,
+            "consent": "per-user delegated consent only; no tenant-wide admin grant", "credential_lifetime_days": 180}
+
+
+def graph(method, route, workdir, payload=None):
+    path = None
+    try:
+        args = ["rest", "--method", method, "--url", GRAPH + route]
+        if payload is not None:
+            fd, name = tempfile.mkstemp(prefix="graph-", suffix=".json", dir=workdir)
+            os.close(fd)
+            path = Path(name)
+            private_write(path, payload)
+            args += ["--headers", "Content-Type=application/json", "--body", "@" + str(path)]
+        return az(*args)
+    finally:
+        if path:
+            path.unlink(missing_ok=True)
+
+
+def create_registration(workdir, journal, key, name, payload):
+    if key in journal["applications"]:
+        saved = journal["applications"][key]
+        current = graph("GET", f'/applications/{saved["id"]}', workdir)
+        if current["appId"] != saved["appId"] or current["displayName"] != name:
+            raise ValueError("Saved registration identity no longer matches")
+        return current
+    matches = az("ad", "app", "list", "--display-name", name)
+    if any(item["displayName"] == name for item in matches):
+        raise ValueError("An unjournaled Entra application already uses the planned name; refusing to adopt it")
+    app = graph("POST", "/applications", workdir, {"displayName": name, "signInAudience": "AzureADMyOrg", **payload})
+    journal["applications"][key] = {"id": app["id"], "appId": app["appId"], "displayName": name}
+    private_write(workdir / "auth-registration.json", journal)
+    return app
+
+
+def ensure_principal(workdir, app_id):
+    result = graph("GET", "/servicePrincipals?$filter=" + urllib.parse.quote("appId eq '" + app_id + "'"), workdir)
+    if not result["value"]:
+        graph("POST", "/servicePrincipals", workdir, {"appId": app_id})
+
+
+def store_credential(workdir, vault_name, secret_name, app):
+    """Resume an interrupted vault write without generating orphan credentials."""
+    names = az("keyvault", "secret", "list", "--vault-name", vault_name, "--query", "[].name")
+    pending = workdir / (secret_name + ".pending-secret")
+    if secret_name in names:
+        pending.unlink(missing_ok=True)
+        return
+    if not pending.exists():
+        end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=180)).isoformat()
+        value = graph("POST", f'/applications/{app["id"]}/addPassword', workdir,
+                      {"passwordCredential": {"displayName": "Company Brain Key Vault credential", "endDateTime": end}})
+        private_write(pending, value["secretText"], json_value=False)
+    az("keyvault", "secret", "set", "--vault-name", vault_name, "--name", secret_name,
+       "--file", str(pending), "--query", "id")
+    pending.unlink()
+
+
+def register_auth(workdir, config, spec):
+    if auth_spec(config, spec["resource_url"], bool(spec["validation_name"])) != spec:
+        raise ValueError("Authentication plan no longer matches configuration")
+    assert_account(config)
+    values = outputs(workdir)
+    if values["mcp_url"] != spec["resource_url"]:
+        raise ValueError("Authentication plan URL differs from Terraform output")
+    journal_path = workdir / "auth-registration.json"
+    journal = json.loads(journal_path.read_text()) if journal_path.exists() else {"spec_sha256": config_hash(spec), "applications": {}}
+    if journal["spec_sha256"] != config_hash(spec):
+        raise ValueError("Authentication journal belongs to another plan")
+    api = {"requestedAccessTokenVersion": 2, "oauth2PermissionScopes": [{
+        "id": spec["scope_id"], "value": "tool.execute", "type": "User", "isEnabled": True,
+        "adminConsentDisplayName": "Query Company Brain with your Fabric access",
+        "adminConsentDescription": "Run read-only Company Brain tools as the signed-in user.",
+        "userConsentDisplayName": "Query Company Brain with your Fabric access",
+        "userConsentDescription": "Run read-only Company Brain tools using your existing Fabric access."}]}
+    backend = create_registration(workdir, journal, "backend", spec["backend_name"], {
+        "api": api, "requiredResourceAccess": [{"resourceAppId": FABRIC_RESOURCE,
+            "resourceAccess": [{"id": value, "type": "Scope"} for value in FABRIC_PERMISSIONS.values()]}]})
+    # Entra requires v2 tokens to be set before accepting a canonical HTTPS resource identifier.
+    graph("PATCH", f'/applications/{backend["id"]}', workdir, {"identifierUris": [spec["resource_url"]]})
+    permission = [{"resourceAppId": backend["appId"], "resourceAccess": [{"id": spec["scope_id"], "type": "Scope"}]}]
+    claude = create_registration(workdir, journal, "claude", spec["claude_name"], {
+        "web": {"redirectUris": [CLAUDE_CALLBACK]}, "requiredResourceAccess": permission})
+    clients = [claude["appId"]]
+    if spec["validation_name"]:
+        validation = create_registration(workdir, journal, "validation", spec["validation_name"], {
+            "publicClient": {"redirectUris": ["http://localhost"]},
+            "requiredResourceAccess": permission})
+        clients.append(validation["appId"])
+    api["knownClientApplications"] = clients
+    graph("PATCH", f'/applications/{backend["id"]}', workdir, {"api": api})
+    for app_id in [backend["appId"], *clients]:
+        ensure_principal(workdir, app_id)
+    store_credential(workdir, values["key_vault_name"], config.get("obo_secret_name", "mcp-obo-client-secret"), backend)
+    store_credential(workdir, values["key_vault_name"], "claude-oauth-client-secret", claude)
+    result = {**config, "entra_client_id": backend["appId"], "allowed_client_ids": clients}
+    private_write(workdir / "registered.tfvars.json", result)
+    return {"configuration": str(workdir / "registered.tfvars.json"), "backend_client_id": backend["appId"],
+            "claude_client_id": claude["appId"], "validation_client_id": clients[1] if len(clients) > 1 else None,
+            "resource_url": spec["resource_url"], "requested_scope": spec["login_scope"],
+            "consent": spec["consent"], "secret_values": "stored in Key Vault; not emitted"}
+
+
+def build(workdir, config):
+    assert_account(config)
+    values = outputs(workdir)
+    if run(["git", "status", "--porcelain"]):
+        raise ValueError("Commit the reviewed source before building an immutable release image")
+    commit = run(["git", "rev-parse", "HEAD"])
+    image = "arvelis-company-brain:" + commit
+    # A Git archive contains only tracked source: local credentials/state never enter ACR build context.
+    with tempfile.TemporaryDirectory(prefix="build-", dir=workdir) as directory:
+        archive = Path(directory) / "source.tar.gz"
+        context = Path(directory) / "context"
+        context.mkdir(mode=0o700)
+        run(["git", "archive", "--format=tar.gz", "--output", archive, "HEAD"])
+        os.chmod(archive, 0o600)
+        with tarfile.open(archive) as source:
+            source.extractall(context, filter="data")
+        az("acr", "build", "--registry", values["registry_name"], "--image", image,
+           "--file", "integrations/remote-mcp/Dockerfile", "--platform", "linux/amd64", "--no-logs", str(context), json_result=False)
+    digest = az("acr", "repository", "show", "--name", values["registry_name"], "--image", image, "--query", "digest")
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", digest):
+        raise ValueError("Registry did not return an immutable image digest")
+    result = {**config, "enable_service": True, "image": values["registry_login_server"] + "/arvelis-company-brain@" + digest}
+    validate_config(result)
+    private_write(workdir / "service.tfvars.json", result)
+    return {"commit": commit, "image": result["image"], "configuration": str(workdir / "service.tfvars.json")}
+
+
+def export_claude_secret(workdir, destination):
+    destination = destination.expanduser().resolve()
+    if destination.is_relative_to(ROOT) and not destination.is_relative_to(ROOT / ".local"):
+        raise ValueError("Export credentials outside the repository or under ignored .local/")
+    if destination.exists():
+        raise ValueError("Refusing to overwrite an existing credential handoff")
+    value = az("keyvault", "secret", "show", "--vault-name", outputs(workdir)["key_vault_name"],
+               "--name", "claude-oauth-client-secret", "--query", "value")
+    private_write(destination, value, json_value=False)
+    return {"credential_file": str(destination), "mode": "0600", "instruction": "Paste into Claude's OAuth client secret field, then delete this handoff file."}
+
+
+def verify(mcp_url):
+    valid_mcp_url(mcp_url)
+    base = mcp_url[:-4]
+    for path in ("/healthz", "/readyz"):
+        with urllib.request.urlopen(base + path, timeout=20) as response:
+            if response.status != 200:
+                raise RuntimeError("Service health check failed")
+    request = urllib.request.Request(mcp_url, data=b'{"jsonrpc":"2.0","id":1,"method":"initialize"}',
+                                     headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+    try:
+        urllib.request.urlopen(request, timeout=20).close()
+    except urllib.error.HTTPError as exc:
+        if exc.code != 401 or "resource_metadata=" not in exc.headers.get("WWW-Authenticate", ""):
+            raise RuntimeError("MCP endpoint did not require discoverable OAuth authentication") from None
+        match = re.search(r'resource_metadata="([^"]+)"', exc.headers["WWW-Authenticate"])
+        if (not match or urllib.parse.urlsplit(match[1]).scheme != "https"
+                or urllib.parse.urlsplit(match[1]).netloc != urllib.parse.urlsplit(mcp_url).netloc):
+            raise RuntimeError("OAuth metadata URL must be on the MCP origin")
+        with urllib.request.urlopen(match[1], timeout=20) as response:
+            metadata = json.load(response)
+        if metadata.get("resource") != mcp_url:
+            raise RuntimeError("OAuth resource does not match the canonical connector URL")
+    else:
+        raise RuntimeError("MCP unexpectedly accepted an unauthenticated call")
+    return {"health": "ok", "storage_readiness": "ok", "unauthenticated_mcp": 401,
+            "oauth_resource": mcp_url, "business_query": "not tested; run the authenticated end-to-end validation"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workdir", type=Path, required=True, help="Private deployment state/journal directory (use .local/azure or outside the repository)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for command in ("plan", "auth-plan", "register-auth", "build"):
+        child = sub.add_parser(command)
+        child.add_argument("--config", type=Path, required=True)
+        if command == "plan":
+            child.add_argument("--phase", choices=("foundation", "service"), required=True)
+        if command == "auth-plan":
+            child.add_argument("--without-validation-client", action="store_true")
+    child = sub.add_parser("apply")
+    child.add_argument("--phase", choices=("foundation", "service"), required=True)
+    sub.add_parser("outputs")
+    sub.add_parser("verify")
+    child = sub.add_parser("export-claude-secret")
+    child.add_argument("--destination", type=Path, required=True)
+    args = parser.parse_args()
+    workdir = private_directory(args.workdir)
+    if workdir.is_relative_to(ROOT) and not workdir.is_relative_to(ROOT / ".local"):
+        raise ValueError("Use ignored .local/azure or a directory outside the repository for state")
+    config = validate_config(json.loads(args.config.read_text())) if hasattr(args, "config") else None
+    if args.command == "plan":
+        result = plan(workdir, config, args.phase)
+    elif args.command == "apply":
+        result = apply(workdir, args.phase)
+    elif args.command == "outputs":
+        result = outputs(workdir)
+    elif args.command == "auth-plan":
+        result = auth_spec(config, outputs(workdir)["mcp_url"], not args.without_validation_client)
+        private_write(workdir / "auth-plan.json", result)
+    elif args.command == "register-auth":
+        result = register_auth(workdir, config, json.loads((workdir / "auth-plan.json").read_text()))
+    elif args.command == "build":
+        result = build(workdir, config)
+    elif args.command == "export-claude-secret":
+        result = export_claude_secret(workdir, args.destination)
+    else:
+        result = verify(outputs(workdir)["mcp_url"])
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, KeyError) as error:
+        print(type(error).__name__ + ": " + str(error), file=sys.stderr)
+        raise SystemExit(1) from None

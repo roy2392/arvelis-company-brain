@@ -5,3 +5,5 @@ mcp==1.30.0
 httpx==0.28.1
 snowflake-connector-python==5.1.0
 pyodbc==5.3.0
+# Remote MCP service and its authenticated transport tests.
+-r integrations/remote-mcp/requirements.txt

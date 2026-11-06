@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Ontology",
+    "displayName": "ArvelisEngineeringOntology",
+    "description": "Generation 2 ontology connecting Era Jira projects, epics, releases and issues to explicitly synthetic GitHub repositories, pull requests and commits."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4f7ed234-329c-5899-afb4-7f516e6edfc0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Expected row counts for the bounded synthetic Snowflake reference scenario, not customer records.",
+  "rows": {
+    "CUSTOMER_CONTRACTS": 25,
+    "CUSTOMER_HEALTH_DAILY": 175,
+    "RETENTION_SIGNALS": 25,
+    "PRODUCT_FEATURES": 8,
+    "ISSUE_FEATURE_LINKS": 27,
+    "FEATURE_DEMAND": 27
+  },
+  "totalRows": 287
+}

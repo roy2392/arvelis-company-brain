@@ -1,0 +1,6 @@
+expression DirectLakeSource = let Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000002", [HierarchicalNavigation=true]) in Source
+	lineageTag: 254d5713-7c07-53f8-9d55-90a94ea6a406
+
+expression SnowflakeDirectLakeSource = let Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000001/00000000-0000-0000-0000-000000000003", [HierarchicalNavigation=true]) in Source
+	lineageTag: 651fa252-499a-5460-a302-8529c16e3106
+

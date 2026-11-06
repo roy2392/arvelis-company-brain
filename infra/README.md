@@ -1,5 +1,12 @@
 # Arvelis infrastructure with Terraform
 
+For a separately named client reference deployment, start with the
+[complete deployment runbook](../docs/client-deployment.md). Its REST bootstrap
+creates all eleven Fabric items and the cloud refresh path, verifies source and
+target data, publishes the agent, and generates variables for this Terraform
+root to adopt every item. The existing demonstration adoption procedure below
+remains available and retains its original defaults. Keep the states separate.
+
 The two independent Terraform roots use the official providers pinned to
 `microsoft/fabric = 1.14.0` and `snowflakedb/snowflake = 2.23.0`. Provider versions
 and schemas were checked on 6 November 2026. Commit their dependency lock files.
@@ -135,13 +142,18 @@ and `fabric/ArvelisEngineeringAgent`. Dated reviewed and live-readback exports
 are preserved under `fabric/deployed/`, with their status and exact hashes in
 the corresponding evidence files. The Fabric REST workflow deploys and publishes
 these definitions. Terraform does not claim to recreate or publish them.
-The engineering lakehouse's eleven tables and upstream Jira/GitHub ingestion
-are likewise preserved rather than recreated by this Snowflake stack.
+The original adoption stack preserves the engineering tables and upstream
+ingestion. The new bootstrap creates those components in a separate target,
+including a Fabric notebook that materializes the eleven engineering tables
+without a local runtime dependency. Optional `bootstrap_items` variables adopt
+the Eventhouse, KQL database, notebook and three additional pipelines; its empty
+default leaves the original five-item adoption scope unchanged.
 
-A fresh tenant is not a one-command deployment: it needs a permitted shared
-workspace/capacity, the engineering snapshot and Gen2 ontology/agent REST
-bootstrap, and a connection credential before running the Snowflake pipeline.
-The verified deployment is an adoption target, not an invented greenfield claim.
+A fresh tenant still needs an existing permitted Fabric capacity and usable
+source connections. The supported profile explicitly combines Jira ingestion,
+synthetic GitHub generation, a committed CRM demonstration snapshot and the six
+synthetic Snowflake tables. Review the runbook's prerequisites and evidence gates;
+offline validation alone is not a claim of a successful client deployment.
 
 ## Recorded validation
 

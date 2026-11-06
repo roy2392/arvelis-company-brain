@@ -1,0 +1,15 @@
+{
+  "tenant_id": "00000000-0000-0000-0000-000000000001",
+  "capacity_id": "00000000-0000-0000-0000-000000000002",
+  "workspace_name": "Company Brain Reference",
+  "name_prefix": "CompanyBrain",
+  "data_profile": "bundled-demo",
+  "jira_connection_id": "00000000-0000-0000-0000-000000000003",
+  "jira_auth_mode": "runtime-bearer",
+  "snowflake_connection_id": "00000000-0000-0000-0000-000000000004",
+  "snowflake_database": "ARVELIS_FABRIC_DEMO",
+  "snowflake_schema": "V20261104",
+  "snowflake_warehouse": "SNOWFLAKE_LEARNING_WH",
+  "snowflake_user": "ARVELIS_FABRIC_READER",
+  "snowflake_destination_schema": "dbo"
+}

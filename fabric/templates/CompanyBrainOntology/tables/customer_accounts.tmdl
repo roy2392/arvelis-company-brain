@@ -1,0 +1,55 @@
+table customer_accounts
+	lineageTag: 8177a8ce-d082-5c00-8040-f6a550d785eb
+
+	column AccountId
+		dataType: string
+		lineageTag: 69626e81-6ecd-5d1a-a9bb-b22c42fa1f1b
+		sourceColumn: AccountId
+
+	column AccountName
+		dataType: string
+		lineageTag: 1fd1c507-7fe1-5d9c-be84-b287edb79d22
+		sourceColumn: AccountName
+
+	column Industry
+		dataType: string
+		lineageTag: 5514efad-9d61-52bd-92ee-e9edfe5706ec
+		sourceColumn: Industry
+
+	column Tier
+		dataType: string
+		lineageTag: 2dfe5dc8-202d-559e-81f2-04ddf96634ea
+		sourceColumn: Tier
+
+	column Employees
+		dataType: int64
+		lineageTag: cb5b9a0a-f1e6-57d0-b98a-f782ef6e8675
+		sourceColumn: Employees
+
+	column AnnualRevenue
+		dataType: double
+		lineageTag: dc1ac8ef-a42d-5dca-bef3-c7f0b89b3598
+		sourceColumn: AnnualRevenue
+
+	column SourceSystem
+		dataType: string
+		lineageTag: aa738026-306c-5a75-97d5-a88f3b0ebea3
+		sourceColumn: SourceSystem
+
+	column SourceUrl
+		dataType: string
+		lineageTag: 2f3366cf-afd8-5a13-9cfb-23deeebfee9b
+		sourceColumn: SourceUrl
+
+	column SnapshotAt
+		dataType: string
+		lineageTag: caf77211-3b7b-5070-ae24-24c7946812a2
+		sourceColumn: SnapshotAt
+
+	partition customer_accounts = entity
+		mode: directLake
+		source
+			entityName: customer_accounts
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

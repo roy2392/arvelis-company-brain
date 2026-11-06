@@ -41,7 +41,7 @@ def _approved_host(url):
     parsed = urllib.parse.urlsplit(url)
     host = parsed.hostname or ""
     configured = urllib.parse.urlsplit(
-        CONFIG["eventhouse_database"]["properties"]["queryServiceUri"]
+        CONFIG.get("eventhouse_database", {}).get("properties", {}).get("queryServiceUri", "")
     ).hostname
     if parsed.scheme != "https" or parsed.username or parsed.password:
         raise ValueError("An HTTPS endpoint without embedded credentials is required")

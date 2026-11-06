@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+  "artifactId": "00000000-0000-0000-0000-000000000002",
+  "workspaceId": "00000000-0000-0000-0000-000000000001",
+  "dataSourceInstructions": "[ARVELIS_CROSS_SOURCE_JOIN_CONTRACT_V1]\nThis source contains the ingested Jira snapshot, customer accounts, support cases and explicit case-to-issue bridge. Customer identity is customer_accounts.AccountId. Jira identity is jira_issues.IssueKey. Support-case identity is support_cases.CaseId. Return these keys for reconciliation with Snowflake ACCOUNT_ID and ISSUE_KEY; never join sources by customer or feature names.\n\nFor observed escalations, join customer_accounts.AccountId = support_cases.AccountId, support_cases.CaseId = case_issues.CaseId, and case_issues.IssueKey = jira_issues.IssueKey. When the other source supplies feature-demand issue keys, query jira_issues directly for those exact keys even if no support case exists. A customer's synthetic feature demand and its observed support escalation are distinct evidence paths.\n\nTo attach cases to a demand, first join case_issues to support_cases by CaseId, keeping both support_cases.AccountId and case_issues.IssueKey. Match that result to the requested demand on BOTH account and issue. This prevents cases belonging to another customer from creating extra rows or false null-case rows. Preserve distinct CaseId values; do not multiply rows through PR/commit joins. Missing cases remain unknown, not Closed or unaffected.\n\nUse jira_issues.StatusGroup='Open' for open Jira work and return its actual Status. Do not filter support_cases to open cases unless the question explicitly requests only open support cases: a closed case can still reference open Jira work. Return CaseId and case Status separately from IssueKey and Jira Status. ARR, renewal, health and feature names belong to the Snowflake source; request that evidence instead of inventing it here. Include SnapshotAt for CRM records when relevant, and distinguish this ingested snapshot from a fresh upstream Jira query. GitHub records remain synthetic and never prove a production fix.\n[/ARVELIS_CROSS_SOURCE_JOIN_CONTRACT_V1]",
+  "displayName": "ArvelisEngineeringData",
+  "type": "lakehouse_tables",
+  "userDescription": null,
+  "metadata": null,
+  "elements": []
+}

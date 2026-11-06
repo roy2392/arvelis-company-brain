@@ -1,0 +1,76 @@
+/// A synthetic customer feature request linked to exact account, issue and feature identifiers. This is scenario evidence, not a measured customer commitment.
+entity FeatureDemand
+	lineageTag: 2cc83774-29a8-537d-a006-5690c1ed64a7
+	backingTable: FEATURE_DEMAND
+	keyProperty: DEMAND_ID
+
+	property DEMAND_ID
+		dataType: string
+		lineageTag: 4fb3ff4d-a80d-58cf-aff4-6da9af3bc3b6
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.DEMAND_ID
+
+	property ACCOUNT_ID
+		dataType: string
+		lineageTag: 9479883d-5bd6-5382-b2ca-456906427a45
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.ACCOUNT_ID
+
+	property FEATURE_ID
+		dataType: string
+		lineageTag: b4a728ca-67a5-545e-b397-43ed2f7f9321
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.FEATURE_ID
+
+	property ISSUE_KEY
+		dataType: string
+		lineageTag: ab3c714f-188a-58fd-a797-d2eedd1dec7b
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.ISSUE_KEY
+
+	property REQUESTED_DATE
+		dataType: dateTime
+		lineageTag: cbe301f5-b9e6-584b-8e0d-1f2063a721b1
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.REQUESTED_DATE
+
+	property REQUEST_PRIORITY
+		dataType: string
+		lineageTag: 108fba8d-e833-5caf-ba19-3d446575ec98
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.REQUEST_PRIORITY
+
+	property EVIDENCE_SOURCE
+		dataType: string
+		lineageTag: 37151cb2-a45c-57e0-9687-031d326f79a0
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.EVIDENCE_SOURCE
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: b8b70466-f559-56b5-a55a-1530ec0b924f
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: d5621409-d78b-5761-9b6a-3b3fadae9eb2
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: d3f0ec41-9172-53be-b537-ec94d851bbba
+
+		backingConfiguration
+			valueColumn: FEATURE_DEMAND.SNAPSHOT_AT
+

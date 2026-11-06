@@ -1,0 +1,505 @@
+{
+  "description": "Reference table schemas only; no account values, rows or credentials.",
+  "tables": {
+    "CUSTOMER_CONTRACTS": [
+      {
+        "columnName": "CONTRACT_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "ACCOUNT_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ACCOUNT_NAME",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ARR_USD",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "CURRENCY",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "START_DATE",
+        "dataType": "DATE",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "RENEWAL_DATE",
+        "dataType": "DATE",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "CONTRACT_STATUS",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SOURCE_SYSTEM",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ],
+    "CUSTOMER_HEALTH_DAILY": [
+      {
+        "columnName": "HEALTH_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "ACCOUNT_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "OBSERVATION_DATE",
+        "dataType": "DATE",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ACTIVE_USERS",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "LICENSED_USERS",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SUCCESSFUL_TRANSACTIONS",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "FAILED_TRANSACTIONS",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "CSAT_SCORE",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "HEALTH_SCORE",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "HEALTH_SCORE_METHOD",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ],
+    "RETENTION_SIGNALS": [
+      {
+        "columnName": "SIGNAL_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "ACCOUNT_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SIGNAL_DATE",
+        "dataType": "DATE",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SIGNAL_TYPE",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "DEMO_RISK_TIER",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "EVIDENCE_TEXT",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "EVIDENCE_SOURCE",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_EXPLICIT_NONRENEWAL",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ],
+    "PRODUCT_FEATURES": [
+      {
+        "columnName": "FEATURE_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "FEATURE_NAME",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "STATUS",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ESTIMATED_ENGINEER_DAYS",
+        "dataType": "NUMBER",
+        "numericPrecision": 18,
+        "numericScale": 0,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ESTIMATE_BASIS",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ],
+    "ISSUE_FEATURE_LINKS": [
+      {
+        "columnName": "LINK_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "ISSUE_KEY",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "FEATURE_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "MAPPING_BASIS",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ],
+    "FEATURE_DEMAND": [
+      {
+        "columnName": "DEMAND_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": false
+      },
+      {
+        "columnName": "ACCOUNT_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "FEATURE_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "ISSUE_KEY",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "REQUESTED_DATE",
+        "dataType": "DATE",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "REQUEST_PRIORITY",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "EVIDENCE_SOURCE",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "IS_SYNTHETIC",
+        "dataType": "BOOLEAN",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SCENARIO_ID",
+        "dataType": "TEXT",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": null,
+        "nullable": true
+      },
+      {
+        "columnName": "SNAPSHOT_AT",
+        "dataType": "TIMESTAMP_NTZ",
+        "numericPrecision": null,
+        "numericScale": null,
+        "datetimePrecision": 9,
+        "nullable": true
+      }
+    ]
+  }
+}

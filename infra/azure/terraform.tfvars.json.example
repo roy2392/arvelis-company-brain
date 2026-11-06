@@ -1,0 +1,16 @@
+{
+  "subscription_id": "00000000-0000-0000-0000-000000000001",
+  "tenant_id": "00000000-0000-0000-0000-000000000002",
+  "operator_object_id": "00000000-0000-0000-0000-000000000003",
+  "resource_group_name": "rg-arvelis-brain-prod-westus",
+  "location": "westus",
+  "container_app_name": "arvelis-brain-mcp",
+  "name_prefix": "arvelisbrain",
+  "fabric_workspace_id": "00000000-0000-0000-0000-000000000004",
+  "fabric_ontology_id": "00000000-0000-0000-0000-000000000005",
+  "fabric_agent_id": "00000000-0000-0000-0000-000000000006",
+  "fabric_agent_tool_name": "DataAgent_ArvelisEngineeringAgent",
+  "min_replicas": 1,
+  "max_replicas": 2,
+  "query_ttl_seconds": 3600
+}

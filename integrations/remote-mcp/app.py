@@ -1,0 +1,172 @@
+"""Authenticated, stateless Streamable HTTP front end for Company Brain.
+
+Authentication is delegated Entra OAuth. Job results are private and owner-bound.
+No Azure CLI, shell tool, arbitrary URL, or credential-bearing argument is exposed.
+"""
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
+import logging
+from urllib.parse import urlsplit
+
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import Route, Mount
+
+from auth import EntraVerifier, FabricDelegation
+from jobs import BlobJobs, result
+from settings import Settings
+from upstream import FabricUpstream
+
+VERSION = "2.0.0"
+PRINCIPAL = ContextVar("company_brain_principal", default=None)
+
+
+class AuthenticatedMCP:
+    def __init__(self, app, settings, verifier):
+        self.app, self.settings, self.verifier = app, settings, verifier
+
+    async def __call__(self, scope, receive, send):
+        request = Request(scope, receive=receive)
+        # Do not accept query-string credentials, cookies, or caller-supplied identity headers.
+        header = request.headers.get("authorization", "")
+        token = header[7:] if header.lower().startswith("bearer ") else ""
+        principal = await self.verifier.verify(token)
+        if principal is None:
+            response = JSONResponse({"error": "unauthorized"}, status_code=401, headers={
+                "WWW-Authenticate": f'Bearer resource_metadata="{self.settings.metadata_url}", scope="{self.settings.public_url}/.default"',
+                "Cache-Control": "no-store",
+            })
+            await response(scope, receive, send)
+            return
+        context = PRINCIPAL.set(principal)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            PRINCIPAL.reset(context)
+
+
+def tools():
+    read_only = types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
+    return [
+        types.Tool(
+            name="ask_company_brain",
+            description=("Ask a business question combining the configured Jira, GitHub, Snowflake, and customer/support data. "
+                         "Uses the signed-in user's Fabric access. Starts a cloud query and returns queryId quickly. "
+                         "Call get_query_result until completed; never fabricate an answer from a pending or failed query. "
+                         "Use route agent for cross-source business questions, ontology for relationship exploration. "
+                         "Preserve source dates, evidence keys, synthetic notices, and exact Jira status wording."),
+            inputSchema={"type": "object", "properties": {
+                "question": {"type": "string", "minLength": 3, "maxLength": 10000},
+                "route": {"type": "string", "enum": ["agent", "ontology"], "default": "agent"},
+            }, "required": ["question"], "additionalProperties": False}, annotations=read_only,
+        ),
+        types.Tool(
+            name="get_query_result",
+            description=("Retrieve a cloud query owned by the signed-in user. A running result is not an answer. "
+                         "Call again with the same ID until completed. An interrupted/expired query is an explicit failure; "
+                         "submit it again only when a new query is wanted."),
+            inputSchema={"type": "object", "properties": {"queryId": {
+                "type": "string", "pattern": "^[a-f0-9]{32}$"}}, "required": ["queryId"], "additionalProperties": False},
+            annotations=read_only,
+        ),
+        types.Tool(name="list_ontology_entities", description="Start a query listing the configured ontology entities. Retrieve its queryId with get_query_result.",
+                   inputSchema={"type": "object", "properties": {"entityName": {"type": "string", "minLength": 1, "maxLength": 512, "pattern": "\\S"}},
+                                "additionalProperties": False}, annotations=read_only),
+        types.Tool(name="list_ontology_rules", description="Start a query listing the configured ontology evidence rules. Retrieve its queryId with get_query_result.",
+                   inputSchema={"type": "object", "properties": {"entityNames": {"type": "array", "minItems": 1, "maxItems": 100,
+                       "items": {"type": "string", "minLength": 1, "maxLength": 512}}}, "additionalProperties": False}, annotations=read_only),
+    ]
+
+
+def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
+    logger = logging.getLogger("company_brain")
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
+        logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    settings = settings or Settings.from_env()
+    verifier = verifier or EntraVerifier(settings)
+    jobs = jobs or BlobJobs(settings)
+    upstream = upstream or FabricUpstream(settings, FabricDelegation(settings))
+    server = Server("Company Brain", version=VERSION,
+                    instructions=("Read-only access to configured Fabric business data. Long queries run as cloud jobs. "
+                                  "Always retrieve query results before answering. Honor source provenance and snapshot dates. "
+                                  "Synthetic activity never proves real engineering progress or deployment. "
+                                  "Do not change a recorded Jira status based on PR activity. No release evidence means unknown."))
+
+    @server.list_tools()
+    async def list_tools():
+        return tools()
+
+    @server.call_tool()
+    async def call_tool(name, arguments):
+        principal = PRINCIPAL.get()
+        if principal is None:
+            return result({"error": "Authentication required"}, True)
+        try:
+            if name == "get_query_result":
+                return await jobs.poll(principal.owner, arguments["queryId"])
+            if name == "ask_company_brain":
+                route = arguments.get("route", "agent")
+                upstream_name = settings.agent_tool_name if route == "agent" else "ask_ontology"
+                params = {"userQuestion" if route == "agent" else "request": arguments["question"]}
+            elif name in {"list_ontology_entities", "list_ontology_rules"}:
+                route, upstream_name, params = "ontology", name, arguments
+            else:
+                return result({"error": "Tool outside the read-only scope"}, True)
+            return await jobs.start(principal.owner, lambda: upstream.call(principal, route, upstream_name, params))
+        except Exception:
+            # Log neither exceptions nor tool arguments: both may contain sensitive data.
+            logging.getLogger("company_brain").warning("tool_failed operation=%s", name if name in {t.name for t in tools()} else "unknown")
+            return result({"error": "The query service could not complete the operation. Retry later."}, True)
+
+    host = urlsplit(settings.public_url).netloc
+    manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
+        security_settings=TransportSecuritySettings(allowed_hosts=[host],
+            allowed_origins=[settings.public_url.removesuffix("/mcp"), "https://claude.ai"]),
+        max_request_body_size=65536)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        await jobs.open()
+        try:
+            async with manager.run():
+                yield
+        finally:
+            await jobs.close(grace_seconds=settings.query_timeout + 30)
+
+    async def health(request):
+        return JSONResponse({"status": "ok", "version": VERSION})
+
+    async def ready(request):
+        available = await jobs.check_ready()
+        return JSONResponse({"status": "ready" if available else "not_ready"}, status_code=200 if available else 503)
+
+    async def metadata(request):
+        return JSONResponse({"resource": settings.public_url, "authorization_servers": [settings.issuer],
+                             "scopes_supported": [settings.public_url + "/.default"], "bearer_methods_supported": ["header"],
+                             "resource_name": "Company Brain"}, headers={"Cache-Control": "public, max-age=300"})
+
+    # Mount at / preserves the exact /mcp URL (no slash redirect and no dropped Authorization).
+    secured = AuthenticatedMCP(manager.handle_request, settings, verifier)
+
+    async def mcp_only(scope, receive, send):
+        if scope["path"] != "/mcp":
+            await JSONResponse({"error": "not_found"}, status_code=404)(scope, receive, send)
+            return
+        await secured(scope, receive, send)
+
+    app = Starlette(routes=[Route("/healthz", health), Route("/readyz", ready),
+        Route("/.well-known/oauth-protected-resource/mcp", metadata),
+        Route("/.well-known/oauth-protected-resource", metadata), Mount("/", app=mcp_only)], lifespan=lifespan)
+    app.state.jobs, app.state.server = jobs, server
+    return app

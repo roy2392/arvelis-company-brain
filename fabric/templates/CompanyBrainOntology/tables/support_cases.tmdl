@@ -1,0 +1,80 @@
+table support_cases
+	lineageTag: 2556178d-bdc7-5b66-a8a0-071cae3bc1ff
+
+	column CaseId
+		dataType: string
+		lineageTag: cfe06d72-8f9f-5cf4-a823-7eb044436f74
+		sourceColumn: CaseId
+
+	column AccountId
+		dataType: string
+		lineageTag: cba35d25-5598-5aa8-a4f6-bea9a93713a5
+		sourceColumn: AccountId
+
+	column Subject
+		dataType: string
+		lineageTag: a81c4d9f-48d4-553a-abfb-a1b87b23bc3e
+		sourceColumn: Subject
+
+	column Status
+		dataType: string
+		lineageTag: 82a21828-120f-5dd1-9ab5-69fb4f7919b8
+		sourceColumn: Status
+
+	column Priority
+		dataType: string
+		lineageTag: 78142cfc-f5f6-5b49-88c1-d991e15bcc88
+		sourceColumn: Priority
+
+	column IsEscalated
+		dataType: boolean
+		lineageTag: 2e7ee359-1fa6-5c5c-9ae9-ba36fce9f2fa
+		sourceColumn: IsEscalated
+
+	column JiraIssueKey
+		dataType: string
+		lineageTag: 92b28953-fc4d-51ff-b569-c642bdfdf497
+		sourceColumn: JiraIssueKey
+
+	column SourceJiraReference
+		dataType: string
+		lineageTag: 7f86f0d9-776f-5479-9273-713f9f5bfadc
+		sourceColumn: SourceJiraReference
+
+	column CreatedAt
+		dataType: string
+		lineageTag: 3cd0218a-2a57-5bb6-8ec0-68e86cf002d6
+		sourceColumn: CreatedAt
+
+	column UpdatedAt
+		dataType: string
+		lineageTag: 2eb50ca6-0d6c-5365-ae16-f502ab0f82cb
+		sourceColumn: UpdatedAt
+
+	column Description
+		dataType: string
+		lineageTag: 1577a922-3f19-54ee-a6a8-b06e8660928e
+		sourceColumn: Description
+
+	column SourceSystem
+		dataType: string
+		lineageTag: 4d4f0687-0942-531d-b764-1c8c7861e285
+		sourceColumn: SourceSystem
+
+	column SourceUrl
+		dataType: string
+		lineageTag: f1820674-606a-586e-9d22-411dbf37b5c0
+		sourceColumn: SourceUrl
+
+	column SnapshotAt
+		dataType: string
+		lineageTag: 1b431e23-1cdb-5d72-8f3d-c9898d632bff
+		sourceColumn: SnapshotAt
+
+	partition support_cases = entity
+		mode: directLake
+		source
+			entityName: support_cases
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

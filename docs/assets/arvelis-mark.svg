@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Arvelis Company Brain</title>
+  <desc id="desc">An original connected knowledge mark: three paths join a central node.</desc>
+  <defs><linearGradient id="brand" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0b6578"/><stop offset="1" stop-color="#2356c7"/></linearGradient></defs>
+  <rect x="3" y="3" width="90" height="90" rx="24" fill="url(#brand)"/>
+  <path d="M26 29 48 48 72 27M48 48 72 69M48 48 25 70" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="29" r="7" fill="#a5f3e8"/><circle cx="72" cy="27" r="7" fill="#c3d7ff"/>
+  <circle cx="72" cy="69" r="7" fill="#c3d7ff"/><circle cx="25" cy="70" r="7" fill="#a5f3e8"/>
+  <circle cx="48" cy="48" r="10" fill="#fff"/><circle cx="48" cy="48" r="4" fill="#176d91"/>
+</svg>

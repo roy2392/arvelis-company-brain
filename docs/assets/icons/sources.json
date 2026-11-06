@@ -1,0 +1,96 @@
+{
+  "retrieved": "2026-11-06",
+  "usage": "Architecture documentation only; original Microsoft icons, unmodified. See NOTICE.md.",
+  "files": [
+    {
+      "file": "azure-container-apps.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg",
+      "sha256": "b53c7e6b7af75b25c04231a7dff85074f0c32cc1c306376350c0c8df0cb64417"
+    },
+    {
+      "file": "entra-id.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg",
+      "sha256": "bad6673e76100221dfeb7adaebb4a6778c255c07afbdef742bf18527fe5115ab"
+    },
+    {
+      "file": "managed-identity.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Entra-Managed-Identities.svg",
+      "sha256": "2100bf636095348d0b75220450b5d88672c720f49c79972e95916e41e91ae169"
+    },
+    {
+      "file": "key-vault.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg",
+      "sha256": "712b426f54f0fc50d0816dc79df709daa7ac5f93ccaf4e9b3527f627f6e9ad97"
+    },
+    {
+      "file": "log-analytics.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg",
+      "sha256": "7a244a8d7260e84be5c904185db7b04994fe6ed345e2b224163bc5f7e3d97ce0"
+    },
+    {
+      "file": "storage-account.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
+      "sha256": "7190d3bb14ce30ce74bd0af873915830fe821e8c5f6ef6f3149e6f7cfb2aa4f7"
+    },
+    {
+      "file": "fabric.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/fabric_48_color.svg",
+      "sha256": "ef80d2edbfc1b045241d2e9550b7930b648d8018e0274116a3df6d6ccf3adbf9"
+    },
+    {
+      "file": "fabric-data-agent.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/data_agent_48_item.svg",
+      "sha256": "cc263e20fdb76f6bcde3a941f926e1cee6a07cee4407ed6374857b3354e60ab6"
+    },
+    {
+      "file": "fabric-lakehouse.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/lakehouse_48_item.svg",
+      "sha256": "7f4ba4303e8f507d4ec8e47bc055bace80eb9715ccc58df40021b776a3c65f08"
+    },
+    {
+      "file": "fabric-eventhouse.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/event_house_48_item.svg",
+      "sha256": "ccf6c4a7770eab8ac39cb9301bb5caec8b29fb5dd12c0bb75e93c810d76823ec"
+    },
+    {
+      "file": "fabric-pipeline.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/pipeline_48_item.svg",
+      "sha256": "a0df60d8e899ff5f8bdb80fe5281cba002735267297f371098f5ff6d55bbe744"
+    },
+    {
+      "file": "onelake.svg",
+      "sourceArchive": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "sourcePath": "v6.1.0/package/dist/svg/one_lake_48_color.svg",
+      "sha256": "23fe33bcc61e703f655ac98753512a780bc2ff71d157d6c25682841ed9b6a825"
+    },
+    {
+      "file": "browser.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg",
+      "sha256": "d08afad9e64b5f69d5689bc831aefe7619150ba0a80583651bb5d75e4c033630"
+    },
+    {
+      "file": "external-data.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
+      "sha256": "99a34ce0bd1bb9168d4ee4dae8a1220fb30ddfd095735f0aa58124a3c6d68503"
+    },
+    {
+      "file": "container-registry.svg",
+      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "sourcePath": "Azure_Public_Service_Icons/Icons/containers/10105-icon-service-Container-Registries.svg",
+      "sha256": "c134b0a442f203a7eeeb6f99a1f02ed34e51373d7fca59f96c9f125874c9d7d4"
+    }
+  ]
+}

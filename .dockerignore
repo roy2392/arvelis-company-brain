@@ -1,0 +1,10 @@
+**
+!integrations/
+!integrations/remote-mcp/
+!integrations/remote-mcp/*.py
+!integrations/remote-mcp/requirements.txt
+!integrations/remote-mcp/Dockerfile
+!integrations/claude-fabric-mcp/
+!integrations/claude-fabric-mcp/presentation.py
+!config/
+!config/demo.json

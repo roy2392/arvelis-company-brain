@@ -1,0 +1,660 @@
+{
+  "nodes": [
+    {
+      "id": "client",
+      "type": "azureNode",
+      "position": {
+        "x": 70,
+        "y": 330
+      },
+      "data": {
+        "label": "Claude / MCP client (external)",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "entra",
+      "type": "azureNode",
+      "position": {
+        "x": 500,
+        "y": 140
+      },
+      "data": {
+        "label": "Microsoft Entra ID OAuth apps",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "mcp",
+      "type": "azureNode",
+      "position": {
+        "x": 500,
+        "y": 330
+      },
+      "data": {
+        "label": "Remote MCP \u2014 Azure Container Apps",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "ontology",
+      "type": "azureNode",
+      "position": {
+        "x": 1200,
+        "y": 330
+      },
+      "data": {
+        "label": "Fabric IQ ontology",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "agent",
+      "type": "azureNode",
+      "position": {
+        "x": 1520,
+        "y": 330
+      },
+      "data": {
+        "label": "Published Fabric data agent",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-agent.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "vault",
+      "type": "azureNode",
+      "position": {
+        "x": 420,
+        "y": 620
+      },
+      "data": {
+        "label": "Azure Key Vault \u2014 OBO credential",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "jobs",
+      "type": "azureNode",
+      "position": {
+        "x": 710,
+        "y": 620
+      },
+      "data": {
+        "label": "Private Blob \u2014 owner-bound jobs",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "logs",
+      "type": "azureNode",
+      "position": {
+        "x": 1000,
+        "y": 620
+      },
+      "data": {
+        "label": "Log Analytics \u2014 safe events",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "engineering",
+      "type": "azureNode",
+      "position": {
+        "x": 1300,
+        "y": 650
+      },
+      "data": {
+        "label": "Engineering lakehouse",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-lakehouse.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "landing",
+      "type": "azureNode",
+      "position": {
+        "x": 1610,
+        "y": 650
+      },
+      "data": {
+        "label": "Snowflake landing lakehouse",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-lakehouse.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "sources",
+      "type": "azureNode",
+      "position": {
+        "x": 60,
+        "y": 960
+      },
+      "data": {
+        "label": "External: Era Jira, CRM + synthetic GitHub",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "ingest",
+      "type": "azureNode",
+      "position": {
+        "x": 440,
+        "y": 960
+      },
+      "data": {
+        "label": "Fabric pipelines + Eventhouse",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-eventhouse.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "snowflake",
+      "type": "azureNode",
+      "position": {
+        "x": 1190,
+        "y": 960
+      },
+      "data": {
+        "label": "External: Snowflake demo schema",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "copy",
+      "type": "azureNode",
+      "position": {
+        "x": 1610,
+        "y": 960
+      },
+      "data": {
+        "label": "Fabric Snowflake Copy pipeline",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-pipeline.svg"
+      },
+      "width": 250,
+      "height": 130,
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "client-entra",
+      "source": "client",
+      "target": "entra",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Sign in",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "client-mcp",
+      "source": "client",
+      "target": "mcp",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "HTTPS /mcp",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-entra",
+      "source": "mcp",
+      "target": "entra",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Delegated OBO",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-ontology",
+      "source": "mcp",
+      "target": "ontology",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Delegated read-only tools",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-agent",
+      "source": "mcp",
+      "target": "agent",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Delegated read-only tools",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-vault",
+      "source": "mcp",
+      "target": "vault",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Managed identity",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-jobs",
+      "source": "mcp",
+      "target": "jobs",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Owned jobs + leases",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mcp-logs",
+      "source": "mcp",
+      "target": "logs",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Safe events",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "engineering-ontology",
+      "source": "engineering",
+      "target": "ontology",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Bound entities",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "landing-ontology",
+      "source": "landing",
+      "target": "ontology",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Bound entities",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "engineering-agent",
+      "source": "engineering",
+      "target": "agent",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Selected tables",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "landing-agent",
+      "source": "landing",
+      "target": "agent",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Selected tables",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "ontology-agent",
+      "source": "ontology",
+      "target": "agent",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Context source",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "sources-ingest",
+      "source": "sources",
+      "target": "ingest",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Ingest",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "ingest-engineering",
+      "source": "ingest",
+      "target": "engineering",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Materialize snapshot",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "snowflake-copy",
+      "source": "snowflake",
+      "target": "copy",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Scoped reader",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "copy-landing",
+      "source": "copy",
+      "target": "landing",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Typed rows",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#536a80",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    }
+  ],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.65
+  }
+}

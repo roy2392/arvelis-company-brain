@@ -12,7 +12,7 @@ resource "fabric_lakehouse" "snowflake" {
 }
 resource "fabric_lakehouse" "engineering" {
   workspace_id              = data.fabric_workspace.existing.id
-  display_name              = "ArvelisEngineeringData"
+  display_name              = var.engineering_lakehouse_name
   definition_update_enabled = false
   lifecycle {
     prevent_destroy = true
@@ -25,7 +25,7 @@ resource "fabric_lakehouse" "engineering" {
 # Exported definitions and the REST deployment workflow remain the source of truth.
 resource "fabric_ontology" "engineering" {
   workspace_id              = data.fabric_workspace.existing.id
-  display_name              = "ArvelisEngineeringOntology"
+  display_name              = var.ontology_name
   definition_update_enabled = false
   lifecycle {
     prevent_destroy = true
@@ -34,7 +34,7 @@ resource "fabric_ontology" "engineering" {
 }
 resource "fabric_data_agent" "engineering" {
   workspace_id              = data.fabric_workspace.existing.id
-  display_name              = "ArvelisEngineeringAgent"
+  display_name              = var.data_agent_name
   definition_update_enabled = false
   lifecycle {
     prevent_destroy = true

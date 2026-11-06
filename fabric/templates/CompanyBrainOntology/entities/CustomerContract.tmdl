@@ -1,0 +1,90 @@
+/// An explicitly synthetic contract and renewal scenario. ARR_USD is illustrative annual recurring revenue in USD; not an observed contract.
+entity CustomerContract
+	lineageTag: 71566d66-35bf-54bd-b7e2-0b7f1658719e
+	backingTable: CUSTOMER_CONTRACTS
+	keyProperty: CONTRACT_ID
+
+	property CONTRACT_ID
+		dataType: string
+		lineageTag: a050d63b-d7e6-599d-8ffa-47cf763435c4
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.CONTRACT_ID
+
+	property ACCOUNT_ID
+		dataType: string
+		lineageTag: c2eef3b5-dbe1-50a6-992c-51349581f792
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.ACCOUNT_ID
+
+	property ACCOUNT_NAME
+		dataType: string
+		lineageTag: 7b8ca359-e3f4-5f7a-9e69-ac9be5464421
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.ACCOUNT_NAME
+
+	property ARR_USD
+		dataType: decimal
+		lineageTag: 27b7f4b4-69dc-55d3-a3ca-ea51fc71b5b9
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.ARR_USD
+
+	property CURRENCY
+		dataType: string
+		lineageTag: c82d37ae-78cc-5d3f-ac4c-cd333fdbe83c
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.CURRENCY
+
+	property START_DATE
+		dataType: dateTime
+		lineageTag: d0c9ec5f-367d-5f48-a1a1-0fe126fbc52f
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.START_DATE
+
+	property RENEWAL_DATE
+		dataType: dateTime
+		lineageTag: 655b4e52-c982-5ed6-b136-66d2879a2d8d
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.RENEWAL_DATE
+
+	property CONTRACT_STATUS
+		dataType: string
+		lineageTag: 7d4444b6-487d-51bc-8b3d-a8a5a458ac92
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.CONTRACT_STATUS
+
+	property SOURCE_SYSTEM
+		dataType: string
+		lineageTag: 5c14e595-ee1f-52fb-90aa-07249b3b5918
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.SOURCE_SYSTEM
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 81920fab-7e02-555a-b024-6576824e2446
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: 6acbfb4b-8cfc-5866-9b20-e351f19c4253
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 7e4078e9-47a4-599e-96bc-9142ca0018af
+
+		backingConfiguration
+			valueColumn: CUSTOMER_CONTRACTS.SNAPSHOT_AT
+

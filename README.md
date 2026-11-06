@@ -1,103 +1,191 @@
-# Arvelis Company Brain
+<p align="center">
+  <img src="docs/assets/arvelis-mark.svg" width="88" height="88" alt="Arvelis Company Brain project mark" />
+</p>
 
-A Microsoft Fabric demonstration that links customer accounts and support cases to Jira work, synthetic GitHub activity, and synthetic Snowflake contract, renewal, health, and feature data. A Fabric IQ ontology supplies the relationships and evidence rules; a published Fabric data agent exposes grounded questions through a scoped Claude Desktop MCP bridge.
+<h1 align="center">Arvelis Company Brain</h1>
 
-This is the **November 2026 Arvelis project**, consolidated from the Jira/Eventhouse and Snowflake work. It is separate from the earlier September Company Brain prototype.
+<p align="center">
+  Connect customer context, engineering work, and commercial signals through Microsoft Fabric.
+</p>
 
-## Status and evidence
+<p align="center">
+  <a href="https://github.com/roy2392/arvelis-company-brain/actions/workflows/validate.yml"><img src="https://github.com/roy2392/arvelis-company-brain/actions/workflows/validate.yml/badge.svg?branch=codex%2Fcompany-brain-foundation" alt="Project validation" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
+  <a href="https://github.com/roy2392/arvelis-company-brain/releases"><img src="https://img.shields.io/github/v/release/roy2392/arvelis-company-brain?include_prereleases&amp;label=release" alt="Latest GitHub release" /></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12" />
+</p>
 
-Read [the current integration handoff](docs/LIVE_STATUS.md) for the latest run and remaining work. Historical evidence is dated and retained under [`evidence/`](evidence/); those files do not assert that a service is running now.
+<p align="center">
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="infra/README.md">Deployment</a> ·
+  <a href="docs/LIVE_STATUS.md">Verification</a> ·
+  <a href="docs/RUNBOOK.md">Operations</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-The verified November 1 snapshot contains 17,973 Jira issues, 7,015 customer accounts, 15,000 support cases, 21 synthetic repositories, 17,973 synthetic pull requests, and 35,946 synthetic commits. There are 888 exact support-case-to-Jira links. On November 6, the Snowflake pipeline copied all **287 labeled synthetic rows across six tables** into Fabric. Independent checks matched complete source/target contents, verified all 61 stored column types, and resolved customer, Jira and feature references. See [the live data proof](evidence/2026-11-06/snowflake-fabric-verification.json).
+Arvelis Company Brain is an independent reference solution for asking business
+questions across Jira, GitHub, Snowflake, and linked customer/support records.
+A Fabric IQ ontology defines the relationships and evidence rules. A published
+Fabric data agent and a scoped MCP service make that context available to AI
+clients while preserving source identity and provenance.
 
-The ontology and data agent are published with six new entities and eight relationships, preserving the original nine entities. Persistent instructions reconcile Jira and Snowflake by exact keys. The Company Brain MCP bridge now matches attachment names to actual returned resources and supplies a complete, explicitly scoped synthetic-data notice. Three ordinary questions across Ainsley Financial and Fieldcrest Technologies pass delivered-response checks and separate ten-field business reviews, without prompt-level join guidance. Raw service responses and original automatic-table results are preserved. See [the current end-to-end delivery evidence](evidence/2026-11-06/response-presentation-e2e/README.md), [bridge behavior](integrations/claude-fabric-mcp/README.md) and [the join runbook](docs/COMPANY_BRAIN_JOINS.md).
+**This is not an official Microsoft product or endorsed reference architecture.**
+Microsoft service icons identify the services used. The included business data
+is demonstration data: Jira and Salesforce come from Era's simulated enterprise
+environment; GitHub activity and Snowflake facts are authored synthetic
+scenarios. See [data and trademark notices](NOTICE.md).
 
-**All business data is demonstration data.** Jira and Salesforce records originate from Era's simulated enterprise environment. GitHub activity and Snowflake business facts are generated scenarios. A synthetic PR does not prove a production fix; seeded health scores do not predict churn. See [provenance](NOTICE.md).
+## What the solution demonstrates
+
+- **One connected customer view.** Link support cases to Jira issues, features,
+  PRs, commits, contracts, renewal dates, and dated health observations.
+- **Answers with evidence.** Preserve exact keys, source timestamps, and
+  attachment resources. Keep unknown relationships unknown.
+- **Remote MCP delivery.** The selected Azure design hosts Streamable HTTP on
+  Container Apps, with Entra delegated access and owner-bound query jobs.
+- **Repeatable infrastructure.** Terraform and explicit Fabric publication
+  workflows separate resource ownership, credentials, and versioned definitions.
+- **Verifiable business semantics.** Keep ARR at contract grain, distinguish
+  closed support cases from open Jira work, and label every synthetic domain.
+
+## Delivery status
+
+The repository is being upgraded from the verified local demonstration to a
+cloud-hosted client deliverable. **Remote deployment and clean-target delivery
+are not yet claimed verified.** The authoritative current status is
+[the live handoff](docs/LIVE_STATUS.md); dated evidence does not establish that a
+service is running now.
+
+| Capability | Evidence and current scope |
+| --- | --- |
+| Snowflake ingestion | [287 rows, six tables, 61 stored column types](evidence/2026-11-06/snowflake-fabric-verification.json), independently matched source to Fabric on 6 November 2026 |
+| Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
+| Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
+| Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
+| Remote MCP and client provisioning | Implementation and live verification in progress; see [release acceptance criteria](docs/RELEASING.md) |
+
+Fabric IQ and data-agent capabilities can include preview dependencies. Each
+client deployment must verify tenant eligibility, region, licensing, identity
+requirements, and support terms. This repository does not supply a production
+SLA or turn an upstream preview into a generally available service.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Jira[Era Jira REST] --> JP[Fabric Copy pipeline]
-  JP --> EH[TeamBrainEvents Eventhouse]
-  EH --> GH[Synthetic GitHub generator]
-  GH --> EH
-  EH --> ENG[ArvelisEngineeringData lakehouse]
-  CRM[Era Salesforce snapshot] --> ENG
-  SF[Snowflake: six synthetic business tables] --> SP[Snowflake Copy pipeline]
-  SP --> LAND[ArvelisSnowflakeLanding lakehouse]
-  ENG --> ONT[Fabric IQ ontology]
-  LAND --> ONT
-  ONT --> AGENT[Fabric data agent]
-  ONT --> MCP[Scoped local MCP bridge]
-  AGENT --> MCP
-  MCP --> CLAUDE[Claude Desktop]
-```
+![Arvelis Company Brain reference architecture](docs/assets/architecture.svg)
 
-The diagram shows the deployed integration. Runs are manual and the engineering layer is a dated snapshot. Terraform infrastructure and the verified Fabric and Snowflake adoptions are documented in [`infra/`](infra/).
+The remote service exchanges the caller's Entra token for a delegated Fabric
+token. Managed identity accesses Azure infrastructure dependencies; it does not
+replace the user's Fabric permissions. Short MCP calls submit and poll long
+queries, with owner-bound result storage and explicit interruption handling.
 
-## Repository map
+The data plane uses Fabric pipelines, Eventhouse, and two lakehouses. The
+ontology and data agent connect engineering/customer context to the six
+Snowflake business tables. The engineering layer remains a dated demonstration
+snapshot unless the client configures and verifies a refresh path.
 
-| Directory | Purpose |
-| --- | --- |
-| `infra/` | Terraform resources, variables, provider locks and import guidance |
-| `config/demo.json` | Non-secret IDs and endpoints for the existing demo |
-| `fabric/` | Ontology, data-agent and pipeline definitions |
-| `data/engineering/` | Eleven normalized Delta snapshot tables and manifest |
-| `data/snowflake/` | Six synthetic CSV tables, checksums and manifest |
-| `sql/` | Snowflake setup/analysis and synthetic GitHub KQL |
-| `scripts/` | Preparation, upload, verification and integration utilities |
-| `integrations/claude-fabric-mcp/` | Read-only stdio-to-Fabric MCP bridge |
-| `evidence/` | Date-stamped verification artifacts |
-| `docs/` | Runbooks, architecture details and historical findings |
+Read [the full architecture](docs/architecture.md) for trust boundaries,
+authentication, source mappings, failure behavior, and editable diagrams.
 
-The [artifact inventory](docs/ARTIFACT_INVENTORY.md) explains the consolidation and excluded local session material.
+## Get started
 
-## Local setup and offline validation
+### Validate the repository locally
 
-Use Python 3.12. No cloud credentials are required for these tests.
+Use Python 3.12. These checks do not require cloud credentials:
 
 ```sh
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m compileall -q scripts integrations
 ```
 
-Tests verify the scenario's counts, checksums, provenance, keys and relationships; the engineering snapshot's joins; safe pipeline scope and stored column types; ontology preservation and deployment gates; combined-answer evaluation; Jira pagination and secure parameter handling; and the MCP bridge's background-query behavior. CI also formats and validates Terraform and tests the reader's access policy with a mocked provider.
+CI also formats and validates each Terraform root and runs mocked Snowflake
+access-policy tests. Offline tests are not a substitute for live deployment,
+authorization, ingestion, or business-answer checks.
 
-Rebuild the deterministic Snowflake scenario into ignored working files:
+### Deploy to Azure and Fabric
 
-```sh
-.venv/bin/python scripts/prepare_snowflake_demo.py --output work/generated-snowflake
-```
+Start with [the infrastructure guide](infra/README.md) and the
+[client deployment workflow](docs/client-deployment.md), then follow the
+[current verification handoff](docs/LIVE_STATUS.md). The existing `config/demo.json`
+identifies one specific demonstration environment. Do not copy those resource
+IDs into a client deployment or treat them as deployment defaults.
 
-The generated SQL uses insert-only MERGE statements. Terraform defines the Snowflake table schemas; adopting the existing source requires an authorized deployment identity. The seed step manages the demonstration contents. Do not run the SQL against unrelated schemas.
+A target environment needs an authorized Azure subscription, Entra application
+permissions and consent, an eligible active Fabric capacity/workspace, and
+approved source connections. Source keys, OAuth secrets, tokens, populated
+variable files, Terraform state, and saved plans stay outside Git. Review the
+[security policy](SECURITY.md) before connecting client data.
 
-## Cloud configuration
+The [release guide](docs/RELEASING.md) defines the evidence required before a
+client handoff, including a clean-target deployment, a second idempotent run,
+negative authorization tests, source fidelity checks, and a real remote MCP
+question. A successful container start alone does not satisfy those gates.
 
-The committed resource IDs refer to the existing demo. For another environment, copy `config/demo.json` to an ignored local path, change the resource IDs, and set `ARVELIS_CONFIG` to that absolute path. `FABRIC_TENANT_ID` and `FABRIC_WORKSPACE_ID` override the configured identity scope. Scripts read environment variables directly; `.env.example` is a reference, not an automatically loaded credential store.
+Client delivery uses a separately curated implementation archive with a file
+manifest and checksum. Historical source records and query answers remain in
+this development repository and are excluded from that archive. GitHub's
+automatic tag source archives include tracked repository content and are **not**
+the curated client package. Authorized seed/template inputs are supplied
+separately; see [packaging and release boundaries](docs/RELEASING.md).
 
-Sign in with the authorized Microsoft identity:
+### Ask a combined question
 
-```sh
-az login --tenant 6727d7bc-8242-4a79-84c9-3822e01d2d4b --allow-no-subscriptions
-```
+Use a configured Company Brain MCP connection:
 
-Azure CLI owns its token cache. The Python tools acquire short-lived tokens in memory. Snowflake private keys, passwords, Terraform state and local variable files stay outside Git. Use the Terraform runbook before adopting existing resources: the repository is not an instruction to recreate or destroy the shared workspace or capacity.
+> Brief me on Ainsley Financial. Combine its open Jira issues and linked GitHub
+> PRs and commits with Snowflake ARR, renewal date, and latest dated health.
+> Include requested features, linked support-case status, and source references.
+> Label synthetic data and distinguish recorded issue status from demo code
+> activity and evidence of a released fix.
 
-The Jira template requires an existing Fabric REST connection and an `EraAccessToken` SecureString supplied at runtime. The repository deliberately stores no default token. Its Copy activity uses secure input/output logging. See [the operations runbook](docs/RUNBOOK.md).
+The validated scenario includes two open Jira issues tied to the same contract.
+The contract's ARR must be counted once. Synthetic PRs do not prove code was
+written, merged, or deployed, and a closed support case does not prove the
+linked Jira issue is resolved.
 
-## Ask through Claude
+The [local Claude bridge](integrations/claude-fabric-mcp/README.md) remains
+available for development and historical reproduction. It is separate from the
+remote deployment target.
 
-Follow [the Claude MCP setup](integrations/claude-fabric-mcp/README.md). Useful questions include:
+## Repository guide
 
-- Which open Jira issues are explicitly linked to Ainsley Financial's support cases? Count distinct issues, PRs and commits.
-- Which customers have linked open Jira work, and which support cases are still open?
-- What evidence is missing to establish PR merge readiness?
-- Which approaching renewals intersect with open support cases and requested features, and which inputs are synthetic assumptions?
+| Path | Purpose |
+| --- | --- |
+| [`infra/`](infra/) | Terraform for Azure hosting, Fabric ownership, and scoped Snowflake resources |
+| [`config/`](config/) | Non-secret environment metadata and deployment configuration |
+| [`fabric/`](fabric/) | Pipeline, ontology, and data-agent definitions |
+| [`integrations/remote-mcp/`](integrations/remote-mcp/) | Authenticated remote MCP implementation |
+| [`integrations/claude-fabric-mcp/`](integrations/claude-fabric-mcp/) | Local development bridge and bounded presentation correction |
+| [`scripts/`](scripts/) | Provisioning, preparation, publication, ingestion, and verification |
+| [`data/engineering/`](data/engineering/) | Dated, normalized Jira/CRM and synthetic GitHub Delta snapshots |
+| [`data/snowflake/`](data/snowflake/) | Six synthetic scenario tables, checksums, and manifest |
+| [`evidence/`](evidence/) | Dated observations, raw results, comparisons, and limitations |
+| [`docs/`](docs/) | Architecture, operations, security, release, and historical handoffs |
 
-The bridge exposes only the discovered read-only ontology and data-agent tools. Long ontology requests return an in-memory query ID and are retrieved through a polling helper.
+## Operations and limits
 
-## Boundaries
+Source refresh, identity expiry, capacity state, and monitoring need an assigned
+operator. Existing source runs were manual. The synthetic GitHub generator adds
+stable missing IDs and does not turn into a real GitHub connector or continuously
+refresh existing records. Configure and test each client's refresh policy.
 
-The engineering layer is a snapshot, not continuous synchronization. The GitHub generator adds stable missing IDs and does not refresh existing records when Jira status changes. Its manual runs must not overlap. Unmatched CRM-to-Jira references remain unknown rather than being fabricated. The original analysis found 25 of 27 customer-linked open Jira issues had already-closed support cases; Jira status alone is insufficient to rank customer risk.
+The demo's Snowflake reader has an explicitly bounded lifetime. Terraform
+preserves its original expiry rather than silently renewing access. Review the
+[operations runbook](docs/RUNBOOK.md), [security review](docs/SECURITY_REVIEW.md),
+and [join contract](docs/COMPANY_BRAIN_JOINS.md) before changing those boundaries.
+
+## Contribute and release
+
+Use [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and pull-request guidance.
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md). See
+[CHANGELOG.md](CHANGELOG.md) and [GitHub releases](https://github.com/roy2392/arvelis-company-brain/releases)
+for versioned changes, and [RELEASING.md](docs/RELEASING.md) for acceptance and
+packaging requirements.
+
+## License and attribution
+
+Original project code and documentation are available under the [MIT license](LICENSE).
+Microsoft architecture icons retain their [separate terms](docs/assets/icons/NOTICE.md).
+Third-party names and marks belong to their owners. Read [NOTICE.md](NOTICE.md)
+for demonstration-data provenance and attribution.

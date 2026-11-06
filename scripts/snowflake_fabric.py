@@ -152,7 +152,7 @@ def extract_activity(document):
 
 
 def column_contract():
-    metadata = json.loads((ROOT / "data/snowflake/schema.json").read_text())["tables"]
+    metadata = json.loads((ROOT / "config/contracts/snowflake-schema.json").read_text())["tables"]
     if set(metadata) != set(TABLE_KEYS):
         raise ValueError("Observed Snowflake schema must describe all six demo tables")
     for table, columns in metadata.items():
@@ -736,7 +736,7 @@ def main(argv=None):
             schemas = destination_schemas(api, config)
             accounts, issues = reference_sets(api, config)
             delta_snapshots = None
-        expected = json.loads((ROOT / "data/snowflake/manifest.json").read_text())["rows"]
+        expected = json.loads((ROOT / "config/contracts/snowflake-row-counts.json").read_text())["rows"]
         result = compare_tables(source, sink, expected, accounts, issues)
         result["targetSchemas"] = schemas
         if delta_snapshots:

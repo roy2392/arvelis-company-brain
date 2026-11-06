@@ -146,7 +146,7 @@ def validate_gate(report, config, now=None):
         raise ValueError("Verification refers to another Fabric destination")
     if refs.get("lakehouseId") != config["engineering_lakehouse"]["id"]:
         raise ValueError("Customer/Jira references must be checked against the live engineering lakehouse")
-    expected = json.loads((ROOT / "data/snowflake/manifest.json").read_text())["rows"]
+    expected = json.loads((ROOT / "config/contracts/snowflake-row-counts.json").read_text())["rows"]
     if set(report.get("tables", {})) != set(expected) or report.get("totalRows") != sum(expected.values()):
         raise ValueError("Verification does not cover all six expected tables")
     for table, count in expected.items():

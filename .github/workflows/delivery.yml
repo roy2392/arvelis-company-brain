@@ -1,0 +1,47 @@
+name: Build curated delivery artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed Git commit or tag (must contain the delivery policy)
+        required: true
+        type: string
+      version:
+        description: Semantic version, including prerelease suffix when required
+        required: true
+        type: string
+
+# This workflow builds an Actions artifact. It cannot publish a GitHub release.
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate the delivery boundary
+        run: python -m unittest discover -s tests -p test_package_delivery.py -v
+      - name: Build from the checked-out commit
+        env:
+          DELIVERY_VERSION: ${{ inputs.version }}
+        run: >-
+          python scripts/package_delivery.py
+          --ref "$(git rev-parse HEAD)"
+          --version "$DELIVERY_VERSION"
+          --output dist/arvelis-company-brain-delivery.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curated-implementation-delivery
+          path: |
+            dist/arvelis-company-brain-delivery.zip
+            dist/arvelis-company-brain-delivery.zip.sha256
+          if-no-files-found: error
+          retention-days: 14

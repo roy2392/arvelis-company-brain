@@ -10,6 +10,18 @@ variable "landing_lakehouse_name" {
   type    = string
   default = "ArvelisSnowflakeLanding"
 }
+variable "engineering_lakehouse_name" {
+  type    = string
+  default = "ArvelisEngineeringData"
+}
+variable "ontology_name" {
+  type    = string
+  default = "ArvelisEngineeringOntology"
+}
+variable "data_agent_name" {
+  type    = string
+  default = "ArvelisEngineeringAgent"
+}
 variable "existing_landing_lakehouse_id" {
   description = "Existing lakehouse to adopt; set null only for a new empty environment."
   type        = string

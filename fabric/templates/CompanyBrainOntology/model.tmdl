@@ -1,0 +1,47 @@
+model Model
+
+ref table projects
+ref table jira_issues
+ref table epics
+ref table releases
+ref table issue_releases
+ref table repositories
+ref table pull_requests
+ref table commits
+ref table customer_accounts
+ref table support_cases
+ref table case_issues
+ref table CUSTOMER_CONTRACTS
+ref table CUSTOMER_HEALTH_DAILY
+ref table RETENTION_SIGNALS
+ref table PRODUCT_FEATURES
+ref table ISSUE_FEATURE_LINKS
+ref table FEATURE_DEMAND
+
+ref entity Repository
+ref entity Project
+ref entity JiraIssue
+ref entity Epic
+ref entity Release
+ref entity PullRequest
+ref entity Commit
+ref entity CustomerAccount
+ref entity SupportCase
+ref entity CustomerContract
+ref entity CustomerHealthObservation
+ref entity RetentionSignal
+ref entity ProductFeature
+ref entity IssueFeatureLink
+ref entity FeatureDemand
+
+ref namespace default
+
+ref rule SyntheticGitHub
+ref rule StatusSemantics
+ref rule CustomerImpactEvidence
+ref rule RoadmapEvidence
+ref rule SyntheticSnowflake
+ref rule RenewalEvidence
+ref rule FeaturePlanningEvidence
+ref rule CrossSourceJoinEvidence
+

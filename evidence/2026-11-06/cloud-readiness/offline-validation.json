@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-06T18:36:04.460934+00:00",
+  "status": "predeployment_validation_only",
+  "unit_tests": {
+    "passed": 185,
+    "failed": 0
+  },
+  "curated_preview": {
+    "payload_files": 142,
+    "extracted_bundle_tests_passed": 78,
+    "sha256": "a9fbd11a230ccf0385219240f3bb480c0152ad92e71d012200773405001e3038",
+    "is_release": false
+  },
+  "dependency_audit": {
+    "packages_checked": 56,
+    "known_vulnerabilities": 0,
+    "scope": "installed project environment; not an operating-system image scan"
+  },
+  "checks": {
+    "python_compilation": "passed",
+    "terraform_format": "passed",
+    "git_whitespace": "passed",
+    "independent_claude_source_review": "completed; source fixes incorporated, live gates remain"
+  },
+  "live_validation": {
+    "azure_deployment": "pending_explicit_approval",
+    "fresh_fabric_workspace": "pending_explicit_approval",
+    "remote_claude_authentication": "not_tested",
+    "production_acceptance": "not_complete"
+  },
+  "source_sha256": {
+    "integrations/remote-mcp/app.py": "cdb02f7d109b3f471d38202d1968aad471e1932badbe29e5282280ab2fe65d68",
+    "integrations/remote-mcp/auth.py": "4b18a4949812fc9061894e8828a7cb92944c73205f74058238e1723f2db426b2",
+    "integrations/remote-mcp/jobs.py": "39849fabb7067141f97d50cdcf498cc6a6aae5cf71682e97e7799a06b70e8acb",
+    "integrations/remote-mcp/settings.py": "0cd9925d1206407004a949691a9846cbeb70c00cde8acaa0ed349e12078d5aa6",
+    "integrations/remote-mcp/upstream.py": "ee3a5e046d6dd08801653acf4e6b6df29f131701155c739792142c130b214682",
+    "scripts/build_arvelis_ontology.py": "cd6996fd992352ab03c5b9a3a98934c6c0f1f0aa2c087164482b65e954f047c4",
+    "scripts/check_product_priorities.py": "284bfc8b8f048a435e5493dc7e16e05cb80f3545d4290770f4e4f17e400c5733",
+    "scripts/deploy_fabric_solution.py": "66b6c0a2ec4b58e261a56d4147097e44f1bb3a38c6988166e7131c5d0174f958",
+    "scripts/deploy_remote_mcp.py": "e2efc77a0d5c60de799a02efaf5679072d9dc35f81aba1d83efc13b2ee5dea1f",
+    "scripts/evaluate_company_brain_e2e.py": "95ad1dcd814119b797d9c2799ea2f596acb698faebe12be34d081852e7435460",
+    "scripts/evaluate_company_brain_presentation.py": "4fa8952864f40cf93110c4f5e39588f40161fbf83d695c5bf751963c04d0c15d",
+    "scripts/evaluate_snowflake_agent.py": "499bd22761e240d0207bc37adee5f283a443bbc4be83327c51ed7f9f9a73e176",
+    "scripts/extend_snowflake_ontology.py": "e06e308f3ff7b574dce39f8896e1a1fad630d9e97036521e5c7d69127d2f36c0",
+    "scripts/fabric_api.py": "c390eee11ccec375415d2b8e4c9b6b551e1e2bb9605168b2e4f194bace7778dc",
+    "scripts/fabric_normalize_engineering.py": "b4138e8c485c43ab8ffded5f7f5442dbba55821868a55e0c35c51f386d6360fe",
+    "scripts/github_setup.py": "cd7fcadf36dc5dc4874c838dbbe97d5bdcc25e4c20d298f504da1cbc56fa1483",
+    "scripts/ontology_api.py": "955c9d6c7a7952e52e41d291f28405896a4b88bf7a45ddb095588c911d92a249",
+    "scripts/package_delivery.py": "320b7ef8d4f59e463cc094065ab64d0da56f6a4d6ea5d399e4f0ad574821d0d7",
+    "scripts/prepare_ontology_data.py": "04e369db2c25711872601c4c94e8c1988af7ccdc6322fbb2c09edf15fe326eae",
+    "scripts/prepare_snowflake_demo.py": "6c57056abc229032fde7c32f0395f2acf395f87cc2a39509ac50e3b9c5ce31fe",
+    "scripts/read_era_lake.py": "38d2764a1a460f1d91cad210358f11c6fe81495fe3f7524bf9e69b8ceb47cada",
+    "scripts/repair_company_brain_joins.py": "2f4bae2f33e2af2d70d434c058c670033eb204ff9e0ef354a1193eb08a3b3696",
+    "scripts/snowflake_fabric.py": "d5a31555106c22f3fff16246d03e242f2e579c72bd8c37675b5b361f22580b2c",
+    "scripts/test_claude_fabric_mcp.py": "fab6d75c42adb75d21fbd6abbaab6d9c9bf2a2ede37232e67debf24f8207f2f2",
+    "scripts/test_company_brain_delivery.py": "a529013bef95e9fd582888ef498efc52d12d960f4d18e93686d0bb16e83aec71",
+    "scripts/upload_ontology_tables.py": "88bd892636ac3d0a70c39c47e0be78e3a9834f31ec27c04b6c2a6587a0e04979",
+    "scripts/validate_remote_mcp.py": "1f3e2866a7ec8f5cc42d5934da6c380161a16898fa6394eecde239eae1abe564",
+    "tests/test_agent_evaluation.py": "86f6f0f1e0a1ee12d718e03fd2ce2789cc4a23a760cd54a5fed13c6b58aaf9b3",
+    "tests/test_client_deployment.py": "fa658bc0788219ca74d1fc20613ac1bb1c8cf69feb2b9b0ba8df7c841edd2013",
+    "tests/test_company_brain_e2e.py": "00ce01374dc43d9bf098db0825b18ee5bdb2f5a47a0523992e827d6185a3870d",
+    "tests/test_company_brain_presentation.py": "fb6fa4e3264f268574fd91cd53c674e0e7f3c24c286cd32c746e50d769ef53ff",
+    "tests/test_demo_data.py": "2d0a22ad5325c4880eb4fb00d8944f064c10822b80cdf5745566f8edacf75a59",
+    "tests/test_deploy_remote_mcp.py": "ff2e441aea42a156a58138ce939616a068aa26a6e8c9a9e6755e82b92b1531d7",
+    "tests/test_engineering_snapshot.py": "856a9b7344ee69a4287a81942a34983bd29543890e0e7745b4117c4a096a20af",
+    "tests/test_join_repair.py": "46c51ac80c0156a5d92b03ef0ee1f1a154b87fbefd0f5294e57db9d4a3844c8e",
+    "tests/test_mcp_bridge.py": "3f074a65a748d558959635713b4fdba168cd8ab85e002ed6d5339fc5e2a05990",
+    "tests/test_package_delivery.py": "a2c7681bc815eb4e3dce8862e45be0863db9d43e57564f4b2c600e070751e3f4",
+    "tests/test_remote_mcp.py": "e89b78a95f4b4e7bbcdbb74b62fbcd0e318b7a81dac3e28f7abe7eb5367f9f15",
+    "tests/test_response_presentation.py": "9f405e94e8b3fa0a81f8650a8ba737a07b8048a25b8b8883f9c8b3a389c800a4",
+    "tests/test_snowflake_fabric.py": "6fc53afd1a60e24cd3accdfef7497861071cecc6c9004e6f073184f7c20fc5b9",
+    "tests/test_snowflake_ontology.py": "f4c4e80508aae557e14c473592e87baab960605e8d3a634e313728d57edde1d3",
+    "tests/test_validate_remote_mcp.py": "2105bdf3e8b068e0483c54bf347efa4653e165730f9a1d10db68a92b18e8449c",
+    "integrations/remote-mcp/requirements.txt": "a0f13a3740f220d48be8d4d4267d3ba6ad6134b1c4d7384e402c444024240d5b",
+    "integrations/remote-mcp/Dockerfile": "6a2370264b4b4f5058ba99f24d9a6f01937b575a5d4b36d15c31e8393458c7fd"
+  }
+}

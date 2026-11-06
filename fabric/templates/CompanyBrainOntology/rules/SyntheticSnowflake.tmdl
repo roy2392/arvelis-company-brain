@@ -1,0 +1,16 @@
+rule SyntheticSnowflake
+	statement: All six Snowflake entity types contain authored synthetic scenarios with IS_SYNTHETIC=true. Always disclose this. Contracts, ARR, health scores, renewal signals, feature effort and issue-feature mappings are not observed customer facts or validated predictions.
+	lineageTag: f24f2c42-6032-5ca6-8e83-d90afa86e43a
+
+	ruleReferencedEntity CustomerContract
+
+	ruleReferencedEntity CustomerHealthObservation
+
+	ruleReferencedEntity RetentionSignal
+
+	ruleReferencedEntity ProductFeature
+
+	ruleReferencedEntity IssueFeatureLink
+
+	ruleReferencedEntity FeatureDemand
+

@@ -34,3 +34,5 @@ jobs:
           done
       - name: Verify Snowflake least-privilege policy with mocked provider
         run: terraform -chdir=infra/snowflake test -no-color
+      - name: Verify Azure authentication and storage policy with mocked provider
+        run: terraform -chdir=infra/azure test -no-color

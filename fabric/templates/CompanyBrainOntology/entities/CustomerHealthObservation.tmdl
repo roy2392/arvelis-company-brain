@@ -1,0 +1,97 @@
+/// A daily synthetic health observation. HEALTH_SCORE is an authored illustrative score, not a validated churn prediction. Use the latest OBSERVATION_DATE per account.
+entity CustomerHealthObservation
+	lineageTag: 74564d44-5fd4-5764-9884-cea0d88ef384
+	backingTable: CUSTOMER_HEALTH_DAILY
+	keyProperty: HEALTH_ID
+
+	property HEALTH_ID
+		dataType: string
+		lineageTag: 74a1cb17-5340-53ca-853b-2ecf145f54a2
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.HEALTH_ID
+
+	property ACCOUNT_ID
+		dataType: string
+		lineageTag: cb6cae94-c7e9-5117-b067-405b44a8a0a5
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.ACCOUNT_ID
+
+	property OBSERVATION_DATE
+		dataType: dateTime
+		lineageTag: 37eaef83-3ae4-5c12-a2ce-f2accec0d5c6
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.OBSERVATION_DATE
+
+	property ACTIVE_USERS
+		dataType: decimal
+		lineageTag: 88697d7c-efee-52ef-a9a6-c2464fe979dd
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.ACTIVE_USERS
+
+	property LICENSED_USERS
+		dataType: decimal
+		lineageTag: 4042885b-831a-5e91-8a07-1eb93626224e
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.LICENSED_USERS
+
+	property SUCCESSFUL_TRANSACTIONS
+		dataType: decimal
+		lineageTag: 08d362f3-b9f8-5eea-b013-6bdf66a8e628
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.SUCCESSFUL_TRANSACTIONS
+
+	property FAILED_TRANSACTIONS
+		dataType: decimal
+		lineageTag: 14eb60ed-9e32-5461-a856-51d30a843ad9
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.FAILED_TRANSACTIONS
+
+	property CSAT_SCORE
+		dataType: decimal
+		lineageTag: e9183334-a838-54af-90ca-fe56b4dd95bd
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.CSAT_SCORE
+
+	property HEALTH_SCORE
+		dataType: decimal
+		lineageTag: 9af146e4-eb25-5fa2-850e-423a0a60e192
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.HEALTH_SCORE
+
+	property HEALTH_SCORE_METHOD
+		dataType: string
+		lineageTag: 84bf0d16-1a27-5e50-8408-a4aaba782b38
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.HEALTH_SCORE_METHOD
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: e7344599-cb04-5798-9a40-ccf20ce8c086
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: 3e22bdc5-33f8-518a-b01a-ec9d5d72d8d8
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 3535d333-ba62-5dfc-98cd-dcf9378a3f21
+
+		backingConfiguration
+			valueColumn: CUSTOMER_HEALTH_DAILY.SNAPSHOT_AT
+

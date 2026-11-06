@@ -1,0 +1,162 @@
+import copy
+import datetime as dt
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import deploy_fabric_solution as deploy
+from fabric_normalize_engineering import normalized_tables
+
+
+class DeploymentTests(unittest.TestCase):
+    def setUp(self):
+        # Complete non-secret fixture: portable to the data-free client archive.
+        self.config = {
+            "tenant_id": "99999999-9999-9999-9999-999999999999",
+            "workspace_name": "Fresh Client", "name_prefix": "ClientDemo", "data_profile": "bundled-demo",
+            "workspace_id": "22222222-2222-2222-2222-222222222222",
+            "jira_connection_id": "11111111-1111-1111-1111-111111111111",
+            "engineering_lakehouse": {
+                "id": "33333333-3333-3333-3333-333333333333", "displayName": "ClientEngineeringData",
+                "properties": {"sqlEndpointProperties": {
+                    "id": "33333333-3333-3333-3333-333333333334",
+                    "connectionString": "fixture.datawarehouse.fabric.microsoft.com"}}},
+            "snowflake_landing_lakehouse": {
+                "id": "44444444-4444-4444-4444-444444444444", "displayName": "ClientSnowflakeLanding",
+                "properties": {"sqlEndpointProperties": {
+                    "id": "44444444-4444-4444-4444-444444444445",
+                    "connectionString": "fixture.datawarehouse.fabric.microsoft.com"}}},
+            "snowflake_landing_lakehouse_id": "44444444-4444-4444-4444-444444444444",
+            "snowflake_database": "DEMO", "snowflake_schema": "REFERENCE", "snowflake_warehouse": "DEMO_WH",
+            "snowflake_connection_id": "11111111-1111-1111-1111-111111111112",
+            "ontology_id": "55555555-5555-5555-5555-555555555555",
+            "normalization_notebook_id": "66666666-6666-6666-6666-666666666666",
+            "eventhouse_database": {"id": "77777777-7777-7777-7777-777777777777",
+                "properties": {"queryServiceUri": "https://fixture.kusto.fabric.microsoft.com"}},
+        }
+
+    def test_complete_topology_and_new_bindings(self):
+        self.assertEqual(len(deploy.ITEMS), 11)
+        jira = deploy.ingestion_pipeline(self.config, "jira")
+        text = json.dumps(jira)
+        self.assertNotIn("1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8", text)
+        self.assertIn(self.config["jira_connection_id"], text)
+        self.assertNotIn("defaultValue", text)
+        self.config["jira_auth_mode"] = "connection"
+        text = json.dumps(deploy.ingestion_pipeline(self.config, "jira"))
+        self.assertNotIn("EraAccessToken", text)
+        self.assertNotIn("Authorization", text)
+
+    def test_only_parameter_expression_is_permitted_in_saved_authorization(self):
+        deploy.validate_saved({"Authorization": "@concat('Bearer ',pipeline().parameters.EraAccessToken)"})
+        with self.assertRaises(ValueError):
+            deploy.validate_saved({"Authorization": " ".join(("Bearer", "should-never-be-persisted"))})
+        with self.assertRaises(ValueError):
+            deploy.validate_saved({"EraAccessToken": {"type": "SecureString", "defaultValue": "not-allowed"}})
+
+    def test_legacy_handoff_returns_only_in_memory_and_sanitizes_errors(self):
+        source = deploy.ingestion_pipeline(self.config, "jira")
+        source["properties"]["parameters"]["EraAccessToken"]["defaultValue"] = "opaque-test-credential-not-for-production"
+        source_id = "88888888-8888-8888-8888-888888888888"
+        with patch.object(deploy, "get_definition", return_value={"pipeline-content.json": json.dumps(source)}):
+            value = deploy.read_runtime_jira_credential(None, self.config, self.config["workspace_id"], source_id)
+            self.assertEqual(value, "opaque-test-credential-not-for-production")
+        fresh = deploy.ingestion_pipeline(self.config, "jira")
+        self.assertNotIn("defaultValue", fresh["properties"]["parameters"]["EraAccessToken"])
+        with patch.object(deploy, "get_definition", side_effect=RuntimeError("secret-exception-value")):
+            with self.assertRaises(RuntimeError) as caught:
+                deploy.read_runtime_jira_credential(None, self.config, self.config["workspace_id"], source_id)
+            self.assertNotIn("secret-exception-value", str(caught.exception))
+            self.assertTrue(caught.exception.__suppress_context__)
+
+    def test_curated_distribution_requires_explicit_private_inputs(self):
+        with self.assertRaisesRegex(ValueError, "Required reviewed input is absent"):
+            deploy.configure_inputs({"engineering_snapshot_path": "/nonexistent/reviewed-input-bundle"})
+
+    def test_refresh_orders_live_jira_before_synthetic_generation_and_notebook(self):
+        pipeline = deploy.refresh_pipeline(self.config, {"properties": {"activities": [{"name": "CopySnowflake", "dependsOn": []}]}})
+        acts = {a["name"]: a for a in pipeline["properties"]["activities"]}
+        self.assertEqual(acts["Generate_GitHubRepositories"]["dependsOn"][0]["activity"], "Copy_Jira_Issues_to_Eventhouse")
+        self.assertEqual({d["activity"] for d in acts["NormalizeEngineering"]["dependsOn"]}, {"Generate_GitHubCommits", "CopySnowflake"})
+        self.assertEqual(pipeline["properties"]["concurrency"], 1)
+
+    def test_agent_seed_does_not_copy_foreign_schema_ids(self):
+        seed = deploy.agent_seed(self.config, "ClientOntology", "ClientAgent")
+        sources = [json.loads(v) for k, v in seed.items() if k.endswith("/datasource.json")]
+        self.assertEqual(len(sources), 2)
+        self.assertTrue(all(source["elements"] == [] for source in sources))
+        self.assertTrue(all(source["workspaceId"] == self.config["workspace_id"] for source in sources))
+        self.assertFalse(any(k.startswith(deploy.PUBLISHED) for k in seed))
+
+    def test_ontology_rebinding_and_notebook_compile(self):
+        parts = deploy.rebind_ontology(self.config, "ClientOntology")
+        self.assertNotIn("1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8", "\n".join(parts.values()))
+        nb = deploy.normalization_notebook(self.config)
+        compile("".join(nb["cells"][0]["source"]), "notebook", "exec")
+        self.assertEqual(nb["metadata"]["dependencies"]["lakehouse"]["default_lakehouse"], self.config["engineering_lakehouse"]["id"])
+
+    def test_notebook_readback_rejects_modified_code_before_run(self):
+        notebook = deploy.normalization_notebook(self.config)
+        payload = deploy.encode_parts({"notebook-content.ipynb": json.dumps(notebook)})
+        with patch.object(deploy, "call", return_value=(200, {}, payload)):
+            self.assertTrue(deploy.verify_notebook_definition(None, self.config, self.config["normalization_notebook_id"], notebook))
+        altered = copy.deepcopy(notebook)
+        altered["cells"][0]["source"].append("raise RuntimeError('unexpected code')\n")
+        payload = deploy.encode_parts({"notebook-content.ipynb": json.dumps(altered)})
+        with patch.object(deploy, "call", return_value=(200, {}, payload)), self.assertRaisesRegex(ValueError, "differs"):
+            deploy.verify_notebook_definition(None, self.config, self.config["normalization_notebook_id"], notebook)
+
+    def test_collision_is_not_automatically_adopted(self):
+        with patch.object(deploy, "list_all", return_value=[{"type": "Lakehouse", "displayName": "Taken", "id": "unexpected"}]):
+            with self.assertRaisesRegex(ValueError, "unreviewed"):
+                deploy.ensure_item(None, self.config["workspace_id"], "Lakehouse", "Taken", None)
+
+    def test_engineering_gate_checks_scope_complete_tables_and_freshness(self):
+        report = {"status": "passed", "sourceTargetMatch": True, "physicalSchemasVerified": True,
+            "workspaceId": self.config["workspace_id"], "lakehouseId": self.config["engineering_lakehouse"]["id"],
+            "tables": json.loads(deploy.ENGINEERING_MANIFEST.read_text())["tables"],
+            "verifiedAt": dt.datetime.now(dt.timezone.utc).isoformat()}
+        deploy.validate_engineering_gate(report, self.config)
+        for field, bad in (("tables", {}), ("workspaceId", "elsewhere"), ("sourceTargetMatch", False),
+                           ("verifiedAt", (dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=2)).isoformat())):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                deploy.validate_engineering_gate({**report, field: bad}, self.config)
+
+
+class TransformTests(unittest.TestCase):
+    def sample(self):
+        issue = {"IssueId": "100", "IssueKey": "ABC-1", "ProjectKey": "ABC", "ProjectName": "ABC", "IssueType": "Task",
+                 "ParentKey": "", "ParentType": "", "FixVersions": []}
+        github = {"repositories": [{"RepositoryId": "r", "IsSynthetic": True}],
+                  "pull_requests": [{"PullRequestId": "p", "IsSynthetic": True, "JiraIssueKey": "ABC-1"}],
+                  "commits": [{"Sha": "s", "IsSynthetic": True, "JiraIssueKey": "ABC-1"}]}
+        return [issue], github, [{"AccountId": "a"}], [{"CaseId": "c", "AccountId": "a", "SourceJiraReference": "100"}]
+
+    def test_exact_source_id_join_and_no_mutation(self):
+        values = self.sample()
+        original = copy.deepcopy(values)
+        tables, quality = normalized_tables(*values)
+        self.assertEqual(values, original)
+        self.assertEqual(tables["case_issues"][0]["IssueKey"], "ABC-1")
+        self.assertEqual(quality["matchedCaseIssueLinks"], 1)
+        values[3][0]["SourceJiraReference"] = "ABC-10"
+        tables, quality = normalized_tables(*values)
+        self.assertEqual(tables["case_issues"], [])
+        self.assertEqual(quality["unmatchedCaseIssueReferences"], 1)
+
+    def test_refuses_duplicate_jira_and_unlabeled_github(self):
+        values = self.sample()
+        values[0].append(copy.deepcopy(values[0][0]))
+        with self.assertRaisesRegex(ValueError, "non-unique"):
+            normalized_tables(*values)
+        values = self.sample()
+        values[1]["commits"][0]["IsSynthetic"] = False
+        with self.assertRaisesRegex(ValueError, "synthetic"):
+            normalized_tables(*values)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,33 @@
+/// A Jira project from Era Arvelis. ProjectKey identifies the project; ProjectName is its descriptive name.
+entity Project
+	lineageTag: f8fba40a-db4d-56e0-8a47-1fd855989216
+	backingTable: projects
+	keyProperty: ProjectKey
+
+	property ProjectKey
+		dataType: string
+		lineageTag: 6183d69a-c634-5d57-baf8-b5d467cc669a
+
+		backingConfiguration
+			valueColumn: projects.ProjectKey
+
+	property ProjectName
+		dataType: string
+		lineageTag: 10f189fc-58e3-5b51-9eb8-1ea5775972f0
+
+		backingConfiguration
+			valueColumn: projects.ProjectName
+
+	property SourceSystem
+		dataType: string
+		lineageTag: d5657181-9a83-564a-bc63-44076256ae36
+
+		backingConfiguration
+			valueColumn: projects.SourceSystem
+
+	synonym service
+
+	synonym 'engineering project'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00
+

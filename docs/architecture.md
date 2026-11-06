@@ -1,0 +1,186 @@
+# Architecture
+
+Arvelis Company Brain connects customer context, engineering work, and commercial
+signals through Microsoft Fabric. An authenticated remote MCP service exposes
+the scoped Fabric tools to Claude and other compatible clients. Source data
+stays in its configured Fabric workspace; the service preserves the caller's
+delegated access instead of granting a shared identity access to every user.
+
+**Implementation status:** this document records the selected cloud design.
+The remote deployment is being implemented and verified. Current live facts
+and verification limits belong in [LIVE_STATUS.md](LIVE_STATUS.md); a diagram
+alone does not establish that its components are deployed or production ready.
+
+![Arvelis Company Brain reference architecture](assets/architecture.svg)
+
+[SVG](assets/architecture.svg) · [PNG](assets/architecture.png) ·
+[PDF](assets/architecture.pdf) ·
+[Editable builder canvas](assets/architecture.builder.json)
+
+## How a question becomes an answer
+
+1. The user signs in through Microsoft Entra ID. A dedicated OAuth client
+   requests the Company Brain resource's `/mcp/.default` scope for combined
+   consent and obtains a delegated token containing `tool.execute`.
+2. The client calls the HTTPS `/mcp` endpoint hosted in Azure Container Apps.
+   The API checks the signature, issuer, audience, expiry, tenant, required
+   scope, and permitted client application.
+3. The service exchanges the caller's token through Entra's on-behalf-of flow.
+   The resulting delegated Fabric token carries that user's authority. The
+   service's managed identity is not a substitute for Fabric user access.
+4. The service calls the configured Fabric ontology or published data-agent
+   MCP endpoint. Only the read-only tool allowlist is exposed to clients.
+5. Long questions return a job handle. The client polls for the result rather
+   than holding one tool call open through a desktop wait limit. Job ownership
+   is tied to the authenticated caller; another caller cannot read it.
+6. The response preserves source records, timestamps, resource bytes, and
+   synthetic-data labels. The model presents a combined answer with evidence
+   references, rather than treating a generated scenario as an observed fact.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Client as Claude / remote MCP client
+    participant Entra as Microsoft Entra ID
+    participant API as Company Brain on Container Apps
+    participant Jobs as Private Blob job store
+    participant Fabric as Fabric ontology / data agent
+    User->>Client: Ask a business question
+    Client->>Entra: Sign in with API resource /.default for combined consent
+    Entra-->>Client: API access token
+    Client->>API: HTTPS MCP request + API token
+    API->>API: Validate caller, scope, audience, and allowed client
+    API->>Entra: On-behalf-of token exchange
+    Entra-->>API: Delegated Fabric access token
+    API->>Jobs: Create owner-bound job; acquire lease
+    API-->>Client: Job handle
+    API->>Fabric: Read-only tool call as the user
+    Fabric-->>API: Source-backed answer and resources
+    API->>Jobs: Store result with expiry
+    Client->>API: Poll using fresh authenticated request
+    API->>Jobs: Check owner; read completed result
+    API-->>Client: Answer, evidence, and provenance
+```
+
+## Data plane
+
+| Source or item | Responsibility | Boundary |
+| --- | --- | --- |
+| Era Jira and Salesforce snapshots | Engineering issues, customer accounts, and support cases | Simulated enterprise records, collected through real integrations; dated snapshots |
+| Synthetic GitHub generator | Deterministic repositories, pull requests, and commits tied to Jira keys | Generated demonstration records, not observed GitHub activity |
+| Fabric pipelines and Eventhouse | Ingest Jira records and retain the engineering staging data | A successful copy alone does not prove downstream bindings or physical types |
+| `ArvelisEngineeringData` lakehouse | Normalized engineering and customer/support tables | Exact source IDs preserve joins; missing links remain unknown |
+| Snowflake scenario schema | Contracts, health, retention, features, issue-feature links, and demand | Six explicitly synthetic tables; scoped reader credentials |
+| Snowflake Copy pipeline and landing lakehouse | Copy and materialize typed Snowflake rows into OneLake | Independent full-content and type checks verify the copy |
+| Fabric IQ ontology | Entity relationships, source bindings, and interpretation rules | Exact-key reconciliation; no fabricated customer or issue links |
+| Fabric data agent | Natural-language access to selected items and published instructions | Data-source selections and publication are explicit deployment steps |
+
+Contract ARR is counted once at contract grain. Joining two Jira issues to one
+contract must not double ARR. Support-case status and Jira status remain
+separate: a closed support case does not establish that an open Jira issue is
+fixed. Synthetic PRs, commits, and health scores do not prove a production fix,
+real engineering progress, or a churn probability.
+
+## Azure control and runtime boundaries
+
+| Component | What it does | What it must not do |
+| --- | --- | --- |
+| Container Apps | Hosts the remote Streamable HTTP MCP service and health endpoints | Depend on a developer's Mac, Azure CLI token cache, or local stdio process |
+| Entra app registrations | Separate the Claude OAuth client from the protected API; an optional third native client supports operator validation | Accept arbitrary tenants, audiences, clients, or app-only tokens as user delegation |
+| User-assigned managed identity | Authorizes the container to use its Azure infrastructure dependencies | Replace the user's Fabric permissions or become a universal Fabric reader |
+| Azure Key Vault | Holds the backend credential needed for delegated OBO | Place that credential in an image, Terraform output, release archive, or log |
+| Private Blob storage | Persists owner-bound job state/results with renewable leases and expiry | Store bearer tokens or expose anonymous blobs |
+| Azure Container Registry | Stores the deployable immutable application image | Make a mutable tag the sole release identity |
+| Log Analytics | Stores operational events, timings, status codes, and safe correlation IDs | Log question text, returned business records, tokens, or secret values |
+
+Blob access uses an explicit managed-identity credential; the hosted application
+does not fall back to a developer CLI or interactive login. Environment-specific
+runtime configuration can be supplied separately from the container image. The
+public readiness check performs a bounded storage probe and caches its outcome
+for ten seconds to avoid a storage request for every health call.
+
+The deployment helper includes the native validation client by default. It is
+used for operator acceptance tests and can be omitted when validation uses an
+approved alternative. The runtime needs the backend API and Claude client; the
+native test client is not a shared Fabric identity. There is no built-in per-user
+application allowlist: the API enforces tenant/client/scope boundaries, and
+Fabric enforces the admitted caller's item/data permissions.
+
+The distinction between the sign-in scope and the issued token's permission is
+documented in [the OAuth deployment guidance](../infra/azure/README.md#connect-claude).
+
+The selected Azure runtime target is West US. Fabric capacity and workspace
+location are configured separately and must be checked for each client. Do not
+infer data residency from the Container Apps region alone.
+
+## Failure and recovery
+
+Long-running calls use short polling requests. A query is not complete merely
+because a handle was returned. The client must inspect its terminal status and
+read the actual result. Duplicate submission and retry behavior need explicit
+limits so timeouts do not multiply expensive upstream queries.
+
+Persistent job state is protected by ownership checks and renewable leases.
+Tokens stay in process memory. If a worker is interrupted and cannot safely
+continue its delegated call, the job must fail explicitly instead of appearing
+to run forever or being silently replayed under another identity. Clients can
+then reauthenticate or submit a new request as required by the failure reason.
+
+The application stops admitting new jobs during shutdown and waits for active
+jobs within the configured query deadline plus 30 seconds for cleanup. Query
+execution defaults to 480 seconds and cannot exceed 500 seconds; Uvicorn's
+request-drain allowance is 10 seconds. Transient lease and result-storage retries
+are bounded and never replay the Fabric query. The
+intended Container Apps termination grace and scale-down cooldown are 600
+seconds; their deployment wiring and observed drain behavior remain release
+gates. A forced kill, expired lease or exceeded deadline still returns explicit
+interruption/failure. HTTP scaling alone does not prove safe draining of
+background work.
+
+Release rollback changes the application revision or immutable image. It does
+not undo source changes, table writes, grants, or incompatible schema changes.
+Exercise those recovery paths before accepting a client production handoff.
+
+## Deployment and delivery
+
+Infrastructure provisioning, Fabric definition publication, data ingestion,
+and client connection are distinct stages. Terraform state must identify the
+resources it owns. REST publication must wait for asynchronous completion and
+verify the read-back definition. Source credentials are configured outside Git.
+
+The existing environment was originally adopted. A client-ready deployment
+must also create all required items in a clean target, populate or connect its
+data, bind the ontology, select/publish the data agent, and prove an ordinary
+question through the deployed remote endpoint. See
+[release acceptance criteria](RELEASING.md) and the
+[infrastructure guide](../infra/README.md).
+
+Fabric IQ ontology and data-agent capabilities may include preview features.
+Verify their current availability, regional support, identity requirements,
+licensing, limits, and support terms in the target tenant. A validated reference
+deployment does not turn an upstream preview into a generally available
+product or supply an operational SLA.
+
+## Diagram sources and editing
+
+This is the project's reference architecture, not an official Microsoft
+architecture or endorsement. The project mark is original. Microsoft service
+icons are used under their [documented terms](assets/icons/NOTICE.md).
+
+The editable JSON uses the Azure Architecture Diagram Builder canvas format.
+The SVG embeds the original service SVGs so it renders without external image
+requests. To regenerate the diagrams after a design change:
+
+```sh
+python3 docs/assets/render_architecture.py
+rsvg-convert docs/assets/architecture.svg -o docs/assets/architecture.png
+rsvg-convert -f pdf docs/assets/architecture.svg -o docs/assets/architecture.pdf
+```
+
+References:
+
+- [Azure Container Apps overview](https://learn.microsoft.com/azure/container-apps/overview)
+- [Microsoft identity platform on-behalf-of flow](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
+- [Azure Container Apps managed identities](https://learn.microsoft.com/azure/container-apps/managed-identity)
+- [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/)
+- [Microsoft Fabric architecture icons](https://learn.microsoft.com/fabric/fundamentals/icons)

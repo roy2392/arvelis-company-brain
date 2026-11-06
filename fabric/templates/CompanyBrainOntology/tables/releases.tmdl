@@ -1,0 +1,45 @@
+table releases
+	lineageTag: 77c1c922-7fb8-572b-9422-17acd5e3ab49
+
+	column ReleaseId
+		dataType: string
+		lineageTag: 5573b0ea-1df7-5a07-906a-23b56555ffc9
+		sourceColumn: ReleaseId
+
+	column ProjectKey
+		dataType: string
+		lineageTag: b38f5dba-f733-5f5b-99f6-b1eb366a0a66
+		sourceColumn: ProjectKey
+
+	column ReleaseName
+		dataType: string
+		lineageTag: e9cc6cc4-cf55-51e2-83fa-4a86441e2ec8
+		sourceColumn: ReleaseName
+
+	column IsReleased
+		dataType: boolean
+		lineageTag: bc36ef96-9199-5eb9-bc92-e9cc8e9ede68
+		sourceColumn: IsReleased
+
+	column IsArchived
+		dataType: boolean
+		lineageTag: 871aa476-635d-5dc3-a5e2-46afbbb60fa8
+		sourceColumn: IsArchived
+
+	column ReleaseDate
+		dataType: string
+		lineageTag: 4da5544d-4268-5cf9-9050-93bbef3bd7b9
+		sourceColumn: ReleaseDate
+
+	column Description
+		dataType: string
+		lineageTag: 1e8e43cb-f1b9-5e99-8a83-a39c0b910fd5
+		sourceColumn: Description
+
+	partition releases = entity
+		mode: directLake
+		source
+			entityName: releases
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

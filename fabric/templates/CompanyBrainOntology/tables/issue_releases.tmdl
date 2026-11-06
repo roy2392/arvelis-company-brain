@@ -1,0 +1,20 @@
+table issue_releases
+	lineageTag: a3099260-a647-51df-9ee6-8e78e68cc2ac
+
+	column IssueKey
+		dataType: string
+		lineageTag: 7d5134c9-c488-5cd7-9acc-b374683e9d12
+		sourceColumn: IssueKey
+
+	column ReleaseId
+		dataType: string
+		lineageTag: cb653917-9d27-5e73-865a-8fb8f0d624af
+		sourceColumn: ReleaseId
+
+	partition issue_releases = entity
+		mode: directLake
+		source
+			entityName: issue_releases
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

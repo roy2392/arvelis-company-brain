@@ -1,0 +1,25 @@
+table case_issues
+	lineageTag: e99ac357-ef22-5887-b4df-6197ea8e9d32
+
+	column CaseId
+		dataType: string
+		lineageTag: 74130ba7-bc5c-5247-ad3b-8d0580a37491
+		sourceColumn: CaseId
+
+	column IssueKey
+		dataType: string
+		lineageTag: bd834b39-d857-589b-aca2-2a9ceca386e4
+		sourceColumn: IssueKey
+
+	column LinkEvidence
+		dataType: string
+		lineageTag: 4e414533-a476-5274-9140-9eb57d426045
+		sourceColumn: LinkEvidence
+
+	partition case_issues = entity
+		mode: directLake
+		source
+			entityName: case_issues
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

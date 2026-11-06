@@ -1,0 +1,25 @@
+table projects
+	lineageTag: 8ddc19f7-27da-5337-af2f-d089e96e37de
+
+	column ProjectKey
+		dataType: string
+		lineageTag: e1220eb1-32d0-5ff9-af8f-251e3002a685
+		sourceColumn: ProjectKey
+
+	column ProjectName
+		dataType: string
+		lineageTag: bfff3fc2-de96-5d74-bc7d-81d283327d5c
+		sourceColumn: ProjectName
+
+	column SourceSystem
+		dataType: string
+		lineageTag: bc9af0bc-d321-5025-a915-96bf7fb593fa
+		sourceColumn: SourceSystem
+
+	partition projects = entity
+		mode: directLake
+		source
+			entityName: projects
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+

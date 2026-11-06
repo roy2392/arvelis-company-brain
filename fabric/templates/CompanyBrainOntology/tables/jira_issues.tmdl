@@ -1,0 +1,100 @@
+table jira_issues
+	lineageTag: c802e634-e09c-5f04-9737-fc2a7d28972c
+
+	column IssueId
+		dataType: string
+		lineageTag: 5e967d87-d795-5ef1-a6fb-c1c214f836f5
+		sourceColumn: IssueId
+
+	column IssueKey
+		dataType: string
+		lineageTag: f0eb44fa-5171-5991-b35b-0ceb4d27e96c
+		sourceColumn: IssueKey
+
+	column Title
+		dataType: string
+		lineageTag: 1d1f9d6e-a090-583a-8ae8-20c1838df58f
+		sourceColumn: Title
+
+	column ProjectKey
+		dataType: string
+		lineageTag: 42a4a588-c75e-59b7-811c-0221879fc318
+		sourceColumn: ProjectKey
+
+	column ProjectName
+		dataType: string
+		lineageTag: 6cc47e54-1deb-55da-8efc-1800a39f8e93
+		sourceColumn: ProjectName
+
+	column IssueType
+		dataType: string
+		lineageTag: d34bc076-e550-5f5f-97d9-0932357bcf58
+		sourceColumn: IssueType
+
+	column Status
+		dataType: string
+		lineageTag: 52448f8e-cbf4-5b73-859e-bbcda116d0b9
+		sourceColumn: Status
+
+	column StatusGroup
+		dataType: string
+		lineageTag: 34456982-46b7-5d46-95b8-f789da56f3a9
+		sourceColumn: StatusGroup
+
+	column Priority
+		dataType: string
+		lineageTag: 2f086c3f-0773-51b0-a1f3-8a41383542f5
+		sourceColumn: Priority
+
+	column ParentKey
+		dataType: string
+		lineageTag: 8fe7f794-21a8-5a2c-87d3-9791eb30734f
+		sourceColumn: ParentKey
+
+	column ParentType
+		dataType: string
+		lineageTag: 31835c4c-7dc5-5c0d-a1d5-d5cc141fdf08
+		sourceColumn: ParentType
+
+	column CreatedAt
+		dataType: string
+		lineageTag: 7f1166a8-7c54-595f-ba63-46cca32a7d5c
+		sourceColumn: CreatedAt
+
+	column UpdatedAt
+		dataType: string
+		lineageTag: 46e949db-a1f6-543c-8cee-3be0486c491b
+		sourceColumn: UpdatedAt
+
+	column ResolvedAt
+		dataType: string
+		lineageTag: 35913452-93a3-51a9-a310-ac5f356b2462
+		sourceColumn: ResolvedAt
+
+	column Description
+		dataType: string
+		lineageTag: b4c2ab86-6e9c-5de5-95d2-2d3a2e9da4ac
+		sourceColumn: Description
+
+	column SourceUrl
+		dataType: string
+		lineageTag: 779d3aa9-6de3-5b12-9654-ee064ac4e2a4
+		sourceColumn: SourceUrl
+
+	column EpicKey
+		dataType: string
+		lineageTag: e5b3daab-4ed1-5c08-9d81-da40f1c5b21f
+		sourceColumn: EpicKey
+
+	column SourceSystem
+		dataType: string
+		lineageTag: 90ea3727-0f8e-517a-92a6-6795d88766fe
+		sourceColumn: SourceSystem
+
+	partition jira_issues = entity
+		mode: directLake
+		source
+			entityName: jira_issues
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+
