@@ -93,7 +93,8 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_ontology_obo_uses_only_existing_explicit_power_bi_permissions(self):
         client = Mock()
-        client.acquire_token_on_behalf_of.return_value = {"access_token": "test-fabric-token"}
+        token_marker = "synthetic token for an offline test"
+        client.acquire_token_on_behalf_of.return_value = {"access_token": token_marker}
         principal = Principal(TENANT, USER, CLIENT, "gateway-only-token", int(time.time()) + 600)
         delegation = FabricDelegation(settings(), client)
         await delegation.token(principal, route="ontology")
@@ -457,7 +458,8 @@ class UpstreamDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
 
     def test_auth_challenge_diagnostics_use_strict_error_allowlist(self):
         for value, expected in [('Bearer error="invalid_token", error_description="PRIVATE MESSAGE"', "invalid_token"),
-                                ('Bearer error=insufficient_scope, scope="PRIVATE_SCOPE"', "insufficient_scope"),
+                                ('Bearer error="insufficient_scope", scope="PRIVATE_SCOPE"', "insufficient_scope"),
+                                ('Bearer error=invalid_request', "invalid_request"),
                                 ('Bearer error="PRIVATE_CODE"', "other"),
                                 ('Bearer resource_metadata="https://PRIVATE.example"', "other"),
                                 ('', 'absent')]:
