@@ -5,6 +5,7 @@ from datetime import timedelta
 import importlib.util
 import logging
 from pathlib import Path
+import re
 
 import httpx
 from mcp import ClientSession, types
@@ -16,9 +17,20 @@ from auth import DelegationError
 LOG = logging.getLogger("company_brain.upstream")
 
 
+def safe_auth_challenge(response):
+    header = response.headers.get("WWW-Authenticate", "")
+    if not header:
+        return "absent"
+    if len(header) > 4096:
+        return "other"
+    match = re.search(r'(?:^|[\s,])error\s*=\s*(?:"([^"]{0,128})"|([A-Za-z_]{1,64}))', header, re.I)
+    code = next((value for value in match.groups() if value is not None), None) if match else None
+    return code if code in {"invalid_request", "invalid_token", "insufficient_scope"} else "other"
+
+
 def safe_failure_details(error):
     """Only fixed categories and protocol status numbers may enter operational logs."""
-    pending, categories, statuses, rpc_codes = [error], set(), set(), set()
+    pending, categories, statuses, rpc_codes, auth_errors = [error], set(), set(), set(), set()
     inspected = 0
     while pending and inspected < 100:
         current = pending.pop()
@@ -30,6 +42,7 @@ def safe_failure_details(error):
             status = current.response.status_code
             if type(status) is int and 100 <= status <= 599:
                 statuses.add(status)
+            auth_errors.add(safe_auth_challenge(current.response))
         elif isinstance(current, (httpx.TimeoutException, TimeoutError)):
             categories.add("timeout")
         elif isinstance(current, httpx.TransportError):
@@ -47,7 +60,7 @@ def safe_failure_details(error):
     if pending:
         categories.add("truncated")
     return {"categories": sorted(categories), "http_statuses": sorted(statuses),
-            "mcp_error_codes": sorted(rpc_codes)}
+            "mcp_error_codes": sorted(rpc_codes), "auth_errors": sorted(auth_errors)}
 
 _path = Path(__file__).resolve().parents[1] / "claude-fabric-mcp/presentation.py"
 _spec = importlib.util.spec_from_file_location("company_brain_presentation", _path)
@@ -78,7 +91,7 @@ class FabricUpstream:
             raise ValueError("Operation outside configured read-only scope")
         stage = "delegation"
         try:
-            delegated = await self.delegation.token(principal)
+            delegated = await self.delegation.token(principal, route=route)
             LOG.info("upstream_delegation route=%s status=completed", route)
             stage = "fabric_connect"
             async with httpx.AsyncClient(
@@ -102,6 +115,6 @@ class FabricUpstream:
             return answer
         except Exception as error:
             details = safe_failure_details(error)
-            LOG.warning("upstream_failed route=%s stage=%s categories=%s http_statuses=%s mcp_error_codes=%s",
-                        route, stage, details["categories"], details["http_statuses"], details["mcp_error_codes"])
+            LOG.warning("upstream_failed route=%s stage=%s categories=%s http_statuses=%s mcp_error_codes=%s auth_errors=%s",
+                        route, stage, details["categories"], details["http_statuses"], details["mcp_error_codes"], details["auth_errors"])
             raise

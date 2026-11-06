@@ -18,10 +18,10 @@ from azure.core.exceptions import (ClientAuthenticationError, HttpResponseError,
 REMOTE = Path(__file__).resolve().parents[1] / "integrations/remote-mcp"
 sys.path.insert(0, str(REMOTE))
 from app import create_app
-from auth import EntraVerifier, FabricDelegation, Principal
+from auth import EntraVerifier, FabricDelegation, Principal, safe_token_metadata
 from jobs import BlobJobs, result, transient_storage_error
 from settings import Settings
-from upstream import FabricUpstream, safe_failure_details
+from upstream import FabricUpstream, safe_failure_details, safe_auth_challenge
 from mcp.shared.exceptions import McpError
 from mcp import types
 
@@ -90,6 +90,50 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(delegated, "fabric-only-token")
         client.acquire_token_on_behalf_of.assert_called_once_with(
             user_assertion="gateway-only-token", scopes=["https://api.fabric.microsoft.com/.default"])
+
+    async def test_ontology_obo_uses_only_existing_explicit_power_bi_permissions(self):
+        client = Mock()
+        client.acquire_token_on_behalf_of.return_value = {"access_token": "test-fabric-token"}
+        principal = Principal(TENANT, USER, CLIENT, "gateway-only-token", int(time.time()) + 600)
+        delegation = FabricDelegation(settings(), client)
+        await delegation.token(principal, route="ontology")
+        client.acquire_token_on_behalf_of.assert_called_once_with(
+            user_assertion="gateway-only-token", scopes=[
+                "https://analysis.windows.net/powerbi/api/Item.Execute.All",
+                "https://analysis.windows.net/powerbi/api/Item.Read.All"])
+        client.reset_mock()
+        with self.assertRaises(ValueError):
+            await delegation.token(principal, route="unsupported")
+        client.acquire_token_on_behalf_of.assert_not_called()
+
+    def test_token_diagnostics_emit_only_labels_and_existing_scope_flags(self):
+        token = self.encode({"aud": "https://PRIVATE.example/audience", "name": "PRIVATE NAME",
+                             "email": "PRIVATE EMAIL", "scp": "Item.Read.All PRIVATE_SCOPE",
+                             "ver": "PRIVATE VERSION"})
+        metadata = safe_token_metadata(token, TENANT)
+        self.assertEqual(metadata, {"audience": "other", "version": "other", "tenant_matches": True,
+            "delegated": True, "item_execute": False, "item_read": True, "data_agent_execute": False})
+        self.assertNotIn("PRIVATE", json.dumps(metadata))
+        self.assertNotIn(USER, json.dumps(metadata))
+        for audience, label in (("https://api.fabric.microsoft.com", "fabric_api"),
+                                ("https://analysis.windows.net/powerbi/api", "power_bi"),
+                                ("00000009-0000-0000-c000-000000000000", "fabric_resource_id")):
+            self.assertEqual(safe_token_metadata(self.encode({"aud": audience}), TENANT)["audience"], label)
+        self.assertEqual(safe_token_metadata("PRIVATE MALFORMED TOKEN", TENANT)["audience"], "invalid")
+
+    async def test_obo_token_log_never_contains_token_or_identity(self):
+        client = Mock()
+        token = self.encode({"aud": "https://api.fabric.microsoft.com", "name": "PRIVATE PERSON",
+                             "scp": "Item.Execute.All Item.Read.All PRIVATE_SCOPE"})
+        client.acquire_token_on_behalf_of.return_value = {"access_token": token}
+        principal = Principal(TENANT, USER, CLIENT, "PRIVATE INBOUND TOKEN", int(time.time()) + 600)
+        with self.assertLogs("company_brain.auth", level="INFO") as logs:
+            self.assertEqual(await FabricDelegation(settings(), client).token(principal, route="ontology"), token)
+        rendered = "\n".join(logs.output)
+        self.assertIn("route=ontology audience=fabric_api", rendered)
+        self.assertIn("item_execute=True item_read=True", rendered)
+        for private_value in ("PRIVATE", token, USER, TENANT):
+            self.assertNotIn(private_value, rendered)
 
     def test_settings_reject_unsafe_endpoints_and_unrestricted_clients(self):
         for values in [{"public_url": "http://brain.example.com/mcp"},
@@ -408,8 +452,18 @@ class UpstreamDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
                                             RuntimeError("PRIVATE RESULT")])])
         details = safe_failure_details(error)
         self.assertEqual(details, {"categories": ["http_status", "mcp_error", "other"],
-                                   "http_statuses": [403], "mcp_error_codes": [-32602]})
+                                   "http_statuses": [403], "mcp_error_codes": [-32602], "auth_errors": ["absent"]})
         self.assertNotIn("PRIVATE", json.dumps(details))
+
+    def test_auth_challenge_diagnostics_use_strict_error_allowlist(self):
+        for value, expected in [('Bearer error="invalid_token", error_description="PRIVATE MESSAGE"', "invalid_token"),
+                                ('Bearer error=insufficient_scope, scope="PRIVATE_SCOPE"', "insufficient_scope"),
+                                ('Bearer error="PRIVATE_CODE"', "other"),
+                                ('Bearer resource_metadata="https://PRIVATE.example"', "other"),
+                                ('', 'absent')]:
+            response = httpx.Response(401, headers={"WWW-Authenticate": value})
+            self.assertEqual(safe_auth_challenge(response), expected)
+            self.assertNotIn("PRIVATE", safe_auth_challenge(response))
 
     async def test_failure_diagnostic_identifies_stage_without_credentials_or_body(self):
         request = httpx.Request("POST", "https://private.example/PRIVATE_PATH")
@@ -427,6 +481,7 @@ class UpstreamDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
             with self.assertLogs("company_brain.upstream", level="INFO") as logs:
                 with self.assertRaises(ExceptionGroup):
                     await upstream.call(None, "ontology", "list_ontology_entities", {})
+        upstream.delegation.token.assert_awaited_once_with(None, route="ontology")
         rendered = "\n".join(logs.output)
         self.assertIn("upstream_delegation route=ontology status=completed", rendered)
         self.assertIn("stage=fabric_initialize", rendered)

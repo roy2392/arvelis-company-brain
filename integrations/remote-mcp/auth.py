@@ -4,11 +4,46 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 import hashlib
+import logging
 import time
 from uuid import UUID
 
 import jwt
 import msal
+
+LOG = logging.getLogger("company_brain.auth")
+OBO_SCOPES = {
+    "agent": ("https://api.fabric.microsoft.com/.default",),
+    # The ontology OAuth contract names these existing Power BI delegated scopes.
+    # This selects their resource-qualified form; it adds no permission or consent.
+    "ontology": ("https://analysis.windows.net/powerbi/api/Item.Execute.All",
+                 "https://analysis.windows.net/powerbi/api/Item.Read.All"),
+}
+
+
+def safe_token_metadata(token, tenant_id):
+    """Unverified, allowlisted diagnostics only; never an authorization decision."""
+    labels = {"audience": "invalid", "version": "other", "tenant_matches": False,
+              "delegated": False, "item_execute": False, "item_read": False, "data_agent_execute": False}
+    if not isinstance(token, str) or len(token) > 16384:
+        return labels
+    try:
+        claims = jwt.decode(token, options={"verify_signature": False})
+        audience = claims.get("aud")
+        labels["audience"] = ({"https://api.fabric.microsoft.com": "fabric_api",
+                               "https://analysis.windows.net/powerbi/api": "power_bi",
+                               "00000009-0000-0000-c000-000000000000": "fabric_resource_id"}
+                              .get(audience, "other") if isinstance(audience, str) else "other")
+        labels["version"] = claims.get("ver") if claims.get("ver") in ("1.0", "2.0") else "other"
+        scope = claims.get("scp")
+        scopes = set(scope.split()) if isinstance(scope, str) else set()
+        labels.update(tenant_matches=claims.get("tid") == tenant_id,
+                      delegated=bool(scopes) and isinstance(claims.get("oid"), str),
+                      item_execute="Item.Execute.All" in scopes, item_read="Item.Read.All" in scopes,
+                      data_agent_execute="DataAgent.Execute.All" in scopes)
+    except (jwt.PyJWTError, ValueError, TypeError):
+        pass
+    return labels
 
 
 @dataclass(frozen=True)
@@ -62,6 +97,7 @@ class DelegationError(RuntimeError):
 
 class FabricDelegation:
     def __init__(self, settings, client=None):
+        self.tenant_id = settings.tenant_id
         self.client = client or msal.ConfidentialClientApplication(
             client_id=settings.client_id, client_credential=settings.client_secret,
             authority=f"https://login.microsoftonline.com/{settings.tenant_id}",
@@ -69,13 +105,15 @@ class FabricDelegation:
         )
         self.lock = asyncio.Lock()
 
-    async def token(self, principal):
+    async def token(self, principal, route="agent"):
+        if route not in OBO_SCOPES:
+            raise ValueError("Unsupported Fabric delegation route")
         # MSAL's memory cache is serialized behind a lock and never persisted.
         async with self.lock:
             request = asyncio.create_task(asyncio.to_thread(
                 self.client.acquire_token_on_behalf_of,
                 user_assertion=principal.token,
-                scopes=["https://api.fabric.microsoft.com/.default"],
+                scopes=list(OBO_SCOPES[route]),
             ))
             try:
                 result = await asyncio.shield(request)
@@ -87,4 +125,8 @@ class FabricDelegation:
         if "access_token" not in result:
             # error_description can carry user identifiers or claims. Do not return it.
             raise DelegationError("Fabric delegated sign-in or consent is required. Reconnect this connector.")
+        metadata = safe_token_metadata(result["access_token"], self.tenant_id)
+        LOG.info("obo_token route=%s audience=%s version=%s tenant_matches=%s delegated=%s item_execute=%s item_read=%s data_agent_execute=%s",
+                 route, metadata["audience"], metadata["version"], metadata["tenant_matches"],
+                 metadata["delegated"], metadata["item_execute"], metadata["item_read"], metadata["data_agent_execute"])
         return result["access_token"]
