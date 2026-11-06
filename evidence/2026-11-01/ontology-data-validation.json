@@ -1,0 +1,643 @@
+{
+  "entities": {
+    "Project": 21,
+    "JiraIssue": 17973,
+    "Epic": 171,
+    "Release": 100,
+    "Repository": 21,
+    "PullRequest": 17973,
+    "Commit": 35946,
+    "CustomerAccount": 7015,
+    "SupportCase": 15000
+  },
+  "relationships": [
+    {
+      "relationship": "IssueInProject",
+      "matched": 17973,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "RepositoryForProject",
+      "matched": 21,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "PullRequestImplementsIssue",
+      "matched": 17973,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "CommitInPullRequest",
+      "matched": 35946,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "PullRequestInRepository",
+      "matched": 17973,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "CommitInRepository",
+      "matched": 35946,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "IssueInEpic",
+      "matched": 13939,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "ReleaseForProject",
+      "matched": 100,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "CaseForCustomer",
+      "matched": 15000,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "IssueTargetsRelease_source",
+      "matched": 16931,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "IssueTargetsRelease_target",
+      "matched": 16931,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "CaseEscalatesToIssue_source",
+      "matched": 888,
+      "unmatchedNonempty": 0
+    },
+    {
+      "relationship": "CaseEscalatesToIssue_target",
+      "matched": 888,
+      "unmatchedNonempty": 0
+    }
+  ],
+  "sourceDetails": {
+    "tables": {
+      "projects": {
+        "rows": 21,
+        "columns": [
+          [
+            "ProjectKey",
+            "string"
+          ],
+          [
+            "ProjectName",
+            "string"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ]
+        ]
+      },
+      "jira_issues": {
+        "rows": 17973,
+        "columns": [
+          [
+            "IssueId",
+            "string"
+          ],
+          [
+            "IssueKey",
+            "string"
+          ],
+          [
+            "Title",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ],
+          [
+            "ProjectName",
+            "string"
+          ],
+          [
+            "IssueType",
+            "string"
+          ],
+          [
+            "Status",
+            "string"
+          ],
+          [
+            "StatusGroup",
+            "string"
+          ],
+          [
+            "Priority",
+            "string"
+          ],
+          [
+            "ParentKey",
+            "string"
+          ],
+          [
+            "ParentType",
+            "string"
+          ],
+          [
+            "CreatedAt",
+            "string"
+          ],
+          [
+            "UpdatedAt",
+            "string"
+          ],
+          [
+            "ResolvedAt",
+            "string"
+          ],
+          [
+            "Description",
+            "string"
+          ],
+          [
+            "SourceUrl",
+            "string"
+          ],
+          [
+            "EpicKey",
+            "string"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ]
+        ]
+      },
+      "epics": {
+        "rows": 171,
+        "columns": [
+          [
+            "IssueId",
+            "string"
+          ],
+          [
+            "IssueKey",
+            "string"
+          ],
+          [
+            "Title",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ],
+          [
+            "ProjectName",
+            "string"
+          ],
+          [
+            "IssueType",
+            "string"
+          ],
+          [
+            "Status",
+            "string"
+          ],
+          [
+            "StatusGroup",
+            "string"
+          ],
+          [
+            "Priority",
+            "string"
+          ],
+          [
+            "ParentKey",
+            "string"
+          ],
+          [
+            "ParentType",
+            "string"
+          ],
+          [
+            "CreatedAt",
+            "string"
+          ],
+          [
+            "UpdatedAt",
+            "string"
+          ],
+          [
+            "ResolvedAt",
+            "string"
+          ],
+          [
+            "Description",
+            "string"
+          ],
+          [
+            "SourceUrl",
+            "string"
+          ],
+          [
+            "EpicKey",
+            "string"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ]
+        ]
+      },
+      "releases": {
+        "rows": 100,
+        "columns": [
+          [
+            "ReleaseId",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ],
+          [
+            "ReleaseName",
+            "string"
+          ],
+          [
+            "IsReleased",
+            "bool"
+          ],
+          [
+            "IsArchived",
+            "bool"
+          ],
+          [
+            "ReleaseDate",
+            "string"
+          ],
+          [
+            "Description",
+            "string"
+          ]
+        ]
+      },
+      "issue_releases": {
+        "rows": 16931,
+        "columns": [
+          [
+            "IssueKey",
+            "string"
+          ],
+          [
+            "ReleaseId",
+            "string"
+          ]
+        ]
+      },
+      "repositories": {
+        "rows": 21,
+        "columns": [
+          [
+            "RepositoryId",
+            "string"
+          ],
+          [
+            "RepositoryName",
+            "string"
+          ],
+          [
+            "FullName",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ],
+          [
+            "DefaultBranch",
+            "string"
+          ],
+          [
+            "Language",
+            "string"
+          ],
+          [
+            "IsPrivate",
+            "bool"
+          ],
+          [
+            "IsSynthetic",
+            "bool"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ],
+          [
+            "GeneratorVersion",
+            "string"
+          ],
+          [
+            "GeneratedAt",
+            "string"
+          ]
+        ]
+      },
+      "pull_requests": {
+        "rows": 17973,
+        "columns": [
+          [
+            "PullRequestId",
+            "string"
+          ],
+          [
+            "RepositoryId",
+            "string"
+          ],
+          [
+            "RepositoryName",
+            "string"
+          ],
+          [
+            "Number",
+            "int64"
+          ],
+          [
+            "JiraIssueKey",
+            "string"
+          ],
+          [
+            "Title",
+            "string"
+          ],
+          [
+            "Body",
+            "string"
+          ],
+          [
+            "AuthorLogin",
+            "string"
+          ],
+          [
+            "State",
+            "string"
+          ],
+          [
+            "IsMerged",
+            "bool"
+          ],
+          [
+            "CreatedAt",
+            "string"
+          ],
+          [
+            "UpdatedAt",
+            "string"
+          ],
+          [
+            "MergedAt",
+            "string"
+          ],
+          [
+            "HeadBranch",
+            "string"
+          ],
+          [
+            "BaseBranch",
+            "string"
+          ],
+          [
+            "Additions",
+            "int64"
+          ],
+          [
+            "Deletions",
+            "int64"
+          ],
+          [
+            "ChangedFiles",
+            "int64"
+          ],
+          [
+            "IsSynthetic",
+            "bool"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ],
+          [
+            "GeneratorVersion",
+            "string"
+          ],
+          [
+            "GeneratedAt",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ]
+        ]
+      },
+      "commits": {
+        "rows": 35946,
+        "columns": [
+          [
+            "Sha",
+            "string"
+          ],
+          [
+            "RepositoryId",
+            "string"
+          ],
+          [
+            "RepositoryName",
+            "string"
+          ],
+          [
+            "PullRequestId",
+            "string"
+          ],
+          [
+            "JiraIssueKey",
+            "string"
+          ],
+          [
+            "Message",
+            "string"
+          ],
+          [
+            "AuthorLogin",
+            "string"
+          ],
+          [
+            "CommittedAt",
+            "string"
+          ],
+          [
+            "Additions",
+            "int64"
+          ],
+          [
+            "Deletions",
+            "int64"
+          ],
+          [
+            "IsSynthetic",
+            "bool"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ],
+          [
+            "GeneratorVersion",
+            "string"
+          ],
+          [
+            "GeneratedAt",
+            "string"
+          ],
+          [
+            "ProjectKey",
+            "string"
+          ]
+        ]
+      },
+      "customer_accounts": {
+        "rows": 7015,
+        "columns": [
+          [
+            "AccountId",
+            "string"
+          ],
+          [
+            "AccountName",
+            "string"
+          ],
+          [
+            "Industry",
+            "string"
+          ],
+          [
+            "Tier",
+            "string"
+          ],
+          [
+            "Employees",
+            "int64"
+          ],
+          [
+            "AnnualRevenue",
+            "double"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ],
+          [
+            "SourceUrl",
+            "string"
+          ],
+          [
+            "SnapshotAt",
+            "string"
+          ]
+        ]
+      },
+      "support_cases": {
+        "rows": 15000,
+        "columns": [
+          [
+            "CaseId",
+            "string"
+          ],
+          [
+            "AccountId",
+            "string"
+          ],
+          [
+            "Subject",
+            "string"
+          ],
+          [
+            "Status",
+            "string"
+          ],
+          [
+            "Priority",
+            "string"
+          ],
+          [
+            "IsEscalated",
+            "bool"
+          ],
+          [
+            "JiraIssueKey",
+            "string"
+          ],
+          [
+            "SourceJiraReference",
+            "string"
+          ],
+          [
+            "CreatedAt",
+            "string"
+          ],
+          [
+            "UpdatedAt",
+            "string"
+          ],
+          [
+            "Description",
+            "string"
+          ],
+          [
+            "SourceSystem",
+            "string"
+          ],
+          [
+            "SourceUrl",
+            "string"
+          ],
+          [
+            "SnapshotAt",
+            "string"
+          ]
+        ]
+      },
+      "case_issues": {
+        "rows": 888,
+        "columns": [
+          [
+            "CaseId",
+            "string"
+          ],
+          [
+            "IssueKey",
+            "string"
+          ],
+          [
+            "LinkEvidence",
+            "string"
+          ]
+        ]
+      }
+    },
+    "caseJiraReferences": 2353,
+    "matchedCaseIssueLinks": 888,
+    "unmatchedCaseIssueReferences": 1465,
+    "unmatchedExamples": [
+      "21954",
+      "21070",
+      "21243",
+      "21207",
+      "21457"
+    ],
+    "createdAt": "2026-11-01T16:19:06.872536+00:00",
+    "sourceNote": "Jira and GitHub from TeamBrainEvents; GitHub is synthetic. Salesforce is the existing EraCompanyBrain snapshot."
+  }
+}

@@ -1,0 +1,137 @@
+/// An exact subset of Jira issues with IssueType Epic. Do not add epic rows to JiraIssue counts; they represent the same records. Linked child issues have an explicit Epic parent.
+entity Epic
+	lineageTag: 3265cbfb-2ed2-5e98-8d36-6782e370d2c7
+	backingTable: epics
+	keyProperty: EpicKey
+
+	property IssueId
+		dataType: string
+		lineageTag: 545ec112-b393-52e4-9d68-6ff8b7bcbd1d
+
+		backingConfiguration
+			valueColumn: epics.IssueId
+
+	property IssueKey
+		dataType: string
+		lineageTag: 6fec610b-13fc-577d-a0fb-69ed28826965
+
+		backingConfiguration
+			valueColumn: epics.IssueKey
+
+	property Title
+		dataType: string
+		lineageTag: ebf8286d-5b50-59dc-a4e6-6215bdba00cf
+
+		backingConfiguration
+			valueColumn: epics.Title
+
+	property ProjectKey
+		dataType: string
+		lineageTag: 78821736-33d6-5d7c-bc7e-fb95347c188f
+
+		backingConfiguration
+			valueColumn: epics.ProjectKey
+
+	property ProjectName
+		dataType: string
+		lineageTag: 127a1cf8-f8fc-5b0e-b89a-91623314f9b9
+
+		backingConfiguration
+			valueColumn: epics.ProjectName
+
+	property IssueType
+		dataType: string
+		lineageTag: b29da573-57f2-5830-b714-84eef133b2de
+
+		backingConfiguration
+			valueColumn: epics.IssueType
+
+	property Status
+		dataType: string
+		lineageTag: 940c8589-47d8-5c64-b2af-21ce652b013d
+
+		backingConfiguration
+			valueColumn: epics.Status
+
+	property StatusGroup
+		dataType: string
+		lineageTag: 749af1ea-e785-571d-b618-68d4c84d041b
+
+		backingConfiguration
+			valueColumn: epics.StatusGroup
+
+	property Priority
+		dataType: string
+		lineageTag: edb90f33-38a0-5ae7-8078-a2f658b74521
+
+		backingConfiguration
+			valueColumn: epics.Priority
+
+	property ParentKey
+		dataType: string
+		lineageTag: 733c129f-b56a-5dc1-bfc7-e531be4e09d0
+
+		backingConfiguration
+			valueColumn: epics.ParentKey
+
+	property ParentType
+		dataType: string
+		lineageTag: 985a4c5a-3a72-5e42-88ff-15816ea7468e
+
+		backingConfiguration
+			valueColumn: epics.ParentType
+
+	property CreatedAt
+		dataType: string
+		lineageTag: 1c1bad71-4e7f-5633-b8a8-bc33bf8f205b
+
+		backingConfiguration
+			valueColumn: epics.CreatedAt
+
+	property UpdatedAt
+		dataType: string
+		lineageTag: 00ea1374-c687-5d46-81a0-0e44e1a9557a
+
+		backingConfiguration
+			valueColumn: epics.UpdatedAt
+
+	property ResolvedAt
+		dataType: string
+		lineageTag: 2ab4ab7c-8b60-55fe-8181-8af48e1376da
+
+		backingConfiguration
+			valueColumn: epics.ResolvedAt
+
+	property Description
+		dataType: string
+		lineageTag: 87e28789-f313-536e-81c0-81d469d75abd
+
+		backingConfiguration
+			valueColumn: epics.Description
+
+	property SourceUrl
+		dataType: string
+		lineageTag: c232bd33-f39e-509e-b599-d09e24982cd8
+
+		backingConfiguration
+			valueColumn: epics.SourceUrl
+
+	property EpicKey
+		dataType: string
+		lineageTag: ea2c5d4f-b641-5fe8-9d9b-b958cd61d6ab
+
+		backingConfiguration
+			valueColumn: epics.EpicKey
+
+	property SourceSystem
+		dataType: string
+		lineageTag: c7c78f1b-977f-5c6b-82e3-4bd41add6e84
+
+		backingConfiguration
+			valueColumn: epics.SourceSystem
+
+	synonym 'Jira epic'
+
+	synonym 'feature initiative'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

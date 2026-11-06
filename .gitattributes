@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Preserve deterministic CSV byte hashes, including the CSV writer's CRLF.
+*.csv -text whitespace=cr-at-eol
+*.parquet -text
+*.png -text
+*.jpg -text

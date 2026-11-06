@@ -1,0 +1,37 @@
+table issue_releases
+	lineageTag: a3099260-a647-51df-9ee6-8e78e68cc2ac
+
+	column IssueKey
+		dataType: string
+		lineageTag: 7d5134c9-c488-5cd7-9acc-b374683e9d12
+		sourceColumn: IssueKey
+
+	column ReleaseId
+		dataType: string
+		lineageTag: cb653917-9d27-5e73-865a-8fb8f0d624af
+		sourceColumn: ReleaseId
+
+	partition issue_releases = entity
+		mode: directLake
+		source
+			entityName: issue_releases
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+
+		annotation ONT_WorkspaceId = 1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8
+
+		annotation ONT_ItemId = 61f1d4a7-81c1-44e5-a4bc-69b21d9ec078
+
+		annotation ONT_ItemKind = Lakehouse
+
+		annotation ONT_WorkspaceName = Fabric Team Brain - Roey
+
+		annotation ONT_ItemName = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpoint = xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com
+
+		annotation ONT_SqlDatabase = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpointItemId = bfc37f13-44f4-4008-81a3-c08a59f69382
+
+		annotation ONT_PinnedAtUtc = 2026-11-01T16:19:06.872536+00:00

@@ -1,0 +1,9 @@
+FEATURE_ID,FEATURE_NAME,STATUS,ESTIMATED_ENGINEER_DAYS,ESTIMATE_BASIS,IS_SYNTHETIC,SCENARIO_ID,SNAPSHOT_AT
+demo-feature-sso,Enterprise access and SSO,Proposed,5,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-recon,Reconciliation and reporting,Proposed,8,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-kyc,KYC and identity checks,Proposed,11,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-ledger,Ledger and statements,Proposed,14,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-merchant,Merchant experience,Proposed,17,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-ach,ACH batch processing,Proposed,20,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-disputes,Disputes and chargebacks,Proposed,23,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-feature-payout,Payout scheduling,Proposed,26,Synthetic planning assumption,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00

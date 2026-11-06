@@ -1,0 +1,7 @@
+rule StatusSemantics
+	lineageTag: b2d26fd4-f1bb-55a1-a63b-4f2129dafd9d
+	statement: For JiraIssue use StatusGroup: Closed means Jira status category done; all other categories are Open. PullRequest.State is independent source status. Commit has no open or closed status. Epics are a subset of JiraIssue and must not be double-counted.
+	ruleReferencedEntity JiraIssue
+	ruleReferencedEntity Epic
+	ruleReferencedEntity PullRequest
+	ruleReferencedEntity Commit

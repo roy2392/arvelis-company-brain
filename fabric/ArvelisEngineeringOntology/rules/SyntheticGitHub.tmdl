@@ -1,0 +1,6 @@
+rule SyntheticGitHub
+	lineageTag: 8a45fc0f-1407-5d0b-b04d-9545f18edd4d
+	statement: All Repository, PullRequest and Commit records are synthetic demo data. Always disclose this when discussing code activity. Never present a synthetic merge or commit as evidence that a customer problem was fixed or deployed.
+	ruleReferencedEntity Repository
+	ruleReferencedEntity PullRequest
+	ruleReferencedEntity Commit

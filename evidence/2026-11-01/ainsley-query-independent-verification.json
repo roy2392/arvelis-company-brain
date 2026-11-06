@@ -1,0 +1,26 @@
+{
+  "method": "Independent joins over exact uploaded Delta snapshot",
+  "matchesFabricFreshQuery": true,
+  "rows": [
+    {
+      "SupportCaseId": "ticket-8446",
+      "JiraIssueKey": "CA-2495",
+      "Summary": "ConnectionResetError on KYC check since our auditors asked us to rotate keys",
+      "JiraStatus": "To Do",
+      "JiraStatusGroup": "Open",
+      "PullRequestId": "synthetic-pr-CA-2495",
+      "PullRequestState": "open",
+      "DistinctCommitCount": 2
+    },
+    {
+      "SupportCaseId": "ticket-8502",
+      "JiraIssueKey": "LS-1697",
+      "Summary": "Card authorisation webhook unavailable for our compliance analysts since the failover drill",
+      "JiraStatus": "Blocked",
+      "JiraStatusGroup": "Open",
+      "PullRequestId": "synthetic-pr-LS-1697",
+      "PullRequestState": "open",
+      "DistinctCommitCount": 2
+    }
+  ]
+}

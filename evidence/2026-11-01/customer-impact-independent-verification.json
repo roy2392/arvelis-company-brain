@@ -1,0 +1,648 @@
+{
+  "method": "Independent exact joins over the uploaded Delta snapshot",
+  "totals": {
+    "affectedCustomers": 25,
+    "distinctOpenIssues": 27,
+    "distinctAssociatedPRs": 27,
+    "distinctOpenPRs": 27,
+    "customersWithOpenPRs": 25,
+    "mergeReadyVerified": null
+  },
+  "missingReadinessEvidence": [
+    "draft status",
+    "review approvals",
+    "CI/check status",
+    "mergeability/conflicts",
+    "branch protection requirements"
+  ],
+  "customers": [
+    {
+      "Customer": "Ainsley Financial",
+      "AccountId": "acct-278",
+      "LinkedCases": 2,
+      "OpenIssues": 2,
+      "AssociatedPRs": 2,
+      "OpenPRs": 2,
+      "IssueKeys": [
+        "CA-2495",
+        "LS-1697"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Seraphis Holdings",
+      "AccountId": "acct-131",
+      "LinkedCases": 2,
+      "OpenIssues": 2,
+      "AssociatedPRs": 2,
+      "OpenPRs": 2,
+      "IssueKeys": [
+        "MD-391",
+        "MD-398"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Allerton Worldwide",
+      "AccountId": "acct-429",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "CA-2389"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Basaltpeak Holdings",
+      "AccountId": "acct-441",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-396"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Beacon Systems",
+      "AccountId": "acct-26",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "RW-683"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Bright Health",
+      "AccountId": "acct-481",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "CA-2497"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Cairn Group",
+      "AccountId": "acct-493",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "PA-577"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Cortara Brands",
+      "AccountId": "acct-19",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-393"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Fieldcrest Technologies",
+      "AccountId": "acct-233",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-3"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Hartwell Partners",
+      "AccountId": "acct-205",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "FR-2"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Luceris Logistics",
+      "AccountId": "acct-376",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "CA-2432"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Lucida Software",
+      "AccountId": "acct-498",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "SE-1544"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Lumaris Bank",
+      "AccountId": "acct-56",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "LS-1710"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Modulon Systems",
+      "AccountId": "acct-127",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "PA-584"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Mosswood Capital",
+      "AccountId": "acct-15",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "CA-2496"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Pebblewood Technologies",
+      "AccountId": "acct-446",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-337"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Pravora Financial",
+      "AccountId": "acct-31",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-395"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Reedglen Credit Union",
+      "AccountId": "acct-76",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-397"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Renshaw Market",
+      "AccountId": "acct-309",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-394"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Snowfall Distribution",
+      "AccountId": "acct-386",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "PA-593"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Summit Payments",
+      "AccountId": "acct-86",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-386"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Sunbeam Health System",
+      "AccountId": "acct-134",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "CA-2425"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Trefoil Technologies",
+      "AccountId": "acct-298",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "SC-228"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Weathered Cloud",
+      "AccountId": "acct-359",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-387"
+      ],
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Windward Financial",
+      "AccountId": "acct-252",
+      "LinkedCases": 1,
+      "OpenIssues": 1,
+      "AssociatedPRs": 1,
+      "OpenPRs": 1,
+      "IssueKeys": [
+        "MD-385"
+      ],
+      "MergeReadiness": "Unknown"
+    }
+  ],
+  "detail": [
+    {
+      "Customer": "Mosswood Capital",
+      "AccountId": "acct-15",
+      "CaseId": "ticket-854",
+      "IssueKey": "CA-2496",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-CA-2496",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Cortara Brands",
+      "AccountId": "acct-19",
+      "CaseId": "ticket-1033",
+      "IssueKey": "MD-393",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-393",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Beacon Systems",
+      "AccountId": "acct-26",
+      "CaseId": "ticket-1334",
+      "IssueKey": "RW-683",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-RW-683",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Pravora Financial",
+      "AccountId": "acct-31",
+      "CaseId": "ticket-1595",
+      "IssueKey": "MD-395",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-395",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Lumaris Bank",
+      "AccountId": "acct-56",
+      "CaseId": "ticket-2444",
+      "IssueKey": "LS-1710",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-LS-1710",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Reedglen Credit Union",
+      "AccountId": "acct-76",
+      "CaseId": "ticket-3034",
+      "IssueKey": "MD-397",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-397",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Summit Payments",
+      "AccountId": "acct-86",
+      "CaseId": "ticket-3197",
+      "IssueKey": "MD-386",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-MD-386",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Modulon Systems",
+      "AccountId": "acct-127",
+      "CaseId": "ticket-4402",
+      "IssueKey": "PA-584",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-PA-584",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Seraphis Holdings",
+      "AccountId": "acct-131",
+      "CaseId": "ticket-4581",
+      "IssueKey": "MD-398",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-398",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Seraphis Holdings",
+      "AccountId": "acct-131",
+      "CaseId": "ticket-4584",
+      "IssueKey": "MD-391",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-MD-391",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Sunbeam Health System",
+      "AccountId": "acct-134",
+      "CaseId": "ticket-4629",
+      "IssueKey": "CA-2425",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-CA-2425",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Hartwell Partners",
+      "AccountId": "acct-205",
+      "CaseId": "ticket-6654",
+      "IssueKey": "FR-2",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-FR-2",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Fieldcrest Technologies",
+      "AccountId": "acct-233",
+      "CaseId": "ticket-7173",
+      "IssueKey": "MD-3",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-MD-3",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Windward Financial",
+      "AccountId": "acct-252",
+      "CaseId": "ticket-7656",
+      "IssueKey": "MD-385",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-MD-385",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Ainsley Financial",
+      "AccountId": "acct-278",
+      "CaseId": "ticket-8446",
+      "IssueKey": "CA-2495",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-CA-2495",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Ainsley Financial",
+      "AccountId": "acct-278",
+      "CaseId": "ticket-8502",
+      "IssueKey": "LS-1697",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-LS-1697",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Trefoil Technologies",
+      "AccountId": "acct-298",
+      "CaseId": "ticket-9078",
+      "IssueKey": "SC-228",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-SC-228",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Renshaw Market",
+      "AccountId": "acct-309",
+      "CaseId": "ticket-9538",
+      "IssueKey": "MD-394",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-394",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Weathered Cloud",
+      "AccountId": "acct-359",
+      "CaseId": "ticket-10810",
+      "IssueKey": "MD-387",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-MD-387",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Luceris Logistics",
+      "AccountId": "acct-376",
+      "CaseId": "ticket-11228",
+      "IssueKey": "CA-2432",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-CA-2432",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Snowfall Distribution",
+      "AccountId": "acct-386",
+      "CaseId": "ticket-11464",
+      "IssueKey": "PA-593",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-PA-593",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Allerton Worldwide",
+      "AccountId": "acct-429",
+      "CaseId": "ticket-12609",
+      "IssueKey": "CA-2389",
+      "JiraStatus": "In Progress",
+      "PullRequestId": "synthetic-pr-CA-2389",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Basaltpeak Holdings",
+      "AccountId": "acct-441",
+      "CaseId": "ticket-13229",
+      "IssueKey": "MD-396",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-MD-396",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Pebblewood Technologies",
+      "AccountId": "acct-446",
+      "CaseId": "ticket-13543",
+      "IssueKey": "MD-337",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-MD-337",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Bright Health",
+      "AccountId": "acct-481",
+      "CaseId": "ticket-14434",
+      "IssueKey": "CA-2497",
+      "JiraStatus": "To Do",
+      "PullRequestId": "synthetic-pr-CA-2497",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Cairn Group",
+      "AccountId": "acct-493",
+      "CaseId": "ticket-14660",
+      "IssueKey": "PA-577",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-PA-577",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    },
+    {
+      "Customer": "Lucida Software",
+      "AccountId": "acct-498",
+      "CaseId": "ticket-14951",
+      "IssueKey": "SE-1544",
+      "JiraStatus": "Blocked",
+      "PullRequestId": "synthetic-pr-SE-1544",
+      "PRState": "open",
+      "IsMerged": false,
+      "IsSynthetic": true,
+      "MergeReadiness": "Unknown"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+/// An Era Salesforce support case from the existing EraCompanyBrain snapshot. Priority is case priority, not account priority. An escalation link exists only when SourceJiraReference exactly matches an ingested Jira ID or key. Unmatched references are retained without inventing a target.
+entity SupportCase
+	lineageTag: bd771155-a175-56e3-97d0-f60b8a9e037c
+	backingTable: support_cases
+	keyProperty: CaseId
+
+	property CaseId
+		dataType: string
+		lineageTag: 9d0b405c-f8e8-5eb9-b228-417a263cc3e6
+
+		backingConfiguration
+			valueColumn: support_cases.CaseId
+
+	property AccountId
+		dataType: string
+		lineageTag: 28a090e3-efc0-575a-a04b-a58d21065ffa
+
+		backingConfiguration
+			valueColumn: support_cases.AccountId
+
+	property Subject
+		dataType: string
+		lineageTag: 86c73948-3246-54c1-9e08-8ad4d1bf3a92
+
+		backingConfiguration
+			valueColumn: support_cases.Subject
+
+	property Status
+		dataType: string
+		lineageTag: 9f4e1c03-db95-59cf-a486-1cffbbcb1c0c
+
+		backingConfiguration
+			valueColumn: support_cases.Status
+
+	property Priority
+		dataType: string
+		lineageTag: a3ef953f-ddfc-5a66-87e6-a8e2f81e61d5
+
+		backingConfiguration
+			valueColumn: support_cases.Priority
+
+	property IsEscalated
+		dataType: boolean
+		lineageTag: ab2e600d-4123-59af-96bc-b79ff4342ae0
+
+		backingConfiguration
+			valueColumn: support_cases.IsEscalated
+
+	property JiraIssueKey
+		dataType: string
+		lineageTag: 21ca29f3-04c3-53fa-879e-0009aab1283d
+
+		backingConfiguration
+			valueColumn: support_cases.JiraIssueKey
+
+	property SourceJiraReference
+		dataType: string
+		lineageTag: 9b2d709e-f31d-5a44-89b2-3bf3bc9a32be
+
+		backingConfiguration
+			valueColumn: support_cases.SourceJiraReference
+
+	property CreatedAt
+		dataType: string
+		lineageTag: b2329b4f-2b4c-5204-bdcd-2fd948137e31
+
+		backingConfiguration
+			valueColumn: support_cases.CreatedAt
+
+	property UpdatedAt
+		dataType: string
+		lineageTag: 39c93c34-d8da-5851-a053-c8fafd41e30d
+
+		backingConfiguration
+			valueColumn: support_cases.UpdatedAt
+
+	property Description
+		dataType: string
+		lineageTag: b5c40e05-767d-535b-9067-7dfcaf1431bc
+
+		backingConfiguration
+			valueColumn: support_cases.Description
+
+	property SourceSystem
+		dataType: string
+		lineageTag: 01354364-b1d6-50da-bd96-61eb4647760b
+
+		backingConfiguration
+			valueColumn: support_cases.SourceSystem
+
+	property SourceUrl
+		dataType: string
+		lineageTag: 4c674103-5527-58e1-bb44-f4ee9e2052c1
+
+		backingConfiguration
+			valueColumn: support_cases.SourceUrl
+
+	property SnapshotAt
+		dataType: string
+		lineageTag: 4df6cf5f-7515-5bda-9133-4f3935c13773
+
+		backingConfiguration
+			valueColumn: support_cases.SnapshotAt
+
+	synonym 'customer support ticket'
+
+	synonym 'case'
+
+	synonym 'support escalation'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

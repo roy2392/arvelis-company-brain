@@ -1,0 +1,6 @@
+rule CustomerImpactEvidence
+	lineageTag: c12d730a-1118-537f-8cb2-fe64b73584b9
+	statement: Use only explicit CaseEscalatesToIssue links to connect customers to Jira work. Case Priority is not merchant priority; Tier and Employees are not an XXL classification. Missing mappings mean unknown, not unaffected. CRM SnapshotAt records collection time; these are snapshots, not a live CRM feed.
+	ruleReferencedEntity CustomerAccount
+	ruleReferencedEntity SupportCase
+	ruleReferencedEntity JiraIssue

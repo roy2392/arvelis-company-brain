@@ -1,0 +1,25 @@
+{
+  "configured": true,
+  "desktopVersion": "4.4212.0",
+  "agentPublished": true,
+  "servers": {
+    "arvelis-fabric-iq-ontology": "Running",
+    "arvelis-fabric-data-agent": "Running"
+  },
+  "stdioDiscoveryAndCallsPassed": true,
+  "claudeChatToolCallPassed": true,
+  "claudeChat": "https://claude.ai/chat/4c7c36fc-e665-4b80-b935-c29ad2653a0f",
+  "result": {
+    "customer": "Ainsley Financial",
+    "jiraIssueKeys": [
+      "CA-2495",
+      "LS-1697"
+    ],
+    "supportCases": 2,
+    "pullRequests": 2,
+    "commits": 4,
+    "githubSynthetic": true
+  },
+  "credentialsStoredInClaudeConfig": false,
+  "permanentToolApprovalAdded": false
+}

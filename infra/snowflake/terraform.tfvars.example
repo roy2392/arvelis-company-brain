@@ -1,0 +1,12 @@
+# Authentication is external: SNOWFLAKE_PROFILE or SNOWFLAKE_USER plus an
+# approved SNOWFLAKE_AUTHENTICATOR and its matching credential environment.
+organization_name = "ASJBPBU"
+account_name      = "OW16151"
+
+# Set to the absolute path of the public half of the actual Fabric reader key.
+# Example path must be changed to a real public key; no private key here.
+reader_rsa_public_key_file = "/absolute/path/to/arvelis-fabric-reader.pub"
+
+adopt_existing_data   = true
+# Set true if the live integration already created the user and role.
+adopt_existing_reader = true

@@ -1,0 +1,39 @@
+// GitHubRepositories
+JiraIssues
+| extend JiraUpdated=todatetime(fields['updated'])
+| summarize arg_max(JiraUpdated, *) by ['key']
+| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated
+| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)
+| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)
+| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))
+| summarize by RepositoryId,RepositoryName,ProjectKey
+| project RepositoryId, RepositoryName, FullName=strcat('arvelis-synthetic/',RepositoryName), ProjectKey, DefaultBranch='main', Language=case(RepositoryName contains 'dashboard','TypeScript', RepositoryName contains 'risk','Python','Java'), IsPrivate=true, IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()
+| join kind=leftanti (GitHubRepositories | project RepositoryId) on RepositoryId
+
+// GitHubPullRequests
+JiraIssues
+| extend JiraUpdated=todatetime(fields['updated'])
+| summarize arg_max(JiraUpdated, *) by ['key']
+| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated
+| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)
+| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)
+| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))
+| project PullRequestId, RepositoryId, RepositoryName, Number=tolong(extract(@'-(\d+)$',1,JiraIssueKey)), JiraIssueKey,
+Title=strcat(JiraIssueKey, ': ', Summary), Body=strcat('SYNTHETIC DEMO DATA. Implements ',JiraIssueKey,'. Generated from the Jira issue; this is not an observed GitHub pull request.'), AuthorLogin,
+State=iff(StatusCategory=='done','closed','open'), IsMerged=StatusCategory=='done', CreatedAt=IssueCreated, UpdatedAt, MergedAt=iff(StatusCategory=='done',UpdatedAt,datetime(null)),
+HeadBranch=strcat('feature/',tolower(JiraIssueKey)), BaseBranch='main', Additions=tolong(hash(JiraIssueKey,500)+20), Deletions=tolong(hash(strcat(JiraIssueKey,'del'),100)), ChangedFiles=tolong(hash(strcat(JiraIssueKey,'files'),12)+1), IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()
+| join kind=leftanti (GitHubPullRequests | project PullRequestId) on PullRequestId
+
+// GitHubCommits
+JiraIssues
+| extend JiraUpdated=todatetime(fields['updated'])
+| summarize arg_max(JiraUpdated, *) by ['key']
+| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated
+| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)
+| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)
+| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))
+| mv-expand CommitIndex=dynamic([1,2]) to typeof(long)
+| project Sha=substring(hash_sha256(strcat('arvelis-synthetic-v1-',JiraIssueKey,'-',CommitIndex)),0,40), RepositoryId, RepositoryName, PullRequestId, JiraIssueKey,
+Message=strcat(JiraIssueKey, iff(CommitIndex==1, ': implement ', ': add tests for '),Summary,' [synthetic]'), AuthorLogin, CommittedAt=IssueCreated+CommitIndex*10m,
+Additions=tolong(hash(strcat(JiraIssueKey,CommitIndex),250)+10), Deletions=tolong(hash(strcat(JiraIssueKey,CommitIndex,'del'),50)), IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()
+| join kind=leftanti (GitHubCommits | project Sha) on Sha

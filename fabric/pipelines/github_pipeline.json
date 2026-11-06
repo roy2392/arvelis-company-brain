@@ -1,0 +1,623 @@
+{
+  "properties": {
+    "description": "Generate labeled synthetic GitHub demo records linked to Era Arvelis JiraIssues in TeamBrainEvents. No Era GitHub connector is available. Stable IDs and anti-joins skip previously loaded records; sequential manual runs only, no schedule.",
+    "activities": [
+      {
+        "name": "Generate_GitHubRepositories",
+        "type": "Copy",
+        "description": "Synthetic demo only: derived from existing Era Jira issues; skips stable IDs already ingested. Not a live GitHub connection.",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "KustoDatabaseSource",
+            "query": "JiraIssues\n| extend JiraUpdated=todatetime(fields['updated'])\n| summarize arg_max(JiraUpdated, *) by ['key']\n| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated\n| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)\n| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)\n| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))\n| summarize by RepositoryId,RepositoryName,ProjectKey\n| project RepositoryId, RepositoryName, FullName=strcat('arvelis-synthetic/',RepositoryName), ProjectKey, DefaultBranch='main', Language=case(RepositoryName contains 'dashboard','TypeScript', RepositoryName contains 'risk','Python','Java'), IsPrivate=true, IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()\n| join kind=leftanti (GitHubRepositories | project RepositoryId) on RepositoryId",
+            "queryTimeout": "00:10:00",
+            "noTruncation": false,
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "JiraIssues"
+              }
+            }
+          },
+          "sink": {
+            "type": "KustoDatabaseSink",
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "GitHubRepositories"
+              }
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "RepositoryId"
+                },
+                "sink": {
+                  "name": "RepositoryId"
+                }
+              },
+              {
+                "source": {
+                  "name": "RepositoryName"
+                },
+                "sink": {
+                  "name": "RepositoryName"
+                }
+              },
+              {
+                "source": {
+                  "name": "FullName"
+                },
+                "sink": {
+                  "name": "FullName"
+                }
+              },
+              {
+                "source": {
+                  "name": "ProjectKey"
+                },
+                "sink": {
+                  "name": "ProjectKey"
+                }
+              },
+              {
+                "source": {
+                  "name": "DefaultBranch"
+                },
+                "sink": {
+                  "name": "DefaultBranch"
+                }
+              },
+              {
+                "source": {
+                  "name": "Language"
+                },
+                "sink": {
+                  "name": "Language"
+                }
+              },
+              {
+                "source": {
+                  "name": "IsPrivate"
+                },
+                "sink": {
+                  "name": "IsPrivate"
+                }
+              },
+              {
+                "source": {
+                  "name": "IsSynthetic"
+                },
+                "sink": {
+                  "name": "IsSynthetic"
+                }
+              },
+              {
+                "source": {
+                  "name": "SourceSystem"
+                },
+                "sink": {
+                  "name": "SourceSystem"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratorVersion"
+                },
+                "sink": {
+                  "name": "GeneratorVersion"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratedAt"
+                },
+                "sink": {
+                  "name": "GeneratedAt"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Generate_GitHubPullRequests",
+        "type": "Copy",
+        "description": "Synthetic demo only: derived from existing Era Jira issues; skips stable IDs already ingested. Not a live GitHub connection.",
+        "dependsOn": [
+          {
+            "activity": "Generate_GitHubRepositories",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "KustoDatabaseSource",
+            "query": "JiraIssues\n| extend JiraUpdated=todatetime(fields['updated'])\n| summarize arg_max(JiraUpdated, *) by ['key']\n| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated\n| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)\n| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)\n| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))\n| project PullRequestId, RepositoryId, RepositoryName, Number=tolong(extract(@'-(\\d+)$',1,JiraIssueKey)), JiraIssueKey,\nTitle=strcat(JiraIssueKey, ': ', Summary), Body=strcat('SYNTHETIC DEMO DATA. Implements ',JiraIssueKey,'. Generated from the Jira issue; this is not an observed GitHub pull request.'), AuthorLogin,\nState=iff(StatusCategory=='done','closed','open'), IsMerged=StatusCategory=='done', CreatedAt=IssueCreated, UpdatedAt, MergedAt=iff(StatusCategory=='done',UpdatedAt,datetime(null)),\nHeadBranch=strcat('feature/',tolower(JiraIssueKey)), BaseBranch='main', Additions=tolong(hash(JiraIssueKey,500)+20), Deletions=tolong(hash(strcat(JiraIssueKey,'del'),100)), ChangedFiles=tolong(hash(strcat(JiraIssueKey,'files'),12)+1), IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()\n| join kind=leftanti (GitHubPullRequests | project PullRequestId) on PullRequestId",
+            "queryTimeout": "00:10:00",
+            "noTruncation": false,
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "JiraIssues"
+              }
+            }
+          },
+          "sink": {
+            "type": "KustoDatabaseSink",
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "GitHubPullRequests"
+              }
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "PullRequestId"
+                },
+                "sink": {
+                  "name": "PullRequestId"
+                }
+              },
+              {
+                "source": {
+                  "name": "RepositoryId"
+                },
+                "sink": {
+                  "name": "RepositoryId"
+                }
+              },
+              {
+                "source": {
+                  "name": "RepositoryName"
+                },
+                "sink": {
+                  "name": "RepositoryName"
+                }
+              },
+              {
+                "source": {
+                  "name": "Number"
+                },
+                "sink": {
+                  "name": "Number"
+                }
+              },
+              {
+                "source": {
+                  "name": "JiraIssueKey"
+                },
+                "sink": {
+                  "name": "JiraIssueKey"
+                }
+              },
+              {
+                "source": {
+                  "name": "Title"
+                },
+                "sink": {
+                  "name": "Title"
+                }
+              },
+              {
+                "source": {
+                  "name": "Body"
+                },
+                "sink": {
+                  "name": "Body"
+                }
+              },
+              {
+                "source": {
+                  "name": "AuthorLogin"
+                },
+                "sink": {
+                  "name": "AuthorLogin"
+                }
+              },
+              {
+                "source": {
+                  "name": "State"
+                },
+                "sink": {
+                  "name": "State"
+                }
+              },
+              {
+                "source": {
+                  "name": "IsMerged"
+                },
+                "sink": {
+                  "name": "IsMerged"
+                }
+              },
+              {
+                "source": {
+                  "name": "CreatedAt"
+                },
+                "sink": {
+                  "name": "CreatedAt"
+                }
+              },
+              {
+                "source": {
+                  "name": "UpdatedAt"
+                },
+                "sink": {
+                  "name": "UpdatedAt"
+                }
+              },
+              {
+                "source": {
+                  "name": "MergedAt"
+                },
+                "sink": {
+                  "name": "MergedAt"
+                }
+              },
+              {
+                "source": {
+                  "name": "HeadBranch"
+                },
+                "sink": {
+                  "name": "HeadBranch"
+                }
+              },
+              {
+                "source": {
+                  "name": "BaseBranch"
+                },
+                "sink": {
+                  "name": "BaseBranch"
+                }
+              },
+              {
+                "source": {
+                  "name": "Additions"
+                },
+                "sink": {
+                  "name": "Additions"
+                }
+              },
+              {
+                "source": {
+                  "name": "Deletions"
+                },
+                "sink": {
+                  "name": "Deletions"
+                }
+              },
+              {
+                "source": {
+                  "name": "ChangedFiles"
+                },
+                "sink": {
+                  "name": "ChangedFiles"
+                }
+              },
+              {
+                "source": {
+                  "name": "IsSynthetic"
+                },
+                "sink": {
+                  "name": "IsSynthetic"
+                }
+              },
+              {
+                "source": {
+                  "name": "SourceSystem"
+                },
+                "sink": {
+                  "name": "SourceSystem"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratorVersion"
+                },
+                "sink": {
+                  "name": "GeneratorVersion"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratedAt"
+                },
+                "sink": {
+                  "name": "GeneratedAt"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Generate_GitHubCommits",
+        "type": "Copy",
+        "description": "Synthetic demo only: derived from existing Era Jira issues; skips stable IDs already ingested. Not a live GitHub connection.",
+        "dependsOn": [
+          {
+            "activity": "Generate_GitHubPullRequests",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "KustoDatabaseSource",
+            "query": "JiraIssues\n| extend JiraUpdated=todatetime(fields['updated'])\n| summarize arg_max(JiraUpdated, *) by ['key']\n| project JiraIssueKey=['key'], ProjectKey=tostring(fields['project']['key']), ProjectName=tostring(fields['project']['name']), Summary=tostring(fields['summary']), JiraStatus=tostring(fields['status']['name']), StatusCategory=tostring(fields['status']['statusCategory']['key']), IssueCreated=coalesce(todatetime(fields['created']), datetime(2026-01-01)), JiraUpdated\n| where isnotempty(JiraIssueKey) and isnotempty(ProjectKey)\n| extend RepositoryId=strcat('synthetic-repo-',ProjectKey), RepositoryName=replace_regex(tolower(ProjectName), @'[^a-z0-9-]+', '-'), PullRequestId=strcat('synthetic-pr-',JiraIssueKey)\n| extend UpdatedAt=max_of(coalesce(JiraUpdated, IssueCreated+1d), IssueCreated+30m), AuthorLogin=strcat('synthetic-dev-',tostring(hash(JiraIssueKey,20)+1))\n| mv-expand CommitIndex=dynamic([1,2]) to typeof(long)\n| project Sha=substring(hash_sha256(strcat('arvelis-synthetic-v1-',JiraIssueKey,'-',CommitIndex)),0,40), RepositoryId, RepositoryName, PullRequestId, JiraIssueKey,\nMessage=strcat(JiraIssueKey, iff(CommitIndex==1, ': implement ', ': add tests for '),Summary,' [synthetic]'), AuthorLogin, CommittedAt=IssueCreated+CommitIndex*10m,\nAdditions=tolong(hash(strcat(JiraIssueKey,CommitIndex),250)+10), Deletions=tolong(hash(strcat(JiraIssueKey,CommitIndex,'del'),50)), IsSynthetic=true, SourceSystem='SyntheticGitHubFromEraJira', GeneratorVersion='v1', GeneratedAt=now()\n| join kind=leftanti (GitHubCommits | project Sha) on Sha",
+            "queryTimeout": "00:10:00",
+            "noTruncation": false,
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "JiraIssues"
+              }
+            }
+          },
+          "sink": {
+            "type": "KustoDatabaseSink",
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "GitHubCommits"
+              }
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "Sha"
+                },
+                "sink": {
+                  "name": "Sha"
+                }
+              },
+              {
+                "source": {
+                  "name": "RepositoryId"
+                },
+                "sink": {
+                  "name": "RepositoryId"
+                }
+              },
+              {
+                "source": {
+                  "name": "RepositoryName"
+                },
+                "sink": {
+                  "name": "RepositoryName"
+                }
+              },
+              {
+                "source": {
+                  "name": "PullRequestId"
+                },
+                "sink": {
+                  "name": "PullRequestId"
+                }
+              },
+              {
+                "source": {
+                  "name": "JiraIssueKey"
+                },
+                "sink": {
+                  "name": "JiraIssueKey"
+                }
+              },
+              {
+                "source": {
+                  "name": "Message"
+                },
+                "sink": {
+                  "name": "Message"
+                }
+              },
+              {
+                "source": {
+                  "name": "AuthorLogin"
+                },
+                "sink": {
+                  "name": "AuthorLogin"
+                }
+              },
+              {
+                "source": {
+                  "name": "CommittedAt"
+                },
+                "sink": {
+                  "name": "CommittedAt"
+                }
+              },
+              {
+                "source": {
+                  "name": "Additions"
+                },
+                "sink": {
+                  "name": "Additions"
+                }
+              },
+              {
+                "source": {
+                  "name": "Deletions"
+                },
+                "sink": {
+                  "name": "Deletions"
+                }
+              },
+              {
+                "source": {
+                  "name": "IsSynthetic"
+                },
+                "sink": {
+                  "name": "IsSynthetic"
+                }
+              },
+              {
+                "source": {
+                  "name": "SourceSystem"
+                },
+                "sink": {
+                  "name": "SourceSystem"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratorVersion"
+                },
+                "sink": {
+                  "name": "GeneratorVersion"
+                }
+              },
+              {
+                "source": {
+                  "name": "GeneratedAt"
+                },
+                "sink": {
+                  "name": "GeneratedAt"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      }
+    ],
+    "concurrency": 1
+  }
+}

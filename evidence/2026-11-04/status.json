@@ -1,0 +1,57 @@
+{
+  "verifiedAt": "2026-11-04T14:02:17.532586+00:00",
+  "fabricCapacity": {
+    "name": "fabricteambrainrz260920",
+    "sku": "F8",
+    "state": "Active",
+    "billing": "Resumed while active"
+  },
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "lakehouse": {
+    "name": "ArvelisSnowflakeLanding",
+    "id": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+    "bootstrapPath": "Files/Bootstrap/20261104",
+    "uploadedFilesVerifiedByFullReadback": 11
+  },
+  "syntheticPreparation": {
+    "rows": 287,
+    "tables": 6,
+    "customerIds": 25,
+    "jiraIssueKeys": 27
+  },
+  "snowflakeSourceTablesCreated": true,
+  "snowflakeFabricConnectionCreated": false,
+  "pipelineRunVerified": false,
+  "blocker": "Approval pending for creation of the 30-day read-only Snowflake service identity and storage of its key in Fabric.",
+  "nextStep": "Apply prepared identity SQL after approval, create Fabric connection, configure six Copy activities, run and compare source/target.",
+  "updatedAt": "2026-11-04T14:58:34.578064+00:00",
+  "snowflakeSourceVerification": {
+    "observedAt": "2026-11-04T14:58:34.578064+00:00",
+    "organization": "ASJBPBU",
+    "accountName": "OW16151",
+    "accountLocator": "JX29533",
+    "cloudRegion": "AWS EU Central 2",
+    "warehouse": "SNOWFLAKE_LEARNING_WH",
+    "database": "ARVELIS_FABRIC_DEMO",
+    "schema": "V20261104",
+    "rowCounts": {
+      "CUSTOMER_CONTRACTS": 25,
+      "CUSTOMER_HEALTH_DAILY": 175,
+      "RETENTION_SIGNALS": 25,
+      "PRODUCT_FEATURES": 8,
+      "ISSUE_FEATURE_LINKS": 27,
+      "FEATURE_DEMAND": 27
+    },
+    "totalRows": 287,
+    "unlabeledRowsByTable": {
+      "CUSTOMER_CONTRACTS": 0,
+      "CUSTOMER_HEALTH_DAILY": 0,
+      "RETENTION_SIGNALS": 0,
+      "PRODUCT_FEATURES": 0,
+      "ISSUE_FEATURE_LINKS": 0,
+      "FEATURE_DEMAND": 0
+    },
+    "evidence": "source-counts-ui.txt",
+    "method": "Executed aggregate SQL in authenticated Snowflake workspace; observed six result rows"
+  }
+}

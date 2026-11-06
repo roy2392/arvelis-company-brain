@@ -1,0 +1,54 @@
+{
+  "tenant_id": "6727d7bc-8242-4a79-84c9-3822e01d2d4b",
+  "workspace_id": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "workspace_name": "Fabric Team Brain - Roey",
+  "ontology_id": "c4c11c74-682a-450b-aede-97d63961ee34",
+  "agent_id": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+  "agent_tool_name": "DataAgent_ArvelisEngineeringAgent",
+  "engineering_lakehouse": {
+    "id": "61f1d4a7-81c1-44e5-a4bc-69b21d9ec078",
+    "type": "Lakehouse",
+    "displayName": "ArvelisEngineeringData",
+    "description": "Ontology-ready snapshot of Era Jira and synthetic GitHub, with explicit customer support references. Created for ArvelisEngineeringOntology.",
+    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+    "logicalId": null,
+    "properties": {
+      "oneLakeTablesPath": "https://onelake.dfs.fabric.microsoft.com/1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8/61f1d4a7-81c1-44e5-a4bc-69b21d9ec078/Tables",
+      "oneLakeFilesPath": "https://onelake.dfs.fabric.microsoft.com/1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8/61f1d4a7-81c1-44e5-a4bc-69b21d9ec078/Files",
+      "sqlEndpointProperties": {
+        "connectionString": "xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com",
+        "id": "bfc37f13-44f4-4008-81a3-c08a59f69382",
+        "provisioningStatus": "Success"
+      }
+    }
+  },
+  "eventhouse_database": {
+    "id": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77",
+    "type": "KQLDatabase",
+    "displayName": "TeamBrainEvents",
+    "description": "",
+    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+    "logicalId": null,
+    "properties": {
+      "parentEventhouseItemId": "0c54ee65-d066-4007-ae3c-ccdb98977d99",
+      "queryServiceUri": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+      "ingestionServiceUri": "https://ingest-trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+      "databaseType": "ReadWrite"
+    }
+  },
+  "jira_pipeline_id": "a7205eca-cf9a-4513-b019-688f3a7eaf37",
+  "github_pipeline_id": "d14b762b-2e07-4781-8057-0c871fede74b",
+  "source_crm_lakehouse_id": "819f5df5-2b60-49f6-a108-cd23e8e97b99",
+  "snowflake_landing_lakehouse_id": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "snowflake_database": "ARVELIS_FABRIC_DEMO",
+  "snowflake_schema": "V20261104",
+  "snowflake_warehouse": "SNOWFLAKE_LEARNING_WH",
+  "snowflake_server": "asjbpbu-ow16151.snowflakecomputing.com",
+  "snowflake_account": "ASJBPBU-OW16151",
+  "snowflake_username": "ARVELIS_FABRIC_READER",
+  "snowflake_role": "ARVELIS_FABRIC_READONLY",
+  "snowflake_connection_name": "ArvelisSnowflakeReadOnly",
+  "snowflake_connection_id": "f409d017-789b-4aaa-8f6b-9df28c80fc63",
+  "snowflake_pipeline_name": "ArvelisSnowflakeIngestion",
+  "snowflake_pipeline_id": "27bb2eb1-ea61-4456-9b73-42edc5dc9cc5"
+}

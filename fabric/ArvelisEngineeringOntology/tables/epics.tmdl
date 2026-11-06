@@ -1,0 +1,117 @@
+table epics
+	lineageTag: a935bca5-c06f-545e-9d19-356a11b1b96b
+
+	column IssueId
+		dataType: string
+		lineageTag: 1d99d0e1-bf9e-52b6-833b-104fd7d0bb04
+		sourceColumn: IssueId
+
+	column IssueKey
+		dataType: string
+		lineageTag: c0aa5794-419c-5c63-9ab4-40cc8c9ae84f
+		sourceColumn: IssueKey
+
+	column Title
+		dataType: string
+		lineageTag: 789e921b-36fb-566e-86da-96ecb0333b44
+		sourceColumn: Title
+
+	column ProjectKey
+		dataType: string
+		lineageTag: 5247796f-d7cf-5e5b-a720-124cd3ef862f
+		sourceColumn: ProjectKey
+
+	column ProjectName
+		dataType: string
+		lineageTag: f4c97ea1-8118-574f-89e4-f2d332fdf39d
+		sourceColumn: ProjectName
+
+	column IssueType
+		dataType: string
+		lineageTag: fef41dcf-7210-5158-85bf-5d88af5da8e5
+		sourceColumn: IssueType
+
+	column Status
+		dataType: string
+		lineageTag: 64bd3ec6-3e87-5301-8df6-d60de02a3d91
+		sourceColumn: Status
+
+	column StatusGroup
+		dataType: string
+		lineageTag: f2d10538-5c51-5e64-a4f7-646512001189
+		sourceColumn: StatusGroup
+
+	column Priority
+		dataType: string
+		lineageTag: 68d1bacd-2349-5c0b-a87d-f9cf303cb73f
+		sourceColumn: Priority
+
+	column ParentKey
+		dataType: string
+		lineageTag: 36e8aa6a-2b6d-5977-8f0d-e3fd13af5d6d
+		sourceColumn: ParentKey
+
+	column ParentType
+		dataType: string
+		lineageTag: 30a12266-d6be-5b5b-990e-9451da33c132
+		sourceColumn: ParentType
+
+	column CreatedAt
+		dataType: string
+		lineageTag: f5328daf-5f17-51b7-9f96-4c02962b2e11
+		sourceColumn: CreatedAt
+
+	column UpdatedAt
+		dataType: string
+		lineageTag: 020284ec-1edc-5c40-8aa6-8c0c151e87ac
+		sourceColumn: UpdatedAt
+
+	column ResolvedAt
+		dataType: string
+		lineageTag: 2e93e8e7-3b30-5da4-98d9-542601450585
+		sourceColumn: ResolvedAt
+
+	column Description
+		dataType: string
+		lineageTag: 857423fd-fff1-54c3-9ebb-4ca6d45d64ea
+		sourceColumn: Description
+
+	column SourceUrl
+		dataType: string
+		lineageTag: ca0664e4-b496-5194-9128-2daecb35ead2
+		sourceColumn: SourceUrl
+
+	column EpicKey
+		dataType: string
+		lineageTag: 88936fab-2f76-5d30-a008-4f9bd0fe6190
+		sourceColumn: EpicKey
+
+	column SourceSystem
+		dataType: string
+		lineageTag: 4ac7a7cd-9929-56e5-833f-7941b8404fcb
+		sourceColumn: SourceSystem
+
+	partition epics = entity
+		mode: directLake
+		source
+			entityName: epics
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+
+		annotation ONT_WorkspaceId = 1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8
+
+		annotation ONT_ItemId = 61f1d4a7-81c1-44e5-a4bc-69b21d9ec078
+
+		annotation ONT_ItemKind = Lakehouse
+
+		annotation ONT_WorkspaceName = Fabric Team Brain - Roey
+
+		annotation ONT_ItemName = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpoint = xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com
+
+		annotation ONT_SqlDatabase = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpointItemId = bfc37f13-44f4-4008-81a3-c08a59f69382
+
+		annotation ONT_PinnedAtUtc = 2026-11-01T16:19:06.872536+00:00

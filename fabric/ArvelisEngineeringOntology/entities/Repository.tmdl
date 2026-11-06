@@ -1,0 +1,88 @@
+/// A synthetic GitHub repository generated for an Era Jira project. All records have IsSynthetic=true; FullName is a demo name, not a verified live GitHub repository.
+entity Repository
+	lineageTag: e7887a47-b118-4113-b36b-d331231224ed
+	backingTable: repositories
+	keyProperty: RepositoryId
+
+	property RepositoryId
+		dataType: string
+		lineageTag: cfe473f6-677a-5e72-94ed-055ddae34f67
+
+		backingConfiguration
+			valueColumn: repositories.RepositoryId
+
+	property RepositoryName
+		dataType: string
+		lineageTag: 6d8146c9-d0fa-5043-99cb-01bf48a625e3
+
+		backingConfiguration
+			valueColumn: repositories.RepositoryName
+
+	property FullName
+		dataType: string
+		lineageTag: 63a811a4-610b-59bc-9cdd-6458953ff70d
+
+		backingConfiguration
+			valueColumn: repositories.FullName
+
+	property ProjectKey
+		dataType: string
+		lineageTag: 24e008a1-6157-5aaf-9bbb-d07701c5a430
+
+		backingConfiguration
+			valueColumn: repositories.ProjectKey
+
+	property DefaultBranch
+		dataType: string
+		lineageTag: 3d09cc7b-a8b5-5877-abbc-06d8a8a8c7a8
+
+		backingConfiguration
+			valueColumn: repositories.DefaultBranch
+
+	property Language
+		dataType: string
+		lineageTag: 774f8f57-a670-5ba8-a6f5-da0609a8fdbb
+
+		backingConfiguration
+			valueColumn: repositories.Language
+
+	property IsPrivate
+		dataType: boolean
+		lineageTag: dd137fb2-f8b0-5a58-987d-385ab32ec3c8
+
+		backingConfiguration
+			valueColumn: repositories.IsPrivate
+
+	property IsSynthetic
+		dataType: boolean
+		lineageTag: 91a10393-8856-524d-afb3-4e20d7beeba3
+
+		backingConfiguration
+			valueColumn: repositories.IsSynthetic
+
+	property SourceSystem
+		dataType: string
+		lineageTag: c6251a83-ac7b-5e0e-8473-5a08f3509f80
+
+		backingConfiguration
+			valueColumn: repositories.SourceSystem
+
+	property GeneratorVersion
+		dataType: string
+		lineageTag: 79876408-6e11-5605-aaa9-53ad8b6b713c
+
+		backingConfiguration
+			valueColumn: repositories.GeneratorVersion
+
+	property GeneratedAt
+		dataType: string
+		lineageTag: e92f5fd2-f9a8-582a-b708-f299107d7ded
+
+		backingConfiguration
+			valueColumn: repositories.GeneratedAt
+
+	synonym 'GitHub repo'
+
+	synonym 'code repository'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

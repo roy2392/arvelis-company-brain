@@ -1,0 +1,141 @@
+/// An ingested Era Jira issue. IssueType distinguishes Bug, Story (feature work), Task, Subtask, Epic and Change. StatusGroup is Closed only when Jira status category is done. ParentKey preserves the exact upstream parent.
+entity JiraIssue
+	lineageTag: 7cca46ae-6557-5c05-b624-fd5420656636
+	backingTable: jira_issues
+	keyProperty: IssueKey
+
+	property IssueId
+		dataType: string
+		lineageTag: 9624b859-a191-5609-ae4d-227a17669e39
+
+		backingConfiguration
+			valueColumn: jira_issues.IssueId
+
+	property IssueKey
+		dataType: string
+		lineageTag: 860b5ce2-46fc-595c-b732-2437cd70a4cd
+
+		backingConfiguration
+			valueColumn: jira_issues.IssueKey
+
+	property Title
+		dataType: string
+		lineageTag: 192b3635-c7d9-5daf-ba25-6bc5a3b57b81
+
+		backingConfiguration
+			valueColumn: jira_issues.Title
+
+	property ProjectKey
+		dataType: string
+		lineageTag: fc584b98-49cf-5659-9568-b050048b056e
+
+		backingConfiguration
+			valueColumn: jira_issues.ProjectKey
+
+	property ProjectName
+		dataType: string
+		lineageTag: 465079d1-f23b-5d1c-a868-6e92aa7741ce
+
+		backingConfiguration
+			valueColumn: jira_issues.ProjectName
+
+	property IssueType
+		dataType: string
+		lineageTag: dc6bf13d-a0c8-562b-8d12-1c9a0c2cc1d0
+
+		backingConfiguration
+			valueColumn: jira_issues.IssueType
+
+	property Status
+		dataType: string
+		lineageTag: 41e92533-b084-5c09-a6dd-f40c20847068
+
+		backingConfiguration
+			valueColumn: jira_issues.Status
+
+	property StatusGroup
+		dataType: string
+		lineageTag: 3954a0d7-1dda-54bf-af45-e8aa47054847
+
+		backingConfiguration
+			valueColumn: jira_issues.StatusGroup
+
+	property Priority
+		dataType: string
+		lineageTag: 5395bccb-362b-5ce9-83cf-41a6d4f1cfdd
+
+		backingConfiguration
+			valueColumn: jira_issues.Priority
+
+	property ParentKey
+		dataType: string
+		lineageTag: b1c61175-631e-5314-b93b-9dfd047730aa
+
+		backingConfiguration
+			valueColumn: jira_issues.ParentKey
+
+	property ParentType
+		dataType: string
+		lineageTag: 572aacd9-52c4-5578-a558-65c6c80d563c
+
+		backingConfiguration
+			valueColumn: jira_issues.ParentType
+
+	property CreatedAt
+		dataType: string
+		lineageTag: 334990fb-35b6-572a-9958-268a2d5565f8
+
+		backingConfiguration
+			valueColumn: jira_issues.CreatedAt
+
+	property UpdatedAt
+		dataType: string
+		lineageTag: 0d5536e2-ea43-5d22-abda-f40e268427a7
+
+		backingConfiguration
+			valueColumn: jira_issues.UpdatedAt
+
+	property ResolvedAt
+		dataType: string
+		lineageTag: 12176e44-981a-5477-a4fb-8415ee0cbae9
+
+		backingConfiguration
+			valueColumn: jira_issues.ResolvedAt
+
+	property Description
+		dataType: string
+		lineageTag: 0d219d29-9cb7-53dc-a634-b27fe5514849
+
+		backingConfiguration
+			valueColumn: jira_issues.Description
+
+	property SourceUrl
+		dataType: string
+		lineageTag: a2c911e0-6490-547d-ba5e-64c9db9193ce
+
+		backingConfiguration
+			valueColumn: jira_issues.SourceUrl
+
+	property EpicKey
+		dataType: string
+		lineageTag: 591e00f3-908f-5d0f-b7ea-1c0573f2831a
+
+		backingConfiguration
+			valueColumn: jira_issues.EpicKey
+
+	property SourceSystem
+		dataType: string
+		lineageTag: f858b030-bc9a-5074-9df5-dff545b5fdec
+
+		backingConfiguration
+			valueColumn: jira_issues.SourceSystem
+
+	synonym 'Jira ticket'
+
+	synonym 'bug'
+
+	synonym 'feature story'
+
+	synonym 'work item'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

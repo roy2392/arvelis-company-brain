@@ -1,0 +1,1058 @@
+{
+  "counts": {
+    "detailRows": 27,
+    "jiraPriorities": {
+      "Highest": 5,
+      "High": 10,
+      "Medium": 11,
+      "Low": 1
+    },
+    "casePriorities": {
+      "Medium": 10,
+      "High": 15,
+      "Low": 2
+    },
+    "caseStatuses": {
+      "Closed": 25,
+      "Working": 2
+    },
+    "issueTypes": {
+      "Task": 8,
+      "Bug": 16,
+      "Subtask": 3
+    },
+    "epicLinkedIssues": 0,
+    "epicCount": 0
+  },
+  "detail": [
+    {
+      "Customer": "Mosswood Capital",
+      "AccountId": "acct-15",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-854",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "the field sales team reports that the payout schedule rejects a payload its own schema allows in eu-west-1. One trace, if it helps:\n  DELETE /v1/audit-log/records -> 503 sqlx::Error::PoolTimedOut after 24s (x-request-id: req_4a48e2da89)\nWe have not changed anything since our auditors asked us to rotate keys. This is blocking the annual pricing refresh.",
+      "IssueKey": "CA-2496",
+      "Title": "API key rotation rejecting valid credentials in us-west-2 since we enabled SSO",
+      "IssueType": "Task",
+      "JiraPriority": "Highest",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2496"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Cortara Brands",
+      "AccountId": "acct-19",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-1033",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "We are evaluating CSV export for our disaster-recovery certification and hit a blocker: it duplicates every record it writes. Tried on the APAC region with the same result (ref req_25d3c88239). What is the expected behaviour here?",
+      "IssueKey": "MD-393",
+      "Title": "Question about statement PDF limits on the read-only replica",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-393"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Beacon Systems",
+      "AccountId": "acct-26",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-1334",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "Our team noticed the moment we scaled up that the chargeback queue escapes the delimiters so the file cannot be parsed. our warehouse scanners are affected. We have not touched the configuration since the failover drill. Request id req_e43f4e7a09 if you want a trace.",
+      "IssueKey": "RW-683",
+      "Title": "Slack notification unavailable for our data science group since the holiday freeze ended",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-RW-683"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Pravora Financial",
+      "AccountId": "acct-31",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-1595",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Settlement file rejected by the bank",
+      "CaseDescription": "We are getting sqlx::Error::Database back from /v1/api-gateway/exports a handful of times since our upgrade to the new plan - error 401, request req_475bf0896e. It looks like it started around 04:40; the ACH batch queues the work but never dispatches it for every user with the analyst role.",
+      "IssueKey": "MD-395",
+      "Title": "Performance regression in card authorisation webhook - rejecting valid credentials",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-395"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Lumaris Bank",
+      "AccountId": "acct-56",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-2444",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "API key rotation omits anything created in the last hour on the read-only replica since we added the second region. Our gateway logs show:\n  DELETE /v1/webhook-dispatcher/accounts -> 422 SequelizeDatabaseError after 14s (x-request-id: req_473b8458b4)\nEvery failing call is against /v1/webhook-dispatcher/jobs out of us-east-1. Blocking payroll cutover.",
+      "IssueKey": "LS-1710",
+      "Title": "Performance regression in KYC check - not saving changes",
+      "IssueType": "Task",
+      "JiraPriority": "Highest",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-LS-1710"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Reedglen Credit Union",
+      "AccountId": "acct-76",
+      "Tier": "SMB",
+      "CaseId": "ticket-3034",
+      "CasePriority": "Low",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "Raising on behalf of our two busiest workspaces: sanctions screening reports success but never persists the change on our staging tenant. First occurrence around 11:55, repeating every time the batch runs. This is the second thing we have had to work around before the migration off our legacy system.",
+      "IssueKey": "MD-397",
+      "Title": "Search index results do not match the export (req_0204985623)",
+      "IssueType": "Subtask",
+      "JiraPriority": "High",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "MD-320",
+      "PRs": [
+        "synthetic-pr-MD-397"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Summit Payments",
+      "AccountId": "acct-86",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-3197",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Duplicate charge on a customer card",
+      "CaseDescription": "We are getting javax.naming.AuthenticationException back from /v1/etl-pipeline/invoices continuously since then since this morning - error 504, request req_8f268c3819. It looks like it started around 11:11; sanctions screening queues the work but never dispatches it for about a dozen users.",
+      "IssueKey": "MD-386",
+      "Title": "Cannot complete KYC check on Monday evening",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-386"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Modulon Systems",
+      "AccountId": "acct-127",
+      "Tier": "SMB",
+      "CaseId": "ticket-4402",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Duplicate charge on a customer card",
+      "CaseDescription": "We are evaluating reconciliation report for the board reporting pack and hit a blocker: it drops accented characters from every name. Tried on our sandbox with the same result (ref req_605071bced). What is the expected behaviour here?",
+      "IssueKey": "PA-584",
+      "Title": "Question about KYC check limits on the EU region",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-PA-584"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Seraphis Holdings",
+      "AccountId": "acct-131",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-4581",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "KYC check stuck in manual review",
+      "CaseDescription": "Escalating: runtime.Error on /v1/feature-flags-proxy/jobs at 15:12, repeating three or four times. Retries against us-west-2 fail the same way. Request req_aed2d3cb0d. We need reconciliation report stable before our SOC 2 evidence run.",
+      "IssueKey": "MD-398",
+      "Title": "Cannot complete admin console earlier this week",
+      "IssueType": "Task",
+      "JiraPriority": "Medium",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-398"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Seraphis Holdings",
+      "AccountId": "acct-131",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-4584",
+      "CasePriority": "Low",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "Escalating: *net.OpError on /v1/search-indexer/sessions at 00:05, repeating a handful of times. Retries against us-west-2 fail the same way. Request req_f14cbb95ff. We need sanctions screening stable before our disaster-recovery certification.",
+      "IssueKey": "MD-391",
+      "Title": "ConnectionResetError on payout schedule since our upgrade to the new plan",
+      "IssueType": "Subtask",
+      "JiraPriority": "Medium",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "MD-291",
+      "PRs": [
+        "synthetic-pr-MD-391"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Sunbeam Health System",
+      "AccountId": "acct-134",
+      "Tier": "SMB",
+      "CaseId": "ticket-4629",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "Reporting this from production at 05:27: sanctions screening duplicates every record it writes. It has happened about once an hour under load, always with error 429. We need it stable before our go-live next week - what do you need from us?",
+      "IssueKey": "CA-2425",
+      "Title": "Ledger export timing out on our pre-production mirror",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2425"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Hartwell Partners",
+      "AccountId": "acct-205",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-6654",
+      "CasePriority": "High",
+      "CaseStatus": "Working",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "our warehouse scanners report that the payout schedule rejects a payload its own schema allows in us-west-2. One trace, if it helps:\n  DELETE /v1/notification/webhooks -> 429 RuntimeError after 9s (x-request-id: req_7b63b6ed79)\nWe have not changed anything since our upgrade to the new plan. This is blocking the annual pricing refresh.",
+      "IssueKey": "FR-2",
+      "Title": "[400] Reconciliation report on the EU region",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-FR-2"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Fieldcrest Technologies",
+      "AccountId": "acct-233",
+      "Tier": "SMB",
+      "CaseId": "ticket-7173",
+      "CasePriority": "Medium",
+      "CaseStatus": "Working",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "Transaction dispute form shows stale data until a hard refresh on the shared demo workspace since Monday. Our gateway logs show:\n  DELETE /v1/auth/reports -> 500 java.util.concurrent.TimeoutException after 28s (x-request-id: req_f99d3711d9)\nEvery failing call is against /v1/auth/reports out of us-east-1. Blocking the annual pricing refresh.",
+      "IssueKey": "MD-3",
+      "Title": "The board reporting pack blocked by reconciliation report",
+      "IssueType": "Task",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-3"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Windward Financial",
+      "AccountId": "acct-252",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-7656",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "KYC check stuck in manual review",
+      "CaseDescription": "We are evaluating webhook subscription for the board reporting pack and hit a blocker: it omits anything created in the last hour. Tried on the shared demo workspace with the same result (ref req_327ada3ca1). What is the expected behaviour here?",
+      "IssueKey": "MD-385",
+      "Title": "Cannot complete ACH batch overnight",
+      "IssueType": "Task",
+      "JiraPriority": "Highest",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-385"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Ainsley Financial",
+      "AccountId": "acct-278",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-8446",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "KYC check stuck in manual review",
+      "CaseDescription": "Escalating: java.lang.NullPointerException on /v1/integrations-sync/records at 08:52, repeating only on the largest payloads. Retries against us-west-2 fail the same way. Request req_629b7846a3. We need Salesforce sync stable before our SOC 2 evidence run.",
+      "IssueKey": "CA-2495",
+      "Title": "ConnectionResetError on KYC check since our auditors asked us to rotate keys",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2495"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Ainsley Financial",
+      "AccountId": "acct-278",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-8502",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Duplicate charge on a customer card",
+      "CaseDescription": "Card authorisation webhook queues the work but never dispatches it on production since this morning. Our gateway logs show:\n  POST /v1/notification/events -> 400 *pq.Error after 2s (x-request-id: req_8a68f1da84)\nEvery failing call is against /v1/notification/jobs out of us-west-2. Blocking the quarterly audit.",
+      "IssueKey": "LS-1697",
+      "Title": "Card authorisation webhook unavailable for our compliance analysts since the failover drill",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-LS-1697"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Trefoil Technologies",
+      "AccountId": "acct-298",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-9078",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "We are getting javax.naming.AuthenticationException back from /v1/integrations-sync/reports a dozen times overnight since Monday - error 429, request req_889d8ff760. It looks like it started around 10:22; the transaction dispute form drops accented characters from every name for our warehouse scanners.",
+      "IssueKey": "SC-228",
+      "Title": "Performance regression in statement PDF - not saving changes",
+      "IssueType": "Task",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-SC-228"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Renshaw Market",
+      "AccountId": "acct-309",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-9538",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "Could you check ACH batch? It duplicates every record it writes - error 429, request req_addcbadb20, on our staging tenant. Not urgent yet, but it becomes urgent at the integration handover to our partner.",
+      "IssueKey": "MD-394",
+      "Title": "Performance regression in invoice PDF - losing filters",
+      "IssueType": "Bug",
+      "JiraPriority": "Low",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-394"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Weathered Cloud",
+      "AccountId": "acct-359",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-10810",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Settlement file rejected by the bank",
+      "CaseDescription": "Since the Tuesday release, the reconciliation report shows stale data until a hard refresh. It reproduces on our regulated tenant for two of our admins. Request id req_bf6e290c3a is one example. This is blocking customer onboarding.",
+      "IssueKey": "MD-387",
+      "Title": "java.sql.SQLTimeoutException on card authorisation webhook since we added the second region",
+      "IssueType": "Task",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-387"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Luceris Logistics",
+      "AccountId": "acct-376",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-11228",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "Escalating: ReferenceError on /v1/feature-flags-proxy/invoices at 09:29, repeating continuously since then. Retries against us-west-2 fail the same way. Request req_e1b4d09934. We need chargeback queue stable before customer onboarding.",
+      "IssueKey": "CA-2432",
+      "Title": "Month-end close blocked by statement PDF",
+      "IssueType": "Task",
+      "JiraPriority": "Medium",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2432"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Snowfall Distribution",
+      "AccountId": "acct-386",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-11464",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "Our team noticed at the start of the shift that the bulk import silently drops the last page of results. two of our admins are affected. We have not touched the configuration since our auditors asked us to rotate keys. Request id req_070ea1cb07 if you want a trace.",
+      "IssueKey": "PA-593",
+      "Title": "KYC check failing after retry on both production and sandbox",
+      "IssueType": "Subtask",
+      "JiraPriority": "High",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "PA-199",
+      "PRs": [
+        "synthetic-pr-PA-593"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Allerton Worldwide",
+      "AccountId": "acct-429",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-12609",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "two of our admins report that attachment upload queues the work but never dispatches it. Started at the start of the shift; no config changes on our side. Error code 504, request id req_a24c87f8de.",
+      "IssueKey": "CA-2389",
+      "Title": "Two-factor enrolment intermittently failing for the field sales team",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2389"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Basaltpeak Holdings",
+      "AccountId": "acct-441",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-13229",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "our two busiest workspaces report that the statement PDF returns a 500 for about one request in ten. Started the moment we scaled up; no config changes on our side. Error code 502, request id req_b307f61e93.",
+      "IssueKey": "MD-396",
+      "Title": "Invoice PDF failing for our nightly job since 14:33",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-396"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Pebblewood Technologies",
+      "AccountId": "acct-446",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-13543",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "our nightly job reports that scheduled exports fails on roughly every third attempt. Started earlier this week; no config changes on our side. Error code 422, request id req_8bd8f07836.",
+      "IssueKey": "MD-337",
+      "Title": "Error 400 when using ACH batch (req_acc23ed28a)",
+      "IssueType": "Bug",
+      "JiraPriority": "Highest",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-337"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Bright Health",
+      "AccountId": "acct-481",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-14434",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "The sync is hours behind for every user here since roughly 08:44. Please treat this as urgent, we have work queued behind Salesforce sync.",
+      "IssueKey": "CA-2497",
+      "Title": "Cannot complete chargeback queue yesterday afternoon",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2497"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Cairn Group",
+      "AccountId": "acct-493",
+      "Tier": "Enterprise",
+      "CaseId": "ticket-14660",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Settlement file rejected by the bank",
+      "CaseDescription": "Raising on behalf of our warehouse scanners: the card authorisation webhook rejects valid credentials on our sandbox. First occurrence around 02:10, repeating roughly hourly. This is the second thing we have had to work around before the quarterly audit.",
+      "IssueKey": "PA-577",
+      "Title": "Statement PDF rejecting valid credentials in us-east-1 since the weekend",
+      "IssueType": "Bug",
+      "JiraPriority": "Medium",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-PA-577"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Lucida Software",
+      "AccountId": "acct-498",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-14951",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "KYC check stuck in manual review",
+      "CaseDescription": "We are getting PermissionError back from /v1/web-app/reports on every second attempt since the schema change last sprint - error 502, request req_1a2cee661c. It looks like it started around 11:06; sanctions screening returns records belonging to a different workspace for our API integration.",
+      "IssueKey": "SE-1544",
+      "Title": "Activity feed unavailable for our whole support team since your status page cleared the last incident",
+      "IssueType": "Bug",
+      "JiraPriority": "Highest",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-SE-1544"
+      ],
+      "Commits": 2
+    }
+  ],
+  "epics": [],
+  "allCasesForAffectedCustomers": {
+    "acct-498": {
+      "totalCases": 42,
+      "statuses": {
+        "Closed": 41,
+        "New": 1
+      },
+      "priorities": {
+        "High": 18,
+        "Medium": 17,
+        "Low": 7
+      }
+    },
+    "acct-127": {
+      "totalCases": 24,
+      "statuses": {
+        "Closed": 24
+      },
+      "priorities": {
+        "High": 12,
+        "Low": 3,
+        "Medium": 9
+      }
+    },
+    "acct-86": {
+      "totalCases": 29,
+      "statuses": {
+        "Closed": 29
+      },
+      "priorities": {
+        "Medium": 12,
+        "High": 12,
+        "Low": 5
+      }
+    },
+    "acct-278": {
+      "totalCases": 165,
+      "statuses": {
+        "Closed": 152,
+        "Escalated": 3,
+        "Working": 3,
+        "New": 7
+      },
+      "priorities": {
+        "High": 60,
+        "Medium": 84,
+        "Low": 21
+      }
+    },
+    "acct-134": {
+      "totalCases": 24,
+      "statuses": {
+        "Closed": 22,
+        "New": 1,
+        "Working": 1
+      },
+      "priorities": {
+        "High": 11,
+        "Medium": 11,
+        "Low": 2
+      }
+    },
+    "acct-359": {
+      "totalCases": 44,
+      "statuses": {
+        "Closed": 43,
+        "Escalated": 1
+      },
+      "priorities": {
+        "High": 16,
+        "Low": 6,
+        "Medium": 22
+      }
+    },
+    "acct-233": {
+      "totalCases": 22,
+      "statuses": {
+        "Closed": 21,
+        "Working": 1
+      },
+      "priorities": {
+        "Medium": 13,
+        "High": 8,
+        "Low": 1
+      }
+    },
+    "acct-446": {
+      "totalCases": 84,
+      "statuses": {
+        "Closed": 81,
+        "Working": 1,
+        "New": 2
+      },
+      "priorities": {
+        "High": 33,
+        "Medium": 40,
+        "Low": 11
+      }
+    },
+    "acct-56": {
+      "totalCases": 49,
+      "statuses": {
+        "Closed": 47,
+        "New": 1,
+        "Working": 1
+      },
+      "priorities": {
+        "High": 17,
+        "Low": 10,
+        "Medium": 22
+      }
+    },
+    "acct-19": {
+      "totalCases": 225,
+      "statuses": {
+        "Closed": 225
+      },
+      "priorities": {
+        "High": 74,
+        "Medium": 116,
+        "Low": 35
+      }
+    },
+    "acct-441": {
+      "totalCases": 235,
+      "statuses": {
+        "Closed": 226,
+        "New": 3,
+        "Working": 5,
+        "Escalated": 1
+      },
+      "priorities": {
+        "Low": 41,
+        "High": 95,
+        "Medium": 99
+      }
+    },
+    "acct-76": {
+      "totalCases": 26,
+      "statuses": {
+        "Closed": 23,
+        "Working": 3
+      },
+      "priorities": {
+        "High": 10,
+        "Medium": 8,
+        "Low": 8
+      }
+    },
+    "acct-15": {
+      "totalCases": 42,
+      "statuses": {
+        "Closed": 40,
+        "Escalated": 1,
+        "New": 1
+      },
+      "priorities": {
+        "Medium": 19,
+        "High": 16,
+        "Low": 7
+      }
+    },
+    "acct-309": {
+      "totalCases": 28,
+      "statuses": {
+        "Closed": 28
+      },
+      "priorities": {
+        "High": 13,
+        "Medium": 11,
+        "Low": 4
+      }
+    },
+    "acct-298": {
+      "totalCases": 79,
+      "statuses": {
+        "New": 4,
+        "Closed": 71,
+        "Working": 3,
+        "Escalated": 1
+      },
+      "priorities": {
+        "Medium": 36,
+        "High": 29,
+        "Low": 14
+      }
+    },
+    "acct-429": {
+      "totalCases": 235,
+      "statuses": {
+        "Working": 8,
+        "Closed": 216,
+        "Escalated": 5,
+        "New": 6
+      },
+      "priorities": {
+        "Medium": 109,
+        "Low": 41,
+        "High": 85
+      }
+    },
+    "acct-205": {
+      "totalCases": 6,
+      "statuses": {
+        "Working": 1,
+        "Closed": 5
+      },
+      "priorities": {
+        "High": 2,
+        "Medium": 3,
+        "Low": 1
+      }
+    },
+    "acct-26": {
+      "totalCases": 187,
+      "statuses": {
+        "Closed": 176,
+        "New": 4,
+        "Working": 6,
+        "Escalated": 1
+      },
+      "priorities": {
+        "High": 68,
+        "Medium": 87,
+        "Low": 32
+      }
+    },
+    "acct-493": {
+      "totalCases": 74,
+      "statuses": {
+        "Closed": 70,
+        "New": 2,
+        "Working": 1,
+        "Escalated": 1
+      },
+      "priorities": {
+        "High": 26,
+        "Medium": 39,
+        "Low": 9
+      }
+    },
+    "acct-252": {
+      "totalCases": 74,
+      "statuses": {
+        "Closed": 74
+      },
+      "priorities": {
+        "High": 29,
+        "Medium": 30,
+        "Low": 15
+      }
+    },
+    "acct-481": {
+      "totalCases": 73,
+      "statuses": {
+        "Closed": 68,
+        "New": 4,
+        "Escalated": 1
+      },
+      "priorities": {
+        "Medium": 30,
+        "High": 33,
+        "Low": 10
+      }
+    },
+    "acct-31": {
+      "totalCases": 44,
+      "statuses": {
+        "Closed": 44
+      },
+      "priorities": {
+        "Medium": 28,
+        "High": 12,
+        "Low": 4
+      }
+    },
+    "acct-376": {
+      "totalCases": 56,
+      "statuses": {
+        "Closed": 52,
+        "New": 2,
+        "Escalated": 1,
+        "Working": 1
+      },
+      "priorities": {
+        "High": 24,
+        "Low": 8,
+        "Medium": 24
+      }
+    },
+    "acct-386": {
+      "totalCases": 51,
+      "statuses": {
+        "Closed": 51
+      },
+      "priorities": {
+        "High": 17,
+        "Medium": 27,
+        "Low": 7
+      }
+    },
+    "acct-131": {
+      "totalCases": 159,
+      "statuses": {
+        "Closed": 153,
+        "Working": 3,
+        "Escalated": 2,
+        "New": 1
+      },
+      "priorities": {
+        "High": 44,
+        "Low": 33,
+        "Medium": 82
+      }
+    }
+  },
+  "illustrativeTopFive": [
+    {
+      "Customer": "Hartwell Partners",
+      "AccountId": "acct-205",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-6654",
+      "CasePriority": "High",
+      "CaseStatus": "Working",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "our warehouse scanners report that the payout schedule rejects a payload its own schema allows in us-west-2. One trace, if it helps:\n  DELETE /v1/notification/webhooks -> 429 RuntimeError after 9s (x-request-id: req_7b63b6ed79)\nWe have not changed anything since our upgrade to the new plan. This is blocking the annual pricing refresh.",
+      "IssueKey": "FR-2",
+      "Title": "[400] Reconciliation report on the EU region",
+      "IssueType": "Bug",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-FR-2"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Fieldcrest Technologies",
+      "AccountId": "acct-233",
+      "Tier": "SMB",
+      "CaseId": "ticket-7173",
+      "CasePriority": "Medium",
+      "CaseStatus": "Working",
+      "CaseEscalated": false,
+      "CaseSubject": "Reconciliation break in the daily ledger",
+      "CaseDescription": "Transaction dispute form shows stale data until a hard refresh on the shared demo workspace since Monday. Our gateway logs show:\n  DELETE /v1/auth/reports -> 500 java.util.concurrent.TimeoutException after 28s (x-request-id: req_f99d3711d9)\nEvery failing call is against /v1/auth/reports out of us-east-1. Blocking the annual pricing refresh.",
+      "IssueKey": "MD-3",
+      "Title": "The board reporting pack blocked by reconciliation report",
+      "IssueType": "Task",
+      "JiraPriority": "High",
+      "JiraStatus": "In Progress",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-MD-3"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Lucida Software",
+      "AccountId": "acct-498",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-14951",
+      "CasePriority": "High",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "KYC check stuck in manual review",
+      "CaseDescription": "We are getting PermissionError back from /v1/web-app/reports on every second attempt since the schema change last sprint - error 502, request req_1a2cee661c. It looks like it started around 11:06; sanctions screening returns records belonging to a different workspace for our API integration.",
+      "IssueKey": "SE-1544",
+      "Title": "Activity feed unavailable for our whole support team since your status page cleared the last incident",
+      "IssueType": "Bug",
+      "JiraPriority": "Highest",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-SE-1544"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Mosswood Capital",
+      "AccountId": "acct-15",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-854",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "the field sales team reports that the payout schedule rejects a payload its own schema allows in eu-west-1. One trace, if it helps:\n  DELETE /v1/audit-log/records -> 503 sqlx::Error::PoolTimedOut after 24s (x-request-id: req_4a48e2da89)\nWe have not changed anything since our auditors asked us to rotate keys. This is blocking the annual pricing refresh.",
+      "IssueKey": "CA-2496",
+      "Title": "API key rotation rejecting valid credentials in us-west-2 since we enabled SSO",
+      "IssueType": "Task",
+      "JiraPriority": "Highest",
+      "JiraStatus": "To Do",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-CA-2496"
+      ],
+      "Commits": 2
+    },
+    {
+      "Customer": "Lumaris Bank",
+      "AccountId": "acct-56",
+      "Tier": "Mid-Market",
+      "CaseId": "ticket-2444",
+      "CasePriority": "Medium",
+      "CaseStatus": "Closed",
+      "CaseEscalated": false,
+      "CaseSubject": "Sandbox webhook signatures failing",
+      "CaseDescription": "API key rotation omits anything created in the last hour on the read-only replica since we added the second region. Our gateway logs show:\n  DELETE /v1/webhook-dispatcher/accounts -> 422 SequelizeDatabaseError after 14s (x-request-id: req_473b8458b4)\nEvery failing call is against /v1/webhook-dispatcher/jobs out of us-east-1. Blocking payroll cutover.",
+      "IssueKey": "LS-1710",
+      "Title": "Performance regression in KYC check - not saving changes",
+      "IssueType": "Task",
+      "JiraPriority": "Highest",
+      "JiraStatus": "Blocked",
+      "EpicKey": "",
+      "ParentKey": "",
+      "PRs": [
+        "synthetic-pr-LS-1710"
+      ],
+      "Commits": 2
+    }
+  ],
+  "rankingPolicy": [
+    "non-Closed linked support case first",
+    "Jira priority Highest to Lowest",
+    "case priority High to Low",
+    "IssueKey ascending deterministic tie-break"
+  ]
+}

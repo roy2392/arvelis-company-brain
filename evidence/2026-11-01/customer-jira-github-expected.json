@@ -1,0 +1,62 @@
+{
+  "customerCount": 25,
+  "top5": [
+    {
+      "AccountId": "acct-278",
+      "Customer": "Ainsley Financial",
+      "OpenJiraIssues": 2,
+      "SupportCases": 2,
+      "PullRequests": 2,
+      "Commits": 4,
+      "IssueKeys": [
+        "CA-2495",
+        "LS-1697"
+      ]
+    },
+    {
+      "AccountId": "acct-131",
+      "Customer": "Seraphis Holdings",
+      "OpenJiraIssues": 2,
+      "SupportCases": 2,
+      "PullRequests": 2,
+      "Commits": 4,
+      "IssueKeys": [
+        "MD-391",
+        "MD-398"
+      ]
+    },
+    {
+      "AccountId": "acct-429",
+      "Customer": "Allerton Worldwide",
+      "OpenJiraIssues": 1,
+      "SupportCases": 1,
+      "PullRequests": 1,
+      "Commits": 2,
+      "IssueKeys": [
+        "CA-2389"
+      ]
+    },
+    {
+      "AccountId": "acct-441",
+      "Customer": "Basaltpeak Holdings",
+      "OpenJiraIssues": 1,
+      "SupportCases": 1,
+      "PullRequests": 1,
+      "Commits": 2,
+      "IssueKeys": [
+        "MD-396"
+      ]
+    },
+    {
+      "AccountId": "acct-26",
+      "Customer": "Beacon Systems",
+      "OpenJiraIssues": 1,
+      "SupportCases": 1,
+      "PullRequests": 1,
+      "Commits": 2,
+      "IssueKeys": [
+        "RW-683"
+      ]
+    }
+  ]
+}

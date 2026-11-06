@@ -1,0 +1,29 @@
+{
+  "observedAt": "2026-11-04T14:58:34.578064+00:00",
+  "organization": "ASJBPBU",
+  "accountName": "OW16151",
+  "accountLocator": "JX29533",
+  "cloudRegion": "AWS EU Central 2",
+  "warehouse": "SNOWFLAKE_LEARNING_WH",
+  "database": "ARVELIS_FABRIC_DEMO",
+  "schema": "V20261104",
+  "rowCounts": {
+    "CUSTOMER_CONTRACTS": 25,
+    "CUSTOMER_HEALTH_DAILY": 175,
+    "RETENTION_SIGNALS": 25,
+    "PRODUCT_FEATURES": 8,
+    "ISSUE_FEATURE_LINKS": 27,
+    "FEATURE_DEMAND": 27
+  },
+  "totalRows": 287,
+  "unlabeledRowsByTable": {
+    "CUSTOMER_CONTRACTS": 0,
+    "CUSTOMER_HEALTH_DAILY": 0,
+    "RETENTION_SIGNALS": 0,
+    "PRODUCT_FEATURES": 0,
+    "ISSUE_FEATURE_LINKS": 0,
+    "FEATURE_DEMAND": 0
+  },
+  "evidence": "source-counts-ui.txt",
+  "method": "Executed aggregate SQL in authenticated Snowflake workspace; observed six result rows"
+}

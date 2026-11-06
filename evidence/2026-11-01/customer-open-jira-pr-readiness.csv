@@ -1,0 +1,28 @@
+Customer,AccountId,CaseId,IssueKey,JiraStatus,PullRequestId,PRState,IsMerged,IsSynthetic,MergeReadiness
+Ainsley Financial,acct-278,ticket-8446,CA-2495,To Do,synthetic-pr-CA-2495,open,False,True,Unknown
+Ainsley Financial,acct-278,ticket-8502,LS-1697,Blocked,synthetic-pr-LS-1697,open,False,True,Unknown
+Seraphis Holdings,acct-131,ticket-4584,MD-391,Blocked,synthetic-pr-MD-391,open,False,True,Unknown
+Seraphis Holdings,acct-131,ticket-4581,MD-398,To Do,synthetic-pr-MD-398,open,False,True,Unknown
+Allerton Worldwide,acct-429,ticket-12609,CA-2389,In Progress,synthetic-pr-CA-2389,open,False,True,Unknown
+Basaltpeak Holdings,acct-441,ticket-13229,MD-396,To Do,synthetic-pr-MD-396,open,False,True,Unknown
+Beacon Systems,acct-26,ticket-1334,RW-683,Blocked,synthetic-pr-RW-683,open,False,True,Unknown
+Bright Health,acct-481,ticket-14434,CA-2497,To Do,synthetic-pr-CA-2497,open,False,True,Unknown
+Cairn Group,acct-493,ticket-14660,PA-577,Blocked,synthetic-pr-PA-577,open,False,True,Unknown
+Cortara Brands,acct-19,ticket-1033,MD-393,To Do,synthetic-pr-MD-393,open,False,True,Unknown
+Fieldcrest Technologies,acct-233,ticket-7173,MD-3,In Progress,synthetic-pr-MD-3,open,False,True,Unknown
+Hartwell Partners,acct-205,ticket-6654,FR-2,In Progress,synthetic-pr-FR-2,open,False,True,Unknown
+Luceris Logistics,acct-376,ticket-11228,CA-2432,In Progress,synthetic-pr-CA-2432,open,False,True,Unknown
+Lucida Software,acct-498,ticket-14951,SE-1544,Blocked,synthetic-pr-SE-1544,open,False,True,Unknown
+Lumaris Bank,acct-56,ticket-2444,LS-1710,Blocked,synthetic-pr-LS-1710,open,False,True,Unknown
+Modulon Systems,acct-127,ticket-4402,PA-584,In Progress,synthetic-pr-PA-584,open,False,True,Unknown
+Mosswood Capital,acct-15,ticket-854,CA-2496,To Do,synthetic-pr-CA-2496,open,False,True,Unknown
+Pebblewood Technologies,acct-446,ticket-13543,MD-337,Blocked,synthetic-pr-MD-337,open,False,True,Unknown
+Pravora Financial,acct-31,ticket-1595,MD-395,To Do,synthetic-pr-MD-395,open,False,True,Unknown
+Reedglen Credit Union,acct-76,ticket-3034,MD-397,To Do,synthetic-pr-MD-397,open,False,True,Unknown
+Renshaw Market,acct-309,ticket-9538,MD-394,To Do,synthetic-pr-MD-394,open,False,True,Unknown
+Snowfall Distribution,acct-386,ticket-11464,PA-593,To Do,synthetic-pr-PA-593,open,False,True,Unknown
+Summit Payments,acct-86,ticket-3197,MD-386,In Progress,synthetic-pr-MD-386,open,False,True,Unknown
+Sunbeam Health System,acct-134,ticket-4629,CA-2425,In Progress,synthetic-pr-CA-2425,open,False,True,Unknown
+Trefoil Technologies,acct-298,ticket-9078,SC-228,In Progress,synthetic-pr-SC-228,open,False,True,Unknown
+Weathered Cloud,acct-359,ticket-10810,MD-387,In Progress,synthetic-pr-MD-387,open,False,True,Unknown
+Windward Financial,acct-252,ticket-7656,MD-385,In Progress,synthetic-pr-MD-385,open,False,True,Unknown

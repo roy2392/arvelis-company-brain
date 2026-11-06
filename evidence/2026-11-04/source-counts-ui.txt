@@ -1,0 +1,89 @@
+Browser tab: 2071278831, Title: "Untitled.sql", URL: "https://app.snowflake.com/eu-central-2.aws/jx29533/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/Untitled.sql".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 416-422
+~																152 button Run selected
+~																153 pop up button (collapsed) Description: Run options, ID: react-aria7346382144-:r1f:, Secondary Actions: Expand
+~																154 button ACCOUNTADMIN SNOWFLAKE_LEARNING_WH warehouse size, ID: react-aria7346382144-:r2d:
+~																159 button ARVELIS_FABRIC_DEMO V20261104, ID: react-aria7346382144-:r2g:
++																		416 container
++																			417 text (
++																			418 container November 4, 2026 at 4:55:02 PM
++																				419 text just now
++																			420 text )
++																421 container
++																	422 button Table
++																	423 button Chart
++																	424 button Pivot
++																	425 button Column selection
++																	426 button (collapsed) 6 rows, Secondary Actions: Expand
++																	427 button (collapsed) 341ms Duration bar chart, Secondary Actions: Expand
++																		428 text 341ms
++																		429 image Duration bar chart
++																	430 button Full screen
++																	431 pop up button (collapsed) Description: Download results, ID: react-aria7346382144-:r4m:, Secondary Actions: Expand
++																	432 button Show query history
++																	433 container
++																		434 container
++																			435 checkbox Description: Show column stats, Value: 0
++																			436 container
++																				437 image
++																					438 table
++																						439 row ORGANIZATION ACCOUNT_NAME CURRENT_USER_NAME WAREHOUSE TABLE_NAME ROW_COUNT UNLABELED_ROWS
++																							440 cell (selectable) ORGANIZATION
++																							441 cell (selectable) ACCOUNT_NAME
++																							442 cell (selectable) CURRENT_USER_NAME
++																							443 cell (selectable) WAREHOUSE
++																							444 cell (selectable) TABLE_NAME
++																							445 cell (selectable) ROW_COUNT
++																							446 cell (selectable) UNLABELED_ROWS
++																						447 container
++																							448 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH CUSTOMER_CONTRACTS 25 0
++																								449 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-0
++																								450 cell (selectable) Value: OW16151, ID: glide-cell-2-0
++																								451 cell (selectable) Value: roey.zalta, ID: glide-cell-3-0
++																								452 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-0
++																								453 cell (selectable) Value: CUSTOMER_CONTRACTS, ID: glide-cell-5-0
++																								454 cell (selectable) Value: 25, ID: glide-cell-6-0
++																								455 cell (selectable) Value: 0, ID: glide-cell-7-0
++																							456 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH CUSTOMER_HEALTH_DAILY 175 0
++																								457 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-1
++																								458 cell (selectable) Value: OW16151, ID: glide-cell-2-1
++																								459 cell (selectable) Value: roey.zalta, ID: glide-cell-3-1
++																								460 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-1
++																								461 cell (selectable) Value: CUSTOMER_HEALTH_DAILY, ID: glide-cell-5-1
++																								462 cell (selectable) Value: 175, ID: glide-cell-6-1
++																								463 cell (selectable) Value: 0, ID: glide-cell-7-1
++																							464 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH FEATURE_DEMAND 27 0
++																								465 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-2
++																								466 cell (selectable) Value: OW16151, ID: glide-cell-2-2
++																								467 cell (selectable) Value: roey.zalta, ID: glide-cell-3-2
++																								468 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-2
++																								469 cell (selectable) Value: FEATURE_DEMAND, ID: glide-cell-5-2
++																								470 cell (selectable) Value: 27, ID: glide-cell-6-2
++																								471 cell (selectable) Value: 0, ID: glide-cell-7-2
++																							472 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH ISSUE_FEATURE_LINKS 27 0
++																								473 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-3
++																								474 cell (selectable) Value: OW16151, ID: glide-cell-2-3
++																								475 cell (selectable) Value: roey.zalta, ID: glide-cell-3-3
++																								476 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-3
++																								477 cell (selectable) Value: ISSUE_FEATURE_LINKS, ID: glide-cell-5-3
++																								478 cell (selectable) Value: 27, ID: glide-cell-6-3
++																								479 cell (selectable) Value: 0, ID: glide-cell-7-3
++																							480 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH PRODUCT_FEATURES 8 0
++																								481 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-4
++																								482 cell (selectable) Value: OW16151, ID: glide-cell-2-4
++																								483 cell (selectable) Value: roey.zalta, ID: glide-cell-3-4
++																								484 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-4
++																								485 cell (selectable) Value: PRODUCT_FEATURES, ID: glide-cell-5-4
++																								486 cell (selectable) Value: 8, ID: glide-cell-6-4
++																								487 cell (selectable) Value: 0, ID: glide-cell-7-4
++																							488 row (selectable) ASJBPBU OW16151 roey.zalta SNOWFLAKE_LEARNING_WH RETENTION_SIGNALS 25 0
++																								489 cell (selectable) Value: ASJBPBU, ID: glide-cell-1-5
++																								490 cell (selectable) Value: OW16151, ID: glide-cell-2-5
++																								491 cell (selectable) Value: roey.zalta, ID: glide-cell-3-5
++																								492 cell (selectable) Value: SNOWFLAKE_LEARNING_WH, ID: glide-cell-4-5
++																								493 cell (selectable) Value: RETENTION_SIGNALS, ID: glide-cell-5-5
++																								494 cell (selectable) Value: 25, ID: glide-cell-6-5
++																								495 cell (selectable) Value: 0, ID: glide-cell-7-5
++																				496 image
+The focused UI element is 152 button Run selected

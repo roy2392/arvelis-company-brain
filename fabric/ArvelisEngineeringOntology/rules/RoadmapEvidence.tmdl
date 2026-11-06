@@ -1,0 +1,6 @@
+rule RoadmapEvidence
+	lineageTag: d5430a77-686e-5612-a86b-b2370586e4ad
+	statement: Release represents Jira fixVersions. Story issues represent feature work and Bug issues represent reported bugs. There is no separate quarterly roadmap table or verified app versus platform feature classification. Do not infer Q1, customer-requested priority, or delivery commitments without source evidence.
+	ruleReferencedEntity Release
+	ruleReferencedEntity JiraIssue
+	ruleReferencedEntity Epic

@@ -1,0 +1,349 @@
+{
+  "CUSTOMER_CONTRACTS": {
+    "columns": [
+      {
+        "name": "CONTRACT_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "ACCOUNT_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "ACCOUNT_NAME",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "ARR_USD",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "CURRENCY",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "START_DATE",
+        "type": "DATE",
+        "nullable": true
+      },
+      {
+        "name": "RENEWAL_DATE",
+        "type": "DATE",
+        "nullable": true
+      },
+      {
+        "name": "CONTRACT_STATUS",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SOURCE_SYSTEM",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "CONTRACT_ID"
+    ]
+  },
+  "CUSTOMER_HEALTH_DAILY": {
+    "columns": [
+      {
+        "name": "HEALTH_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "ACCOUNT_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "OBSERVATION_DATE",
+        "type": "DATE",
+        "nullable": true
+      },
+      {
+        "name": "ACTIVE_USERS",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "LICENSED_USERS",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "SUCCESSFUL_TRANSACTIONS",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "FAILED_TRANSACTIONS",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "CSAT_SCORE",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "HEALTH_SCORE",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "HEALTH_SCORE_METHOD",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "HEALTH_ID"
+    ]
+  },
+  "RETENTION_SIGNALS": {
+    "columns": [
+      {
+        "name": "SIGNAL_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "ACCOUNT_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SIGNAL_DATE",
+        "type": "DATE",
+        "nullable": true
+      },
+      {
+        "name": "SIGNAL_TYPE",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "DEMO_RISK_TIER",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "EVIDENCE_TEXT",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "EVIDENCE_SOURCE",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_EXPLICIT_NONRENEWAL",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "SIGNAL_ID"
+    ]
+  },
+  "PRODUCT_FEATURES": {
+    "columns": [
+      {
+        "name": "FEATURE_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "FEATURE_NAME",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "STATUS",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "ESTIMATED_ENGINEER_DAYS",
+        "type": "NUMBER(18,0)",
+        "nullable": true
+      },
+      {
+        "name": "ESTIMATE_BASIS",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "FEATURE_ID"
+    ]
+  },
+  "ISSUE_FEATURE_LINKS": {
+    "columns": [
+      {
+        "name": "LINK_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "ISSUE_KEY",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "FEATURE_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "MAPPING_BASIS",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "LINK_ID"
+    ]
+  },
+  "FEATURE_DEMAND": {
+    "columns": [
+      {
+        "name": "DEMAND_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": false
+      },
+      {
+        "name": "ACCOUNT_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "FEATURE_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "ISSUE_KEY",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "REQUESTED_DATE",
+        "type": "DATE",
+        "nullable": true
+      },
+      {
+        "name": "REQUEST_PRIORITY",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "EVIDENCE_SOURCE",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "IS_SYNTHETIC",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "SCENARIO_ID",
+        "type": "VARCHAR(16777216)",
+        "nullable": true
+      },
+      {
+        "name": "SNAPSHOT_AT",
+        "type": "TIMESTAMP_NTZ(9)",
+        "nullable": true
+      }
+    ],
+    "primary_key": [
+      "DEMAND_ID"
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+/// An Era Salesforce account from the existing EraCompanyBrain snapshot. AccountName, Tier, Employees and AnnualRevenue are source values. Do not infer merchant priority or XXL size; those classifications are not present. SnapshotAt is the CRM collection time.
+entity CustomerAccount
+	lineageTag: 3a33ee6a-3b4c-58b7-8d62-9a08540f0536
+	backingTable: customer_accounts
+	keyProperty: AccountId
+
+	property AccountId
+		dataType: string
+		lineageTag: c3d399ff-0f1a-56b2-9af3-cf50f82628fe
+
+		backingConfiguration
+			valueColumn: customer_accounts.AccountId
+
+	property AccountName
+		dataType: string
+		lineageTag: c66c5d1c-f0f4-574d-bf51-ba2347788882
+
+		backingConfiguration
+			valueColumn: customer_accounts.AccountName
+
+	property Industry
+		dataType: string
+		lineageTag: 2985a2af-c456-5cd6-a262-11b4c97ce803
+
+		backingConfiguration
+			valueColumn: customer_accounts.Industry
+
+	property Tier
+		dataType: string
+		lineageTag: bf71452c-ab27-5818-8629-f889045b6fe2
+
+		backingConfiguration
+			valueColumn: customer_accounts.Tier
+
+	property Employees
+		dataType: int64
+		lineageTag: a9f22465-d7fb-577d-8870-2ae57636d39e
+
+		backingConfiguration
+			valueColumn: customer_accounts.Employees
+
+	property AnnualRevenue
+		dataType: double
+		lineageTag: 73c78e40-ea57-5b25-b222-321d45f39209
+
+		backingConfiguration
+			valueColumn: customer_accounts.AnnualRevenue
+
+	property SourceSystem
+		dataType: string
+		lineageTag: 77484d06-5cfe-5bf0-8edd-2835c586ea1f
+
+		backingConfiguration
+			valueColumn: customer_accounts.SourceSystem
+
+	property SourceUrl
+		dataType: string
+		lineageTag: c88eba75-78b8-5655-a7bd-250cf721e33c
+
+		backingConfiguration
+			valueColumn: customer_accounts.SourceUrl
+
+	property SnapshotAt
+		dataType: string
+		lineageTag: d395cc8a-9c65-5f3e-b9e6-e1a8423be865
+
+		backingConfiguration
+			valueColumn: customer_accounts.SnapshotAt
+
+	synonym 'customer'
+
+	synonym 'merchant account'
+
+	synonym 'CRM account'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

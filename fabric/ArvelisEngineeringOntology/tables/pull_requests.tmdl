@@ -1,0 +1,142 @@
+table pull_requests
+	lineageTag: f535d2bd-f020-5f02-9f4a-6a030a87e7c5
+
+	column PullRequestId
+		dataType: string
+		lineageTag: 59c9cfef-18e6-51ba-97e3-965218d88a60
+		sourceColumn: PullRequestId
+
+	column RepositoryId
+		dataType: string
+		lineageTag: f3af2d4c-f50f-5eaa-9913-bf57c542cae3
+		sourceColumn: RepositoryId
+
+	column RepositoryName
+		dataType: string
+		lineageTag: 68805ed5-2124-5374-987c-fc3e6f1f38e7
+		sourceColumn: RepositoryName
+
+	column Number
+		dataType: int64
+		lineageTag: 40b93c00-5165-55b3-a9b9-5f7c989ab871
+		sourceColumn: Number
+
+	column JiraIssueKey
+		dataType: string
+		lineageTag: 0d46bb87-459b-5d75-ac56-15fd0235b2db
+		sourceColumn: JiraIssueKey
+
+	column Title
+		dataType: string
+		lineageTag: 18b9efa7-07b3-588e-98d1-04149e65239e
+		sourceColumn: Title
+
+	column Body
+		dataType: string
+		lineageTag: 5edecf9c-aea4-5d9b-b7e6-1a4e8ac24c5a
+		sourceColumn: Body
+
+	column AuthorLogin
+		dataType: string
+		lineageTag: ad918535-3c0b-5689-bb66-0a47a745a8db
+		sourceColumn: AuthorLogin
+
+	column State
+		dataType: string
+		lineageTag: a14462ff-a5ed-5f87-90f8-e4e1ba569bc8
+		sourceColumn: State
+
+	column IsMerged
+		dataType: boolean
+		lineageTag: 1ed632b3-29df-5eb1-b81e-0f9cf7377caa
+		sourceColumn: IsMerged
+
+	column CreatedAt
+		dataType: string
+		lineageTag: 415f8921-07bf-5f2b-84c6-67705bcbc6a0
+		sourceColumn: CreatedAt
+
+	column UpdatedAt
+		dataType: string
+		lineageTag: 905a9299-f58a-5134-a344-1ea9fbabd928
+		sourceColumn: UpdatedAt
+
+	column MergedAt
+		dataType: string
+		lineageTag: 0a9a1735-1e7f-5f2b-91c1-c23572e226a8
+		sourceColumn: MergedAt
+
+	column HeadBranch
+		dataType: string
+		lineageTag: 83e7e375-f859-5a96-a8c2-8ee222d8caf3
+		sourceColumn: HeadBranch
+
+	column BaseBranch
+		dataType: string
+		lineageTag: e272caba-f624-5725-ba5d-469a53ecd4ba
+		sourceColumn: BaseBranch
+
+	column Additions
+		dataType: int64
+		lineageTag: 0ed5c443-610f-5f4e-9a5d-32832aeea992
+		sourceColumn: Additions
+
+	column Deletions
+		dataType: int64
+		lineageTag: b29390e6-ccd9-5d4c-87d1-594c424a0553
+		sourceColumn: Deletions
+
+	column ChangedFiles
+		dataType: int64
+		lineageTag: 1a5762ce-3bd4-56bb-9f30-f1673370a7b4
+		sourceColumn: ChangedFiles
+
+	column IsSynthetic
+		dataType: boolean
+		lineageTag: 14ec840d-3eca-57fd-93c9-359914e14321
+		sourceColumn: IsSynthetic
+
+	column SourceSystem
+		dataType: string
+		lineageTag: 3b1172b4-9376-506c-8d0c-f952826e4dc0
+		sourceColumn: SourceSystem
+
+	column GeneratorVersion
+		dataType: string
+		lineageTag: abe14876-c19e-5c22-a520-0f88801df7b9
+		sourceColumn: GeneratorVersion
+
+	column GeneratedAt
+		dataType: string
+		lineageTag: 5e5c03e1-5971-5d05-b472-c65e2cf8ad57
+		sourceColumn: GeneratedAt
+
+	column ProjectKey
+		dataType: string
+		lineageTag: c20c2c04-dd5f-5c28-980d-680a1a1af059
+		sourceColumn: ProjectKey
+
+	partition pull_requests = entity
+		mode: directLake
+		source
+			entityName: pull_requests
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+
+		annotation ONT_WorkspaceId = 1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8
+
+		annotation ONT_ItemId = 61f1d4a7-81c1-44e5-a4bc-69b21d9ec078
+
+		annotation ONT_ItemKind = Lakehouse
+
+		annotation ONT_WorkspaceName = Fabric Team Brain - Roey
+
+		annotation ONT_ItemName = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpoint = xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com
+
+		annotation ONT_SqlDatabase = ArvelisEngineeringData
+
+		annotation ONT_SqlEndpointItemId = bfc37f13-44f4-4008-81a3-c08a59f69382
+
+		annotation ONT_PinnedAtUtc = 2026-11-01T16:19:06.872536+00:00

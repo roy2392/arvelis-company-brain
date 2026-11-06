@@ -1,0 +1,150 @@
+{
+  "checkedAt": "2026-11-06T09:38:23.253543+00:00",
+  "terraformVersion": "1.14.8",
+  "fabric": {
+    "livePlanSucceeded": true,
+    "applied": false,
+    "importCount": 4,
+    "createCount": 0,
+    "destroyCount": 0,
+    "changes": [
+      {
+        "resource": "fabric_data_agent.engineering",
+        "actions": [
+          "update"
+        ],
+        "importing": true,
+        "changedFields": [
+          "definition_update_enabled"
+        ]
+      },
+      {
+        "resource": "fabric_lakehouse.engineering",
+        "actions": [
+          "update"
+        ],
+        "importing": true,
+        "changedFields": [
+          "definition_update_enabled",
+          "properties"
+        ]
+      },
+      {
+        "resource": "fabric_lakehouse.snowflake",
+        "actions": [
+          "update"
+        ],
+        "importing": true,
+        "changedFields": [
+          "definition_update_enabled",
+          "properties"
+        ]
+      },
+      {
+        "resource": "fabric_ontology.engineering",
+        "actions": [
+          "update"
+        ],
+        "importing": true,
+        "changedFields": [
+          "definition_update_enabled"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "snowflake": "passed",
+    "fabric": "passed",
+    "snowflakeMockPolicyTests": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "snowflakeLivePlan": {
+    "checkedAt": "2026-11-06T09:40:39.863342+00:00",
+    "readerJwtAuthenticationSucceeded": true,
+    "planSucceeded": false,
+    "applied": false,
+    "reason": "The provider default is_transient=default initially proposed replacement of the existing permanent schema; configuration now explicitly preserves false. SHOW USERS under the reader role hides the user type, so the service-user resource still requires an administrator metadata read for safe adoption.",
+    "blockedReplacements": [
+      "snowflake_service_user.reader"
+    ],
+    "configurationCorrections": [
+      "Set source primary-key columns NOT NULL from live INFORMATION_SCHEMA",
+      "Canonicalize all 61 live column types",
+      "Set schema is_transient=false and with_managed_access=false"
+    ]
+  },
+  "snowflakeSourceOnlyPlan": {
+    "checkedAt": "2026-11-06T09:44:57.770215+00:00",
+    "succeeded": true,
+    "applied": false,
+    "target": "snowflake_table.source (includes database and schema dependencies)",
+    "changes": [
+      {
+        "resource": "snowflake_database.demo",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_schema.demo",
+        "actions": [
+          "update"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"CUSTOMER_CONTRACTS\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"CUSTOMER_HEALTH_DAILY\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"FEATURE_DEMAND\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"ISSUE_FEATURE_LINKS\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"PRODUCT_FEATURES\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      },
+      {
+        "resource": "snowflake_table.source[\"RETENTION_SIGNALS\"]",
+        "actions": [
+          "no-op"
+        ],
+        "importing": true,
+        "changedFields": []
+      }
+    ]
+  }
+}

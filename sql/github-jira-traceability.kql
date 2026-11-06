@@ -1,0 +1,14 @@
+// Jira -> GitHub pull requests -> commits (GitHub data is SYNTHETIC)
+JiraIssues
+| extend JiraUpdated=todatetime(fields['updated'])
+| summarize arg_max(JiraUpdated, *) by ['key']
+| project JiraIssueKey=['key'], JiraStatus=tostring(fields['status']['name'])
+| join kind=inner (GitHubPullRequests) on JiraIssueKey
+| join kind=leftouter (
+    GitHubCommits
+    | summarize Commits=count(), CommitSHAs=make_set(substring(Sha, 0, 8)) by PullRequestId
+) on PullRequestId
+| order by UpdatedAt desc, JiraIssueKey asc
+| project JiraIssueKey, JiraStatus, Repository=RepositoryName,
+    PR=Number, PRState=State, Commits, CommitSHAs, IsSynthetic, Title
+| take 20

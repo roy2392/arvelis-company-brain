@@ -1,0 +1,28 @@
+Customer,CaseId,CasePriority,CaseStatus,IssueKey,Title,IssueType,JiraPriority,JiraStatus,EpicKey,PRs,Commits
+Mosswood Capital,ticket-854,Medium,Closed,CA-2496,API key rotation rejecting valid credentials in us-west-2 since we enabled SSO,Task,Highest,To Do,,synthetic-pr-CA-2496,2
+Cortara Brands,ticket-1033,High,Closed,MD-393,Question about statement PDF limits on the read-only replica,Bug,High,To Do,,synthetic-pr-MD-393,2
+Beacon Systems,ticket-1334,High,Closed,RW-683,Slack notification unavailable for our data science group since the holiday freeze ended,Bug,High,Blocked,,synthetic-pr-RW-683,2
+Pravora Financial,ticket-1595,Medium,Closed,MD-395,Performance regression in card authorisation webhook - rejecting valid credentials,Bug,High,To Do,,synthetic-pr-MD-395,2
+Lumaris Bank,ticket-2444,Medium,Closed,LS-1710,Performance regression in KYC check - not saving changes,Task,Highest,Blocked,,synthetic-pr-LS-1710,2
+Reedglen Credit Union,ticket-3034,Low,Closed,MD-397,Search index results do not match the export (req_0204985623),Subtask,High,To Do,,synthetic-pr-MD-397,2
+Summit Payments,ticket-3197,High,Closed,MD-386,Cannot complete KYC check on Monday evening,Bug,Medium,In Progress,,synthetic-pr-MD-386,2
+Modulon Systems,ticket-4402,High,Closed,PA-584,Question about KYC check limits on the EU region,Bug,Medium,In Progress,,synthetic-pr-PA-584,2
+Seraphis Holdings,ticket-4581,Medium,Closed,MD-398,Cannot complete admin console earlier this week,Task,Medium,To Do,,synthetic-pr-MD-398,2
+Seraphis Holdings,ticket-4584,Low,Closed,MD-391,ConnectionResetError on payout schedule since our upgrade to the new plan,Subtask,Medium,Blocked,,synthetic-pr-MD-391,2
+Sunbeam Health System,ticket-4629,High,Closed,CA-2425,Ledger export timing out on our pre-production mirror,Bug,Medium,In Progress,,synthetic-pr-CA-2425,2
+Hartwell Partners,ticket-6654,High,Working,FR-2,[400] Reconciliation report on the EU region,Bug,High,In Progress,,synthetic-pr-FR-2,2
+Fieldcrest Technologies,ticket-7173,Medium,Working,MD-3,The board reporting pack blocked by reconciliation report,Task,High,In Progress,,synthetic-pr-MD-3,2
+Windward Financial,ticket-7656,Medium,Closed,MD-385,Cannot complete ACH batch overnight,Task,Highest,In Progress,,synthetic-pr-MD-385,2
+Ainsley Financial,ticket-8446,Medium,Closed,CA-2495,ConnectionResetError on KYC check since our auditors asked us to rotate keys,Bug,Medium,To Do,,synthetic-pr-CA-2495,2
+Ainsley Financial,ticket-8502,Medium,Closed,LS-1697,Card authorisation webhook unavailable for our compliance analysts since the failover drill,Bug,Medium,Blocked,,synthetic-pr-LS-1697,2
+Trefoil Technologies,ticket-9078,High,Closed,SC-228,Performance regression in statement PDF - not saving changes,Task,High,In Progress,,synthetic-pr-SC-228,2
+Renshaw Market,ticket-9538,High,Closed,MD-394,Performance regression in invoice PDF - losing filters,Bug,Low,To Do,,synthetic-pr-MD-394,2
+Weathered Cloud,ticket-10810,High,Closed,MD-387,java.sql.SQLTimeoutException on card authorisation webhook since we added the second region,Task,High,In Progress,,synthetic-pr-MD-387,2
+Luceris Logistics,ticket-11228,High,Closed,CA-2432,Month-end close blocked by statement PDF,Task,Medium,In Progress,,synthetic-pr-CA-2432,2
+Snowfall Distribution,ticket-11464,High,Closed,PA-593,KYC check failing after retry on both production and sandbox,Subtask,High,To Do,,synthetic-pr-PA-593,2
+Allerton Worldwide,ticket-12609,High,Closed,CA-2389,Two-factor enrolment intermittently failing for the field sales team,Bug,Medium,In Progress,,synthetic-pr-CA-2389,2
+Basaltpeak Holdings,ticket-13229,Medium,Closed,MD-396,Invoice PDF failing for our nightly job since 14:33,Bug,Medium,To Do,,synthetic-pr-MD-396,2
+Pebblewood Technologies,ticket-13543,Medium,Closed,MD-337,Error 400 when using ACH batch (req_acc23ed28a),Bug,Highest,Blocked,,synthetic-pr-MD-337,2
+Bright Health,ticket-14434,High,Closed,CA-2497,Cannot complete chargeback queue yesterday afternoon,Bug,High,To Do,,synthetic-pr-CA-2497,2
+Cairn Group,ticket-14660,High,Closed,PA-577,Statement PDF rejecting valid credentials in us-east-1 since the weekend,Bug,Medium,Blocked,,synthetic-pr-PA-577,2
+Lucida Software,ticket-14951,High,Closed,SE-1544,Activity feed unavailable for our whole support team since your status page cleared the last incident,Bug,Highest,Blocked,,synthetic-pr-SE-1544,2

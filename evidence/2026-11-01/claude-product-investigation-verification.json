@@ -1,0 +1,25 @@
+{
+  "status": "Completed in Claude Desktop using ontology MCP",
+  "queries": {
+    "fixPrioritization": "Focused query succeeded; initial broad query was stopped after extended polling",
+    "featureEpicFootprint": "Succeeded; 171 epics, zero explicit links from 27 customer-linked open issues",
+    "retentionReview": "Succeeded; distinct support-history and open-linked-issue evidence returned"
+  },
+  "verifiedFiveIssueOrder": [
+    "FR-2",
+    "MD-3",
+    "SE-1544",
+    "CA-2496",
+    "LS-1710"
+  ],
+  "independentValidation": "All five issue/customer/case tuples and key retention counts match Delta snapshot",
+  "limitations": [
+    "Planning policy is illustrative; not a validated churn model",
+    "No customer contract ARR, renewals, health or churn labels",
+    "All GitHub data synthetic",
+    "No explicit epic links for this subset",
+    "Issue type alone does not prove absence of feature work"
+  ],
+  "chatUrl": "https://claude.ai/chat/4c7c36fc-e665-4b80-b935-c29ad2653a0f",
+  "screenshot": "claude-product-prioritization.png"
+}

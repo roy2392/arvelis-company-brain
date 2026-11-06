@@ -1,0 +1,10 @@
+{
+  "bridgeVersion": "1.1.0",
+  "checks": {
+    "returnsPendingId": true,
+    "deduplicatesPendingRequest": true,
+    "pollDoesNotCancelQuery": true,
+    "retrievesCompletedResult": true,
+    "reportsUnknownJob": true
+  }
+}

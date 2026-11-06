@@ -1,0 +1,33 @@
+{
+  "scenarioId": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1",
+  "createdForDate": "2026-11-04",
+  "status": "Created and count-verified in Snowflake; Fabric source connection and ingestion pending",
+  "database": "ARVELIS_FABRIC_DEMO",
+  "schema": "V20261104",
+  "rows": {
+    "CUSTOMER_CONTRACTS": 25,
+    "CUSTOMER_HEALTH_DAILY": 175,
+    "RETENTION_SIGNALS": 25,
+    "PRODUCT_FEATURES": 8,
+    "ISSUE_FEATURE_LINKS": 27,
+    "FEATURE_DEMAND": 27
+  },
+  "totalRows": 287,
+  "accountCount": 25,
+  "jiraIssueCount": 27,
+  "validation": {
+    "primaryKeysUnique": true,
+    "accountReferencesResolve": true,
+    "featureReferencesResolve": true,
+    "jiraReferencesResolve": true,
+    "allRowsLabeledSynthetic": true
+  },
+  "files": {
+    "CUSTOMER_HEALTH_DAILY.csv": "a3fa5d77c8c8cdaa8c411fecfcdd10620810acf75aa1d747a8e44ea10bbda155",
+    "PRODUCT_FEATURES.csv": "40aae0249174d0fb8cca658f91c3f45db1c811ed28e937b3035afae9ed6f7f7d",
+    "RETENTION_SIGNALS.csv": "db3dbf797b1c3995fac43bc717ddc17ccd87e6e3b77b064b9d4884e9c565b274",
+    "CUSTOMER_CONTRACTS.csv": "ca4fccea8b31c700e42142b4520d66786eb000552aad0e886e523fd31b185658",
+    "ISSUE_FEATURE_LINKS.csv": "c44508379c72fec7b3ce97997d51cfc952a268ee613a9de1a58e2f2d0da1a0b8",
+    "FEATURE_DEMAND.csv": "361e7502e70d040630a57ecfaef5c9f4829e1733506b260c1dc4a82bac611cc1"
+  }
+}

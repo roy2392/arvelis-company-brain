@@ -1,0 +1,174 @@
+/// A synthetic GitHub pull request linked by JiraIssueKey to an ingested Jira issue. State and IsMerged are generated demo values, not evidence of a real fix or deployment. PR Number is scoped to RepositoryId.
+entity PullRequest
+	lineageTag: 5388bce4-d0bc-5e3f-884b-54207c7835fd
+	backingTable: pull_requests
+	keyProperty: PullRequestId
+
+	property PullRequestId
+		dataType: string
+		lineageTag: 213a1821-b730-5091-bcc5-43980233826b
+
+		backingConfiguration
+			valueColumn: pull_requests.PullRequestId
+
+	property RepositoryId
+		dataType: string
+		lineageTag: 34515b06-0e3c-539e-a220-70c437569061
+
+		backingConfiguration
+			valueColumn: pull_requests.RepositoryId
+
+	property RepositoryName
+		dataType: string
+		lineageTag: 5dfbff3c-ab13-5d2a-86a4-e6343a51d59c
+
+		backingConfiguration
+			valueColumn: pull_requests.RepositoryName
+
+	property Number
+		dataType: int64
+		lineageTag: afefd31b-b477-5fe8-a0e5-eec9351d97fa
+
+		backingConfiguration
+			valueColumn: pull_requests.Number
+
+	property JiraIssueKey
+		dataType: string
+		lineageTag: 8bc8acc4-2449-5810-9a3a-290c84e0c64d
+
+		backingConfiguration
+			valueColumn: pull_requests.JiraIssueKey
+
+	property Title
+		dataType: string
+		lineageTag: eb67fd6a-dc10-5a16-b911-3f8d4c9ebb94
+
+		backingConfiguration
+			valueColumn: pull_requests.Title
+
+	property Body
+		dataType: string
+		lineageTag: 815baa9c-c2ce-5954-bc0e-58110af69093
+
+		backingConfiguration
+			valueColumn: pull_requests.Body
+
+	property AuthorLogin
+		dataType: string
+		lineageTag: 1a2ce49b-95bf-54d3-8606-67aa623b1800
+
+		backingConfiguration
+			valueColumn: pull_requests.AuthorLogin
+
+	property State
+		dataType: string
+		lineageTag: 0f1f8057-ff71-5fbb-9fc5-b56b4ff0ad42
+
+		backingConfiguration
+			valueColumn: pull_requests.State
+
+	property IsMerged
+		dataType: boolean
+		lineageTag: 88c121f1-0715-50de-a2ab-d5adacf6ac52
+
+		backingConfiguration
+			valueColumn: pull_requests.IsMerged
+
+	property CreatedAt
+		dataType: string
+		lineageTag: a6384094-3b2d-5155-9968-efd9f4c2b509
+
+		backingConfiguration
+			valueColumn: pull_requests.CreatedAt
+
+	property UpdatedAt
+		dataType: string
+		lineageTag: 706d0a1f-1992-562c-9276-d8ff4379292a
+
+		backingConfiguration
+			valueColumn: pull_requests.UpdatedAt
+
+	property MergedAt
+		dataType: string
+		lineageTag: fc367454-ce00-564d-9dc6-aaaf7c678541
+
+		backingConfiguration
+			valueColumn: pull_requests.MergedAt
+
+	property HeadBranch
+		dataType: string
+		lineageTag: 2d5443da-8825-5315-80d5-08f0c3775d0e
+
+		backingConfiguration
+			valueColumn: pull_requests.HeadBranch
+
+	property BaseBranch
+		dataType: string
+		lineageTag: fde77bdc-32f3-5fa5-8b11-b58b41f788f5
+
+		backingConfiguration
+			valueColumn: pull_requests.BaseBranch
+
+	property Additions
+		dataType: int64
+		lineageTag: 9b2814ae-3844-5e2b-8904-57df6039425e
+
+		backingConfiguration
+			valueColumn: pull_requests.Additions
+
+	property Deletions
+		dataType: int64
+		lineageTag: 4c11e1d5-0a4f-501d-b921-9babd53da5cc
+
+		backingConfiguration
+			valueColumn: pull_requests.Deletions
+
+	property ChangedFiles
+		dataType: int64
+		lineageTag: 34e25259-23b8-5c7f-8785-8d7f6cf98675
+
+		backingConfiguration
+			valueColumn: pull_requests.ChangedFiles
+
+	property IsSynthetic
+		dataType: boolean
+		lineageTag: e57cd836-e1c4-55d7-adc2-076aae495a35
+
+		backingConfiguration
+			valueColumn: pull_requests.IsSynthetic
+
+	property SourceSystem
+		dataType: string
+		lineageTag: 04b473fc-0b73-5c50-9e5a-b1d710f420d8
+
+		backingConfiguration
+			valueColumn: pull_requests.SourceSystem
+
+	property GeneratorVersion
+		dataType: string
+		lineageTag: 5ee99e30-73e5-55fa-a356-1c7850d3d27f
+
+		backingConfiguration
+			valueColumn: pull_requests.GeneratorVersion
+
+	property GeneratedAt
+		dataType: string
+		lineageTag: 15106c36-32ff-5a8c-b5c8-6ed7e1fb50d7
+
+		backingConfiguration
+			valueColumn: pull_requests.GeneratedAt
+
+	property ProjectKey
+		dataType: string
+		lineageTag: 92761167-bc43-59bd-9e84-4a1ad0d0eb30
+
+		backingConfiguration
+			valueColumn: pull_requests.ProjectKey
+
+	synonym 'PR'
+
+	synonym 'code change'
+
+	synonym 'demo bug fix'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00

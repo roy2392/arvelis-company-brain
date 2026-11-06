@@ -1,0 +1,29 @@
+model Model
+
+ref table projects
+ref table jira_issues
+ref table epics
+ref table releases
+ref table issue_releases
+ref table repositories
+ref table pull_requests
+ref table commits
+ref table customer_accounts
+ref table support_cases
+ref table case_issues
+
+ref entity Project
+ref entity JiraIssue
+ref entity Epic
+ref entity Release
+ref entity Repository
+ref entity PullRequest
+ref entity Commit
+ref entity CustomerAccount
+ref entity SupportCase
+
+ref namespace default
+ref rule SyntheticGitHub
+ref rule StatusSemantics
+ref rule CustomerImpactEvidence
+ref rule RoadmapEvidence

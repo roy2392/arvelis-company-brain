@@ -1,0 +1,55 @@
+# Operations runbook
+
+## Existing resources
+
+`config/demo.json` identifies the existing Fabric Team Brain workspace, TeamBrainEvents KQL database, engineering and Snowflake lakehouses, ontology, data agent, and pipelines. IDs and service endpoints are configuration, not credentials. Historical source counts are under `evidence/2026-11-01` and `evidence/2026-11-04`.
+
+Read `LIVE_STATUS.md` before continuing a live operation. It records the most recent integration result. Keep manual run evidence separate from historical snapshots and promote only sanitized results into `evidence/`.
+
+## Snowflake source and landing
+
+1. Adopt existing resources using the Terraform import instructions before applying infrastructure changes.
+2. Configure Snowflake authentication externally. The Fabric reader requires USAGE on the selected warehouse/database/schema and SELECT on the six demo tables. It does not need account administration.
+3. If rebuilding the scenario, run `sql/snowflake/01-create-and-seed-snowflake.sql` with an authorized administrative role. The existing warehouse is reused; no separate warehouse is provisioned by this SQL.
+4. Run `sql/snowflake/02-verify-and-query-snowflake.sql`. Expected source counts are 25 contracts, 175 daily-health rows, 25 retention signals, 8 features, 27 issue-feature links, and 27 feature demands.
+5. Configure and run the Snowflake-to-Fabric copy using the live integration utility and Terraform instructions. A completed upload of bootstrap SQL/CSV files is not proof of Snowflake ingestion.
+6. Compare all six destination counts, primary keys, synthetic flags, and values against Snowflake. Validate customer and Jira identifiers against the engineering lakehouse before extending the ontology or making a combined-answer claim.
+
+## Jira ingestion
+
+`fabric/pipelines/jira_pipeline.json` preserves the verified Era Jira contract: `/rest/api/3/search`, `startAt`, `maxResults=100`, and the `issues` collection. Pagination continues until that collection is empty. The REST connection ID is environment-specific; replace it when deploying elsewhere.
+
+Supply `EraAccessToken` as a runtime SecureString or move authentication to an approved Fabric-managed connection. Never add a token default to the JSON or commit a decoded live definition without inspecting it. The original pipeline appends snapshots; downstream normalization chooses the latest issue by update time. Running it again can increase raw row counts.
+
+## Engineering snapshot regeneration
+
+The committed `data/engineering/` snapshot is independently testable offline. To prepare a new snapshot from the configured environment:
+
+```sh
+.venv/bin/python scripts/read_era_lake.py brain_account brain_case
+.venv/bin/python scripts/prepare_ontology_data.py
+```
+
+Preparation reads Jira and synthetic GitHub data from Eventhouse and CRM data from the authorized source lakehouse. It writes new Delta tables to ignored `work/arvelis-tables` and refuses to overwrite an existing prepared table. Inspect its relationship report before replacing a committed snapshot. Source-generation scripts are manual tools and do not start schedules.
+
+The source lakehouse reader handles a transaction log beginning at version zero. It deliberately refuses a checkpoint-only history rather than silently return partial data.
+
+`scripts/upload_ontology_tables.py` uploads the committed snapshot with create-only writes and verifies object checksums. If a destination file already exists, its checksum must match. It is not a general-purpose Delta merge or replacement operation. The default existing lakehouse is reused; do not point it at unrelated data.
+
+`scripts/build_arvelis_ontology.py` regenerates the nine-entity TMDL model from the committed manifest and configured engineering lakehouse. It writes to `fabric/ArvelisEngineeringOntology` and produces an ignored API envelope. Review a diff before deploying regenerated definitions. The binding metadata and SQL endpoint depend on the destination environment.
+
+## Synthetic GitHub
+
+`scripts/github_setup.py preview` reads candidate counts without creating tables. `create` creates the three synthetic KQL tables and a pipeline, and refuses when target tables already exist. Use the committed definition for adoption of the existing pipeline. The generation query uses stable IDs and anti-joins; sequential manual runs only, no ongoing synchronization guarantee.
+
+## Customer prioritization
+
+```sh
+.venv/bin/python scripts/check_product_priorities.py
+```
+
+This recomputes customer/case/Jira/PR facts from the committed Delta snapshot into ignored `outputs/`. It does not query current customer systems. Historical findings are in `docs/history/Product-prioritization-and-retention.md`.
+
+## Credentials and publication
+
+No command in CI deploys cloud resources or receives deployment secrets. Do not commit `.env`, private keys, Terraform state or plans, Azure/Snowflake caches, or credential-bearing connection payloads. After live work, inspect the Git diff, run offline tests and the security review, then commit the source and sanitized evidence.

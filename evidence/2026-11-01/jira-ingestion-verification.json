@@ -1,0 +1,241 @@
+{
+  "workspace": "Fabric Team Brain - Roey",
+  "pipeline": "jira_pipeline",
+  "database": "TeamBrainEvents",
+  "table": "JiraIssues",
+  "run": {
+    "id": "27d1cb72-2d81-4024-b7cb-e76293f3a1d3",
+    "itemId": "a7205eca-cf9a-4513-b019-688f3a7eaf37",
+    "jobType": "Pipeline",
+    "invokeType": "Manual",
+    "status": "Completed",
+    "failureReason": null,
+    "rootActivityId": "0274e81c-c1aa-454a-a018-7201e0354562",
+    "startTimeUtc": "2026-11-01T12:35:40.667312",
+    "endTimeUtc": "2026-11-01T12:38:58.32"
+  },
+  "activities": [
+    {
+      "pipelineId": "a7205eca-cf9a-4513-b019-688f3a7eaf37",
+      "pipelineRunId": "27d1cb72-2d81-4024-b7cb-e76293f3a1d3",
+      "activityName": "Copy_Jira_Issues_to_Eventhouse",
+      "activityType": "Copy",
+      "activityRunId": "4043502a-6ca9-4ce7-aa68-2e4efe5dc426",
+      "status": "Succeeded",
+      "activityRunStart": "2026-11-01T12:35:50.4645071Z",
+      "activityRunEnd": "2026-11-01T12:38:56.9745464Z",
+      "durationInMs": 186510,
+      "output": {
+        "dataRead": 329785403,
+        "dataWritten": 384807250,
+        "sourcePeakConnections": 1,
+        "sinkPeakConnections": 2,
+        "rowsRead": 181,
+        "rowsCopied": 17973,
+        "copyDuration": 183,
+        "throughput": 1873.781,
+        "errors": [],
+        "effectiveIntegrationRuntime": "WorkspaceIR (West US)",
+        "usedDataIntegrationUnits": 4,
+        "billingReference": {
+          "activityType": "DataMovement",
+          "billableDuration": [
+            {
+              "meterType": "AzureIR",
+              "duration": 0.049999999999999996,
+              "unit": "DIUHours"
+            }
+          ],
+          "totalBillableDuration": [
+            {
+              "meterType": "AzureIR",
+              "duration": 0.049999999999999996,
+              "unit": "DIUHours"
+            }
+          ]
+        },
+        "usedParallelCopies": 1,
+        "executionDetails": [
+          {
+            "source": {
+              "type": "RestService"
+            },
+            "sink": {
+              "type": "AzureDataExplorer"
+            },
+            "status": "Succeeded",
+            "start": "2026-11-01T12:35:52.096402Z",
+            "duration": 183,
+            "usedDataIntegrationUnits": 4,
+            "usedParallelCopies": 1,
+            "profile": {
+              "queue": {
+                "status": "Completed",
+                "duration": 6
+              },
+              "transfer": {
+                "status": "Completed",
+                "duration": 176,
+                "details": {
+                  "readingFromSource": {
+                    "type": "RestService",
+                    "workingDuration": 40,
+                    "timeToFirstByte": 0
+                  },
+                  "writingToSink": {
+                    "type": "AzureDataExplorer"
+                  }
+                }
+              }
+            },
+            "detailedDurations": {
+              "queuingDuration": 6,
+              "timeToFirstByte": 0,
+              "transferDuration": 176
+            }
+          }
+        ],
+        "dataConsistencyVerification": {
+          "VerificationResult": "Unsupported"
+        },
+        "durationInQueue": {
+          "integrationRuntimeQueue": 0
+        }
+      },
+      "iterationHash": "",
+      "userProperties": {},
+      "error": {
+        "errorCode": "",
+        "message": "",
+        "failureType": "",
+        "target": "Copy_Jira_Issues_to_Eventhouse",
+        "details": ""
+      },
+      "retryAttempt": null,
+      "recoveryStatus": "None",
+      "integrationRuntimeNames": [
+        "workspaceir"
+      ],
+      "executionDetails": {
+        "integrationRuntime": [
+          {
+            "name": "WorkspaceIR",
+            "type": "Managed",
+            "location": "West US",
+            "nodes": null
+          }
+        ]
+      }
+    }
+  ],
+  "verification": {
+    "row_counts": {
+      "TableName": "Table_0",
+      "Columns": [
+        {
+          "ColumnName": "Rows",
+          "DataType": "Int64",
+          "ColumnType": "long"
+        },
+        {
+          "ColumnName": "MissingIds",
+          "DataType": "Int64",
+          "ColumnType": "long"
+        },
+        {
+          "ColumnName": "MissingFields",
+          "DataType": "Int64",
+          "ColumnType": "long"
+        }
+      ],
+      "Rows": [
+        [
+          17973,
+          0,
+          0
+        ]
+      ]
+    },
+    "distinct_ids": {
+      "TableName": "Table_0",
+      "Columns": [
+        {
+          "ColumnName": "Count",
+          "DataType": "Int64",
+          "ColumnType": "long"
+        }
+      ],
+      "Rows": [
+        [
+          17973
+        ]
+      ]
+    },
+    "field_types": {
+      "TableName": "Table_0",
+      "Columns": [
+        {
+          "ColumnName": "FieldsType",
+          "DataType": "String",
+          "ColumnType": "string"
+        },
+        {
+          "ColumnName": "Rows",
+          "DataType": "Int64",
+          "ColumnType": "long"
+        }
+      ],
+      "Rows": [
+        [
+          "dictionary",
+          17973
+        ]
+      ]
+    }
+  },
+  "sample": {
+    "TableName": "Table_0",
+    "Columns": [
+      {
+        "ColumnName": "IssueKey",
+        "DataType": "String",
+        "ColumnType": "string"
+      },
+      {
+        "ColumnName": "Summary",
+        "DataType": "String",
+        "ColumnType": "string"
+      },
+      {
+        "ColumnName": "ProjectKey",
+        "DataType": "String",
+        "ColumnType": "string"
+      },
+      {
+        "ColumnName": "IssueStatus",
+        "DataType": "String",
+        "ColumnType": "string"
+      }
+    ],
+    "Rows": [
+      [
+        "LS-1607",
+        "[400] Statement PDF on both production and sandbox",
+        "LS",
+        "Done"
+      ],
+      [
+        "PS-1064",
+        "/v1/loan-servicing/exports returning 409 for the treasury team - card authorisation webhook unusable",
+        "PS",
+        "Done"
+      ],
+      [
+        "PS-443",
+        "Ledger export mangling accented names on our regulated tenant",
+        "PS",
+        "Closed"
+      ]
+    ]
+  }
+}

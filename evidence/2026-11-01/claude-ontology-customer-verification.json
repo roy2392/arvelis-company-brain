@@ -1,0 +1,23 @@
+{
+  "status": "verified_in_Claude_Desktop",
+  "connection": "arvelis-fabric-iq-ontology",
+  "remoteTool": "ask_ontology",
+  "localResultHelper": "get_ontology_query_result",
+  "chatUrl": "https://claude.ai/chat/4c7c36fc-e665-4b80-b935-c29ad2653a0f",
+  "totals": {
+    "affectedCustomers": 25,
+    "distinctOpenIssues": 27,
+    "distinctAssociatedPRs": 27,
+    "distinctOpenPRs": 27,
+    "customersWithOpenPRs": 25,
+    "mergeReadyVerified": null
+  },
+  "all25CustomerNamesAnd27IssueKeysMatchedIndependentSnapshot": true,
+  "mergeReadiness": "Unknown for all 27 PRs",
+  "githubData": "synthetic",
+  "notes": [
+    "Initial broad ontology query failed; narrower query succeeded.",
+    "Physical case_issues bridge correction supplied from deployed TMDL and acknowledged by Claude."
+  ],
+  "screenshot": "claude-ontology-customer-impact.png"
+}

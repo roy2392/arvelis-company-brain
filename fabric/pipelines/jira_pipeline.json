@@ -1,0 +1,115 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "Copy_Jira_Issues_to_Eventhouse",
+        "description": "Ingest an Era Jira snapshot using a runtime SecureString token. No token default is stored.",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": true,
+          "secureInput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "RestSource",
+            "httpRequestTimeout": "00:01:40",
+            "requestInterval": "00.00:00:00.010",
+            "requestMethod": "GET",
+            "additionalHeaders": {
+              "Authorization": "@concat('Bearer ',pipeline().parameters.EraAccessToken)"
+            },
+            "paginationRules": {
+              "supportRFC5988": "true",
+              "QueryParameters.{offset}": "RANGE:0::100",
+              "EndCondition:$.issues": "Empty"
+            },
+            "datasetSettings": {
+              "annotations": [],
+              "type": "RestResource",
+              "typeProperties": {
+                "relativeUrl": "/rest/api/3/search?startAt={offset}&maxResults=100"
+              },
+              "schema": [],
+              "externalReferences": {
+                "connection": "1da0cab1-a83e-408f-b24c-b6d5e4f9f2ae"
+              }
+            }
+          },
+          "sink": {
+            "type": "KustoDatabaseSink",
+            "datasetSettings": {
+              "annotations": [],
+              "linkedService": {
+                "name": "TeamBrainEvents",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "endpoint": "https://trd-mghgj6keuqxm19cvs7.z8.kusto.fabric.microsoft.com",
+                    "database": "3ab8dd5a-5259-49bb-9c8b-e2e5cd731e77"
+                  }
+                }
+              },
+              "type": "KustoDatabaseTable",
+              "schema": [],
+              "typeProperties": {
+                "table": "JiraIssues"
+              }
+            }
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "path": "['id']"
+                },
+                "sink": {
+                  "name": "id"
+                }
+              },
+              {
+                "source": {
+                  "path": "['key']"
+                },
+                "sink": {
+                  "name": "key"
+                }
+              },
+              {
+                "source": {
+                  "path": "['self']"
+                },
+                "sink": {
+                  "name": "self"
+                }
+              },
+              {
+                "source": {
+                  "path": "['fields']"
+                },
+                "sink": {
+                  "name": "fields"
+                }
+              }
+            ],
+            "collectionReference": "$['issues']",
+            "mapComplexValuesToString": true,
+            "typeConversion": false
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "EraAccessToken": {
+        "type": "SecureString"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+tenant_id    = "6727d7bc-8242-4a79-84c9-3822e01d2d4b"
+workspace_id = "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8"
+
+# Enable once the exported definition exists and the connection works.
+manage_snowflake_pipeline           = false
+snowflake_pipeline_definition_path = "../../fabric/pipelines/snowflake_pipeline.json"
+# existing_snowflake_pipeline_id = "the-existing-pipeline-id"
+# snowflake_pipeline_tokens = { ConnectionId = "the-existing-connection-id" }
