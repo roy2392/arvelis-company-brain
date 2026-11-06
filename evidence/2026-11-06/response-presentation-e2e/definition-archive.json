@@ -1,0 +1,45 @@
+{
+  "archivedAt": "2026-11-06T15:38:28.208765+00:00",
+  "trees": {
+    "baseline-agent": {
+      "path": "fabric/deployed/2026-11-06/response-presentation/baseline-agent",
+      "parts": 11,
+      "sha256": "42c209cc853a9415e37c978cbd322280464d7ef3485aa43d0306bf6016b5159c"
+    },
+    "agent": {
+      "path": "fabric/deployed/2026-11-06/response-presentation/agent",
+      "parts": 11,
+      "sha256": "438e80137f72ee51f94098ec5bf0888f525765d1ff4032afed86c612727861a3"
+    },
+    "saved-agent": {
+      "path": "fabric/deployed/2026-11-06/response-presentation/saved-agent",
+      "parts": 11,
+      "sha256": "b213268b1cea1c98db9132cd55b2c13fab5afd5a6987d3165663a2a90cfa6c57"
+    },
+    "published-agent": {
+      "path": "fabric/deployed/2026-11-06/response-presentation/published-agent",
+      "parts": 11,
+      "sha256": "0aa19316ad7bc65f3fb97e0e56036dbe3ee6324acde4acd0322988c942922b1f"
+    },
+    "baseline-ontology": {
+      "path": "fabric/deployed/2026-11-06/join-repair-final/saved-ontology",
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+      "unchangedPriorArchiveReused": true
+    },
+    "ontology": {
+      "path": "fabric/deployed/2026-11-06/join-repair-final/saved-ontology",
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+      "unchangedPriorArchiveReused": true
+    },
+    "saved-ontology": {
+      "path": "fabric/deployed/2026-11-06/join-repair-final/saved-ontology",
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+      "unchangedPriorArchiveReused": true
+    }
+  },
+  "ontologyWriteSkipped": true,
+  "readbackNotes": "Only two agent instruction fields changed; draft and published stages match reviewed content. Unchanged ontology archive reused after byte-exact hash comparison."
+}

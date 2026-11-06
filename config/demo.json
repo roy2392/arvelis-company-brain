@@ -5,6 +5,13 @@
   "ontology_id": "c4c11c74-682a-450b-aede-97d63961ee34",
   "agent_id": "0c1f61fb-7547-475e-9f29-71152887ed7d",
   "agent_tool_name": "DataAgent_ArvelisEngineeringAgent",
+  "response_provenance": {
+    "profile": "arvelis-synthetic-snowflake-v1",
+    "tenant_id": "6727d7bc-8242-4a79-84c9-3822e01d2d4b",
+    "workspace_id": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+    "agent_id": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+    "snowflake_landing_lakehouse_id": "8880aae7-9b86-4489-82af-bd3ebcef350b"
+  },
   "engineering_lakehouse": {
     "id": "61f1d4a7-81c1-44e5-a4bc-69b21d9ec078",
     "type": "Lakehouse",

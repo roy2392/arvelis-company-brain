@@ -1,0 +1,35 @@
+{
+  "serverName": "arvelis-fabric-data-agent",
+  "existing": {
+    "command": "/Users/roeyzalta/Documents/Codex/2026-11-01/referenced-chatgpt-conversation-this-is-an/integrations/claude-fabric-mcp/.venv/bin/python",
+    "args": [
+      "/Users/roeyzalta/Documents/Codex/2026-11-01/referenced-chatgpt-conversation-this-is-an/integrations/claude-fabric-mcp/server.py",
+      "agent"
+    ]
+  },
+  "proposed": {
+    "command": "/Users/roeyzalta/Documents/ChatGPT/fabric-company-brain/arvelis-company-brain/.venv/bin/python",
+    "args": [
+      "/Users/roeyzalta/Documents/ChatGPT/fabric-company-brain/arvelis-company-brain/integrations/claude-fabric-mcp/server.py",
+      "agent"
+    ]
+  },
+  "changes": [
+    "command",
+    "args"
+  ],
+  "otherServerRegistrationsChanged": false,
+  "credentialChanges": false,
+  "applied": true,
+  "verifiedAt": "2026-11-06T15:46:10.287353+00:00",
+  "prerequisiteCompletedCases": 3,
+  "prerequisitePresentationStatus": "passed",
+  "prerequisiteBusinessReviewStatus": "passed-business-and-presentation-review",
+  "otherSettingsPreserved": true,
+  "runtimeReloadVerified": false,
+  "runtimeNote": "Mac was locked when desktop refresh was attempted. The saved launch command will be tested separately; a running Claude app needs a restart to reload configuration.",
+  "registeredCommandSmokeVerified": true,
+  "registeredCommandSmokeEvidence": "desktop-entry-smoke.json",
+  "registeredServerVersion": "1.2.0",
+  "registeredCommandSmokeCompletedAt": "2026-11-06T15:48:38.843852+00:00"
+}

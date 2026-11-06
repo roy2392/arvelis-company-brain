@@ -8,6 +8,8 @@ Read `LIVE_STATUS.md` before continuing a live operation. It records the most re
 
 For combined customer/Jira/Snowflake questions, use the [join repair and ordinary-question testing runbook](COMPANY_BRAIN_JOINS.md). It covers the published evidence rules, exact source keys, deployment recovery, and independent review of answers without prompt-level join guidance.
 
+For attachment filenames and source disclosure, run the [complete MCP delivery test](../integrations/claude-fabric-mcp/README.md#verify-delivery-end-to-end). Preserve raw Fabric responses separately from delivered answers, verify source-resource preservation, and review business facts independently. A direct Fabric request bypasses the local presentation fix.
+
 ## Snowflake source and landing
 
 1. Adopt existing resources using the Terraform import instructions before applying infrastructure changes.

@@ -1,0 +1,26 @@
+{
+  "status": "passed-delivery-and-business-checks",
+  "publishedAt": "2026-11-06T15:38:02.682951+00:00",
+  "suiteCompletedAt": "2026-11-06T15:42:14.144534+00:00",
+  "ordinaryQuestionCases": 3,
+  "sourceCheckedBusinessAnswers": 3,
+  "registeredCommandSmoke": {
+    "presentation": "passed",
+    "businessReview": "passed-business-and-presentation-review",
+    "serverVersion": "1.2.0",
+    "completedAt": "2026-11-06T15:48:38.843852+00:00"
+  },
+  "localTestsPassed": 107,
+  "sourceRowsVerified": 287,
+  "rawAndDeliveredPreserved": true,
+  "resourcePayloadsAndMetadataPreserved": true,
+  "promptsContainJoinGuidance": false,
+  "promptsContainExpectedValues": false,
+  "automaticBusinessTableStatus": "presentation-passed-business-review-required",
+  "desktopConfigurationUpdated": true,
+  "desktopUiReloadVerified": false,
+  "remainingUserAction": "Restart Claude Desktop to load its updated connection; the Mac was locked during the attempted UI refresh.",
+  "correctionBoundary": "Local Company Brain MCP bridge; direct raw Fabric clients bypass it.",
+  "terraformChanged": false,
+  "details": "README.md"
+}

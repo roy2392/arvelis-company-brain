@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("arvelis_bridge", ROOT / "integrations/claude-fabric-mcp/server.py")
@@ -13,6 +14,23 @@ SPEC.loader.exec_module(bridge)
 
 def payload(result):
     return json.loads(result.content[0].text)
+
+
+class BridgeProvenanceTests(unittest.TestCase):
+    def test_notice_is_bound_to_the_explicit_demo_target(self):
+        self.assertTrue(bridge.demo_provenance_enabled())
+        for variable in ("TENANT", "WORKSPACE", "AGENT"):
+            with self.subTest(variable=variable), patch.object(bridge, variable, "different-target"):
+                self.assertFalse(bridge.demo_provenance_enabled())
+
+    def test_missing_or_different_source_profile_does_not_label_data_synthetic(self):
+        config = dict(bridge.CONFIG)
+        config.pop("response_provenance")
+        with patch.object(bridge, "CONFIG", config):
+            self.assertFalse(bridge.demo_provenance_enabled())
+        config = dict(bridge.CONFIG, snowflake_landing_lakehouse_id="different-landing")
+        with patch.object(bridge, "CONFIG", config):
+            self.assertFalse(bridge.demo_provenance_enabled())
 
 
 class BridgeJobTests(unittest.IsolatedAsyncioTestCase):

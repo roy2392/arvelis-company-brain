@@ -39,50 +39,57 @@ physical/declared type mismatches. A successful run status alone is insufficient
 
 ## Company Brain
 
-The Jira–Snowflake join repair is published. The final ordinary-question test
-completed at **12:27:06 UTC**: **all three questions produced correct combined
-business facts**, verified by direct answer transcription against fresh OneLake
-reads. The original Ainsley question, its paraphrase and a second customer
-(Fieldcrest Technologies) contained no technical join instructions or expected
-values. This is a bounded business-field correctness pass with presentation
-caveats, not a general accuracy claim.
+The filename and synthetic-labeling defects are fixed in the **Company Brain
+MCP delivery path**. The actual stdio end-to-end test completed at **15:42:14
+UTC**: all three ordinary questions passed filename, complete six-domain
+provenance, source-resource preservation and transport checks. Separate direct
+answer reviews matched all ten business fields against independently read
+OneLake rows. The questions contained no expected values or join guidance.
 
-A conflicting rule previously allowed customer/Jira evidence only through
-support cases, excluding the declared synthetic feature-demand path. The repair
-corrects that rule, adds explicit cross-source reconciliation guidance, and
-persists instructions in the agent and both mounted sources. Cases match both
-account and issue; latest health is selected before row expansion; ARR remains
-at contract grain. An instruction-only refinement requires explicit ISO currency.
+The published agent/source instructions were strengthened and verified at
+**15:38:02 UTC**. The local bridge deterministically corrects a generated JSON
+reference only when the corresponding unambiguous CSV resource exists. It adds
+a standard source notice only for the explicitly bound Arvelis demo profile.
+All Snowflake contracts/ARR/renewals, health, retention, feature catalog,
+issue-feature links and feature demand are labeled synthetic, while Jira and
+support cases are identified as dated snapshots. Resources, metadata, code,
+structured data and business facts are preserved.
 
-The saved and published definitions were verified at **12:23:42 UTC**. All 15
-entities and the six Snowflake tables/61 selected columns remain available.
-Source data, access, physical relationship topology and Terraform ownership
-were preserved. Fresh Snowflake/Fabric verification at **12:10:05 UTC** matched
-all 287 rows, full contents, references and physical column types.
+Microsoft's raw endpoint still misnames filenames in these responses; the
+retained raw-versus-delivered evidence shows where the correction occurs.
+Clients that bypass this bridge do not receive its deterministic presentation
+fix. The stronger cloud instructions also produced complete provenance in this
+run; duplicate disclosure is possible. Neither the raw service nor arbitrary
+future downstream paraphrases are claimed fixed by a local delivery check.
 
 Ainsley's answers state **60,000 USD**, renewal **2027-05-03**, health **85** on
-**2026-11-04**, and correctly pair open CA-2495/LS-1697 work with closed
-support cases. Fieldcrest's answer states **132,000 USD**, renewal **2026-12-04**,
-the same dated health score, and MD-3 In Progress with case ticket-7173 Working.
-The Snowflake values are synthetic scenario data; Jira/CRM are ingested snapshots.
+**2026-11-04**, and correctly pair open CA-2495/LS-1697 work with closed support
+cases. Fieldcrest states **132,000 USD**, renewal **2026-12-04**, the same dated
+health score, and MD-3 In Progress with case ticket-7173 Working. Source
+verification at **15:32:05 UTC** matched all **287 rows, six tables and 61
+physical columns** between Snowflake and Fabric. No fixture fallback was used.
 
-The automatic 14-column-table checker retains `needs-review` because the prompts
-ask for ordinary answers, not a technical schema. Separate AI-assisted reviews
-compare the ten business fields exactly without assembling missing facts from
-component files. All three answers still misname returned CSV attachments as
-JSON. One Ainsley answer labels contract/health synthetic without explicitly
-labeling its feature-demand values; the other two make that scope explicit.
-These limitations are retained rather than converted into a perfect-answer claim.
+The automatic 14-column-table checker remains `needs-review` for readable
+prose/table answers. Its original output is retained; it is not relabeled as an
+automatic pass. Independent AI-assisted direct-answer transcription supplies
+the bounded business-field review. Three questions do not prove general answer
+accuracy, aggregate-ARR correctness or query efficiency. All **107 local tests**
+and compilation pass.
 
-See [the complete repair and retest record](../evidence/2026-11-06/join-repair-e2e/README.md),
-[final published readback](../evidence/2026-11-06/join-repair-e2e/final-deployment-result.json),
-and [the repair/recovery runbook](COMPANY_BRAIN_JOINS.md). All 76 local tests pass.
-The [earlier join refusal and guided pass](../evidence/2026-11-06/e2e-jira-snowflake-1143/README.md)
-remain available as historical evidence.
+Claude's saved data-agent command/path now points to this repository rather
+than the November 1 copy. Other settings and MCP registrations were preserved.
+The Mac was locked when desktop refresh was attempted, so an already-open
+Claude session must restart before the updated configuration is assumed loaded.
+See [client routing/readback](../evidence/2026-11-06/response-presentation-e2e/client-configuration.json)
+for the separately recorded activation status.
 
-The original Snowflake ontology extension and supported source-mount recovery
-are documented in [the ontology runbook](SNOWFLAKE_ONTOLOGY.md). Terraform manages
-item metadata; the versioned REST workflow owns these Gen2 definitions.
+See [the complete delivery evidence](../evidence/2026-11-06/response-presentation-e2e/README.md),
+[actual upstream and delivered answers](../evidence/2026-11-06/response-presentation-e2e/ordinary-delivery.json),
+[direct answer reviews](../evidence/2026-11-06/response-presentation-e2e/answer-reviews.json),
+and [the bridge test runbook](../integrations/claude-fabric-mcp/README.md).
+The [earlier join repair](../evidence/2026-11-06/join-repair-e2e/README.md) remains
+historical evidence. Ontology bytes, relationship topology, source data, access,
+selections, capacity and Terraform ownership were unchanged in this repair.
 
 ## Access and operating state
 

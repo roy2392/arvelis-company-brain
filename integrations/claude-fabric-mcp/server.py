@@ -11,6 +11,7 @@ import sys
 import time
 import uuid
 import shutil
+import importlib.util
 from pathlib import Path
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -22,6 +23,11 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 ROOT = Path(__file__).resolve().parents[2]
+_presentation_spec = importlib.util.spec_from_file_location(
+    "arvelis_response_presentation", Path(__file__).with_name("presentation.py")
+)
+presentation = importlib.util.module_from_spec(_presentation_spec)
+_presentation_spec.loader.exec_module(presentation)
 CONFIG = json.loads(Path(os.environ.get("ARVELIS_CONFIG", ROOT / "config/demo.json")).read_text())
 TENANT = os.environ.get("FABRIC_TENANT_ID", CONFIG["tenant_id"])
 WORKSPACE = os.environ.get("FABRIC_WORKSPACE_ID", CONFIG["workspace_id"])
@@ -36,6 +42,20 @@ ALLOWED_TOOLS = {
     "ontology": {"ask_ontology", "list_ontology_rules", "list_ontology_entities"},
     "agent": {os.environ.get("FABRIC_AGENT_TOOL_NAME", CONFIG["agent_tool_name"])},
 }
+
+
+def demo_provenance_enabled():
+    """A demo notice must never follow identity overrides to an unrelated source."""
+    profile = CONFIG.get("response_provenance", {})
+    return profile == {
+        "profile": "arvelis-synthetic-snowflake-v1",
+        "tenant_id": TENANT,
+        "workspace_id": WORKSPACE,
+        "agent_id": AGENT,
+        "snowflake_landing_lakehouse_id": CONFIG.get("snowflake_landing_lakehouse_id"),
+    } and all(CONFIG.get(key) == value for key, value in (
+        ("tenant_id", TENANT), ("workspace_id", WORKSPACE), ("agent_id", AGENT)
+    ))
 
 
 async def get_token():
@@ -119,19 +139,21 @@ class QueryJobs:
         })
 
 
-def make_server(mode):
+def make_server(mode, *, response_observer=None):
     jobs = QueryJobs()
     tool_cache = None
     server = Server(
         "Arvelis Fabric IQ Ontology" if mode == "ontology" else "Arvelis Fabric Data Agent",
-        version="1.1.0",
+        version="1.2.0",
         instructions=(
             "Use the connected Arvelis ontology and bound data for customer, support case, Jira, "
             "and GitHub questions. All GitHub records are synthetic demo data, not proof of a "
             "production fix or deployment. Data is a snapshot. Keep distinct counts to avoid "
             "join inflation. case_issues is a physical bridge table, not an ontology entity. "
             "ask_ontology starts a background query. If it returns a queryId, use "
-            "get_ontology_query_result until complete; do not submit the same question again."
+            "get_ontology_query_result until complete; do not submit the same question again. "
+            "Preserve the source-provenance notice in data-agent answers. Cite actual returned "
+            "resource names and source record keys; do not guess attachment extensions."
         ),
     )
 
@@ -170,7 +192,14 @@ def make_server(mode):
             )
         async def execute():
             async with remote_session(mode) as session:
-                return await session.call_tool(name, arguments, read_timeout_seconds=timedelta(seconds=600))
+                upstream = await session.call_tool(name, arguments, read_timeout_seconds=timedelta(seconds=600))
+            delivered = (presentation.present_agent_result(upstream, policy_enabled=demo_provenance_enabled())
+                         if mode == "agent" else upstream)
+            # Optional test observer; normal desktop use records no responses.
+            # Copies keep an observer from modifying the answer sent to the client.
+            if response_observer is not None:
+                response_observer(upstream.model_copy(deep=True), delivered.model_copy(deep=True))
+            return delivered
         if mode == "ontology" and name == "ask_ontology":
             return await jobs.start(json.dumps(arguments, sort_keys=True), execute)
         return await execute()

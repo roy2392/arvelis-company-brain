@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "ontologyId": "c4c11c74-682a-450b-aede-97d63961ee34",
+  "agentId": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+  "verificationSha256": "39cc4a52d2a2552e84fbfc464a0f9c3a393f7cb9dcd187c88a175142303e8533",
+  "baselineOntologySha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+  "baselineAgentSha256": "42c209cc853a9415e37c978cbd322280464d7ef3485aa43d0306bf6016b5159c",
+  "ontologySha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+  "agentSha256": "438e80137f72ee51f94098ec5bf0888f525765d1ff4032afed86c612727861a3",
+  "ontologyChangedPaths": [],
+  "agentChangedPaths": [
+    "Files/Config/draft/lakehouse-tables-ArvelisSnowflakeLanding/datasource.json",
+    "Files/Config/draft/stage_config.json"
+  ],
+  "physicalRelationshipsChanged": false,
+  "sourceDataChanged": false,
+  "accessChanged": false
+}

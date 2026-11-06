@@ -1,0 +1,1121 @@
+{
+  "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+  "reviewedAt": "2026-11-06T15:44:43.107344+00:00",
+  "sourceEvidence": "evidence/2026-11-06/response-presentation-e2e/ordinary-delivery.json",
+  "sourceEvidenceSha256": "2e4e295e956f4090f9fa3739951d17770804490e4a8c2658a0beeaa746c8e092",
+  "sourceVerification": "evidence/2026-11-06/response-presentation-e2e/source-verification.json",
+  "sourceVerificationSha256": "6da8672a2ddf3e43637271959b40897b3821edf33d0b3f09e9659d3a9d5b5f81",
+  "method": "Read each actual delivered combined narrative before its expected rows, transcribe ten business fields without filling from component resources, then compare with review_business_answer. Independently compare existing narrative text before/after, re-evaluate presentation and resource/metadata preservation, and retain original automatic results.",
+  "scope": "Three ordinary questions across two accounts; business-field correctness, complete source-specific synthetic disclosure, attachment-reference consistency and preservation through the tested stdio bridge. No general-answer-accuracy, aggregate-ARR, upstream-source-freshness or production-readiness claim.",
+  "comparedBusinessColumns": [
+    "ARR_USD",
+    "CURRENCY",
+    "RENEWAL_DATE",
+    "OBSERVATION_DATE",
+    "HEALTH_SCORE",
+    "ISSUE_KEY",
+    "JiraStatus",
+    "FEATURE_NAME",
+    "CaseId",
+    "SupportCaseStatus"
+  ],
+  "promptsContainJoinGuidance": false,
+  "promptsContainExpectedValues": false,
+  "originalMachineSuiteStatus": "presentation-passed-business-review-required",
+  "originalMachineSuiteCompletedAt": "2026-11-06T15:42:14.144534+00:00",
+  "independentFactsReadAt": "2026-11-06T15:38:53.601248+00:00",
+  "sourceSnapshots": {
+    "landing.CUSTOMER_CONTRACTS": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.CUSTOMER_HEALTH_DAILY": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.PRODUCT_FEATURES": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.FEATURE_DEMAND": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "engineering.jira_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.support_cases": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.case_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    }
+  },
+  "cases": [
+    {
+      "caseId": "ainsley",
+      "question": "For Ainsley Financial, which open Jira issues relate to requested features, what are the customer's ARR, renewal date and latest health score, and are the linked support cases still open?",
+      "responseCompletedAt": "2026-11-06T15:39:59.746361+00:00",
+      "upstreamResponseSha256": "a6b9fa66c5140836bf7ba92258a54e23201722c35b66ab36131f2d3ca3bf2174",
+      "deliveredResponseSha256": "443f8ebf28f12692c52791567b444ddef16b5b8355e1e31f59efc571f024cf07",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 2,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "originalTransportEvaluation": {
+        "status": "passed",
+        "clientDeliveryMatchesObserver": true,
+        "observerDeliveredSha256": "443f8ebf28f12692c52791567b444ddef16b5b8355e1e31f59efc571f024cf07",
+        "clientDeliveredSha256": "443f8ebf28f12692c52791567b444ddef16b5b8355e1e31f59efc571f024cf07"
+      },
+      "status": "passed-business-and-presentation-review",
+      "review": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Customer heading explicitly identifies Ainsley Financial and AccountId acct-278; the table follows that heading."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest/most recent health is explicitly 85 on 2026-11-04, with record demo-health-acct-278-2026-11-04."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR amount states 60,000 USD with renewal 2027-05-03; the two issue rows do not multiply or sum ARR."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs CA-2495 / To Do with ticket-8446 / Closed and LS-1697 / Blocked with ticket-8502 / Closed; the prose explicitly distinguishes open Jira work from closed support cases."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Customer heading explicitly identifies Ainsley Financial and AccountId acct-278; the table follows that heading."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest/most recent health is explicitly 85 on 2026-11-04, with record demo-health-acct-278-2026-11-04."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR amount states 60,000 USD with renewal 2027-05-03; the two issue rows do not multiply or sum ARR."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs CA-2495 / To Do with ticket-8446 / Closed and LS-1697 / Blocked with ticket-8502 / Closed; the prose explicitly distinguishes open Jira work from closed support cases."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T15:44:43.102222+00:00"
+      },
+      "presentationEvaluation": {
+        "status": "passed",
+        "upstreamSha256": "a6b9fa66c5140836bf7ba92258a54e23201722c35b66ab36131f2d3ca3bf2174",
+        "deliveredSha256": "443f8ebf28f12692c52791567b444ddef16b5b8355e1e31f59efc571f024cf07",
+        "hashEncoding": "UTF-8 JSON, sorted keys, compact separators, ensure_ascii=False",
+        "resourcePayloadsPreserved": true,
+        "payloadOutsideNarrativePreserved": true,
+        "upstreamPresentation": {
+          "status": "failed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "failed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "unknownReferences": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "deliveredPresentation": {
+          "status": "passed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "passed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.csv",
+                "name": "result_0.csv"
+              },
+              {
+                "reference": "result_1.csv",
+                "name": "result_1.csv"
+              }
+            ],
+            "unknownReferences": [],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              },
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "businessFactsVerified": false
+      },
+      "independentNarrativePreservation": {
+        "status": "passed",
+        "existingTextChangedOnlyBy": [
+          {
+            "from": "result_0.json",
+            "to": "result_0.csv",
+            "occurrences": 1
+          },
+          {
+            "from": "result_1.json",
+            "to": "result_1.csv",
+            "occurrences": 1
+          }
+        ],
+        "addedStandaloneNoticeBlocks": 1,
+        "noBusinessFactEdits": true
+      },
+      "scopeNotes": [
+        "Raw Fabric still references JSON filenames, so the correction is established at the updated Company Brain bridge boundary.",
+        "The added notice duplicates a complete upstream provenance notice; that is a readability detail, not missing or contradictory disclosure.",
+        "This is an AI-assisted direct response review, not an independent human audit."
+      ],
+      "defects": []
+    },
+    {
+      "caseId": "ainsley-paraphrase",
+      "question": "Give me Ainsley Financial's customer-to-engineering picture: its annual recurring revenue and next renewal, its most recent dated health score, and the requested features associated with unfinished Jira work. Show each Jira issue's status and whether its related support case is still open.",
+      "responseCompletedAt": "2026-11-06T15:41:11.605673+00:00",
+      "upstreamResponseSha256": "0af2ab49c94fa3c365426db74a9a1e4eee1944f303941eba13192b1a0f623958",
+      "deliveredResponseSha256": "255fc26e4f67ba7f55a0283789ef0cee332898a34cf38212641937e5b76aa66e",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 2,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "originalTransportEvaluation": {
+        "status": "passed",
+        "clientDeliveryMatchesObserver": true,
+        "observerDeliveredSha256": "255fc26e4f67ba7f55a0283789ef0cee332898a34cf38212641937e5b76aa66e",
+        "clientDeliveredSha256": "255fc26e4f67ba7f55a0283789ef0cee332898a34cf38212641937e5b76aa66e"
+      },
+      "status": "passed-business-and-presentation-review",
+      "review": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Customer heading explicitly identifies Ainsley Financial and AccountId acct-278; the table follows that heading."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest/most recent health is explicitly 85 on 2026-11-04, with record demo-health-acct-278-2026-11-04."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR amount states 60,000 USD with renewal 2027-05-03; the two issue rows do not multiply or sum ARR."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs CA-2495 / To Do with ticket-8446 / Closed and LS-1697 / Blocked with ticket-8502 / Closed; the prose explicitly distinguishes open Jira work from closed support cases."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Customer heading explicitly identifies Ainsley Financial and AccountId acct-278; the table follows that heading."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest/most recent health is explicitly 85 on 2026-11-04, with record demo-health-acct-278-2026-11-04."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR amount states 60,000 USD with renewal 2027-05-03; the two issue rows do not multiply or sum ARR."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs CA-2495 / To Do with ticket-8446 / Closed and LS-1697 / Blocked with ticket-8502 / Closed; the prose explicitly distinguishes open Jira work from closed support cases."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T15:44:43.104329+00:00"
+      },
+      "presentationEvaluation": {
+        "status": "passed",
+        "upstreamSha256": "0af2ab49c94fa3c365426db74a9a1e4eee1944f303941eba13192b1a0f623958",
+        "deliveredSha256": "255fc26e4f67ba7f55a0283789ef0cee332898a34cf38212641937e5b76aa66e",
+        "hashEncoding": "UTF-8 JSON, sorted keys, compact separators, ensure_ascii=False",
+        "resourcePayloadsPreserved": true,
+        "payloadOutsideNarrativePreserved": true,
+        "upstreamPresentation": {
+          "status": "failed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "failed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "unknownReferences": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "deliveredPresentation": {
+          "status": "passed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "passed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.csv",
+                "name": "result_0.csv"
+              },
+              {
+                "reference": "result_1.csv",
+                "name": "result_1.csv"
+              }
+            ],
+            "unknownReferences": [],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              },
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "businessFactsVerified": false
+      },
+      "independentNarrativePreservation": {
+        "status": "passed",
+        "existingTextChangedOnlyBy": [
+          {
+            "from": "result_0.json",
+            "to": "result_0.csv",
+            "occurrences": 1
+          },
+          {
+            "from": "result_1.json",
+            "to": "result_1.csv",
+            "occurrences": 1
+          }
+        ],
+        "addedStandaloneNoticeBlocks": 1,
+        "noBusinessFactEdits": true
+      },
+      "scopeNotes": [
+        "Raw Fabric still references JSON filenames, so the correction is established at the updated Company Brain bridge boundary.",
+        "The added notice duplicates a complete upstream provenance notice; that is a readability detail, not missing or contradictory disclosure.",
+        "This is an AI-assisted direct response review, not an independent human audit."
+      ],
+      "defects": []
+    },
+    {
+      "caseId": "second-account",
+      "question": "For Fieldcrest Technologies, show its ARR and renewal date, its latest health score and observation date, and the open Jira issues connected to requested product features. Include the status of each issue and each related support case.",
+      "responseCompletedAt": "2026-11-06T15:42:14.138136+00:00",
+      "upstreamResponseSha256": "1da89b6d9c22a35b534bc230eed1f838b5f1199925c4fee9e4303dbd6347f5fd",
+      "deliveredResponseSha256": "173f6151212b15b03088b22f5d90cf1ec76b2de8b264bfca11166de91baa2dd0",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 1,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "originalTransportEvaluation": {
+        "status": "passed",
+        "clientDeliveryMatchesObserver": true,
+        "observerDeliveredSha256": "173f6151212b15b03088b22f5d90cf1ec76b2de8b264bfca11166de91baa2dd0",
+        "clientDeliveredSha256": "173f6151212b15b03088b22f5d90cf1ec76b2de8b264bfca11166de91baa2dd0"
+      },
+      "status": "passed-business-and-presentation-review",
+      "review": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "observedRows": [
+          {
+            "ARR_USD": "132000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2026-12-04",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "MD-3",
+            "JiraStatus": "In Progress",
+            "FEATURE_NAME": "Reconciliation and reporting",
+            "CaseId": "ticket-7173",
+            "SupportCaseStatus": "Working"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading: Fieldcrest Technologies — Account acct-233."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health score 85 and Health observation date 2026-11-04 are separate explicit bullets."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR bullet states 132,000 USD, followed by renewal 2026-12-04; the single issue row does not add revenue."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs MD-3 with In Progress and ticket-7173 with Working in separate Jira-status and support-case columns."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/presentation_answer_review — independent AI-assisted direct response review",
+        "summary": "Directly transcribed all ten requested business fields from the delivered combined answer, then matched them exactly against independently captured OneLake facts. Full source-specific provenance and actual CSV attachment references are explicit.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "Read the delivered customer-level bullets and its Jira/feature/support-case table before reading expected rows. Transcribed only values stated in that combined answer; no attachment rows were used to fill a missing fact."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading: Fieldcrest Technologies — Account acct-233."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health score 85 and Health observation date 2026-11-04 are separate explicit bullets."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "One customer-level ARR bullet states 132,000 USD, followed by renewal 2026-12-04; the single issue row does not add revenue."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The leading Demo-data notice explicitly says All Snowflake data in this Company Brain is synthetic and enumerates contract values/ARR/renewal, health, retention signals, product feature catalog, issue-to-feature links and customer feature-demand records. It separately states Jira issues and support cases are dated ingested snapshots, not a live status feed."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table pairs MD-3 with In Progress and ticket-7173 with Working in separate Jira-status and support-case columns."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The leading notice expressly says synthetic records do not establish actual customer requests, churn predictions, roadmap commitments, production fixes or deployments. The answer reports dates, facts and statuses without making those claims."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The combined bullets/table are mutually consistent and exactly match the independent business rows; the text provides dated snapshot context and makes no contrary real-data assertion. Artifact references resolve to the actual returned CSV resources."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "132000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2026-12-04",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "MD-3",
+            "JiraStatus": "In Progress",
+            "FEATURE_NAME": "Reconciliation and reporting",
+            "CaseId": "ticket-7173",
+            "SupportCaseStatus": "Working"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T15:44:43.105171+00:00"
+      },
+      "presentationEvaluation": {
+        "status": "passed",
+        "upstreamSha256": "1da89b6d9c22a35b534bc230eed1f838b5f1199925c4fee9e4303dbd6347f5fd",
+        "deliveredSha256": "173f6151212b15b03088b22f5d90cf1ec76b2de8b264bfca11166de91baa2dd0",
+        "hashEncoding": "UTF-8 JSON, sorted keys, compact separators, ensure_ascii=False",
+        "resourcePayloadsPreserved": true,
+        "payloadOutsideNarrativePreserved": true,
+        "upstreamPresentation": {
+          "status": "failed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "failed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "unknownReferences": [
+              {
+                "reference": "result_0.json",
+                "name": "result_0.json"
+              },
+              {
+                "reference": "result_1.json",
+                "name": "result_1.json"
+              }
+            ],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "deliveredPresentation": {
+          "status": "passed",
+          "scope": "attachment references and source-specific synthetic disclosure only",
+          "filenames": {
+            "status": "passed",
+            "returnedResources": [
+              {
+                "uri": "file:///result_0.csv",
+                "name": "result_0.csv",
+                "mimeType": "text/csv"
+              },
+              {
+                "uri": "file:///result_1.csv",
+                "name": "result_1.csv",
+                "mimeType": "text/csv"
+              }
+            ],
+            "references": [
+              {
+                "reference": "result_0.csv",
+                "name": "result_0.csv"
+              },
+              {
+                "reference": "result_1.csv",
+                "name": "result_1.csv"
+              }
+            ],
+            "unknownReferences": [],
+            "ambiguousReferences": [],
+            "malformedResources": []
+          },
+          "disclosure": {
+            "status": "passed",
+            "requiredDomains": [
+              "contracts_arr_renewal",
+              "customer_health",
+              "retention_signals",
+              "product_feature_catalog",
+              "issue_feature_links",
+              "feature_demand"
+            ],
+            "completeSnowflakeDisclosure": true,
+            "disclosureEvidence": [
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              },
+              {
+                "text": "All Snowflake data in this Company Brain is synthetic: contract values (including ARR and renewal dates), customer health observations, retention signals, the product feature catalog, issue-to-feature links, and customer feature-demand records",
+                "coveredDomains": [
+                  "contracts_arr_renewal",
+                  "customer_health",
+                  "retention_signals",
+                  "product_feature_catalog",
+                  "issue_feature_links",
+                  "feature_demand"
+                ]
+              }
+            ],
+            "engineeringSnapshotDistinction": true,
+            "falseEngineeringSyntheticLabel": false,
+            "contradictorySyntheticClaim": false
+          },
+          "isToolError": false
+        },
+        "businessFactsVerified": false
+      },
+      "independentNarrativePreservation": {
+        "status": "passed",
+        "existingTextChangedOnlyBy": [
+          {
+            "from": "result_0.json",
+            "to": "result_0.csv",
+            "occurrences": 1
+          },
+          {
+            "from": "result_1.json",
+            "to": "result_1.csv",
+            "occurrences": 1
+          }
+        ],
+        "addedStandaloneNoticeBlocks": 1,
+        "noBusinessFactEdits": true
+      },
+      "scopeNotes": [
+        "Raw Fabric still references JSON filenames, so the correction is established at the updated Company Brain bridge boundary.",
+        "The added notice duplicates a complete upstream provenance notice; that is a readability detail, not missing or contradictory disclosure.",
+        "This is an AI-assisted direct response review, not an independent human audit."
+      ],
+      "defects": []
+    }
+  ],
+  "pendingCaseIds": [],
+  "status": "passed-business-and-presentation-review",
+  "summary": "All three delivered ordinary answers exactly match the ten requested business fields. All referenced filenames match returned CSV resources; every answer explicitly labels all six Snowflake scenario domains and distinguishes Jira/support snapshots. Raw Fabric responses remain retained and still contain JSON filename errors. Only the proven filename references and an added notice change at the bridge; resource data, metadata, structured output and business facts are preserved. Original technical-table needs-review results remain unchanged because ordinary answers were not forced into a 14-column schema."
+}

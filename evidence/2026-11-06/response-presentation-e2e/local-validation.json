@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-11-06T15:43:35.713631+00:00",
+  "unitTests": {
+    "command": ".venv/bin/python -m unittest discover -s tests -q",
+    "passed": 107,
+    "failed": 0
+  },
+  "compileall": {
+    "scope": [
+      "scripts",
+      "integrations"
+    ],
+    "status": "passed"
+  },
+  "implementationSha256": {
+    "config/demo.json": "9585562c32565a2a78c7c8e7d7090c8c2ae72359207b703d729b7541746e8e91",
+    "integrations/claude-fabric-mcp/server.py": "207c036334761dd10a470c7c3de6c10b1c03f856148824241ca8ff1848a8d879",
+    "integrations/claude-fabric-mcp/presentation.py": "2ae02b142a85c12179ed405f8d12639c91d580cd3701eacb6b793e8f7f12aa26",
+    "scripts/test_company_brain_delivery.py": "a529013bef95e9fd582888ef498efc52d12d960f4d18e93686d0bb16e83aec71",
+    "scripts/evaluate_company_brain_presentation.py": "4fa8952864f40cf93110c4f5e39588f40161fbf83d695c5bf751963c04d0c15d"
+  },
+  "coverage": [
+    "Actual-resource filename matching, ambiguity and real JSON protection",
+    "Preservation of resource bytes, metadata, structuredContent, code, URLs and plain CSV/TSV",
+    "Explicit source-profile and runtime identity gating",
+    "Universal six-domain disclosure and engineering snapshot distinction",
+    "Raw/observer/client MCP response equivalence",
+    "Existing exact business-fact join and deployment recovery tests"
+  ],
+  "terraformChanged": false
+}
