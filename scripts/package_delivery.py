@@ -29,6 +29,7 @@ SOURCE_FILES = tuple(sorted({
     "config/contracts/snowflake-schema.json", "config/contracts/snowflake-row-counts.json",
     "config/contracts/engineering-schema.json",
     "tests/test_package_delivery.py",
+    "tests/test_snowflake_fabric.py",
     "tests/test_validate_remote_mcp.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",

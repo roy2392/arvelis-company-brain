@@ -17,7 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("snowflake_fabric", ROOT / "scripts/snowflake_fabric.py")
 sf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sf)
-CONFIG = json.loads((ROOT / "config/demo.json").read_text())
+# Portable fixture: the client archive excludes the observed deployment config.
+CONFIG = {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "snowflake_landing_lakehouse_id": "22222222-2222-2222-2222-222222222222",
+    "snowflake_database": "DEMO", "snowflake_schema": "REFERENCE",
+    "snowflake_warehouse": "DEMO_WH",
+}
 CONNECTION = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 
 
