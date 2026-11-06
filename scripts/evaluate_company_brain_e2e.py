@@ -86,7 +86,7 @@ def independent_live_data(api, config):
     target, engineering, snapshots = {}, {}, {}
     sources = [("landing", config["snowflake_landing_lakehouse_id"], name, "dbo")
                for name in ("CUSTOMER_CONTRACTS", "CUSTOMER_HEALTH_DAILY", "PRODUCT_FEATURES", "FEATURE_DEMAND")]
-    sources += [("engineering", config["engineering_lakehouse"]["id"], name, None)
+    sources += [("engineering", config["engineering_lakehouse"]["id"], name, config.get("engineering_destination_schema"))
                 for name in ("jira_issues", "support_cases", "case_issues")]
     storage_token = api.token("https://storage.azure.com/")
 
