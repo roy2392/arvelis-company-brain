@@ -100,6 +100,16 @@ class RemoteDeploymentTests(unittest.TestCase):
             deploy.assert_plan_safe({"resource_changes": [resource]}, self.config)
         deploy.assert_plan_safe({"resource_changes": [self.resource(["create"], secret=[{"key_vault_secret_id": "https://example.vault.azure.net/secrets/obo", "value": None}])]}, self.config)
 
+    def test_recovery_plan_cannot_enable_existing_public_network_access(self):
+        for kind, before, after in (("azurerm_key_vault", {"public_network_access_enabled": False}, {"public_network_access_enabled": True}),
+                                   ("azurerm_storage_account", {"public_network_access": "Disabled"}, {"public_network_access": "Enabled"})):
+            resource = {"address": kind + ".protected", "type": kind, "mode": "managed",
+                        "change": {"actions": ["update"], "before": before, "after": after}}
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                deploy.assert_plan_safe({"resource_changes": [resource]}, self.config)
+            resource["change"]["after"] = before
+            deploy.assert_plan_safe({"resource_changes": [resource]}, self.config)
+
     def test_auth_plan_has_exact_callbacks_full_resource_scope_and_delegated_permissions(self):
         spec = deploy.auth_spec(self.config, "https://brain.example.com/mcp")
         self.assertEqual(spec["scope"], "https://brain.example.com/mcp/tool.execute")
@@ -134,31 +144,180 @@ class RemoteDeploymentTests(unittest.TestCase):
                 deploy.run(["az", "secret-value"])
         self.assertNotIn("secret-value", str(error.exception))
 
+    @unittest.skipUnless(os.name == "posix", "POSIX subprocess permission boundary")
+    def test_commands_use_private_umask(self):
+        response = subprocess.CompletedProcess([], 0, "", "")
+        with patch.object(subprocess, "run", return_value=response) as run:
+            deploy.run(["terraform", "version"])
+        self.assertEqual(run.call_args.kwargs["umask"], 0o077)
+
+    def test_state_permissions_are_hardened_without_reading_contents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            files = [workdir / "azure.tfstate", workdir / "azure.tfstate.backup", workdir / "service.tfplan"]
+            for path in files:
+                path.touch()
+                os.chmod(path, 0o644)
+            with patch.object(Path, "read_text", side_effect=AssertionError("State must not be read")), patch.object(Path, "read_bytes", side_effect=AssertionError("State must not be read")):
+                deploy.harden_terraform_artifacts(workdir)
+            self.assertEqual(stat.S_IMODE(workdir.stat().st_mode), 0o700)
+            self.assertTrue(all(stat.S_IMODE(path.stat().st_mode) == 0o600 for path in files))
+
+    def test_failed_terraform_command_still_hardens_new_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            def failed(*args, **kwargs):
+                path = workdir / "azure.tfstate"
+                path.touch()
+                os.chmod(path, 0o644)
+                raise RuntimeError("terraform failed")
+            with patch.object(deploy, "run", side_effect=failed), self.assertRaises(RuntimeError):
+                deploy.tf(workdir, "apply")
+            self.assertEqual(stat.S_IMODE((workdir / "azure.tfstate").stat().st_mode), 0o600)
+
+    def test_review_distinguishes_explicit_secret_inputs_from_sensitive_provider_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            def tf(*args, **kwargs):
+                if args[1] == "plan":
+                    (workdir / "foundation.tfplan").write_bytes(b"private saved plan")
+                    return ""
+                return {"resource_changes": []}
+            with patch.object(deploy, "assert_account"), patch.object(deploy, "init"), patch.object(deploy, "tf", side_effect=tf):
+                review = deploy.plan(workdir, self.config, "foundation")
+            self.assertFalse(review["secret_values_in_terraform_inputs"])
+            self.assertTrue(review["provider_state_may_contain_sensitive_values"])
+            self.assertNotIn("secret_values_in_state", review)
+
+    def test_failed_terraform_diagnostics_are_private_bounded_and_not_echoed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostics = Path(directory) / "diagnostics"
+            response = subprocess.CompletedProcess([], 1, "x" * 600000 + "PRIVATE_STDOUT", "PRIVATE_STDERR")
+            with patch.object(subprocess, "run", return_value=response), self.assertRaises(RuntimeError) as error:
+                deploy.run(["terraform", "-chdir=infra/azure", "apply", "private.plan"], terraform_failure_directory=diagnostics)
+            path = diagnostics / "terraform-last-failure.json"
+            self.assertEqual(stat.S_IMODE(diagnostics.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            captured = json.loads(path.read_text())
+            self.assertEqual(captured["operation"], "apply")
+            self.assertTrue(captured["stdout"]["truncated"])
+            self.assertLessEqual(len(captured["stdout"]["text"].encode()), 512 * 1024)
+            self.assertIn("PRIVATE_STDOUT", captured["stdout"]["text"])
+            self.assertEqual(captured["stderr"]["text"], "PRIVATE_STDERR")
+            self.assertNotIn("PRIVATE", str(error.exception))
+            self.assertNotIn("private.plan", path.read_text())
+
+    def test_only_latest_terraform_failure_is_retained_and_success_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostics = Path(directory) / "diagnostics"
+            response = subprocess.CompletedProcess([], 0, "ok", "")
+            with patch.object(subprocess, "run", return_value=response):
+                deploy.run(["terraform", "-chdir=infra/azure", "validate"], terraform_failure_directory=diagnostics)
+            self.assertFalse(diagnostics.exists())
+            for message in ("first", "second"):
+                response = subprocess.CompletedProcess([], 1, "", message)
+                with patch.object(subprocess, "run", return_value=response), self.assertRaises(RuntimeError):
+                    deploy.run(["terraform", "-chdir=infra/azure", "plan"], terraform_failure_directory=diagnostics)
+            self.assertEqual(len(list(diagnostics.iterdir())), 1)
+            self.assertEqual(json.loads((diagnostics / "terraform-last-failure.json").read_text())["stderr"]["text"], "second")
+
+    def test_graph_and_key_vault_failures_cannot_be_persisted_as_diagnostics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostics = Path(directory) / "diagnostics"
+            with patch.object(subprocess, "run") as run, self.assertRaises(ValueError):
+                deploy.run(["az", "rest"], terraform_failure_directory=diagnostics)
+            run.assert_not_called()
+            response = subprocess.CompletedProcess([], 1, "PRIVATE_CREDENTIAL", "PRIVATE_ERROR")
+            with patch.object(subprocess, "run", return_value=response), self.assertRaises(RuntimeError) as error:
+                deploy.az("keyvault", "secret", "set")
+            self.assertNotIn("PRIVATE", str(error.exception))
+            self.assertFalse(diagnostics.exists())
+
     def test_interrupted_secret_write_resumes_without_new_password(self):
         with tempfile.TemporaryDirectory() as directory:
             workdir = Path(directory)
             pending = workdir / "obo.pending-secret"
             deploy.private_write(pending, "existing-private-value", json_value=False)
-            calls = []
-            def az(*args, **kwargs):
-                calls.append(args)
-                return [] if args[2] == "list" else "stored"
-            with patch.object(deploy, "az", side_effect=az), patch.object(deploy, "graph") as graph:
-                deploy.store_credential(workdir, "vault", "obo", {"id": "app"})
+            vault_id = f'/subscriptions/{self.config["subscription_id"]}/resourceGroups/rg-arvelis-brain-prod-westus/providers/Microsoft.KeyVault/vaults/vault'
+            deploy.private_write(workdir / "credential-deployments.json", {"obo": {
+                "application_id": "app", "vault_id": vault_id, "status": "pending", "expires": 1900000000}})
+            with patch.object(deploy, "deploy_vault_credential") as store, patch.object(deploy, "graph") as graph, patch.object(deploy, "az") as az:
+                deploy.store_credential(workdir, self.config, "vault", "obo", {"id": "app"})
                 graph.assert_not_called()
+                az.assert_not_called()
             self.assertFalse(pending.exists())
-            self.assertIn("--file", calls[-1])
-            self.assertNotIn("existing-private-value", repr(calls))
+            self.assertEqual(store.call_args.args[-2], "existing-private-value")
+            self.assertEqual(json.loads((workdir / "credential-deployments.json").read_text())["obo"]["status"], "stored")
 
     def test_failed_vault_write_keeps_private_pending_credential(self):
         with tempfile.TemporaryDirectory() as directory:
             workdir = Path(directory)
-            with patch.object(deploy, "az", side_effect=[[], RuntimeError("vault unavailable")]), patch.object(deploy, "graph", return_value={"secretText": "new-private-value"}):
+            with patch.object(deploy, "az", return_value=[]), patch.object(deploy, "deploy_vault_credential", side_effect=RuntimeError("vault unavailable")), patch.object(deploy, "graph", return_value={"secretText": "new-private-value"}):
                 with self.assertRaises(RuntimeError):
-                    deploy.store_credential(workdir, "vault", "obo", {"id": "app"})
+                    deploy.store_credential(workdir, self.config, "vault", "obo", {"id": "app"})
             pending = workdir / "obo.pending-secret"
             self.assertEqual(pending.read_text(), "new-private-value")
             self.assertEqual(stat.S_IMODE(pending.stat().st_mode), 0o600)
+
+    def test_arm_bootstrap_uses_secure_parameter_and_cleans_private_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            captured = []
+            def az(*args, **kwargs):
+                self.assertEqual(args[:3], ("deployment", "group", "create"))
+                self.assertNotIn("private-value", repr(args))
+                template_path = Path(args[args.index("--template-file") + 1])
+                parameters_path = Path(args[args.index("--parameters") + 1][1:])
+                template = json.loads(template_path.read_text())
+                self.assertEqual(template["parameters"], {"secretValue": {"type": "secureString"}})
+                self.assertNotIn("outputs", template)
+                self.assertNotIn("debugSetting", template)
+                self.assertEqual(template["resources"][0]["properties"]["value"], "[parameters('secretValue')]")
+                self.assertEqual(json.loads(parameters_path.read_text()), {"secretValue": {"value": "private-value"}})
+                self.assertEqual(stat.S_IMODE(parameters_path.stat().st_mode), 0o600)
+                self.assertEqual(stat.S_IMODE(parameters_path.parent.stat().st_mode), 0o700)
+                captured.extend([template_path, parameters_path])
+                return "Succeeded"
+            with patch.object(deploy, "az", side_effect=az):
+                deploy.deploy_vault_credential(workdir, self.config, "vault", "obo", "private-value", 1900000000)
+            self.assertTrue(all(not path.exists() for path in captured))
+
+    def test_arm_bootstrap_failure_removes_temporary_secret_parameters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            with patch.object(deploy, "az", side_effect=RuntimeError("deployment unavailable")), self.assertRaises(RuntimeError):
+                deploy.deploy_vault_credential(workdir, self.config, "vault", "obo", "private-value", 1900000000)
+            self.assertEqual(list(workdir.iterdir()), [])
+
+    def test_claude_handoff_is_created_once_without_vault_data_plane_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            with patch.object(deploy, "az", return_value=[]) as az, patch.object(deploy, "deploy_vault_credential") as store, patch.object(deploy, "graph", return_value={"secretText": "private-value", "keyId": "credential-id"}) as graph:
+                deploy.store_credential(workdir, self.config, "vault", "claude", {"id": "app"}, claude_handoff=True)
+                deploy.store_credential(workdir, self.config, "vault", "claude", {"id": "app"}, claude_handoff=True)
+                graph.assert_called_once()
+                store.assert_called_once()
+                self.assertEqual(az.call_args.args[:3], ("rest", "--method", "GET"))
+                self.assertIn("management.azure.com", az.call_args.args[4])
+            handoff = workdir / "claude-credential-handoff.txt"
+            self.assertEqual(handoff.read_text(), "private-value")
+            self.assertEqual(stat.S_IMODE(handoff.stat().st_mode), 0o600)
+            with patch.object(deploy, "az") as az:
+                deploy.export_claude_secret(workdir, workdir / "operator-handoff.txt")
+                az.assert_not_called()
+            self.assertFalse(handoff.exists())
+            self.assertEqual((workdir / "operator-handoff.txt").read_text(), "private-value")
+
+    def test_existing_unjournaled_secret_and_wrong_binding_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workdir = Path(directory)
+            with patch.object(deploy, "az", return_value=["vault/obo"]), patch.object(deploy, "graph") as graph, self.assertRaises(ValueError):
+                deploy.store_credential(workdir, self.config, "vault", "obo", {"id": "app"})
+            graph.assert_not_called()
+            deploy.private_write(workdir / "credential-deployments.json", {"obo": {"application_id": "other"}})
+            with patch.object(deploy, "az") as az, self.assertRaises(ValueError):
+                deploy.store_credential(workdir, self.config, "vault", "obo", {"id": "app"})
+            az.assert_not_called()
 
     def test_unjournaled_existing_registration_cannot_be_adopted(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(deploy, "az", return_value=[{"displayName": "brain-api"}]), patch.object(deploy, "graph") as graph:

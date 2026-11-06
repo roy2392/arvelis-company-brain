@@ -40,6 +40,9 @@ deployment works.
 - Treat existing cloud resources as owned state. Plans that replace or destroy
   resources require explicit review; do not use a test to delete a shared demo.
 - Update the architecture and runbooks when the deployed behavior changes.
+- Treat Terraform state, backups and saved plans as credential material.
+  Provider-computed Storage keys can exist without explicit secret inputs.
+  Keep them owner-only and outside Git, test fixtures and delivery assets.
 
 ## Submit a pull request
 

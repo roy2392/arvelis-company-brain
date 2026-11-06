@@ -90,6 +90,7 @@ real engineering progress, or a churn probability.
 | User-assigned managed identity | Authorizes the container to use its Azure infrastructure dependencies | Replace the user's Fabric permissions or become a universal Fabric reader |
 | Azure Key Vault | Holds the backend credential needed for delegated OBO | Place that credential in an image, Terraform output, release archive, or log |
 | Private Blob storage | Persists owner-bound job state/results with renewable leases and expiry | Store bearer tokens or expose anonymous blobs |
+| Network Security Perimeter | Enforced Key Vault/Storage associations; subscription-based admission; Log Analytics association in Transition mode for diagnostics | Treat subscription-wide admission as a single-identity allowlist, or claim Log Analytics is perimeter-enforced |
 | Azure Container Registry | Stores the deployable immutable application image | Make a mutable tag the sole release identity |
 | Log Analytics | Stores operational events, timings, status codes, and safe correlation IDs | Log question text, returned business records, tokens, or secret values |
 
@@ -98,6 +99,36 @@ does not fall back to a developer CLI or interactive login. Environment-specific
 runtime configuration can be supplied separately from the container image. The
 public readiness check performs a bounded storage probe and caches its outcome
 for ten seconds to avoid a storage request for every health call.
+
+### Network boundary under inherited policy
+
+The selected design preserves the policy-required `publicNetworkAccess=Disabled`
+settings on Key Vault and Storage. Both services join an enforced Network
+Security Perimeter (NSP). A subscription-based inbound rule admits managed
+identity traffic from the deployment subscription; resource-scoped RBAC then
+limits what the runtime identity can read or write. This network rule is broader
+than a single identity. Another managed identity in the subscription can pass
+the network check but must still have the required resource permissions.
+
+The Log Analytics workspace is associated with the same perimeter in
+Transition/Learning mode so diagnostics can use the selected logging route.
+**Log Analytics is not perimeter-enforced.** It retains its existing public
+ingestion/query network behavior, with normal Azure authentication and RBAC.
+This association does not introduce a new public endpoint or make logs anonymous.
+The complete diagnostics flow still needs a live test.
+
+NSP governs the service HTTPS endpoints; this design does not create private
+endpoints or a VNet. Enforced NSP rules can govern resources whose public network
+access setting remains disabled. See [Microsoft's access-mode matrix](https://learn.microsoft.com/en-us/azure/private-link/network-security-perimeter-transition)
+and [Storage subscription-rule scope](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-perimeter).
+
+There is no operator public-IP exception. Secret bootstrap uses an authorized
+ARM control-plane deployment with `secureString` parameters outside Terraform;
+the Claude credential handoff stays in an owner-only local file. This does not
+grant the operator routine data-plane network access. Runtime managed-identity
+connectivity, inherited-policy compliance, and allowed/denied NSP diagnostic
+events still require live verification. If those checks fail, do not weaken the
+policy or claim the deployment ready; review a private-endpoint design instead.
 
 The deployment helper includes the native validation client by default. It is
 used for operator acceptance tests and can be omitted when validation uses an

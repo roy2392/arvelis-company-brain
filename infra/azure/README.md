@@ -11,11 +11,33 @@ Fabric ontology and some Fabric data-agent authentication features are still pre
 | Container Apps environment and app | TLS ingress, one warm replica, maximum two; immutable image digest; health probes; 600-second shutdown and scale-down windows |
 | Azure Container Registry Basic | Private image repository; admin credential disabled; runtime `AcrPull` |
 | Runtime user-assigned managed identity | Pull image, read Key Vault credential, read/write this job container |
-| Key Vault | RBAC, purge protection, OBO credential reference; no secret values in Terraform |
+| Key Vault | RBAC, purge protection, OBO credential reference; Entra application secrets remain outside Terraform inputs/state |
 | Storage account and `mcp-jobs` container | Private blobs, Entra authorization, shared keys disabled, one-day lifecycle cleanup |
+| Network Security Perimeter | Enforced Key Vault/Storage associations, Transition/Learning Log Analytics association, one subscription-based inbound rule, access diagnostics; no operator public-IP rule |
 | Log Analytics | Application/system logs and Key Vault audit; 30-day retention, 1 GB/day quota |
 
-The Blob endpoint is network-reachable but denies anonymous requests. A private blob container is not a private network endpoint. Organizations requiring private networking should add a VNet and private endpoints before production use.
+Key Vault and Storage keep `publicNetworkAccess=Disabled` to respect inherited
+policy. An enforced Network Security Perimeter governs their HTTPS endpoints.
+Its subscription rule admits managed identity traffic from this subscription;
+the rule is broader than the runtime identity. Separate resource-scoped RBAC
+restricts the runtime to its Key Vault and job-container operations. No operator
+public-IP exception is created. This is a logical perimeter, not a VNet/private
+endpoint deployment. See [NSP mode behavior](https://learn.microsoft.com/en-us/azure/private-link/network-security-perimeter-transition)
+and [subscription-rule scope](https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-perimeter).
+
+The diagnostics destination, Log Analytics, is associated with the same
+perimeter in Transition/Learning mode. **Log Analytics is not perimeter-enforced.**
+Its existing public ingestion/query network behavior remains in place, guarded
+by normal Azure authentication/RBAC. This preserves its earlier access model;
+it does not make the workspace anonymous. Verify the diagnostic route live.
+
+Before accepting the deployment, verify public-access settings stay disabled,
+Key Vault/Storage associations are Enforced, inherited policy remains compliant, the actual ACA
+managed identity can access its secret and job blobs, and unauthorized network
+or RBAC paths are denied. Review the matching perimeter diagnostics. These live
+checks are still required; an offline Terraform test cannot establish runtime
+connectivity. A failed check requires a reviewed network alternative, not an
+ad hoc public-network or operator-IP exception.
 
 The application performs issuer, audience, expiry, scope and authorized-client checks. Its public metadata routes support OAuth discovery. Azure managed identity is used only for Azure resources. Fabric calls carry a newly acquired delegated token; the incoming Company Brain token is never forwarded to Fabric. The user's existing Fabric permissions still apply.
 
@@ -34,6 +56,8 @@ The 600-second Container Apps termination grace period leaves time for the HTTP 
 
 Use an isolated resource group. Local state and deployment journals belong under ignored `.local/azure/` or a private directory outside the repository. Never store them in source control. This example uses a local Terraform backend for a single operator; a team should migrate the state to a separate, access-controlled Azure Blob backend with locking and Entra authentication before concurrent deployments.
 
+Terraform state is sensitive even when application secrets are supplied through Key Vault references. AzureRM can store provider-computed storage account access keys and connection strings in state despite shared-key authentication being disabled. The helper makes no secret-free-state guarantee: it reports `secret_values_in_terraform_inputs: false` and `provider_state_may_contain_sensitive_values: true`. Entra application secrets and private keys remain outside Terraform inputs/state, but state, backups and saved plans must stay in the private deployment directory. On POSIX systems the helper uses a 0700 directory, a restrictive subprocess umask and 0600 state/plan files; Windows operators must enforce equivalent user-only ACLs. Do not print or publish state or full plan JSON. A future remote backend needs access controls and encryption appropriate for sensitive state.
+
 ## Deploy in reviewable stages
 
 From the repository root, copy `infra/azure/terraform.tfvars.json.example` to `.local/azure/foundation.tfvars.json`. Replace every example identifier. `operator_object_id` is the object ID of the deployment operator, not an application client ID. The operator receives `Key Vault Secrets Officer` only on the new vault.
@@ -47,7 +71,7 @@ python3 scripts/deploy_remote_mcp.py --workdir .local/azure plan \
   --phase foundation --config .local/azure/foundation.tfvars.json
 ```
 
-Review `.local/azure/foundation-review.json` and the saved Terraform plan. The helper refuses deletion/replacement, a different resource group, or secret values in Terraform. Apply that exact plan:
+Review `.local/azure/foundation-review.json` and the saved Terraform plan through a private local interface. The helper refuses deletion/replacement, a different resource group, or explicit application secret inputs/resources. Provider-computed values may still make the saved plan and state sensitive. Apply that exact plan:
 
 ```sh
 python3 scripts/deploy_remote_mcp.py --workdir .local/azure apply --phase foundation
@@ -80,7 +104,17 @@ The backend's `knownClientApplications` contains both clients so Entra can prese
 
 These permission names cover the user's accessible Fabric items; the service exposes only the configured ontology and agent. The helper does **not** grant tenant-wide administrator consent or assign Fabric workspace access. If tenant policy blocks user consent, an administrator must review the application and requested delegated permissions. An `AADSTS65001` downstream error usually means Fabric consent has not completed; do not bypass it by using a developer token.
 
-Backend and Claude secrets are captured privately and placed in Key Vault, outside Terraform. A failed vault write retains a private pending file so a retry does not create a second credential. Initial credentials expire after 180 days. Schedule rotation before that date; update the backend Key Vault secret with a new Entra credential, validate OBO, then retire the old credential. Claude's OAuth credential must also be updated in its connector when rotated. Never paste a secret into `.tfvars`, command-line arguments, logs or issue reports.
+Backend and Claude secrets are captured privately and written through an ARM
+deployment using `secureString` parameters outside Terraform. The operator needs
+the required control-plane deployment permissions; this does not require a
+Key Vault data-plane IP exception. Microsoft documents ARM secret deployment as
+a [control-plane operation outside the Key Vault firewall](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security#restrictions-and-limitations).
+A failed write retains a private pending file so retry can preserve the same
+credential. Initial credentials expire after 180 days. Rotate through the same
+reviewed ARM path, validate OBO, then retire the old credential. Update Claude's
+credential during rotation too. Never put values in Terraform inputs, command
+arguments, logs or release assets. The temporary files and local handoff are
+owner-only; live bootstrap verification remains required.
 
 Commit the reviewed source, then build from the exact Git commit. The helper creates an isolated build context from tracked files, so local state and credentials are not uploaded to ACR:
 
@@ -111,10 +145,17 @@ In Claude's custom remote connector settings, use the Terraform `mcp_url` output
 
 ```sh
 python3 scripts/deploy_remote_mcp.py --workdir .local/azure export-claude-secret \
-  --destination .local/azure/claude-credential-handoff.txt
+  --destination .local/azure/claude-credential-transfer.txt
 ```
 
-Paste that file's contents into Claude's OAuth client secret field through a trusted local interface, then delete the handoff file. The helper never prints the secret. Sign into the intended Entra tenant and review the delegated consent screen. The connector URL and OAuth protected-resource metadata must match exactly, including `/mcp`.
+The credential is retained at `.local/azure/claude-credential-handoff.txt` when it
+is created. Export moves that local file to a different destination; it does not
+recover a secret through the blocked Key Vault data
+plane. Paste the file through a trusted local interface, then delete it. The
+helper never prints the secret. If the handoff is unavailable, perform a
+reviewed rotation instead of opening network access. Sign into the intended
+Entra tenant and review delegated consent. The connector URL and OAuth
+protected-resource metadata must match exactly, including `/mcp`.
 
 The sign-in scope advertised in the `401` challenge and resource metadata is
 `https://<service-host>/mcp/.default`. Combined consent uses this resource scope
@@ -139,7 +180,9 @@ terraform -chdir=infra/azure test
 
 Terraform tests use a mocked provider and create no cloud resources. They verify private Entra-only storage, purge-protected vault, disabled registry admin access, TLS ingress, scaling and secret references. Helper tests cover plan safety, credential redaction/resumption, registration boundaries, full resource scopes and combined consent.
 
-Service wiring tests also verify actual-ID configuration, explicit demo provenance, bounded query timeout, shutdown/cooldown windows, disabled-by-default OIDC, and exact repository/environment trust with resource-scoped roles.
+Service wiring tests also verify actual-ID configuration, explicit demo provenance, bounded query timeout, shutdown/cooldown windows, disabled-by-default OIDC, and exact repository/environment trust with resource-scoped roles. Helper tests verify restrictive subprocess permissions, permission hardening after success or failure, and the explicit sensitive-provider-state caveat.
+
+If a Terraform command fails, the helper retains only its latest private diagnostic at `<workdir>/diagnostics/terraform-last-failure.json` (directory 0700, file 0600). Each captured output stream is limited to its final 512 KiB and marked when truncated. The terminal receives the diagnostic path and exit code, never raw errors. Review this file locally without publishing it: provider errors may contain sensitive values. Successful commands do not create diagnostic files, and Graph/Key Vault failures are never persisted by this mechanism.
 
 Do not run `terraform destroy` as a routine rollback. The service, storage account and vault have destruction protection. Roll back by deploying a previously verified image digest through a fresh service plan; retain the same identities and storage. Application logs should contain operation IDs and status, never prompts, business results or bearer tokens. Monitor failed authentication, readiness failures, job interruption rate and the workspace daily ingestion quota.
 

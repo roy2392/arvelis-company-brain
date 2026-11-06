@@ -6,6 +6,7 @@ Run scripts from any directory; generated files are kept in ignored work/outputs
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import urllib.error
@@ -72,4 +73,12 @@ def request(method, url, body=None, resource="https://api.fabric.microsoft.com",
             return response.status, dict(response.headers), json.loads(raw) if raw else None
     except urllib.error.HTTPError as exc:
         # Response bodies can reflect request parameters; never print them here.
-        raise RuntimeError(f"Fabric request failed with HTTP {exc.code}") from None
+        code = None
+        try:
+            candidate = json.loads(exc.read(1024 * 1024)).get("errorCode")
+            if isinstance(candidate, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,79}", candidate):
+                code = candidate
+        except (ValueError, AttributeError):
+            pass
+        suffix = f" ({code})" if code else ""
+        raise RuntimeError(f"Fabric request failed with HTTP {exc.code}{suffix}") from None

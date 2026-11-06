@@ -1,9 +1,10 @@
-"""Reviewable Azure Container Apps deployment; credentials never enter Terraform.
+"""Reviewable Azure deployment; Entra credentials stay outside Terraform inputs.
 
 The Azure CLI is a deployment-time dependency only. The running service uses
 managed identity for Azure and delegated Entra OBO for Fabric. Every mutating
 operation is an explicit subcommand; `plan` and `auth-plan` do not create cloud
-resources. See infra/azure/README.md for the ordered deployment workflow.
+resources. Provider-computed state can still contain sensitive values and must
+remain private. See infra/azure/README.md for the ordered deployment workflow.
 """
 from __future__ import annotations
 
@@ -68,11 +69,28 @@ def private_write(path: Path, value, *, json_value=True):
         Path(temp_name).unlink(missing_ok=True)
 
 
-def run(args, *, env=None, json_result=False):
+def run(args, *, env=None, json_result=False, terraform_failure_directory=None):
     """Never echo CLI arguments or stderr: upstream errors can contain secrets."""
+    if terraform_failure_directory is not None and Path(str(args[0])).name != "terraform":
+        raise ValueError("Private failure diagnostics are restricted to Terraform commands")
+    permissions = {"umask": 0o077} if os.name == "posix" else {}
     result = subprocess.run([str(a) for a in args], capture_output=True, text=True,
-                            env=env, cwd=ROOT, check=False)
+                            env=env, cwd=ROOT, check=False, **permissions)
     if result.returncode:
+        if terraform_failure_directory is not None:
+            directory = private_directory(terraform_failure_directory)
+            path = directory / "terraform-last-failure.json"
+            limit = 512 * 1024
+            def bounded(value):
+                encoded = value.encode("utf-8")
+                return {"text": encoded[-limit:].decode("utf-8", errors="ignore"), "truncated": len(encoded) > limit}
+            operation = str(args[2]) if len(args) > 2 else "unknown"
+            if operation not in {"init", "plan", "apply", "show", "output", "validate", "test"}:
+                operation = "unknown"
+            private_write(path, {"tool": "terraform", "operation": operation, "exit_code": result.returncode,
+                "recorded_at": dt.datetime.now(dt.timezone.utc).isoformat(), "contains_sensitive_diagnostics": True,
+                "stdout": bounded(result.stdout), "stderr": bounded(result.stderr)})
+            raise RuntimeError(f"terraform failed (exit {result.returncode}); private diagnostic: {path}")
         raise RuntimeError(f"{Path(str(args[0])).name} failed (exit {result.returncode}); inspect the service's diagnostic logs")
     if json_result:
         return json.loads(result.stdout) if result.stdout.strip() else None
@@ -165,8 +183,26 @@ def tf_environment(workdir):
     return env
 
 
+def harden_terraform_artifacts(workdir):
+    """Inspect permission metadata only; never read provider-computed state."""
+    private_directory(workdir)
+    paths = [*workdir.glob("*.tfstate*"), *workdir.glob("*.tfplan"),
+             workdir / "terraform-data" / "terraform.tfstate"]
+    for path in paths:
+        if path.is_symlink():
+            raise ValueError("Terraform state and plan files must not be symbolic links")
+        if path.is_file():
+            os.chmod(path, 0o600)
+
+
 def tf(workdir, *args, json_result=False):
-    return run(["terraform", f"-chdir={TERRAFORM}", *args], env=tf_environment(workdir), json_result=json_result)
+    harden_terraform_artifacts(workdir)
+    try:
+        return run(["terraform", f"-chdir={TERRAFORM}", *args], env=tf_environment(workdir), json_result=json_result,
+                   terraform_failure_directory=workdir / "diagnostics")
+    finally:
+        # Terraform/provider versions can create state or backups with broad file modes.
+        harden_terraform_artifacts(workdir)
 
 
 def init(workdir):
@@ -197,6 +233,11 @@ def assert_plan_safe(plan, config):
         if resource.get("mode", "managed") != "managed":
             continue
         after = change.get("after") or {}
+        before = change.get("before") or {}
+        if resource["type"] == "azurerm_key_vault" and before.get("public_network_access_enabled") is False and after.get("public_network_access_enabled") is True:
+            raise ValueError("Plan would enable public network access on an existing Key Vault; investigate the protection before changing it")
+        if resource["type"] == "azurerm_storage_account" and before.get("public_network_access") == "Disabled" and after.get("public_network_access") == "Enabled":
+            raise ValueError("Plan would enable public network access on an existing storage account; investigate the protection before changing it")
         if "resource_group_name" in after and after["resource_group_name"] != expected_rg:
             raise ValueError("Plan targets another resource group")
         if resource["type"] == "azurerm_resource_group" and after.get("name") != expected_rg:
@@ -231,7 +272,8 @@ def plan(workdir, config, phase):
     changes = assert_plan_safe(decoded, config)
     review = {"phase": phase, "config": config, "config_sha256": config_hash(config),
               "template_sha256": template_hash(), "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
-              "changes": changes, "deletions": 0, "secret_values_in_state": False}
+              "changes": changes, "deletions": 0, "secret_values_in_terraform_inputs": False,
+              "provider_state_may_contain_sensitive_values": True}
     private_write(workdir / f"{phase}-review.json", review)
     return review
 
@@ -314,20 +356,74 @@ def ensure_principal(workdir, app_id):
         graph("POST", "/servicePrincipals", workdir, {"appId": app_id})
 
 
-def store_credential(workdir, vault_name, secret_name, app):
-    """Resume an interrupted vault write without generating orphan credentials."""
-    names = az("keyvault", "secret", "list", "--vault-name", vault_name, "--query", "[].name")
+def deploy_vault_credential(workdir, config, vault_name, secret_name, value, expires):
+    """ARM secureString deployment works without operator data-plane access.
+
+    This is deliberately outside Terraform. No secret values are passed in CLI
+    arguments, template defaults, outputs, debug settings or durable diagnostics.
+    """
+    template = {"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+        "contentVersion": "1.0.0.0", "parameters": {"secretValue": {"type": "secureString"}},
+        "resources": [{"type": "Microsoft.KeyVault/vaults/secrets", "apiVersion": "2024-11-01",
+            "name": vault_name + "/" + secret_name,
+            "properties": {"value": "[parameters('secretValue')]",
+                "contentType": "Entra application credential", "attributes": {"enabled": True, "exp": expires}}}]}
+    with tempfile.TemporaryDirectory(prefix="vault-deployment-", dir=workdir) as directory:
+        path = Path(directory)
+        os.chmod(path, 0o700)
+        template_path, parameters_path = path / "template.json", path / "parameters.json"
+        private_write(template_path, template)
+        private_write(parameters_path, {"secretValue": {"value": value}})
+        state = az("deployment", "group", "create", "--subscription", config["subscription_id"],
+            "--resource-group", config.get("resource_group_name", "rg-arvelis-brain-prod-westus"),
+            "--name", "mcp-secret-" + hashlib.sha256((vault_name + "/" + secret_name).encode()).hexdigest()[:16],
+            "--mode", "Incremental", "--template-file", str(template_path),
+            "--parameters", "@" + str(parameters_path), "--query", "properties.provisioningState")
+        if state != "Succeeded":
+            raise RuntimeError("Credential deployment did not report success; private pending credential retained")
+
+
+def store_credential(workdir, config, vault_name, secret_name, app, *, claude_handoff=False):
+    """Resume secure ARM writes using a private journal, never a vault export."""
+    if not re.fullmatch(r"[a-zA-Z0-9-]{1,127}", secret_name) or not re.fullmatch(r"[a-zA-Z0-9-]{3,24}", vault_name):
+        raise ValueError("Invalid credential vault or secret name")
+    vault_id = (f'/subscriptions/{config["subscription_id"]}/resourceGroups/'
+                f'{config.get("resource_group_name", "rg-arvelis-brain-prod-westus")}/providers/Microsoft.KeyVault/vaults/{vault_name}')
+    journal_path = workdir / "credential-deployments.json"
+    journal = json.loads(journal_path.read_text()) if journal_path.exists() else {}
+    binding = {"application_id": app["id"], "vault_id": vault_id}
+    record = journal.get(secret_name)
+    if record and any(record.get(key) != value for key, value in binding.items()):
+        raise ValueError("Credential journal belongs to another application or vault")
     pending = workdir / (secret_name + ".pending-secret")
-    if secret_name in names:
+    handoff = workdir / "claude-credential-handoff.txt"
+    if record and record.get("status") == "stored":
         pending.unlink(missing_ok=True)
         return
     if not pending.exists():
-        end = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=180)).isoformat()
+        if record:
+            raise ValueError("Pending credential is missing; do not generate a replacement implicitly")
+        names = az("rest", "--method", "GET", "--url", "https://management.azure.com" + vault_id +
+                   "/secrets?api-version=2024-11-01", "--query", "value[].name")
+        if any(name.rsplit("/", 1)[-1] == secret_name for name in names):
+            raise ValueError("An unjournaled vault secret already exists; refusing to replace it")
+        end = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=180)
         value = graph("POST", f'/applications/{app["id"]}/addPassword', workdir,
-                      {"passwordCredential": {"displayName": "Company Brain Key Vault credential", "endDateTime": end}})
+                      {"passwordCredential": {"displayName": "Company Brain Key Vault credential", "endDateTime": end.isoformat()}})
         private_write(pending, value["secretText"], json_value=False)
-    az("keyvault", "secret", "set", "--vault-name", vault_name, "--name", secret_name,
-       "--file", str(pending), "--query", "id")
+        record = {**binding, "status": "pending", "expires": int(end.timestamp()), "key_id": value.get("keyId")}
+        journal[secret_name] = record
+        private_write(journal_path, journal)
+    if record is None:
+        raise ValueError("Pending credential has no application/vault journal; review before resuming")
+    value = pending.read_text()
+    if claude_handoff:
+        if handoff.exists() and handoff.read_text() != value:
+            raise ValueError("Existing Claude handoff differs; refusing to overwrite it")
+        private_write(handoff, value, json_value=False)
+    deploy_vault_credential(workdir, config, vault_name, secret_name, value, record["expires"])
+    journal[secret_name] = {**record, "status": "stored"}
+    private_write(journal_path, journal)
     pending.unlink()
 
 
@@ -366,14 +462,15 @@ def register_auth(workdir, config, spec):
     graph("PATCH", f'/applications/{backend["id"]}', workdir, {"api": api})
     for app_id in [backend["appId"], *clients]:
         ensure_principal(workdir, app_id)
-    store_credential(workdir, values["key_vault_name"], config.get("obo_secret_name", "mcp-obo-client-secret"), backend)
-    store_credential(workdir, values["key_vault_name"], "claude-oauth-client-secret", claude)
+    store_credential(workdir, config, values["key_vault_name"], config.get("obo_secret_name", "mcp-obo-client-secret"), backend)
+    store_credential(workdir, config, values["key_vault_name"], "claude-oauth-client-secret", claude, claude_handoff=True)
     result = {**config, "entra_client_id": backend["appId"], "allowed_client_ids": clients}
     private_write(workdir / "registered.tfvars.json", result)
     return {"configuration": str(workdir / "registered.tfvars.json"), "backend_client_id": backend["appId"],
             "claude_client_id": claude["appId"], "validation_client_id": clients[1] if len(clients) > 1 else None,
             "resource_url": spec["resource_url"], "requested_scope": spec["login_scope"],
-            "consent": spec["consent"], "secret_values": "stored in Key Vault; not emitted"}
+            "consent": spec["consent"], "secret_values": "stored through ARM secureString deployment; not emitted",
+            "claude_credential_handoff": str(workdir / "claude-credential-handoff.txt")}
 
 
 def build(workdir, config):
@@ -409,9 +506,11 @@ def export_claude_secret(workdir, destination):
         raise ValueError("Export credentials outside the repository or under ignored .local/")
     if destination.exists():
         raise ValueError("Refusing to overwrite an existing credential handoff")
-    value = az("keyvault", "secret", "show", "--vault-name", outputs(workdir)["key_vault_name"],
-               "--name", "claude-oauth-client-secret", "--query", "value")
-    private_write(destination, value, json_value=False)
+    source = workdir / "claude-credential-handoff.txt"
+    if not source.is_file() or source.is_symlink():
+        raise ValueError("No private creation-time Claude handoff exists; rotate explicitly instead of exporting from the vault")
+    private_write(destination, source.read_text(), json_value=False)
+    source.unlink()
     return {"credential_file": str(destination), "mode": "0600", "instruction": "Paste into Claude's OAuth client secret field, then delete this handoff file."}
 
 

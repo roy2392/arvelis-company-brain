@@ -62,6 +62,11 @@ python scripts/deploy_fabric_solution.py status --output work/client
 
 The first command submits once and immediately saves `refresh-job.json`. Subsequent calls return that same job; they do not launch duplicate work. Poll `status` until `Completed`. The combined pipeline copies Jira into Eventhouse, generates labeled GitHub rows, copies Snowflake, and runs the Fabric normalization notebook after its upstream dependencies succeed. All ingestion and materialization execute in Fabric after submission, with concurrency limited to one. The notebook obtains its KQL credential from Fabric NotebookUtils and writes only the marked target lakehouse.
 
+The runner uses Data Factory's `executionData.parameters` dictionary for runtime
+inputs. The generic scheduler's top-level `parameters` list is a different
+contract and returned `FeatureNotAvailable` in the validated tenant. This does
+not require broader permissions or persisting a token default.
+
 For an explicitly authorized migration from a legacy Jira pipeline that already
 stores the SecureString default, `start-refresh` also accepts the pair
 `--jira-credential-source-workspace-id` and `--jira-credential-source-pipeline-id`.
@@ -119,5 +124,6 @@ Review the saved plan before apply. Expected adoption has no replacement or dele
 - [Eventhouse and KQL database provisioning](https://learn.microsoft.com/fabric/real-time-intelligence/eventhouse-deploy-with-fabric-api)
 - [Pipeline definition and notebook activity contract](https://learn.microsoft.com/rest/api/fabric/articles/item-management/definitions/datapipeline-definition)
 - [Job submission and parameters](https://learn.microsoft.com/rest/api/fabric/core/job-scheduler/run-on-demand-item-job)
+- [Microsoft Data Factory pipeline execution-data example](https://github.com/microsoft/DataFactory.MCP/blob/main/docs/pipeline-management.md#run_pipeline)
 - [Notebook creation](https://learn.microsoft.com/rest/api/fabric/notebook/items/create-notebook)
 - [Data-agent source discovery](https://learn.microsoft.com/rest/api/fabric/dataagent/staging/list-datasource-elements)

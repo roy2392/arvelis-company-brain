@@ -3,12 +3,13 @@ import datetime as dt
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import deploy_fabric_solution as deploy
-from fabric_normalize_engineering import normalized_tables
+from fabric_normalize_engineering import normalized_tables, onelake_root
 
 
 class DeploymentTests(unittest.TestCase):
@@ -34,6 +35,7 @@ class DeploymentTests(unittest.TestCase):
             "snowflake_connection_id": "11111111-1111-1111-1111-111111111112",
             "ontology_id": "55555555-5555-5555-5555-555555555555",
             "normalization_notebook_id": "66666666-6666-6666-6666-666666666666",
+            "refresh_pipeline_id": "66666666-6666-6666-6666-666666666667",
             "eventhouse_database": {"id": "77777777-7777-7777-7777-777777777777",
                 "properties": {"queryServiceUri": "https://fixture.kusto.fabric.microsoft.com"}},
         }
@@ -59,6 +61,7 @@ class DeploymentTests(unittest.TestCase):
 
     def test_legacy_handoff_returns_only_in_memory_and_sanitizes_errors(self):
         source = deploy.ingestion_pipeline(self.config, "jira")
+        source["properties"]["parameters"]["EraAccessToken"]["type"] = "securestring"
         source["properties"]["parameters"]["EraAccessToken"]["defaultValue"] = "opaque-test-credential-not-for-production"
         source_id = "88888888-8888-8888-8888-888888888888"
         with patch.object(deploy, "get_definition", return_value={"pipeline-content.json": json.dumps(source)}):
@@ -71,6 +74,23 @@ class DeploymentTests(unittest.TestCase):
                 deploy.read_runtime_jira_credential(None, self.config, self.config["workspace_id"], source_id)
             self.assertNotIn("secret-exception-value", str(caught.exception))
             self.assertTrue(caught.exception.__suppress_context__)
+
+    def test_pipeline_execution_data_contains_runtime_input_but_journal_does_not(self):
+        marker = "test-only-" + "runtime-value" * 2
+        definition = {"properties": {"activities": []}}
+        job_id = "88888888-8888-8888-8888-888888888888"
+        url = f'https://api.fabric.microsoft.com/v1/workspaces/{self.config["workspace_id"]}/items/{self.config["refresh_pipeline_id"]}/jobs/instances/{job_id}'
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "refresh-pipeline.json").write_text(json.dumps(definition))
+            with patch.object(deploy, "get_definition", return_value={"pipeline-content.json": json.dumps(definition)}), \
+                 patch.object(deploy, "verify_notebook_definition", return_value=True), \
+                 patch.object(deploy, "list_all", return_value=[]), \
+                 patch.object(deploy, "read_runtime_jira_credential", return_value=marker), \
+                 patch.object(deploy, "call", return_value=(202, {"Location": url}, None)) as request:
+                deploy.start_refresh(None, self.config, output, (self.config["workspace_id"], job_id))
+            self.assertEqual(request.call_args.args[3], {"executionData": {"parameters": {"EraAccessToken": marker}}})
+            self.assertNotIn(marker, (output / "refresh-job.json").read_text())
 
     def test_curated_distribution_requires_explicit_private_inputs(self):
         with self.assertRaisesRegex(ValueError, "Required reviewed input is absent"):
@@ -127,6 +147,14 @@ class DeploymentTests(unittest.TestCase):
 
 
 class TransformTests(unittest.TestCase):
+    def test_onelake_endpoint_accepts_service_url_or_hostname_without_duplicate_scheme(self):
+        config = {"workspace_id": "workspace", "engineering_lakehouse_id": "lakehouse"}
+        for endpoint in ("https://onelake.dfs.fabric.microsoft.com", "https://onelake.dfs.fabric.microsoft.com/", "onelake.dfs.fabric.microsoft.com"):
+            self.assertEqual(onelake_root(config, endpoint), "abfss://workspace@onelake.dfs.fabric.microsoft.com/lakehouse")
+        for endpoint in ("https://unrelated.example", "https://user@onelake.dfs.fabric.microsoft.com", "https://onelake.dfs.fabric.microsoft.com/path"):
+            with self.assertRaises(ValueError):
+                onelake_root(config, endpoint)
+
     def sample(self):
         issue = {"IssueId": "100", "IssueKey": "ABC-1", "ProjectKey": "ABC", "ProjectName": "ABC", "IssueType": "Task",
                  "ParentKey": "", "ParentType": "", "FixVersions": []}

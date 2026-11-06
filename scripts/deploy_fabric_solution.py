@@ -398,6 +398,24 @@ def verify_notebook_definition(api, config, item_id, desired):
     return True
 
 
+def update_normalization(api, config, output):
+    """Update only our created notebook after exact previous-source readback."""
+    journal = json.loads((output / "bootstrap-journal.json").read_text())
+    item_id = guid(config["normalization_notebook_id"])
+    if item_id not in journal["created"] or journal["items"].get("normalization") != item_id:
+        raise ValueError("Normalization update requires a notebook created by this deployment")
+    previous = json.loads((output / "normalization.ipynb").read_text())
+    verify_notebook_definition(api, config, item_id, previous)
+    desired = normalization_notebook(config)
+    if desired != previous:
+        body = encode_parts({"notebook-content.ipynb": json.dumps(desired)})
+        body["definition"]["format"] = "ipynb"
+        finish(api, call(api, "POST", f'/workspaces/{config["workspace_id"]}/notebooks/{item_id}/updateDefinition', body))
+        verify_notebook_definition(api, config, item_id, desired)
+        safe_write(output / "normalization.ipynb", desired)
+    return {"status": "normalization-definition-verified", "notebookId": item_id}
+
+
 def kql(api, config, query, management=False):
     endpoint = config["eventhouse_database"]["properties"]["queryServiceUri"].rstrip("/")
     # Rebind the allowlist only to the service-returned target Eventhouse URI.
@@ -437,7 +455,7 @@ def read_runtime_jira_credential(api, config, source_workspace_id, source_pipeli
         credential = parameter.get("defaultValue")
         activities = definition["properties"]["activities"]
         connection_ids = {a.get("typeProperties", {}).get("source", {}).get("datasetSettings", {}).get("externalReferences", {}).get("connection") for a in activities}
-        if (parameter.get("type") != "SecureString" or not isinstance(credential, str)
+        if (str(parameter.get("type", "")).lower() != "securestring" or not isinstance(credential, str)
             or len(credential) < 20 or any(c in credential for c in "\r\n")
             or config["jira_connection_id"] not in connection_ids):
             raise ValueError("Unexpected credential source contract")
@@ -468,9 +486,11 @@ def start_refresh(api, config, output, credential_source=None):
                       if credential_source else os.environ.get("ERA_ACCESS_TOKEN", ""))
         if not credential or len(credential) < 20 or any(c in credential for c in "\r\n"):
             raise ValueError("ERA_ACCESS_TOKEN is required in process memory for this Jira source")
-        body = {"parameters": [{"name": "EraAccessToken", "type": "Text", "value": credential}]}
+        # Data Factory's documented execution-data contract differs from the
+        # generic scheduler's not-yet-supported top-level parameters list.
+        body = {"executionData": {"parameters": {"EraAccessToken": credential}}}
     # SecureString is defined on the pipeline. Runtime value is never journaled.
-    status, headers, _ = call(api, "POST", prefix + "/jobs/Execute/instances", body)
+    status, headers, _ = call(api, "POST", prefix + "/jobs/Pipeline/instances", body)
     location = next((value for key, value in headers.items() if key.lower() == "location"), "")
     parsed = urllib.parse.urlsplit(location)
     expected = f'/v1{prefix}/jobs/instances/'
@@ -795,7 +815,7 @@ def verify(api, config, verification):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "create", "seed-engineering", "initialize-events", "start-refresh", "status", "verify-engineering", "publish", "verify"))
+    parser.add_argument("command", choices=("plan", "create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "status", "verify-engineering", "publish", "verify"))
     parser.add_argument("--spec", type=Path, help="Non-secret deployment specification; required for plan")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verification", type=Path, help="Fresh output of snowflake_fabric.py verify")
@@ -821,7 +841,7 @@ def main(argv=None):
     else:
         reviewed = json.loads((output / "plan.json").read_text())
         check_plan(reviewed)
-        if args.command in {"create", "seed-engineering", "initialize-events", "start-refresh", "publish"} and not args.apply_reviewed_plan:
+        if args.command in {"create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "publish"} and not args.apply_reviewed_plan:
             parser.error("Mutation commands require --apply-reviewed-plan")
         os.environ["ARVELIS_CONFIG"] = str(output / ("runtime-config.json" if (output / "runtime-config.json").exists() else "bootstrap-auth-config.json"))
     import fabric_api as api
@@ -837,14 +857,14 @@ def main(argv=None):
             raise ValueError("Seeding is allowed only for a lakehouse created by this deployment")
         result = upload_engineering(api, config)
         safe_write(output / "engineering-upload.json", result)
-    elif args.command in {"initialize-events", "start-refresh", "status", "verify-engineering"}:
+    elif args.command in {"initialize-events", "update-normalization", "start-refresh", "status", "verify-engineering"}:
         config = json.loads((output / "runtime-config.json").read_text())
         if args.command == "initialize-events":
             result = initialize_events(api, config)
         elif args.command == "start-refresh":
             result = start_refresh(api, config, output, credential_source if all(credential_source) else None)
         else:
-            operation = {"start-refresh": start_refresh, "status": refresh_status, "verify-engineering": verify_engineering}[args.command]
+            operation = {"update-normalization": update_normalization, "status": refresh_status, "verify-engineering": verify_engineering}[args.command]
             result = operation(api, config, output)
     else:
         if not verification_path:

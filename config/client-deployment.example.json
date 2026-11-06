@@ -10,6 +10,7 @@
   "snowflake_database": "ARVELIS_FABRIC_DEMO",
   "snowflake_schema": "V20261104",
   "snowflake_warehouse": "SNOWFLAKE_LEARNING_WH",
-  "snowflake_user": "ARVELIS_FABRIC_READER",
+  "snowflake_username": "ARVELIS_FABRIC_READER",
+  "snowflake_role": "ARVELIS_FABRIC_READONLY",
   "snowflake_destination_schema": "dbo"
 }

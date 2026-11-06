@@ -9,6 +9,10 @@ variables {
 run "foundation_has_no_app_or_credential_values" {
   command = plan
   assert {
+    condition     = azurerm_container_app_environment.mcp.logs_destination == "log-analytics"
+    error_message = "An explicit Log Analytics destination is required when a workspace is configured."
+  }
+  assert {
     condition     = length(azurerm_container_app.mcp) == 0
     error_message = "Foundation must be safe to apply before credentials and image exist."
   }
@@ -27,6 +31,18 @@ run "foundation_has_no_app_or_credential_values" {
   assert {
     condition     = !azurerm_container_registry.mcp.admin_enabled
     error_message = "Container registry must use managed identity, not a shared admin password."
+  }
+  assert {
+    condition     = !azurerm_key_vault.mcp.public_network_access_enabled && azurerm_storage_account.jobs.public_network_access == "Disabled" && azurerm_network_security_perimeter_association.vault.access_mode == "Enforced" && azurerm_network_security_perimeter_association.jobs.access_mode == "Enforced"
+    error_message = "Key Vault and Blob must retain disabled public access and strictly enforced perimeter associations."
+  }
+  assert {
+    condition     = azurerm_network_security_perimeter_access_rule.subscription.direction == "Inbound" && toset(azurerm_network_security_perimeter_access_rule.subscription.subscription_ids) == toset(["/subscriptions/${var.subscription_id}"]) && length(coalesce(azurerm_network_security_perimeter_access_rule.subscription.address_prefixes, [])) == 0 && length(coalesce(azurerm_network_security_perimeter_access_rule.subscription.service_tags, [])) == 0
+    error_message = "Only this subscription's managed identities may pass the perimeter rule; no operator IP or trusted-service bypass."
+  }
+  assert {
+    condition     = azurerm_network_security_perimeter_association.logs.access_mode == "Learning" && one(azurerm_monitor_diagnostic_setting.perimeter.enabled_log).category_group == "allLogs"
+    error_message = "Log Analytics must remain explicitly in Transition mode and receive perimeter access logs."
   }
 }
 

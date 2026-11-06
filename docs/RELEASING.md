@@ -78,6 +78,7 @@ the existing repository's release attachments cannot enforce that requirement.
 | Repeatable deployment | Deployment receipt and resource inventory from a clean target, plus a second idempotent run |
 | Remote MCP | Authenticated discovery and tool calls through the deployed HTTPS endpoint, without a local stdio bridge |
 | Access boundaries | MCP rejects anonymous, expired, wrong-audience, wrong-tenant, wrong-client and missing-scope requests; Fabric rejects a valid same-tenant caller who lacks downstream rights; owner checks reject another user's query ID |
+| Azure network boundary | Key Vault/Storage public access remains disabled and their NSP associations are Enforced; Log Analytics remains Transition/Learning, not perimeter-enforced; runtime managed identity uses the intended data plane; out-of-scope callers are denied with network/RBAC diagnosis; diagnostics and inherited-policy status are reviewed |
 | Fabric wiring | Created items, table selections, ontology bindings, published agent, connection tests, and successful pipeline runs |
 | Source fidelity | Independent source/target counts, content hashes, types, keys, and provenance |
 | Business answer | One ordinary question combining Jira, GitHub, and Snowflake; source-grounded field comparison and synthetic labels |
@@ -87,6 +88,13 @@ the existing repository's release attachments cannot enforce that requirement.
 Preserve failed checks and recoveries alongside successful results. Separate
 an offline mocked policy check from a live negative authorization test. Keep
 environment-specific evidence private where required by the client.
+
+Do not attach Terraform state, state backups or saved plans as verification
+evidence. They can contain provider-computed Storage keys and connection strings
+even though Entra application secrets remain outside Terraform. Retain those
+files in the private deployment directory with owner-only permissions or a
+properly secured remote backend. A sanitized resource inventory and assertions
+are sufficient for release notes; raw state is not.
 
 No per-user application allowlist or mandatory Entra user-assignment gate is
 configured by this reference. An authorized-client token can admit a same-tenant

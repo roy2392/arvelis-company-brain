@@ -38,7 +38,12 @@ certification or a guarantee of a currently healthy deployment.
   browser URLs, release assets, and test fixtures. Use managed identity and a
   protected secret store where supported.
 - Keep Terraform state, saved plans, and local variable files in a protected
-  backend or an access-restricted location. State may contain sensitive values.
+  backend or an access-restricted location. AzureRM stores computed Storage
+  keys/connection strings in state even though the deployment supplies no
+  explicit application secrets to Terraform and disables shared-key access.
+  Treat state and backups as credential material: local directories are 0700
+  and state/plan files 0600 on POSIX, with equivalent user-only ACLs required on
+  Windows. Never commit, attach to a release, or print state/full plan JSON.
 - Restrict Snowflake access to the approved database, schema, six tables, and
   required parent permissions. Preserve the service identity's expiry.
 - Configure log retention and access before using client data. Request bodies,
@@ -53,6 +58,17 @@ missing-scope tokens are rejected by the MCP service. A correctly authenticated
 user who lacks Fabric rights must be denied by Fabric. Configure any additional
 organizational user-assignment or access policy explicitly and test it before
 claiming that gate is enforced.
+
+The selected network design keeps Key Vault and Storage public network access
+disabled and associates both with an enforced NSP. Its inbound subscription
+rule is not an identity-specific network allowlist; resource-scoped RBAC is the
+separate authorization boundary. No operator public-IP rule is configured.
+Control-plane secret bootstrap uses ARM `secureString` parameters outside
+Terraform. Keep its local credential handoff owner-only, and test the actual
+runtime identity and denied paths before claiming network isolation is verified.
+Log Analytics joins the perimeter in Transition/Learning mode for diagnostics;
+it is not perimeter-enforced and retains its existing public network behavior
+with Azure authentication/RBAC. Test diagnostics delivery separately.
 
 See the [architecture](docs/architecture.md),
 [existing security review](docs/SECURITY_REVIEW.md), and

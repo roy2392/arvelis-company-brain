@@ -88,7 +88,7 @@
         "y": 620
       },
       "data": {
-        "label": "Azure Key Vault \u2014 OBO credential",
+        "label": "Azure Key Vault \u2014 NSP Enforced; PNA disabled",
         "iconPath": "/Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg"
       },
       "width": 250,
@@ -104,7 +104,7 @@
         "y": 620
       },
       "data": {
-        "label": "Private Blob \u2014 owner-bound jobs",
+        "label": "Private Blob \u2014 NSP Enforced; PNA disabled",
         "iconPath": "/Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg"
       },
       "width": 250,
@@ -120,7 +120,7 @@
         "y": 620
       },
       "data": {
-        "label": "Log Analytics \u2014 safe events",
+        "label": "Log Analytics \u2014 NSP Transition, not enforced",
         "iconPath": "/Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg"
       },
       "width": 250,
@@ -357,7 +357,7 @@
       "target": "vault",
       "type": "smoothstep",
       "animated": true,
-      "label": "Managed identity",
+      "label": "NSP subscription rule + scoped RBAC",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
@@ -382,7 +382,7 @@
       "target": "jobs",
       "type": "smoothstep",
       "animated": true,
-      "label": "Owned jobs + leases",
+      "label": "NSP + scoped RBAC; owned jobs",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
@@ -407,7 +407,7 @@
       "target": "logs",
       "type": "smoothstep",
       "animated": true,
-      "label": "Safe events",
+      "label": "Safe events; normal Azure RBAC",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2

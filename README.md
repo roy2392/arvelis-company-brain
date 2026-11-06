@@ -117,6 +117,13 @@ approved source connections. Source keys, OAuth secrets, tokens, populated
 variable files, Terraform state, and saved plans stay outside Git. Review the
 [security policy](SECURITY.md) before connecting client data.
 
+Azure state is sensitive: provider-computed Storage keys and connection strings
+can be present even with shared-key access disabled and no application secrets
+in Terraform inputs. The selected network design retains policy-disabled public
+access on Key Vault/Storage and uses enforced NSP plus scoped RBAC. Its
+subscription-wide network admission and live-verification requirements are
+documented in [the architecture](docs/architecture.md#network-boundary-under-inherited-policy).
+
 The [release guide](docs/RELEASING.md) defines the evidence required before a
 client handoff, including a clean-target deployment, a second idempotent run,
 negative authorization tests, source fidelity checks, and a real remote MCP

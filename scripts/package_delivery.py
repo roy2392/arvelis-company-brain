@@ -38,6 +38,7 @@ SOURCE_FILES = tuple(sorted({
     "infra/README.md", "infra/azure/README.md",
     "infra/azure/terraform.tfvars.json.example",
     "infra/azure/github_oidc.tf",
+    "infra/azure/network.tf",
     "infra/azure/tests/security.tftest.hcl",
     "infra/snowflake/tables.json", "infra/snowflake/observed-columns.json",
     "integrations/claude-fabric-mcp/presentation.py",
@@ -224,6 +225,9 @@ archive's checksum and manifest, initialize a new private local Git repository
 in its extracted directory and commit these implementation files before running
 the build. Keep authorized datasets, credentials and deployment output outside
 that checkout. This does not require publishing a repository.
+Terraform state and saved plans are sensitive even without explicit application
+secret inputs: the provider can persist computed Storage keys and connection
+strings. Keep them owner-only and outside Git or release artifacts.
 
 To run the bundled offline tests from the extracted directory:
 

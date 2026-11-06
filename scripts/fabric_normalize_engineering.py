@@ -82,6 +82,15 @@ def normalized_tables(jira, github, accounts, cases):
     return tables, {"unmatchedCaseIssueReferences": unmatched, "matchedCaseIssueLinks": len(links)}
 
 
+def onelake_root(config, endpoint):
+    parsed = urllib.parse.urlsplit(endpoint if "://" in endpoint else "https://" + endpoint)
+    if (parsed.scheme != "https" or not (parsed.hostname or "").endswith(".fabric.microsoft.com")
+        or parsed.username or parsed.password or parsed.port or parsed.query or parsed.fragment
+        or parsed.path not in {"", "/"}):
+        raise ValueError("Unexpected OneLake endpoint")
+    return f'abfss://{config["workspace_id"]}@{parsed.hostname}/{config["engineering_lakehouse_id"]}'
+
+
 def run(config):
     import requests
     import notebookutils
@@ -92,7 +101,7 @@ def run(config):
     if config["data_profile"] != "bundled-demo":
         raise ValueError("This notebook is the explicitly labeled reference data profile")
     endpoint = notebookutils.conf.get("trident.onelake.endpoint")
-    root = f'abfss://{config["workspace_id"]}@{endpoint}/{config["engineering_lakehouse_id"]}'
+    root = onelake_root(config, endpoint)
     marker = json.loads(notebookutils.fs.head(root + "/Files/bootstrap/deployment.json", 8192))
     if marker != {"workspaceId": config["workspace_id"], "lakehouseId": config["engineering_lakehouse_id"], "profile": "bundled-demo"}:
         raise ValueError("Target lakehouse is not marked as this reference deployment")

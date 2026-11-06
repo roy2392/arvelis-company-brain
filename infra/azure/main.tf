@@ -58,6 +58,7 @@ resource "azurerm_container_app_environment" "mcp" {
   resource_group_name        = azurerm_resource_group.mcp.name
   location                   = azurerm_resource_group.mcp.location
   log_analytics_workspace_id = azurerm_log_analytics_workspace.mcp.id
+  logs_destination           = "log-analytics"
   tags                       = var.tags
 }
 
@@ -78,15 +79,16 @@ resource "azurerm_user_assigned_identity" "runtime" {
 }
 
 resource "azurerm_key_vault" "mcp" {
-  name                       = "kv${local.compact_name}"
-  resource_group_name        = azurerm_resource_group.mcp.name
-  location                   = azurerm_resource_group.mcp.location
-  tenant_id                  = var.tenant_id
-  sku_name                   = "standard"
-  soft_delete_retention_days = 90
-  purge_protection_enabled   = true
-  rbac_authorization_enabled = true
-  tags                       = var.tags
+  name                          = "kv${local.compact_name}"
+  resource_group_name           = azurerm_resource_group.mcp.name
+  location                      = azurerm_resource_group.mcp.location
+  tenant_id                     = var.tenant_id
+  sku_name                      = "standard"
+  soft_delete_retention_days    = 90
+  purge_protection_enabled      = true
+  rbac_authorization_enabled    = true
+  public_network_access_enabled = false
+  tags                          = var.tags
   lifecycle { prevent_destroy = true }
 }
 
@@ -118,6 +120,7 @@ resource "azurerm_storage_account" "jobs" {
   shared_access_key_enabled         = false
   default_to_oauth_authentication   = true
   allow_nested_items_to_be_public   = false
+  public_network_access             = "Disabled"
   infrastructure_encryption_enabled = true
   blob_properties {
     versioning_enabled = false
@@ -256,5 +259,5 @@ resource "azurerm_container_app" "mcp" {
       error_message = "max_replicas must be at least min_replicas."
     }
   }
-  depends_on = [azurerm_role_assignment.runtime_pull, azurerm_role_assignment.runtime_secret, azurerm_role_assignment.runtime_jobs]
+  depends_on = [azurerm_role_assignment.runtime_pull, azurerm_role_assignment.runtime_secret, azurerm_role_assignment.runtime_jobs, azurerm_network_security_perimeter_association.vault, azurerm_network_security_perimeter_association.jobs, azurerm_network_security_perimeter_access_rule.subscription]
 }

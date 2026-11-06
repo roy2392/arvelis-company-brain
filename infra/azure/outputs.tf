@@ -12,4 +12,14 @@ output "storage_account_url" { value = azurerm_storage_account.jobs.primary_blob
 output "storage_container" { value = azurerm_storage_container.jobs.name }
 output "log_analytics_workspace_id" { value = azurerm_log_analytics_workspace.mcp.id }
 output "service_deployed" { value = var.enable_service }
+output "network_security_perimeter_id" { value = azurerm_network_security_perimeter.mcp.id }
+output "network_boundary" {
+  value = {
+    vault_and_storage_public_access       = "Disabled"
+    vault_and_storage_access_mode         = "Enforced"
+    allowed_managed_identity_subscription = var.subscription_id
+    log_analytics_access_mode             = "Learning (Transition); existing ingestion/query access retained"
+    operator_ip_rules                     = []
+  }
+}
 output "latest_revision_name" { value = try(azurerm_container_app.mcp[0].latest_revision_name, null) }
