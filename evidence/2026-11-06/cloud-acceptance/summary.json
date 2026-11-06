@@ -1,5 +1,5 @@
 {
-  "assembled_at": "2026-11-06T20:44:00.954434+00:00",
+  "assembled_at": "2026-11-06T21:08:05.838244+00:00",
   "azure_network": {
     "allowed_and_denied_perimeter_events_observed": true,
     "application_system_diagnostic_and_perimeter_logs_observed": true,
@@ -14,15 +14,41 @@
     "vault_and_storage_perimeter_mode": "Enforced",
     "vault_public_access_disabled": true
   },
+  "azure_terraform": {
+    "checked_at": "2026-11-06T21:04:32.205891+00:00",
+    "cloud_resource_changes_during_synchronization": 0,
+    "computed_revision_output_synchronized": true,
+    "config_sha256": "ce78260e75dfe5907c2c8821167367434723d243131cea74a44ae803f9cffbcb",
+    "no_changes": true,
+    "plan_exit_code": 0,
+    "resource_drift_count": 0,
+    "revision": "arvelis-brain-mcp--0000007",
+    "template_sha256": "7a73932fc5d019938fdd905046e686af7668a0d44fdc8a4cd83c61e79a0ba717"
+  },
   "claude_web": {
     "artifact_preview_verified": false,
     "business_query_verified": true,
-    "business_reviewed_at": "2026-11-06T20:38:52.799407+00:00",
+    "business_review": {
+      "combined_answer_correct": true,
+      "no_unsupported_release_claim": true,
+      "source_provenance_correct": true,
+      "synthetic_labels_complete": true
+    },
+    "business_reviewed_at": "2026-11-06T21:04:05.750810+00:00",
+    "fresh_ask_company_brain_call_observed": true,
     "fresh_single_query_verified": true,
+    "limits": [
+      "One synthetic reference scenario; not general answer accuracy.",
+      "Ontology route remains unverified."
+    ],
     "native_desktop_verified": false,
     "oauth_connected": true,
-    "prior_attempts": "An earlier combined query failed during revision work; subsequent agent queries and a fresh single-query review succeeded.",
-    "read_only_tool_count": 4
+    "prior_attempts": "An earlier combined query failed during revision work; subsequent reviews succeeded, including a fresh single query on the current revision.",
+    "read_only_tool_count": 4,
+    "result_poll_calls_observed": 3,
+    "review_method": "Independent comparison with prior full-fidelity-verified source snapshots and renewed schema/release-link check; no keyword-only pass.",
+    "revision": "arvelis-brain-mcp--0000007",
+    "source_commit": "4f71fadc626a0af523d136986df5f463bcb887cd"
   },
   "fabric": {
     "authored_items": 11,
@@ -107,18 +133,35 @@
   },
   "ontology_route": {
     "cause_established": false,
-    "checked_at": "2026-11-06T20:43:17.103416+00:00",
-    "diagnostics_checked_at": "2026-11-06T20:29:06.052376+00:00",
+    "checked_at": "2026-11-06T20:59:59.269851+00:00",
+    "diagnostics_checked_at": "2026-11-06T21:00:18.167806+00:00",
     "direct_operator_cli_success_is_remote_obo_proof": false,
+    "expected_delegated_permissions_present": true,
     "failed_stage": "ontology_entities",
     "native_validator_status": "failed",
-    "note": "The delegated token already carried the requested scopes. No broader permission grant is justified by the current evidence.",
-    "oauth_error": "invalid_request",
+    "note": "Both observed resource audiences carried the expected delegated permissions and failed during ontology initialization. The resource-alias change did not resolve the failure; the evidence does not justify broader permissions.",
     "obo_completed": true,
-    "observed_delegated_scopes": {
-      "DataAgent.Execute.All": true,
-      "Item.Execute.All": true,
-      "Item.Read.All": true
+    "resource_alias_comparison": {
+      "after": {
+        "audience_category": "fabric_api",
+        "checked_at": "2026-11-06T21:00:18.167806+00:00",
+        "delegated_token": true,
+        "expected_delegated_permissions_present": true,
+        "revision": "arvelis-brain-mcp--0000007",
+        "token_tenant_matched": true,
+        "upstream_http_status": 401
+      },
+      "before": {
+        "audience_category": "power_bi",
+        "checked_at": "2026-11-06T20:53:18.091745+00:00",
+        "delegated_token": true,
+        "expected_delegated_permissions_present": true,
+        "revision": "arvelis-brain-mcp--0000006",
+        "token_tenant_matched": true,
+        "upstream_http_status": 401
+      },
+      "broader_permissions_justified": false,
+      "resource_alias_change_resolved_failure": false
     },
     "status": "unresolved",
     "token_tenant_matched": true,
@@ -140,26 +183,60 @@
     "Successful delegated ontology queries through the remote endpoint",
     "Live downstream-permission and cross-owner query isolation with a distinct authorized test user",
     "Remaining independent live token-boundary negative cases",
-    "Prior-application-code rollback qualification",
-    "Post-deployment verification and final Azure no-change plan for the next image",
     "Final exact-revision curated archive, tests, checksum, release notes and publication"
   ],
+  "prior_code_rollback": {
+    "finished_at": "2026-11-06T20:52:56.795349+00:00",
+    "limits": [
+      "Image-only rollback of compatible application revisions; no data/schema migration or outage SLA qualification.",
+      "Stored answer retrieval and tool discovery; this does not establish ontology success."
+    ],
+    "restore": {
+      "authenticated_discovery": true,
+      "checked_at": "2026-11-06T20:52:50.922589+00:00",
+      "image_digest": "sha256:a3d13e8d4f21404eb845ac27b5e7aff5f5f478a87f903d65bf0adb8d4e6e13d3",
+      "public_boundary_checks_passed": true,
+      "ready": true,
+      "revision": "arvelis-brain-mcp--0000006",
+      "source_commit_label": "9a28387",
+      "stored_answer_hash_unchanged": true
+    },
+    "rollback": {
+      "authenticated_discovery": true,
+      "checked_at": "2026-11-06T20:51:13.379346+00:00",
+      "image_digest": "sha256:5c45ff2926ed1ea933034622b07896fa006735b51a353a835d0efbf324b79544",
+      "public_boundary_checks_passed": true,
+      "ready": true,
+      "revision": "arvelis-brain-mcp--0000005",
+      "source_commit_label": "8e01fb7",
+      "stored_answer_hash_unchanged": true
+    },
+    "started_at": "2026-11-06T20:50:39.428801+00:00",
+    "status": "passed"
+  },
   "private_receipt_sha256": {
     "agent_answer_review": "c1e48eee71e80573c7a7dfd4db0f8268931db760526cb8091e702b16cbf310fa",
+    "azure_final_no_change": "a7080b07698f0bf4e7be27395fa645c3d6a6b9f4422ef24132eca51f3eca1100",
     "claude_web_connection": "15edd33dfc59af9d71e35ef18ae1930294d35126511af703a37eb7f099b0d155",
+    "claude_web_final_business_review": "70dde75f581a6be9c15813d194b085e51d5a25c1052821cb03f9869d8b7e136d",
+    "current_image_build": "58400e3d026c89a5c304d01d6cc862da0f5917a7bcd1e0d2fc38dae3a5d67098",
+    "current_revision_ready": "9ab81d0c107a8e6a2e5de271596cdc06b4126b30620ce0284a5be802d76fed0b",
     "engineering_verification": "fca1fb13fab162dc11b4ccb8e0358a0f3d6cecd0ebd5345d06724b93966ce291",
     "fabric_adoption_log": "da87cbcb8a9c0445e7fad49899e0fa3e67ed665fbc800819a4d08bfb7f5ca24b",
     "fabric_no_change_log": "f6fcca29738a7f107431844505a7154d3236ae442a37ed61cd750569728e115c",
     "fabric_refresh": "1dd9814b9541d6e198ec89caa8dc7465329ed7c10551b8be3a3766adb367e02d",
     "idempotence_verification": "9e4d01d2c031a6d922d1bb999082051a26ae8dbc2735d3af157defd7b487b4ae",
     "inflight_restart": "860caceaaabf4c0a9fc7ae813586c74d74c7a44c411c4ad733a68ca767508526",
-    "native_validator": "726e0fc134acf4e6bfffa2076d04562b8ae1f6debcdfc33968d4d8f5bf607348",
+    "native_validator": "1ac0c046c7202840e08839c9d9fc3ffdb40754f1956371765d4e4535244ffcc7",
     "network_verification": "2a3a9ae1ec6fdfd23c5c198b8234202c88b113e864169e71f0784e80a1b4c134",
     "ontology_diagnostics": "05ec0177d843732f79fda9e1c5e5518c60a99a7bffd57d6e36f70cd232884c27",
+    "ontology_resource_alias_after": "8c77f00f9acf80c639e0ea545026e16499891a9d68d12dfb9f12641208aded28",
+    "ontology_resource_alias_before": "9aab4d10abf20f4c9f075b8c34fabefcc04c6ad68a2d666c9e248a5fa24d98d0",
+    "prior_code_rollback": "cf56e60ae2f9de473158f07cd7a067196327eb4482fb67d641381217605487da",
     "publication_verification": "36b8a46cf0f97ac84e2b43a599c911278236ab0690c1a0127efe2da6fba364c3",
-    "result_across_revision": "db550727c800ea830b6d64e5177120dc612b8e31a89727ef456db665102baa93",
+    "result_across_revision": "acada204c10257bac5266b40a1927e3b41d66f344d87b18561a3a9930f5d632b",
     "snowflake_verification": "5c39f8a28a6025de87ed21d17ca599c35a51efa9cc9bb5ed8e7aa7ebb8acbbf3",
-    "source_tests": "d4ded20c4e2e128648a0141b34d6f282f5a8ee973c945ea010b41451f220faee",
+    "source_tests": "bf0f0bb2252ac8c8ae00d4ffec56dbfb35d39760fd94ecd53006ff4f8694e547",
     "wrong_resource_denial": "ab52f2907bd6f38347eae5eac61849fd596090e26191ff7a99811c1054437e00"
   },
   "release_ready": false,
@@ -193,20 +270,22 @@
   },
   "result_across_revision": {
     "answer_hash_unchanged": true,
-    "checked_at": "2026-11-06T20:43:15.064307+00:00",
+    "checked_at": "2026-11-06T20:59:56.084799+00:00",
     "raw_data_in_evidence": false,
+    "revision": "arvelis-brain-mcp--0000007",
+    "source_commit": "4f71fadc626a0af523d136986df5f463bcb887cd",
     "status": "passed"
   },
   "runtime": {
-    "current_image_digest": "sha256:08de03b44d2a9b7b8549fbef41ebe2471ae2cb800b1d5c0dfb2553237152b25d",
+    "current_claude_business_verified": true,
+    "current_image_digest": "sha256:ae0a7e0324192d79287c318a274c9811c33702ad39de79bacf53f8a7aeb8d858",
     "current_ontology_retest": "failed",
     "current_public_checks_passed": true,
-    "current_revision": "arvelis-brain-mcp--0000004",
+    "current_revision": "arvelis-brain-mcp--0000007",
     "current_revision_ready": true,
-    "current_source_commit": "4d11fd37321fc7f1ad78f2751d013143b9eef098",
-    "last_verified_image": "arvelisbrainba40ca8c67.azurecr.io/arvelis-company-brain@sha256:5c45ff2926ed1ea933034622b07896fa006735b51a353a835d0efbf324b79544",
-    "last_verified_revision": "arvelis-brain-mcp--0000003",
-    "last_verified_source_commit": "8e01fb7285b557f8ffb94009f84667c2fc1c38a2"
+    "current_source_commit": "4f71fadc626a0af523d136986df5f463bcb887cd",
+    "earlier_agent_restart_revision": "arvelis-brain-mcp--0000003",
+    "earlier_agent_restart_source_commit": "8e01fb7285b557f8ffb94009f84667c2fc1c38a2"
   },
   "sanitization": {
     "contains_credentials_or_tokens": false,
@@ -221,13 +300,13 @@
   "source_checks": {
     "ci": {
       "conclusion": "success",
-      "run_id": 42290013706,
+      "run_id": 42292486301,
       "status": "completed",
-      "url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42290013706"
+      "url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301"
     },
-    "commit": "4d11fd37321fc7f1ad78f2751d013143b9eef098",
+    "commit": "4f71fadc626a0af523d136986df5f463bcb887cd",
     "offline_tests_are_not_live_service_proof": true,
-    "offline_tests_passed": 231
+    "offline_tests_passed": 235
   },
   "status": "incomplete"
 }

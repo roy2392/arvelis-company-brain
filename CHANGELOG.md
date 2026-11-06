@@ -48,16 +48,27 @@ ontology/agent publication, and adoption of all 11 authored items. Its inventory
 contains six additional service-created dependents. Repeating creation preserved
 the environment, and the post-adoption Fabric plan exited 0 with no changes.
 
-Azure health, network/logging checks, Claude web OAuth, and a fresh combined
-business answer passed. A remote-agent query completed across a rolling restart
-and retained the same result. This is one reviewed simulated scenario, not a
-claim of general answer accuracy or native Claude Desktop verification.
+Ready Azure revision `0000007` uses source `4f71fad`. Health and boundary checks
+passed; the final Azure plan exited 0 with no changes or drift after synchronizing
+only the computed revision output. A fresh Claude web three-source answer passed
+source/provenance review on this revision. The reviewed example does not establish
+general answer accuracy or native Claude Desktop verification.
 
-The delegated ontology route still returns HTTP 401 despite the observed
-requested scopes. Live other-user isolation, remaining token-boundary tests,
-prior-code rollback, and final delivery gates remain open. The next diagnostic
-image from `4d11fd3` is being deployed; its 231 offline tests and successful CI
-do not establish live acceptance. See the
+A remote-agent query completed across a rolling restart on revision `0000003`
+and retained the same result. A separate compatible-image rollback to `8e01fb7`
+on revision `0000005` and restoration of `9a28387` on revision `0000006` passed
+authenticated discovery, public boundary checks, and stored-result retrieval.
+These drills do not qualify abrupt-crash recovery or data/schema migrations.
+
+The current source has **235 passing offline tests** and
+[successful CI](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301).
+The diagnostic patch records bounded upstream rejection categories. A controlled
+resource-audience comparison still returned ontology HTTP 401 with the expected
+delegated permissions present; changing the resource alias did not fix it and
+provides no basis for broader grants.
+
+Delegated ontology success, live other-user isolation, remaining independent
+token-boundary tests, and final delivery gates remain open. See the
 [incomplete cloud acceptance record](evidence/2026-11-06/cloud-acceptance/README.md)
 and [dated status](docs/LIVE_STATUS.md). No production-qualified release is
 claimed.

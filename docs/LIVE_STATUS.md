@@ -10,16 +10,15 @@ production-readiness guarantees.
 The remote service is deployed in Azure Container Apps in **West US**, in
 resource group `rg-arvelis-brain-prod-westus`. Its endpoint is
 [`/mcp`](https://arvelis-brain-mcp.yellowglacier-f44b5ce6.westus.azurecontainerapps.io/mcp).
-The latest completed agent/restart checks used source commit `8e01fb7` on
-revision `arvelis-brain-mcp--0000003`, with image digest
-`sha256:5c45ff2926ed1ea933034622b07896fa006735b51a353a835d0efbf324b79544`.
-The diagnostic image from commit `4d11fd3` reached ready revision
-`arvelis-brain-mcp--0000004`. Public checks passed and the earlier result
-matched its prior content hash through the new revision. Its ontology retest still
-failed at initialization with HTTP 401. The
+The current ready revision is `arvelis-brain-mcp--0000007`, from source
+commit `4f71fadc626a0af523d136986df5f463bcb887cd`, with image digest
+`sha256:ae0a7e0324192d79287c318a274c9811c33702ad39de79bacf53f8a7aeb8d858`.
+A fresh three-source question in **Claude web** passed bounded source review
+on this revision at **21:04:05 UTC**. The earlier stored result retained its
+content hash through the revision change. The delegated ontology route still
+fails at initialization with HTTP 401. The
 [sanitized acceptance summary](../evidence/2026-11-06/cloud-acceptance/README.md)
-has status **incomplete** and preserves the distinction between successful
-agent queries and the unresolved ontology route.
+therefore remains **incomplete**.
 
 ### Checks completed
 
@@ -36,10 +35,11 @@ agent queries and the unresolved ontology route.
 | Publication | All 15 ontology entities and 17 source-table/column selections passed read-back checks; published and draft agent definitions matched |
 | Fabric adoption | 11 authored items imported with no additions or deletions; the provider reported 11 changed items during adoption. The subsequent Terraform plan exited 0 with no changes |
 | Repeat provisioning | A second create preserved the entire runtime configuration, journal, 11 managed IDs, and 17-item inventory; ingestion was not rerun |
-| Azure binding | The service was rebound to the fresh Fabric workspace. The reviewed recovery restored the 600-second cooldown; the last independent plan had no resource changes but exited 2 for the computed latest-revision output. A final no-change plan remains required after deployment |
-| Claude business answer | A fresh single combined query through Claude web passed source-grounded review at **20:38:52 UTC**, including simulated-data labels and the bounded release conclusion. An earlier query failed during revision work and was recovered through two follow-up queries |
+| Azure binding | The service targets the fresh Fabric workspace with the restored 600-second cooldown. The final revision-7 plan at **21:04:32 UTC** exited **0**, with no resource/output changes or drift, after computed-output-only state synchronization |
+| Claude business answer | A fresh combined query on revision `0000007` passed source review at **21:04:05 UTC**, including provenance, simulated-data labels, and the bounded release conclusion. The trace showed a new submission and three result polls. Native Desktop and artifact preview were not verified |
 | In-flight restart | A remote-agent query was pending when a rolling restart was requested on revision `0000003`. The query completed, a new ready replica appeared, and the persisted result remained unchanged after replacement |
-| Source checks | **231 offline tests** passed for source commit `4d11fd3`; [CI run 42290013706](https://github.com/roy2392/arvelis-company-brain/actions/runs/42290013706) succeeded. These checks do not verify the newly deployed image |
+| Previous-code rollback | Rollback to `8e01fb7` on ready revision `0000005`, then restoration of `9a28387` on ready revision `0000006`, passed authenticated discovery, public boundary checks, and stored-answer hash checks |
+| Source checks | **235 offline tests** passed for `4f71fad`; [CI run 42292486301](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301) succeeded. Source tests are separate from live acceptance |
 
 Log Analytics remains in **Transition/Learning**, not Enforced mode. Its public
 ingestion/query network behavior retains Azure authentication and RBAC. The
@@ -62,29 +62,30 @@ represent current production activity.
 
 The separate native cloud validator authenticates and discovers all four tools,
 but its ontology-entity query fails with **HTTP 401 during Fabric initialization**.
-OBO completed, the token tenant matched, and the token carried the requested
-`Item.Read.All`, `Item.Execute.All`, and `DataAgent.Execute.All` scopes. The cause
-is not established; the evidence does not justify broader permissions.
+OBO completed, the token tenant matched, and all expected delegated permissions
+were present. The controlled token-resource comparison used the Power BI
+audience on revision `0000006` and Fabric API on revision `0000007`; both failed
+at the same stage. The resource-alias change did not resolve the failure. The
+cause remains unestablished, and the evidence does not justify broader grants.
 
 The direct Fabric three-source question succeeded in 74.78 seconds and matched
-the independently verified source facts. Claude's remote agent queries and a
-direct remote-agent query with persisted polling also succeeded. The latter
-passed a separate field-by-field review, including attachment filenames and
-source disclosure. These are bounded checks of one simulated reference
-scenario. Neither operator-CLI success nor agent-route success proves the
+the independently verified source facts. Claude's current answer passed a
+comparison with full-fidelity source snapshots and a renewed schema/release-link
+check. The earlier direct remote-agent query also passed field-by-field review,
+including attachment filenames and source disclosure. These are bounded checks
+of one simulated reference scenario. Neither operator-CLI success nor agent-route success proves the
 delegated ontology route.
 
-The remaining [release gates](RELEASING.md#verification-before-tagging) also
-include live negative access cases with a distinct user, the remaining token
-boundary cases, prior-application-code rollback qualification, and the final
-curated package review. The pending-query rolling restart passed; it does not
-prove forced-crash recovery or zero downtime. The earlier same-image
-configuration rollback exposed a cooldown reset, which the reviewed Terraform
-update restored. The next image still needs live acceptance and a final Azure
-no-change plan. Infrastructure readiness and tool discovery do not satisfy
-these gates. Raw
-answers, credentials, Terraform state, and saved plans remain private; only
-reviewed operational summaries belong in published evidence.
+The remaining [release gates](RELEASING.md#verification-before-tagging) include
+the ontology route, live downstream-permission and query-owner isolation with a
+distinct user, the remaining independent token-boundary cases, and final curated
+package/release review. The pending-query rolling restart and separate
+compatible-image rollback passed within their stated scope. They do not prove
+forced-crash recovery, zero downtime, or data/schema migration rollback. The
+earlier same-image configuration rollback exposed a cooldown reset, which the
+reviewed Terraform update restored. Raw answers, credentials, Terraform state,
+and saved plans remain private; only reviewed operational summaries belong in
+published evidence.
 
 This is a manually operated reference deployment using private local state.
 No automated alert rules, cost budget, or scheduled refresh was deployed.
