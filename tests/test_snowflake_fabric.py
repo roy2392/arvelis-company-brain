@@ -4,8 +4,10 @@ import copy
 import datetime as dt
 from decimal import Decimal
 import importlib.util
+import io
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -44,6 +46,52 @@ def example_tables():
             row.update({"ISSUE_KEY": "DEMO-1", "FEATURE_ID": "feature-1"})
         result[table] = [row]
     return result
+
+
+def id_stream(values, name="ID"):
+    # Stands in for deltalake 1.6.6 DeltaTable.scan() output; fixture, not live output.
+    import pyarrow as pa
+    return pa.table({name: pa.array(values, pa.int64())}).to_reader()
+
+
+def read_fake_table(reader_features, configuration, scan, reader_version=3, columns=None, physical_type=None):
+    """Run read_onelake_table against an offline two-file snapshot whose
+    physical Parquet holds IDs 1-3 and 4-5, regardless of deletion vectors."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    files = {"part-0.parquet": [1, 2, 3], "part-1.parquet": [4, 5]}
+
+    def parquet(values):
+        sink = pa.BufferOutputStream()
+        data = pa.array(values, pa.int64())
+        pq.write_table(pa.table({"ID": data.cast(physical_type) if physical_type else data}), sink)
+        return sink.getvalue().to_pybytes()
+
+    class FakeDelta:
+        def __init__(self, uri, storage_options):
+            self.uri, self.scan_calls = uri, []
+        def protocol(self): return SimpleNamespace(min_reader_version=reader_version, reader_features=reader_features)
+        def metadata(self): return SimpleNamespace(configuration=configuration, partition_columns=[])
+        def schema(self):
+            fields = [{"name": "ID", "type": "long", "nullable": False, "metadata": {}}]
+            return SimpleNamespace(to_json=lambda: json.dumps({"type": "struct", "fields": fields}))
+        def file_uris(self): return [self.uri + "/" + name for name in files]
+        def scan(self, columns=None, predicate=None):
+            self.scan_calls.append({"columns": columns, "predicate": predicate})
+            return scan(columns)
+        def version(self): return 7
+
+    created = []
+    def delta_table(uri, storage_options):
+        created.append(FakeDelta(uri, storage_options))
+        return created[-1]
+    opener = mock.Mock()
+    opener.open.side_effect = lambda request, timeout: io.BytesIO(parquet(files[request.full_url.rsplit("/", 1)[1]]))
+    with mock.patch.dict(sys.modules, {"deltalake": SimpleNamespace(DeltaTable=delta_table)}), \
+            mock.patch.object(sf.urllib.request, "build_opener", return_value=opener):
+        result = sf.read_onelake_table(mock.Mock(), CONFIG, CONNECTION, "customer_accounts", "dbo",
+                                       columns=columns, storage_token="token")
+    return result, created[0]
 
 
 class PipelineScopeTests(unittest.TestCase):
@@ -212,15 +260,81 @@ class VerificationTests(unittest.TestCase):
     def test_without_live_reference_sets_result_is_partial(self):
         self.assertEqual(sf.compare_tables(self.source, self.sink, self.expected)["status"], "partial")
 
-    def test_active_file_reader_refuses_deletion_vectors_column_mapping_and_unknown_protocol(self):
+    def test_active_file_reader_refuses_column_mapping_unknown_protocol_and_undeclared_deletion_vectors(self):
         for version, features, config in (
-            (3, ["deletionVectors"], {}), (1, [], {"delta.enableDeletionVectors": "true"}),
-            (2, [], {"delta.columnMapping.mode": "name"}), (4, [], {}),
-            (3, ["unknownFutureFeature"], {}),
+            (1, [], {"delta.enableDeletionVectors": "true"}),
+            (3, ["timestampNtz"], {"delta.enableDeletionVectors": "true"}),
+            (2, [], {"delta.columnMapping.mode": "name"}),
+            (3, ["deletionVectors"], {"delta.columnMapping.mode": "id"}),
+            (4, [], {}), (4, ["deletionVectors"], {}), (2, ["deletionVectors"], {}),
+            (3, ["unknownFutureFeature"], {}), (3, ["deletionVectors", "unknownFutureFeature"], {}),
         ):
             with self.subTest(version=version, features=features, config=config), self.assertRaises(ValueError):
                 sf.validate_delta_features(SimpleNamespace(min_reader_version=version, reader_features=features), config)
-        sf.validate_delta_features(SimpleNamespace(min_reader_version=1, reader_features=None), {})
+        self.assertFalse(sf.validate_delta_features(SimpleNamespace(min_reader_version=1, reader_features=None), {}))
+        self.assertFalse(sf.validate_delta_features(SimpleNamespace(min_reader_version=3, reader_features=["timestampNtz"]), {}))
+
+    def test_malformed_protocol_and_property_declarations_are_rejected(self):
+        for version, features in (
+            (None, []), ("3", []), (True, []), (0, []), (3.0, []),
+            (3, "deletionVectors"), (3, {"deletionVectors": True}), (3, [None]), (3, [3]),
+        ):
+            with self.subTest(version=version, features=features), self.assertRaises(ValueError):
+                sf.validate_delta_features(SimpleNamespace(min_reader_version=version, reader_features=features), {})
+        protocol = SimpleNamespace(min_reader_version=3, reader_features=["deletionVectors"])
+        for config in (None, [], {"delta.enableDeletionVectors": "yes"}, {"delta.enableDeletionVectors": True},
+                       {"delta.enableDeletionVectors": ""}, {"delta.columnMapping.mode": None}, {1: "true"}):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                sf.validate_delta_features(protocol, config)
+
+    def test_deletion_vector_reader_feature_requires_logical_scan(self):
+        # Fresh Fabric Spark tables declare the reader feature and the table property.
+        protocol = SimpleNamespace(min_reader_version=3, reader_features=["deletionVectors", "timestampNtz"])
+        self.assertTrue(sf.validate_delta_features(protocol, {"delta.enableDeletionVectors": "true"}))
+        self.assertTrue(sf.validate_delta_features(protocol, {"delta.enableDeletionVectors": "TRUE"}))
+        # The feature alone still requires the scan: earlier commits may carry deletion vectors.
+        self.assertTrue(sf.validate_delta_features(protocol, {"delta.enableDeletionVectors": "false"}))
+
+    @unittest.skipUnless(importlib.util.find_spec("pyarrow"), "pyarrow is required for deletion vector tests")
+    def test_deletion_vector_table_returns_only_logical_scan_rows(self):
+        # Physical part-0 still holds ID 2; the snapshot's native scan omits it.
+        for columns in (None, ["ID"]):
+            with self.subTest(columns=columns):
+                result, delta = read_fake_table(["deletionVectors"], {"delta.enableDeletionVectors": "true"},
+                                                lambda columns: id_stream([1, 3, 4, 5]), columns=columns)
+                self.assertEqual([row["ID"] for row in result["rows"]], [1, 3, 4, 5])
+                self.assertEqual(delta.scan_calls, [{"columns": columns, "predicate": None}])
+                self.assertEqual(result["activeFileCount"], 2)
+                self.assertEqual(result["deltaVersion"], 7)
+                self.assertTrue(result["deletionVectorsApplied"])
+                self.assertTrue(result["physicalSchemasVerified"])
+
+    @unittest.skipUnless(importlib.util.find_spec("pyarrow"), "pyarrow is required for deletion vector tests")
+    def test_deletion_vector_table_fails_closed_without_physical_row_fallback(self):
+        import pyarrow as pa
+        def failing(columns):
+            raise RuntimeError("logical scan failed")
+        for name, scan, error in (
+            ("scan_failure", failing, RuntimeError),
+            ("more_rows_than_files", lambda columns: id_stream([1, 2, 3, 4, 5, 6]), ValueError),
+            ("wrong_columns", lambda columns: id_stream([1, 3, 4, 5], name="OTHER"), ValueError),
+        ):
+            with self.subTest(case=name), self.assertRaises(error):
+                read_fake_table(["deletionVectors"], {}, scan)
+        # The logical scan never excuses physical strings declared as typed Delta columns.
+        with self.assertRaises(ValueError):
+            read_fake_table(["deletionVectors"], {}, lambda columns: id_stream([1, 3, 4, 5]), physical_type=pa.string())
+
+    @unittest.skipUnless(importlib.util.find_spec("pyarrow"), "pyarrow is required for deletion vector tests")
+    def test_reader_without_deletion_vectors_never_calls_scan(self):
+        def unexpected(columns):
+            raise AssertionError("tables without deletion vectors must keep the direct-file reader")
+        for version, features in ((1, None), (3, ["timestampNtz"])):
+            with self.subTest(version=version, features=features):
+                result, delta = read_fake_table(features, {}, unexpected, reader_version=version)
+                self.assertEqual([row["ID"] for row in result["rows"]], [1, 2, 3, 4, 5])
+                self.assertFalse(result["deletionVectorsApplied"])
+                self.assertEqual(delta.scan_calls, [])
 
     @unittest.skipUnless(importlib.util.find_spec("pyarrow"), "pyarrow is required for physical-schema tests")
     def test_physical_date_boolean_and_number_strings_never_pass_as_typed_delta(self):

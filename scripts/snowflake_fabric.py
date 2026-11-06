@@ -552,11 +552,40 @@ def destination_schemas(api, config):
 
 
 def validate_delta_features(protocol, configuration):
-    features = set(protocol.reader_features or [])
-    if features - {"timestampNtz"} or protocol.min_reader_version > 3:
+    """Return True when rows must come from a deletion-vector-aware logical scan."""
+    version = protocol.min_reader_version
+    if type(version) is not int or not 1 <= version <= 3:
+        raise ValueError("This independent verifier does not support the table's Delta reader protocol")
+    declared = protocol.reader_features if protocol.reader_features is not None else []
+    if not isinstance(declared, (list, tuple)) or not all(isinstance(f, str) for f in declared):
+        raise ValueError("Delta reader features are malformed")
+    features = set(declared)
+    if features - {"timestampNtz", "deletionVectors"}:
         raise ValueError("This independent verifier does not support the table's Delta reader features")
-    if configuration.get("delta.enableDeletionVectors", "false").lower() == "true" or configuration.get("delta.columnMapping.mode", "none") != "none":
-        raise ValueError("Active-file verification cannot bypass deletion vectors or column mapping")
+    if features and version != 3:
+        raise ValueError("Delta reader features require reader protocol version 3")
+    if not isinstance(configuration, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in configuration.items()):
+        raise ValueError("Delta table properties are malformed")
+    if configuration.get("delta.columnMapping.mode", "none") != "none":
+        raise ValueError("Active-file verification cannot read column-mapped tables")
+    enabled = configuration.get("delta.enableDeletionVectors", "false").lower()
+    if enabled not in {"true", "false"}:
+        raise ValueError("The deletion vector table property is malformed")
+    deletion_vectors = "deletionVectors" in features
+    if enabled == "true" and not deletion_vectors:
+        raise ValueError("Deletion vectors are enabled without the deletionVectors reader feature")
+    return deletion_vectors
+
+
+def logical_rows(delta, columns, names, physical_rows):
+    """Rows of the loaded snapshot with deletion vectors applied by delta-rs' own scan."""
+    import pyarrow as pa
+    table = pa.RecordBatchReader.from_stream(delta.scan(columns=columns)).read_all()
+    if len(table.column_names) != len(names) or set(table.column_names) != set(names):
+        raise ValueError("The logical Delta scan returned unexpected columns")
+    if table.num_rows > physical_rows:
+        raise ValueError("The logical Delta scan returned more rows than its active files contain")
+    return table.to_pylist()
 
 
 def validate_physical_schema(delta_fields, physical_schema, columns=None):
@@ -591,7 +620,10 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
     statistics. delta-rs' Arrow dataset statistics parser rejects those strings.
     The active file list still resolves correctly. Read those files directly,
     without filtering on the problematic statistics, and preserve Parquet types.
-    Never use this fallback on deletion vectors or column-mapped tables.
+    Tables with deletion vectors still get physical type checks per file, but
+    their rows come only from DeltaTable.scan on the same loaded snapshot; a
+    failed scan propagates and never falls back to physical rows.
+    Never use this fallback on column-mapped tables.
     """
     from deltalake import DeltaTable
     import pyarrow as pa
@@ -604,7 +636,8 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
     uri = f"abfss://{s['workspace']}@onelake.dfs.fabric.microsoft.com/{relative_root}"
     storage_token = storage_token or api.token("https://storage.azure.com/")
     delta = DeltaTable(uri, storage_options={"bearer_token": storage_token, "use_fabric_endpoint": "true"})
-    validate_delta_features(delta.protocol(), delta.metadata().configuration)
+    version = delta.version()
+    deletion_vectors = validate_delta_features(delta.protocol(), delta.metadata().configuration)
     if delta.metadata().partition_columns:
         raise ValueError("The active-file demo verifier does not reconstruct partition columns")
     delta_fields = json.loads(delta.schema().to_json())["fields"]
@@ -612,8 +645,10 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             return None
     opener = urllib.request.build_opener(NoRedirect)
-    records = []
+    records, physical_rows = [], 0
     uris = delta.file_uris()
+    if len(set(uris)) != len(uris):
+        raise ValueError("Delta returned duplicate active files")
     for file_uri in uris:
         if not file_uri.startswith(uri + "/"):
             raise ValueError("Delta references a file outside the requested OneLake table")
@@ -626,9 +661,26 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
             raw = response.read(64 * 1024 * 1024 + 1)
         if len(raw) > 64 * 1024 * 1024:
             raise ValueError("An active file exceeds the demo verifier's memory limit")
-        physical_table = pq.read_table(pa.BufferReader(raw), columns=columns)
-        validate_physical_schema(delta_fields, physical_table.schema, columns)
-        records.extend(physical_table.to_pylist())
+        if deletion_vectors:
+            # Schema and row count only; physical rows may include deleted ones.
+            parquet = pq.ParquetFile(pa.BufferReader(raw))
+            physical_schema = parquet.schema_arrow
+            if columns is not None:
+                if not set(columns) <= set(physical_schema.names):
+                    raise ValueError("Physical Parquet columns differ from the selected Delta columns")
+                physical_schema = pa.schema([physical_schema.field(name) for name in columns])
+            validate_physical_schema(delta_fields, physical_schema, columns)
+            physical_rows += parquet.metadata.num_rows
+        else:
+            physical_table = pq.read_table(pa.BufferReader(raw), columns=columns)
+            validate_physical_schema(delta_fields, physical_table.schema, columns)
+            records.extend(physical_table.to_pylist())
+    if deletion_vectors:
+        # Same DeltaTable object, so the scan reads the snapshot that listed the files.
+        names = list(columns) if columns is not None else [field["name"] for field in delta_fields]
+        records = logical_rows(delta, columns, names, physical_rows)
+        if delta.version() != version:
+            raise ValueError("The Delta snapshot changed during verification")
     schemas = []
     for field in delta_fields:
         data_type = field["type"]
@@ -640,7 +692,8 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
                         "numericScale": int(decimal[2]) if decimal else None,
                         "datetimePrecision": 6 if data_type in {"timestamp", "timestamp_ntz"} else None,
                         "nullable": field["nullable"]})
-    return {"rows": records, "schema": schemas, "deltaVersion": delta.version(), "activeFileCount": len(uris), "physicalSchemasVerified": True}
+    return {"rows": records, "schema": schemas, "deltaVersion": version, "activeFileCount": len(uris),
+            "deletionVectorsApplied": deletion_vectors, "physicalSchemasVerified": True}
 
 
 def onelake_destination(api, config):
@@ -652,7 +705,7 @@ def onelake_destination(api, config):
         tables = dict(pool.map(read, TABLE_KEYS))
     return ({table: value["rows"] for table, value in tables.items()},
             {table: value["schema"] for table, value in tables.items()},
-            {table: {key: value[key] for key in ("deltaVersion", "activeFileCount", "physicalSchemasVerified")} for table, value in tables.items()})
+            {table: {key: value[key] for key in ("deltaVersion", "activeFileCount", "deletionVectorsApplied", "physicalSchemasVerified")} for table, value in tables.items()})
 
 
 def onelake_reference_sets(api, config):
@@ -746,7 +799,7 @@ def main(argv=None):
         result["provenance"] = {
             "source": {"kind": "Snowflake", "method": "Authenticated SQL using service-user key pair",
                        "server": server_name(args.server), "database": s["database"], "schema": s["schema"]},
-            "destination": {"kind": "Fabric", "method": "Authenticated OneLake active-Parquet reads selected by live Delta snapshots" if delta_snapshots else "Independent SQL analytics endpoint queries",
+            "destination": {"kind": "Fabric", "method": "Authenticated OneLake active-Parquet type checks on live Delta snapshots; rows from active files, or delta-rs logical scans for deletion-vector tables" if delta_snapshots else "Independent SQL analytics endpoint queries",
                             "workspaceId": s["workspace"], "lakehouseId": s["lakehouse"],
                             "schema": s["destination_schema"]},
             "references": {"kind": "Fabric", "method": "Live OneLake customer_accounts and jira_issues Delta snapshot reads" if delta_snapshots else "Live customer_accounts and jira_issues SQL queries",

@@ -265,6 +265,9 @@ def create(api, reviewed, output):
         item = lakehouse_ready(api, ws, item["id"])
         if key == "engineering":
             config["engineering_lakehouse"] = item
+            # The new lakehouse is schema-enabled and the notebook writes dbo.
+            # Carry that binding into independent OneLake reference validation.
+            config["engineering_destination_schema"] = "dbo"
         else:
             config["snowflake_landing_lakehouse_id"] = item["id"]
             config["snowflake_landing_lakehouse"] = item

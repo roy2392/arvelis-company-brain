@@ -26,7 +26,7 @@ Use isolated demo destination tables. Validate all six row counts, synthetic lab
 
 The November 6 live verification passed for all 287 rows. It independently compared complete Snowflake query results with the active Fabric Delta snapshots, checked all 61 physical Parquet column types against Delta declarations, and resolved customer, Jira and feature references. The [verification evidence](../evidence/2026-11-06/snowflake-fabric-verification.json) contains counts, hashes, schemas and provenance without credentials or source rows.
 
-The OneLake reader uses only active files selected by the Delta snapshot. It rejects deletion vectors, column mapping, partitioned tables and unsupported reader features rather than silently ignoring their semantics. It never casts string-encoded booleans, dates or numbers to make a malformed physical table pass. The Copy pipeline performs those conversions explicitly using the observed per-table schema and materializes the typed output.
+The OneLake reader checks the physical types of active files selected by one Delta snapshot. For tables with deletion vectors, returned rows come from delta-rs's supported logical scan on that same snapshot, so logically deleted rows stay excluded. A failed logical scan never falls back to raw Parquet rows. Column mapping, partitioned tables and unsupported reader features remain rejected. The reader never casts string-encoded booleans, dates or numbers to make a malformed physical table pass. The Copy pipeline performs those conversions explicitly using the observed per-table schema and materializes the typed output. See the [delta-rs reader API](https://delta-io.github.io/delta-rs/latest/api/delta_table/) for its supported logical scan.
 
 ## Fabric connector findings
 
