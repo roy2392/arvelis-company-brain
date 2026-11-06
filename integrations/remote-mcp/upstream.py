@@ -8,6 +8,7 @@ import json
 import logging
 from pathlib import Path
 import re
+from uuid import UUID
 
 import httpx
 from mcp import ClientSession, types
@@ -18,6 +19,14 @@ from auth import DelegationError
 
 LOG = logging.getLogger("company_brain.upstream")
 AUTH_DIAGNOSTIC_BYTES = 8192
+AUTH_SERVICE_ERROR_CODES = frozenset({"TokenExpired", "InsufficientScopes", "InsufficientPrivileges",
+                                    "invalid_request", "invalid_token", "insufficient_scope"})
+AUTH_KNOWN_SCOPES = ("Item.Execute.All", "Item.Read.All", "DataAgent.Execute.All", "user_impersonation")
+AUTH_TOPIC_PATTERNS = {
+    "audience": r"\baudiences?\b", "issuer": r"\bissuers?\b", "scope": r"\b(?:scopes?|scoped)\b",
+    "permission": r"\bpermissions?\b", "client": r"\bclients?\b",
+    "application": r"\b(?:applications?|apps?)\b", "delegation": r"\b(?:delegation|delegated|obo|on.behalf.of)\b",
+}
 AUTH_REASON_PATTERNS = {
     "audience_error_text": r"\b(?:invalid audience|audience validation failed|audience mismatch)\b",
     "issuer_error_text": r"\b(?:invalid issuer|issuer validation failed|issuer mismatch)\b",
@@ -30,17 +39,31 @@ AUTH_REASON_PATTERNS = {
 }
 
 
-def safe_auth_response_details(header, body=b""):
+def safe_request_id(value):
+    if not isinstance(value, str) or len(value) != 36:
+        return None
+    try:
+        parsed = str(UUID(value))
+        return parsed if parsed == value.lower() else None
+    except ValueError:
+        return None
+
+
+def safe_auth_response_details(header, body=b"", *, request_id_header=None):
     """Extract fixed labels and standard numeric codes, never diagnostic prose."""
-    texts, scope_flags, numeric_codes = [], [], []
+    texts, prose, scope_flags, numeric_codes, service_codes, request_ids = [], [], [], [], set(), set()
+    request_id = safe_request_id(request_id_header)
+    if request_id:
+        request_ids.add(request_id)
     if len(header) <= 4096:
         description = re.search(r'(?:^|[\s,])error_description\s*=\s*"((?:\\.|[^"\\]){0,4096})"', header, re.I)
         if description:
             texts.append(description[1])
+            prose.append(description[1])
         scopes = re.search(r'(?:^|[\s,])scope\s*=\s*"([^"\r\n]{0,2048})"', header, re.I)
         if scopes:
             for scope in scopes[1].split():
-                for known in ("Item.Execute.All", "Item.Read.All", "DataAgent.Execute.All", "user_impersonation"):
+                for known in AUTH_KNOWN_SCOPES:
                     if scope == known or scope in {"https://api.fabric.microsoft.com/" + known,
                                                   "https://analysis.windows.net/powerbi/api/" + known}:
                         scope_flags.append(known)
@@ -48,10 +71,25 @@ def safe_auth_response_details(header, body=b""):
         try:
             payload = json.loads(body)
             if isinstance(payload, dict):
-                for container in (payload, payload.get("error")):
+                containers = [payload, payload.get("error")]
+                for parent in tuple(containers):
+                    if isinstance(parent, dict) and isinstance(parent.get("moreDetails"), list):
+                        containers.extend(parent["moreDetails"][:8])
+                for container in containers:
                     if isinstance(container, dict):
                         texts.extend(container[key] for key in ("code", "errorCode", "message", "error_description")
                                      if isinstance(container.get(key), str))
+                        prose.extend(container[key] for key in ("message", "error_description")
+                                     if isinstance(container.get(key), str))
+                        for key in ("errorCode", "code", "error"):
+                            code = container.get(key)
+                            if isinstance(code, str) and code in AUTH_SERVICE_ERROR_CODES:
+                                service_codes.add(code)
+                        # Correlation IDs are accepted only from the documented requestId field.
+                        if container is payload or container is payload.get("error"):
+                            request_id = safe_request_id(container.get("requestId"))
+                            if request_id:
+                                request_ids.add(request_id)
                         codes = container.get("error_codes")
                         if isinstance(codes, list):
                             numeric_codes.extend("AADSTS" + str(code) for code in codes[:8]
@@ -59,9 +97,16 @@ def safe_auth_response_details(header, body=b""):
         except (ValueError, UnicodeError, RecursionError):
             pass
     text = "\n".join(texts)[:AUTH_DIAGNOSTIC_BYTES + 4096]
+    prose_text = "\n".join(prose)[:AUTH_DIAGNOSTIC_BYTES + 4096]
     return {"standard_codes": sorted(set(numeric_codes + re.findall(r"\b(?:AADSTS|IDX|IDW)[0-9]{4,8}\b", text)))[:8],
+            "service_error_codes": sorted(service_codes), "request_ids": sorted(request_ids)[:3],
             "reason_categories": sorted(name for name, pattern in AUTH_REASON_PATTERNS.items()
                                         if re.search(pattern, text, re.I)),
+            # Mentions are clues for investigation, never requirements or diagnoses.
+            "topic_mentions": sorted(name for name, pattern in AUTH_TOPIC_PATTERNS.items()
+                                     if re.search(pattern, prose_text, re.I)),
+            "known_scope_mentions": sorted(scope for scope in AUTH_KNOWN_SCOPES
+                if re.search(r"(?<![A-Za-z0-9_])" + re.escape(scope) + r"(?![A-Za-z0-9_])", prose_text, re.I)),
             "challenged_scopes": sorted(set(scope_flags))}
 
 
@@ -86,10 +131,13 @@ async def inspect_auth_response(response, route, *, read_timeout=2):
         except (TimeoutError, httpx.HTTPError, httpx.StreamError):
             read_state = "unavailable"
     details = safe_auth_response_details(response.headers.get("WWW-Authenticate", ""),
-                                         bytes(body) if read_state == "complete" else b"")
-    LOG.warning("upstream_auth_response route=%s http_status=%s standard_codes=%s reason_categories=%s challenged_scopes=%s body_read_state=%s",
+                                         bytes(body) if read_state == "complete" else b"",
+                                         request_id_header=response.headers.get("requestId"))
+    LOG.warning("upstream_auth_response route=%s http_status=%s standard_codes=%s service_error_codes=%s request_ids=%s reason_categories=%s topic_mentions=%s known_scope_mentions=%s challenged_scopes=%s body_read_state=%s",
                 route if route in {"agent", "ontology"} else "unknown", response.status_code,
-                details["standard_codes"], details["reason_categories"], details["challenged_scopes"], read_state)
+                details["standard_codes"], details["service_error_codes"], details["request_ids"],
+                details["reason_categories"], details["topic_mentions"], details["known_scope_mentions"],
+                details["challenged_scopes"], read_state)
 
 
 def safe_auth_challenge(response):

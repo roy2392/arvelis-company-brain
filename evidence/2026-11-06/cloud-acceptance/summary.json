@@ -1,0 +1,233 @@
+{
+  "assembled_at": "2026-11-06T20:44:00.954434+00:00",
+  "azure_network": {
+    "allowed_and_denied_perimeter_events_observed": true,
+    "application_system_diagnostic_and_perimeter_logs_observed": true,
+    "log_analytics_perimeter_mode": "Learning/Transition; not Enforced",
+    "operator_ip_exception": false,
+    "operator_vault_metadata_denied_by_nsp": true,
+    "runtime_storage_readiness_passed": true,
+    "scope_limit": "Network subscription admission is broader than one identity; resource-scoped RBAC remains required.",
+    "storage_public_access_disabled": true,
+    "storage_shared_keys_disabled": true,
+    "subscription_based_admission": true,
+    "vault_and_storage_perimeter_mode": "Enforced",
+    "vault_public_access_disabled": true
+  },
+  "claude_web": {
+    "artifact_preview_verified": false,
+    "business_query_verified": true,
+    "business_reviewed_at": "2026-11-06T20:38:52.799407+00:00",
+    "fresh_single_query_verified": true,
+    "native_desktop_verified": false,
+    "oauth_connected": true,
+    "prior_attempts": "An earlier combined query failed during revision work; subsequent agent queries and a fresh single-query review succeeded.",
+    "read_only_tool_count": 4
+  },
+  "fabric": {
+    "authored_items": 11,
+    "data_profile": "bundled-demo",
+    "engineering": {
+      "matched_case_issue_links": 888,
+      "physical_schemas_verified": true,
+      "source_target_match": true,
+      "status": "passed",
+      "tables": 11,
+      "unmatched_case_issue_references": 1465,
+      "verified_at": "2026-11-06T19:43:44.574987+00:00"
+    },
+    "publication": {
+      "ontology_entity_count": 15,
+      "selected_engineering_table_count": 11,
+      "selected_snowflake_table_count": 6,
+      "status": "published-bindings-verified",
+      "verified_at": "2026-11-06T20:01:06.081479+00:00"
+    },
+    "refresh": {
+      "completed_at_utc": "2026-11-06T19:29:40.8733333",
+      "status": "Completed"
+    },
+    "repeat_create": {
+      "ingestion_rerun": false,
+      "publication_bindings_preserved": true,
+      "same_deployment_journal": true,
+      "same_item_inventory": true,
+      "same_runtime_configuration": true,
+      "status": "passed",
+      "verified_at": "2026-11-06T20:02:26.686238+00:00"
+    },
+    "service_created_dependents": 6,
+    "snowflake": {
+      "feature_references_verified": true,
+      "physical_schemas_verified": true,
+      "references_verified": true,
+      "source_target_match": true,
+      "status": "passed",
+      "tables": 6,
+      "total_rows": 287,
+      "verified_at": "2026-11-06T19:37:33.185817+00:00"
+    },
+    "terraform": {
+      "added": 0,
+      "destroyed": 0,
+      "gen2_definition_owner": "REST workflow; Terraform adopts ontology and data-agent metadata",
+      "imported": 11,
+      "provider_reported_changed": 11,
+      "subsequent_plan_exit_code": 0,
+      "subsequent_plan_no_changes": true
+    },
+    "total_items_with_service_created_dependents": 17
+  },
+  "inflight_restart": {
+    "finished_at": "2026-11-06T20:36:41.453282+00:00",
+    "limits": [
+      "Rolling restart only; no abrupt crash or zero-downtime guarantee.",
+      "Transport and persistence drill; business answer requires separate review.",
+      "This is not a prior-application-code rollback test."
+    ],
+    "new_ready_replica_observed": true,
+    "polls": 2,
+    "query_outcome": "completed",
+    "query_started_as_pending": true,
+    "restart_command_succeeded": true,
+    "result_unchanged_after_replacement": true,
+    "revision": "arvelis-brain-mcp--0000003",
+    "started_at": "2026-11-06T20:35:08.567946+00:00",
+    "status": "passed",
+    "transient_poll_retries": 0
+  },
+  "live_access_checks": {
+    "independent_expiry_tenant_client_scope_live_negatives": "pending; offline policy tests are separate evidence",
+    "invalid_token_denied": true,
+    "other_user_query_id_denial": "pending",
+    "same_tenant_user_without_fabric_rights": "pending",
+    "unauthenticated_denied": true,
+    "wrong_resource_test_limit": "This token also has a different client and issuer version; independent claim branches remain offline tests.",
+    "wrong_resource_token_denied": true
+  },
+  "ontology_route": {
+    "cause_established": false,
+    "checked_at": "2026-11-06T20:43:17.103416+00:00",
+    "diagnostics_checked_at": "2026-11-06T20:29:06.052376+00:00",
+    "direct_operator_cli_success_is_remote_obo_proof": false,
+    "failed_stage": "ontology_entities",
+    "native_validator_status": "failed",
+    "note": "The delegated token already carried the requested scopes. No broader permission grant is justified by the current evidence.",
+    "oauth_error": "invalid_request",
+    "obo_completed": true,
+    "observed_delegated_scopes": {
+      "DataAgent.Execute.All": true,
+      "Item.Execute.All": true,
+      "Item.Read.All": true
+    },
+    "status": "unresolved",
+    "token_tenant_matched": true,
+    "upstream_http_status": 401,
+    "upstream_stage": "fabric_initialize"
+  },
+  "operating_limits": {
+    "automated_alert_rules_deployed": false,
+    "cost_budget_deployed": false,
+    "github_deployment_identity_enabled": false,
+    "initial_azure_application_credential_lifetime_days": 180,
+    "live_crm_connector_included": false,
+    "local_single_operator_terraform_state": true,
+    "manual_operations": true,
+    "real_github_connector_included": false,
+    "recurring_refresh_deployed": false
+  },
+  "outstanding_gates": [
+    "Successful delegated ontology queries through the remote endpoint",
+    "Live downstream-permission and cross-owner query isolation with a distinct authorized test user",
+    "Remaining independent live token-boundary negative cases",
+    "Prior-application-code rollback qualification",
+    "Post-deployment verification and final Azure no-change plan for the next image",
+    "Final exact-revision curated archive, tests, checksum, release notes and publication"
+  ],
+  "private_receipt_sha256": {
+    "agent_answer_review": "c1e48eee71e80573c7a7dfd4db0f8268931db760526cb8091e702b16cbf310fa",
+    "claude_web_connection": "15edd33dfc59af9d71e35ef18ae1930294d35126511af703a37eb7f099b0d155",
+    "engineering_verification": "fca1fb13fab162dc11b4ccb8e0358a0f3d6cecd0ebd5345d06724b93966ce291",
+    "fabric_adoption_log": "da87cbcb8a9c0445e7fad49899e0fa3e67ed665fbc800819a4d08bfb7f5ca24b",
+    "fabric_no_change_log": "f6fcca29738a7f107431844505a7154d3236ae442a37ed61cd750569728e115c",
+    "fabric_refresh": "1dd9814b9541d6e198ec89caa8dc7465329ed7c10551b8be3a3766adb367e02d",
+    "idempotence_verification": "9e4d01d2c031a6d922d1bb999082051a26ae8dbc2735d3af157defd7b487b4ae",
+    "inflight_restart": "860caceaaabf4c0a9fc7ae813586c74d74c7a44c411c4ad733a68ca767508526",
+    "native_validator": "726e0fc134acf4e6bfffa2076d04562b8ae1f6debcdfc33968d4d8f5bf607348",
+    "network_verification": "2a3a9ae1ec6fdfd23c5c198b8234202c88b113e864169e71f0784e80a1b4c134",
+    "ontology_diagnostics": "05ec0177d843732f79fda9e1c5e5518c60a99a7bffd57d6e36f70cd232884c27",
+    "publication_verification": "36b8a46cf0f97ac84e2b43a599c911278236ab0690c1a0127efe2da6fba364c3",
+    "result_across_revision": "db550727c800ea830b6d64e5177120dc612b8e31a89727ef456db665102baa93",
+    "snowflake_verification": "5c39f8a28a6025de87ed21d17ca599c35a51efa9cc9bb5ed8e7aa7ebb8acbbf3",
+    "source_tests": "d4ded20c4e2e128648a0141b34d6f282f5a8ee973c945ea010b41451f220faee",
+    "wrong_resource_denial": "ab52f2907bd6f38347eae5eac61849fd596090e26191ff7a99811c1054437e00"
+  },
+  "release_ready": false,
+  "remote_agent_answer": {
+    "checked_at": "2026-11-06T20:38:52.800021+00:00",
+    "checks": {
+      "combined_answer_correct": true,
+      "no_unsupported_release_claim": true,
+      "source_provenance_correct": true,
+      "synthetic_labels_complete": true
+    },
+    "filename_references_match_attached_resources": true,
+    "limits": [
+      "One synthetic reference scenario; not general answer accuracy.",
+      "Remote agent route only; ontology delegation remains unresolved."
+    ],
+    "review_method": "Independent answer comparison with verified source snapshots and private source-fidelity reports; not keyword coverage.",
+    "reviewed_field_categories": [
+      "account association",
+      "Jira key and ID",
+      "Jira status and timestamp",
+      "PR repository and state",
+      "two commit identifiers and timestamps",
+      "ARR and currency",
+      "renewal date",
+      "dated latest health",
+      "source provenance",
+      "bounded release conclusion"
+    ],
+    "status": "passed"
+  },
+  "result_across_revision": {
+    "answer_hash_unchanged": true,
+    "checked_at": "2026-11-06T20:43:15.064307+00:00",
+    "raw_data_in_evidence": false,
+    "status": "passed"
+  },
+  "runtime": {
+    "current_image_digest": "sha256:08de03b44d2a9b7b8549fbef41ebe2471ae2cb800b1d5c0dfb2553237152b25d",
+    "current_ontology_retest": "failed",
+    "current_public_checks_passed": true,
+    "current_revision": "arvelis-brain-mcp--0000004",
+    "current_revision_ready": true,
+    "current_source_commit": "4d11fd37321fc7f1ad78f2751d013143b9eef098",
+    "last_verified_image": "arvelisbrainba40ca8c67.azurecr.io/arvelis-company-brain@sha256:5c45ff2926ed1ea933034622b07896fa006735b51a353a835d0efbf324b79544",
+    "last_verified_revision": "arvelis-brain-mcp--0000003",
+    "last_verified_source_commit": "8e01fb7285b557f8ffb94009f84667c2fc1c38a2"
+  },
+  "sanitization": {
+    "contains_credentials_or_tokens": false,
+    "contains_raw_query_answers": false,
+    "contains_screenshots": false,
+    "contains_source_records": false,
+    "contains_terraform_state_or_plans": false,
+    "receipt_fingerprints_only": true
+  },
+  "schema_version": 1,
+  "scope": "Dated acceptance observations for one bundled demonstration deployment; not general answer accuracy or a production SLA.",
+  "source_checks": {
+    "ci": {
+      "conclusion": "success",
+      "run_id": 42290013706,
+      "status": "completed",
+      "url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42290013706"
+    },
+    "commit": "4d11fd37321fc7f1ad78f2751d013143b9eef098",
+    "offline_tests_are_not_live_service_proof": true,
+    "offline_tests_passed": 231
+  },
+  "status": "incomplete"
+}

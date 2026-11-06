@@ -10,10 +10,16 @@ production-readiness guarantees.
 The remote service is deployed in Azure Container Apps in **West US**, in
 resource group `rg-arvelis-brain-prod-westus`. Its endpoint is
 [`/mcp`](https://arvelis-brain-mcp.yellowglacier-f44b5ce6.westus.azurecontainerapps.io/mcp).
-The running image was built from commit `585609a`, with immutable digest
-`sha256:14b35172113cd25fa453e5e01ff6c59aec463f3978006ed70210216c34cd8c23`.
-Later deployment-helper and documentation changes are not claimed to be part of
-that image.
+The latest completed agent/restart checks used source commit `8e01fb7` on
+revision `arvelis-brain-mcp--0000003`, with image digest
+`sha256:5c45ff2926ed1ea933034622b07896fa006735b51a353a835d0efbf324b79544`.
+The diagnostic image from commit `4d11fd3` reached ready revision
+`arvelis-brain-mcp--0000004`. Public checks passed and the earlier result
+matched its prior content hash through the new revision. Its ontology retest still
+failed at initialization with HTTP 401. The
+[sanitized acceptance summary](../evidence/2026-11-06/cloud-acceptance/README.md)
+has status **incomplete** and preserves the distinction between successful
+agent queries and the unresolved ontology route.
 
 ### Checks completed
 
@@ -23,15 +29,17 @@ that image.
 | Azure access | The app uses its managed identity and Key Vault references, with no direct secret values in the app configuration. Readiness confirmed access to the private job-container metadata |
 | Network boundary | Key Vault and Storage public access remained Disabled; their NSP associations were Enforced. Storage shared-key access was disabled. The subscription-scoped admission rule had no operator-IP exception |
 | Diagnostics | Application, system, Azure diagnostic, and NSP access events reached Log Analytics. NSP allow and deny events were observed. An operator request to the vault's data-plane metadata was denied with `ForbiddenByNsp` |
-| Claude connection | The custom **Arvelis Company Brain Cloud** connector completed OAuth connection and listed four read-only tools. This is connection/discovery evidence, not a successful Fabric query or business answer |
+| Claude connection | **Claude web** completed OAuth connection to the custom cloud connector and listed four read-only tools. Native Claude Desktop was not verified |
 | Isolated refresh | The full refresh in **Company Brain Client Validation 20261106** completed at **19:29:40 UTC**, including Jira, synthetic GitHub, six Snowflake copies, and normalization |
 | Snowflake fidelity | All six tables and **287 synthetic rows** matched the source, including physical schemas, keys, references, and full-content comparison |
 | Engineering fidelity | All **11 engineering tables** matched their source records and physical schemas |
 | Publication | All 15 ontology entities and 17 source-table/column selections passed read-back checks; published and draft agent definitions matched |
-| Fabric adoption | 11 authored items imported with no creations, replacements, or deletions; the subsequent Terraform plan exited 0 with no changes |
+| Fabric adoption | 11 authored items imported with no additions or deletions; the provider reported 11 changed items during adoption. The subsequent Terraform plan exited 0 with no changes |
 | Repeat provisioning | A second create preserved the entire runtime configuration, journal, 11 managed IDs, and 17-item inventory; ingestion was not rerun |
-| Azure desired state | The fresh Fabric workspace is bound to healthy revision `arvelis-brain-mcp--0000001`; cooldown and termination grace are 600 seconds, and the subsequent Terraform plan has no resource changes |
-| Claude business answer | The cloud connector returned engineering and Snowflake results, which Claude combined into an account briefing with matching facts and simulated-data labels. An initial combined query failed, and Claude retried in two parts |
+| Azure binding | The service was rebound to the fresh Fabric workspace. The reviewed recovery restored the 600-second cooldown; the last independent plan had no resource changes but exited 2 for the computed latest-revision output. A final no-change plan remains required after deployment |
+| Claude business answer | A fresh single combined query through Claude web passed source-grounded review at **20:38:52 UTC**, including simulated-data labels and the bounded release conclusion. An earlier query failed during revision work and was recovered through two follow-up queries |
+| In-flight restart | A remote-agent query was pending when a rolling restart was requested on revision `0000003`. The query completed, a new ready replica appeared, and the persisted result remained unchanged after replacement |
+| Source checks | **231 offline tests** passed for source commit `4d11fd3`; [CI run 42290013706](https://github.com/roy2392/arvelis-company-brain/actions/runs/42290013706) succeeded. These checks do not verify the newly deployed image |
 
 Log Analytics remains in **Transition/Learning**, not Enforced mode. Its public
 ingestion/query network behavior retains Azure authentication and RBAC. The
@@ -53,18 +61,28 @@ represent current production activity.
 ### Remaining acceptance work
 
 The separate native cloud validator authenticates and discovers all four tools,
-but its ontology-entity query currently fails upstream. The direct Fabric
-three-source question succeeded in 74.78 seconds and matched the independently
-verified source facts. Claude's remote agent queries and persisted result polling
-also succeeded. Those successes do not establish that the ontology tool works
-through the delegated cloud route; that failure remains under investigation.
+but its ontology-entity query fails with **HTTP 401 during Fabric initialization**.
+OBO completed, the token tenant matched, and the token carried the requested
+`Item.Read.All`, `Item.Execute.All`, and `DataAgent.Execute.All` scopes. The cause
+is not established; the evidence does not justify broader permissions.
+
+The direct Fabric three-source question succeeded in 74.78 seconds and matched
+the independently verified source facts. Claude's remote agent queries and a
+direct remote-agent query with persisted polling also succeeded. The latter
+passed a separate field-by-field review, including attachment filenames and
+source disclosure. These are bounded checks of one simulated reference
+scenario. Neither operator-CLI success nor agent-route success proves the
+delegated ontology route.
 
 The remaining [release gates](RELEASING.md#verification-before-tagging) also
-include live negative access cases, in-flight interruption and previous-code
-rollback qualification, exact-commit CI, and the final curated package review.
-The no-query restart and same-image configuration rollback were exercised. The
-rollback exposed a cooldown reset, which the reviewed Terraform update restored.
-Infrastructure readiness and tool discovery do not satisfy these gates. Raw
+include live negative access cases with a distinct user, the remaining token
+boundary cases, prior-application-code rollback qualification, and the final
+curated package review. The pending-query rolling restart passed; it does not
+prove forced-crash recovery or zero downtime. The earlier same-image
+configuration rollback exposed a cooldown reset, which the reviewed Terraform
+update restored. The next image still needs live acceptance and a final Azure
+no-change plan. Infrastructure readiness and tool discovery do not satisfy
+these gates. Raw
 answers, credentials, Terraform state, and saved plans remain private; only
 reviewed operational summaries belong in published evidence.
 
@@ -72,7 +90,7 @@ This is a manually operated reference deployment using private local state.
 No automated alert rules, cost budget, or scheduled refresh was deployed.
 GitHub deployment identity remains disabled. Azure application credentials have
 180-day lifetimes and require operator-led rotation. See the
-[cloud operator handoff](RUNBOOK.md#cloud-operator-handoff) before assigning this
+[cloud operator handoff](cloud-operations.md) before assigning this
 deployment to a client.
 
 ## Original demonstration: historical baseline

@@ -24,6 +24,10 @@ A release tag does not establish continuous service availability.
   normalization, ontology/data-agent publication, and eleven-item adoption.
 - Independent live engineering and Snowflake verification, plus an interactive
   remote validator that keeps raw answers and authentication material private.
+- A cloud operator handoff included in the curated package, covering manual
+  ownership, protected state, rotation, monitoring/cost gaps, and safe recovery.
+- Bounded upstream authentication diagnostics and redaction tests, preserving
+  fixed error categories without logging tokens, raw errors, or business data.
 
 ### Fixed
 
@@ -39,12 +43,24 @@ A release tag does not establish continuous service availability.
 
 ### Cloud delivery in progress
 
-Azure deployment, health/readiness, network/logging checks, and Claude OAuth
-tool discovery have passed. The isolated full Fabric refresh and source-fidelity
-checks passed for 11 engineering tables and six Snowflake tables. Fresh
-publication/adoption, delegated remote business answers, and the remaining
-release gates are still pending. These unreleased observations do not establish
-a production-qualified capability; see [the dated status](docs/LIVE_STATUS.md).
+The isolated Fabric environment completed refresh, source-fidelity checks,
+ontology/agent publication, and adoption of all 11 authored items. Its inventory
+contains six additional service-created dependents. Repeating creation preserved
+the environment, and the post-adoption Fabric plan exited 0 with no changes.
+
+Azure health, network/logging checks, Claude web OAuth, and a fresh combined
+business answer passed. A remote-agent query completed across a rolling restart
+and retained the same result. This is one reviewed simulated scenario, not a
+claim of general answer accuracy or native Claude Desktop verification.
+
+The delegated ontology route still returns HTTP 401 despite the observed
+requested scopes. Live other-user isolation, remaining token-boundary tests,
+prior-code rollback, and final delivery gates remain open. The next diagnostic
+image from `4d11fd3` is being deployed; its 231 offline tests and successful CI
+do not establish live acceptance. See the
+[incomplete cloud acceptance record](evidence/2026-11-06/cloud-acceptance/README.md)
+and [dated status](docs/LIVE_STATUS.md). No production-qualified release is
+claimed.
 
 ## November 2026 integration baseline
 

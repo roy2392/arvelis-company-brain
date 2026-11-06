@@ -11,6 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remot
 from upstream import AUTH_DIAGNOSTIC_BYTES, inspect_auth_response, safe_auth_response_details
 
 
+def empty_details():
+    return {"standard_codes": [], "service_error_codes": [], "request_ids": [], "reason_categories": [],
+            "topic_mentions": [], "known_scope_mentions": [], "challenged_scopes": []}
+
+
 class AuthDiagnosticTests(unittest.TestCase):
     def test_codes_and_fixed_reasons_survive_private_surrounding_text(self):
         header = ('Bearer error="invalid_request", error_description="IDX10214: Audience validation failed. '
@@ -19,8 +24,9 @@ class AuthDiagnosticTests(unittest.TestCase):
             "AADSTS65001: Consent is required for PRIVATE USER. https://PRIVATE.example/path"},
             "private": "PRIVATE DATA"}).encode()
         details = safe_auth_response_details(header, body)
-        self.assertEqual(details, {"standard_codes": ["AADSTS65001", "IDX10214"],
+        self.assertEqual(details, empty_details() | {"standard_codes": ["AADSTS65001", "IDX10214"],
             "reason_categories": ["audience_error_text", "consent_error_text"],
+            "topic_mentions": ["audience"],
             "challenged_scopes": ["Item.Read.All"]})
         self.assertNotIn("PRIVATE", json.dumps(details))
 
@@ -28,7 +34,7 @@ class AuthDiagnosticTests(unittest.TestCase):
         details = safe_auth_response_details(
             'Bearer error="PRIVATE_ERROR", claims="PRIVATE_CLAIMS", resource_metadata="https://PRIVATE.example"',
             json.dumps({"records": ["PRIVATE DATA"], "error": {"code": "PRIVATE_CODE", "message": "PRIVATE BODY"}}).encode())
-        self.assertEqual(details, {"standard_codes": [], "reason_categories": [], "challenged_scopes": []})
+        self.assertEqual(details, empty_details())
 
     def test_standard_aad_numeric_codes_are_bounded_and_typed(self):
         details = safe_auth_response_details("", json.dumps({"error_codes": [65001, True, "PRIVATE", 123456789012345]}).encode())
@@ -37,7 +43,43 @@ class AuthDiagnosticTests(unittest.TestCase):
     def test_oversized_or_malformed_diagnostics_are_ignored(self):
         for body in (b'{"error":', b'\xff', b'x' * (AUTH_DIAGNOSTIC_BYTES + 1), b'[' * 2000 + b']' * 2000):
             self.assertEqual(safe_auth_response_details('x' * 4097, body),
-                             {"standard_codes": [], "reason_categories": [], "challenged_scopes": []})
+                             empty_details())
+
+    def test_stable_fabric_codes_and_request_id_exclude_unknown_resource_data(self):
+        request_id = "12345678-1234-4234-9234-123456789abc"
+        body = {"requestId": request_id, "errorCode": "PRIVATE_CODE", "message": "PRIVATE MESSAGE",
+                "moreDetails": [{"errorCode": "InsufficientScopes", "message": "PRIVATE DETAIL"},
+                                {"errorCode": "InsufficientPrivileges", "relatedResource": {"resourceId": "PRIVATE RESOURCE"}}],
+                "relatedResource": {"resourceId": "PRIVATE RESOURCE"}}
+        details = safe_auth_response_details("", json.dumps(body).encode())
+        self.assertEqual(details["service_error_codes"], ["InsufficientPrivileges", "InsufficientScopes"])
+        self.assertEqual(details["request_ids"], [request_id])
+        self.assertNotIn("PRIVATE", json.dumps(details))
+        for code in ("TokenExpired", "invalid_request", "invalid_token", "insufficient_scope"):
+            self.assertEqual(safe_auth_response_details("", json.dumps({"error": code}).encode())["service_error_codes"], [code])
+
+    def test_request_ids_must_be_canonical_uuids_in_the_expected_field(self):
+        good = "12345678-1234-4234-9234-123456789abc"
+        for invalid in (None, "PRIVATE REQUEST ID", good.replace("-", ""), "{" + good + "}", 123):
+            details = safe_auth_response_details("", json.dumps({"requestId": invalid, "oid": good}).encode(),
+                                                 request_id_header=invalid)
+            self.assertEqual(details["request_ids"], [])
+        self.assertEqual(safe_auth_response_details("", request_id_header=good.upper())["request_ids"], [good])
+
+    def test_topic_and_scope_mentions_are_not_treated_as_required_permissions(self):
+        message = ("The audience, issuer, scope, permission, client application and delegation are discussed. "
+                   "user_impersonation is not required. Item.Read.All is mentioned. PRIVATE NAME")
+        details = safe_auth_response_details('Bearer error_description="' + message + '"')
+        self.assertEqual(details["topic_mentions"], ["application", "audience", "client", "delegation", "issuer", "permission", "scope"])
+        self.assertEqual(details["known_scope_mentions"], ["Item.Read.All", "user_impersonation"])
+        self.assertEqual(details["reason_categories"], [])
+        self.assertEqual(details["challenged_scopes"], [])
+        self.assertNotIn("PRIVATE", json.dumps(details))
+
+    def test_more_details_scan_is_bounded_and_does_not_follow_related_resource(self):
+        body = {"moreDetails": [{"errorCode": "PRIVATE_CODE"}] * 8 + [{"errorCode": "InsufficientScopes"}],
+                "relatedResource": {"errorCode": "TokenExpired", "requestId": "12345678-1234-4234-9234-123456789abc"}}
+        self.assertEqual(safe_auth_response_details("", json.dumps(body).encode()), empty_details())
 
     def test_generic_mentions_do_not_claim_a_failure_reason(self):
         details = safe_auth_response_details('Bearer error_description="audience issuer scope consent token PRIVATE"')
