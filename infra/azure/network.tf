@@ -25,6 +25,8 @@ resource "azurerm_network_security_perimeter_association" "vault" {
   network_security_perimeter_profile_id = azurerm_network_security_perimeter_profile.runtime.id
   resource_id                           = azurerm_key_vault.mcp.id
   access_mode                           = "Enforced"
+  # Keep the audit destination reachable before enforcing the source.
+  depends_on = [azurerm_network_security_perimeter_association.logs]
 }
 
 resource "azurerm_network_security_perimeter_association" "jobs" {
