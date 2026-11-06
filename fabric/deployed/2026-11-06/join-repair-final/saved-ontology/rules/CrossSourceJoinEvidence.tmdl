@@ -1,0 +1,18 @@
+rule CrossSourceJoinEvidence
+	statement: Customer/Jira/Snowflake questions may reconcile independently retrieved source rows using the declared exact keys; one backend SQL statement or automatic traversal is not a prerequisite. ACCOUNT_ID matches CustomerAccount.AccountId, ISSUE_KEY matches JiraIssue.IssueKey, and FEATURE_ID matches ProductFeature.FEATURE_ID. FeatureDemand supplies the explicit synthetic customer/issue/feature linkage. CustomerContract provides contract-grain ARR and renewal; CustomerHealthObservation provides the latest OBSERVATION_DATE per account, with HEALTH_ID as a deterministic tie-break. Support cases attach only by matching both account and issue through CaseEscalatesToIssue. Preserve missing cases as unknown, check key uniqueness, and never multiply ARR across issues, cases or daily health. Produce one reconciled answer, distinguish Jira status from case status, and explicitly label synthetic Snowflake facts.
+	lineageTag: 17ae2408-ea26-5c4e-a8a8-3bca8d393989
+
+	ruleReferencedEntity CustomerAccount
+
+	ruleReferencedEntity CustomerContract
+
+	ruleReferencedEntity CustomerHealthObservation
+
+	ruleReferencedEntity FeatureDemand
+
+	ruleReferencedEntity JiraIssue
+
+	ruleReferencedEntity ProductFeature
+
+	ruleReferencedEntity SupportCase
+

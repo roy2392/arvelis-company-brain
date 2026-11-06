@@ -1,0 +1,87 @@
+table commits
+	lineageTag: 5ea5f7bd-cd6c-5b12-bd97-387a16869f58
+
+	column Sha
+		dataType: string
+		lineageTag: 0b625196-9ff9-5bb4-89bf-af2fd6d45405
+		sourceColumn: Sha
+
+	column RepositoryId
+		dataType: string
+		lineageTag: 3dee6251-b9e0-5dae-9468-4f83d1a2b279
+		sourceColumn: RepositoryId
+
+	column RepositoryName
+		dataType: string
+		lineageTag: 597f4245-a075-5b61-80d8-8c1734be2af9
+		sourceColumn: RepositoryName
+
+	column PullRequestId
+		dataType: string
+		lineageTag: c87a7989-5919-5088-9fe1-2b13af9ab898
+		sourceColumn: PullRequestId
+
+	column JiraIssueKey
+		dataType: string
+		lineageTag: 046234f9-f3f9-59dc-87ad-f2b022f1881a
+		sourceColumn: JiraIssueKey
+
+	column Message
+		dataType: string
+		lineageTag: 7dd231e2-3af5-58e6-99db-cfdd628bf8d4
+		sourceColumn: Message
+
+	column AuthorLogin
+		dataType: string
+		lineageTag: cf32181a-8e2b-59cc-a601-801aa70ac533
+		sourceColumn: AuthorLogin
+
+	column CommittedAt
+		dataType: string
+		lineageTag: 2a104cd8-b9c9-5906-826e-7e0b70650ff4
+		sourceColumn: CommittedAt
+
+	column Additions
+		dataType: int64
+		lineageTag: 5e02e7e8-3e32-5e66-ac24-5fc05843f3f0
+		sourceColumn: Additions
+
+	column Deletions
+		dataType: int64
+		lineageTag: 94dc0fba-a6e2-5069-9f39-a4b3e966ba5c
+		sourceColumn: Deletions
+
+	column IsSynthetic
+		dataType: boolean
+		lineageTag: ebada11e-f392-518c-8803-dec9dcd427e2
+		sourceColumn: IsSynthetic
+
+	column SourceSystem
+		dataType: string
+		lineageTag: 7573bb33-5d37-573b-9c10-4bcf05060c51
+		sourceColumn: SourceSystem
+
+	column GeneratorVersion
+		dataType: string
+		lineageTag: 45384cff-7eea-5970-b7c7-032adb6b201d
+		sourceColumn: GeneratorVersion
+
+	column GeneratedAt
+		dataType: string
+		lineageTag: d026054b-260b-5363-8e84-ac8af022f5aa
+		sourceColumn: GeneratedAt
+
+	column ProjectKey
+		dataType: string
+		lineageTag: 077b0869-c311-5409-bed1-6173bd1f679f
+		sourceColumn: ProjectKey
+
+	partition commits = entity
+		mode: directLake
+		source
+			entityName: commits
+			schemaName: dbo
+			expressionSource: DirectLakeSource
+
+		annotation ONT_PinnedAtUtc = 2026-11-01T16:19:06.872536+00:00
+

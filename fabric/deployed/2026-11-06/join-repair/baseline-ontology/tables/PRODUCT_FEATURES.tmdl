@@ -1,0 +1,52 @@
+table PRODUCT_FEATURES
+	lineageTag: 9531b015-fe0e-5c61-908f-5be5d7a8cb8c
+
+	column FEATURE_ID
+		dataType: string
+		lineageTag: 65380890-82d8-538c-92f0-8ba4b3a46e17
+		sourceColumn: FEATURE_ID
+
+	column FEATURE_NAME
+		dataType: string
+		lineageTag: ccca9ad2-9c21-57e7-8ec2-5613c8a04227
+		sourceColumn: FEATURE_NAME
+
+	column STATUS
+		dataType: string
+		lineageTag: 2011fb5f-6808-5ef0-9051-21eed7d810dd
+		sourceColumn: STATUS
+
+	column ESTIMATED_ENGINEER_DAYS
+		dataType: decimal
+		lineageTag: f75de9bf-5847-5c75-8b3f-154a42618a5f
+		sourceColumn: ESTIMATED_ENGINEER_DAYS
+
+	column ESTIMATE_BASIS
+		dataType: string
+		lineageTag: a3ae983f-e8b8-597d-9840-046f3784f5cd
+		sourceColumn: ESTIMATE_BASIS
+
+	column IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 26d51707-d23a-5dc5-a893-761ae24ad8f8
+		sourceColumn: IS_SYNTHETIC
+
+	column SCENARIO_ID
+		dataType: string
+		lineageTag: a2f050c7-1cde-567c-b4ab-9794a7ba2cf7
+		sourceColumn: SCENARIO_ID
+
+	column SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: bedf66db-d0be-57a5-8922-685698b29e8a
+		sourceColumn: SNAPSHOT_AT
+
+	partition PRODUCT_FEATURES = entity
+		mode: directLake
+		source
+			entityName: PRODUCT_FEATURES
+			schemaName: dbo
+			expressionSource: SnowflakeDirectLakeSource
+
+		annotation ONT_PinnedAtUtc = 2026-11-06T10:05:39.806418+00:00
+

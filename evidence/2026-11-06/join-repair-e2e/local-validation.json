@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-06T12:21:22.479771+00:00",
+  "unitTests": {
+    "command": ".venv/bin/python -m unittest discover -s tests -q",
+    "passed": 76,
+    "failed": 0
+  },
+  "compileall": {
+    "scope": [
+      "scripts",
+      "integrations"
+    ],
+    "status": "passed"
+  },
+  "deploymentTests": [
+    "Exact mutation scope and byte idempotency",
+    "Source identity and selection preservation",
+    "Unknown operation and concurrent-edit refusal",
+    "Fabric rule serialization normalization",
+    "Instruction-only deployment skips unchanged ontology"
+  ],
+  "answerTests": [
+    "Separate source components cannot pass as a combined answer",
+    "Wrong values, extra rows and cross-customer cases are rejected",
+    "Latest health uses observation date then health ID",
+    "Source-quality failures are not silently skipped",
+    "Narrative review requires direct transcription and preserves machine results"
+  ],
+  "terraformChanged": false,
+  "liveEndToEndEvidence": "ordinary-questions-final.json",
+  "liveReviewEvidence": "final-answer-reviews.json"
+}

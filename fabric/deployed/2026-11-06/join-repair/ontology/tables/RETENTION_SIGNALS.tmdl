@@ -1,0 +1,67 @@
+table RETENTION_SIGNALS
+	lineageTag: bb399f40-c999-5979-b759-1af56df969d5
+
+	column SIGNAL_ID
+		dataType: string
+		lineageTag: 8101b56c-61b7-55a2-ae28-6b23f39c86f7
+		sourceColumn: SIGNAL_ID
+
+	column ACCOUNT_ID
+		dataType: string
+		lineageTag: c7d60bdc-6d1d-5ee9-868c-ab32e15a4ffa
+		sourceColumn: ACCOUNT_ID
+
+	column SIGNAL_DATE
+		dataType: dateTime
+		lineageTag: d62d2352-5717-50c7-8193-2d944359dd7d
+		sourceColumn: SIGNAL_DATE
+
+	column SIGNAL_TYPE
+		dataType: string
+		lineageTag: 2f33abfd-4bad-56a5-9f22-d64835875f0c
+		sourceColumn: SIGNAL_TYPE
+
+	column DEMO_RISK_TIER
+		dataType: string
+		lineageTag: d88e6408-8bce-533c-bd3d-b4ba4eea1ff7
+		sourceColumn: DEMO_RISK_TIER
+
+	column EVIDENCE_TEXT
+		dataType: string
+		lineageTag: 53b4e4ff-ff59-576b-95e2-06aec8098ef5
+		sourceColumn: EVIDENCE_TEXT
+
+	column EVIDENCE_SOURCE
+		dataType: string
+		lineageTag: 6399e20d-da71-56ea-8815-7e12678eeef9
+		sourceColumn: EVIDENCE_SOURCE
+
+	column IS_EXPLICIT_NONRENEWAL
+		dataType: boolean
+		lineageTag: e15cafe6-720e-57bf-be1e-8d8180c49e19
+		sourceColumn: IS_EXPLICIT_NONRENEWAL
+
+	column IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 8c3223d3-a236-59bc-8805-7fcacb7c3f0b
+		sourceColumn: IS_SYNTHETIC
+
+	column SCENARIO_ID
+		dataType: string
+		lineageTag: 69b22b43-22a0-5838-972b-5a87eecf140f
+		sourceColumn: SCENARIO_ID
+
+	column SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 780d5fd8-3f66-5af4-8b96-a242610dfde5
+		sourceColumn: SNAPSHOT_AT
+
+	partition RETENTION_SIGNALS = entity
+		mode: directLake
+		source
+			entityName: RETENTION_SIGNALS
+			schemaName: dbo
+			expressionSource: SnowflakeDirectLakeSource
+
+		annotation ONT_PinnedAtUtc = 2026-11-06T10:05:39.806418+00:00
+

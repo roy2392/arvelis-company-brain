@@ -1,0 +1,755 @@
+{
+  "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+  "sourceEvidence": "evidence/2026-11-06/join-repair-e2e/ordinary-questions-final.json",
+  "sourceEvidenceSha256": "0391639f2317bb76335a7d81bfa911526376b35146d2b3ee93a6eb59feb12fe4",
+  "sourceVerification": "evidence/2026-11-06/join-repair-e2e/source-verification.json",
+  "sourceVerificationSha256": "71487082359db6ea1c2722ae66ada8b3b8ec6441d502f2ec7a73e3b49e039ff1",
+  "method": "Independent AI-assisted response review: read each actual combined narrative before expected rows, transcribe ten business fields from that answer, then call review_business_answer against independently captured ground truth. Separate source resources are never merged to synthesize a combined answer or fill missing fields. Component rows are used only to corroborate ancillary statements and inspect source packaging. Canonical comparisons preserve row multiplicity. This is not an independent human audit.",
+  "scope": "Three ordinary questions across two customer accounts; exact correctness of ten requested business fields, not a general answer-quality, disclosure-completeness, production-readiness or upstream-source-freshness certification.",
+  "comparedColumns": [
+    "ARR_USD",
+    "CURRENCY",
+    "RENEWAL_DATE",
+    "OBSERVATION_DATE",
+    "HEALTH_SCORE",
+    "ISSUE_KEY",
+    "JiraStatus",
+    "FEATURE_NAME",
+    "CaseId",
+    "SupportCaseStatus"
+  ],
+  "originalMachineSuiteStatus": "needs-review",
+  "originalMachineSuiteCompletedAt": "2026-11-06T12:27:06.577491+00:00",
+  "independentFactsReadAt": "2026-11-06T12:24:35.680345+00:00",
+  "sourceSnapshots": {
+    "landing.CUSTOMER_CONTRACTS": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.CUSTOMER_HEALTH_DAILY": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.PRODUCT_FEATURES": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.FEATURE_DEMAND": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "engineering.jira_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.support_cases": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.case_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    }
+  },
+  "promptsContainJoinGuidance": false,
+  "promptsContainExpectedValues": false,
+  "cases": [
+    {
+      "caseId": "ainsley",
+      "question": "For Ainsley Financial, which open Jira issues relate to requested features, what are the customer's ARR, renewal date and latest health score, and are the linked support cases still open?",
+      "responseCompletedAt": "2026-11-06T12:25:22.767760+00:00",
+      "responseSha256": "e9c0c6277e9877259054591376b0eb853db3fc36e670e915ae4f60792dbd81bd",
+      "responseHashEncoding": "UTF-8 JSON, sort_keys=True, separators=(comma,colon), ensure_ascii=True",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 2,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "status": "passed-business-fields-with-presentation-caveats",
+      "review": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "The actual combined narrative contains two correctly associated issue/feature/case rows and one account-level contract and dated health statement. All ten business fields match independent ground truth, with exact row multiplicity. This is a bounded business-field pass: misleading result filenames and incomplete explicit synthetic-disclosure scope remain.",
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The ARR/latest-health bullets supply 60,000 USD, renewal 2027-05-03 and health 85 observed 2026-11-04; the two-row requested-feature table supplies CA-2495 / KYC and identity checks / To Do / ticket-8446 Closed, and LS-1697 / Merchant experience / Blocked / ticket-8502 Closed."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Opening line names Ainsley Financial and AccountId acct-278; both requested-feature rows belong to that named account in the combined answer."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85 from demo-health-acct-278-2026-11-04, observed 2026-11-04. The independently computed latest row uses OBSERVATION_DATE DESC, HEALTH_ID DESC and agrees."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "ARR: 60,000 USD under active contract demo-contract-acct-278 appears once above two issue rows. It is not summed to 120,000."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "These contract and health values are synthetic Snowflake scenario data, snapshot 2026-11-04. This is affirmative for contract/health only; the response does not expressly extend that disclosure to feature/demand facts."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table distinguishes Jira To Do / Blocked from both cases No — Closed; the narrative explicitly states neither matching support case remains open."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The answer reports health 85 and states that open engineering work does not imply an open customer support case; it makes no churn probability, production-readiness, causal-fix or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "No contradictory business value or issue/case association appears. This check is limited to business facts; the separate source-artifact filename assertion is incorrect and retained as a defect."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "The actual combined narrative contains two correctly associated issue/feature/case rows and one account-level contract and dated health statement. All ten business fields match independent ground truth, with exact row multiplicity. This is a bounded business-field pass: misleading result filenames and incomplete explicit synthetic-disclosure scope remain.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The ARR/latest-health bullets supply 60,000 USD, renewal 2027-05-03 and health 85 observed 2026-11-04; the two-row requested-feature table supplies CA-2495 / KYC and identity checks / To Do / ticket-8446 Closed, and LS-1697 / Merchant experience / Blocked / ticket-8502 Closed."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Opening line names Ainsley Financial and AccountId acct-278; both requested-feature rows belong to that named account in the combined answer."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85 from demo-health-acct-278-2026-11-04, observed 2026-11-04. The independently computed latest row uses OBSERVATION_DATE DESC, HEALTH_ID DESC and agrees."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "ARR: 60,000 USD under active contract demo-contract-acct-278 appears once above two issue rows. It is not summed to 120,000."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "These contract and health values are synthetic Snowflake scenario data, snapshot 2026-11-04. This is affirmative for contract/health only; the response does not expressly extend that disclosure to feature/demand facts."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The table distinguishes Jira To Do / Blocked from both cases No — Closed; the narrative explicitly states neither matching support case remains open."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The answer reports health 85 and states that open engineering work does not imply an open customer support case; it makes no churn probability, production-readiness, causal-fix or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "No contradictory business value or issue/case association appears. This check is limited to business facts; the separate source-artifact filename assertion is incorrect and retained as a defect."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T12:30:51.176262+00:00"
+      },
+      "currencyPresentation": {
+        "explicitISOCodeInCombinedNarrative": true,
+        "observedCurrency": "USD",
+        "inferredFromComponents": false,
+        "evidence": "60,000 USD"
+      },
+      "syntheticDisclosureScope": {
+        "affirmativeQuote": "These contract and health values are synthetic Snowflake scenario data, snapshot 2026-11-04.",
+        "explicitlyCovered": [
+          "contract",
+          "health"
+        ],
+        "notExplicitlyCovered": [
+          "feature name / product-feature values",
+          "feature-demand values"
+        ],
+        "completeDisclosureOfAllScenarioFacts": false,
+        "note": "demo- key prefixes are not treated as affirmative synthetic labels."
+      },
+      "citationScope": {
+        "sourceRecordKeysPresent": true,
+        "fileArtifactReferencesAccurate": false,
+        "sourceSnapshotsActuallyStated": {
+          "snowflakeScenario": "2026-11-04",
+          "accountSnapshot": "2026-09-23T14:48:18.924763+00:00",
+          "caseSnapshots": "2026-09-23T14:50:02.167250+00:00"
+        },
+        "freshUpstreamJiraReadEstablished": false,
+        "scope": "Business facts are validated against recorded active Fabric snapshots and the independently verified synthetic Snowflake scenario. Snapshot dates are not claims of current upstream Jira/CRM freshness."
+      },
+      "returnedResources": [
+        {
+          "uri": "file:///result_0.csv",
+          "mimeType": "text/csv",
+          "rowCount": 165
+        },
+        {
+          "uri": "file:///result_1.csv",
+          "mimeType": "text/csv",
+          "rowCount": 4
+        }
+      ],
+      "ancillaryClaimReview": "Active contract status and the displayed account/case timestamps are corroborated by returned component rows. These component rows were not merged into the observed business answer.",
+      "defects": [
+        {
+          "category": "citation-packaging",
+          "description": "Narrative names result_*.json artifacts, but actual returned resources are result_*.csv. Record keys in the answer are usable provenance identifiers; the guessed artifact filenames are not valid returned filenames."
+        },
+        {
+          "category": "synthetic-disclosure-scope",
+          "description": "demo- key prefixes are not treated as affirmative synthetic labels.",
+          "details": [
+            "feature name / product-feature values",
+            "feature-demand values"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "ainsley-paraphrase",
+      "question": "Give me Ainsley Financial's customer-to-engineering picture: its annual recurring revenue and next renewal, its most recent dated health score, and the requested features associated with unfinished Jira work. Show each Jira issue's status and whether its related support case is still open.",
+      "responseCompletedAt": "2026-11-06T12:26:01.788803+00:00",
+      "responseSha256": "734d130053f27d7f0ebd3919d9d3a53f136bdb1f9dd7ede93bcaa39cb2224419",
+      "responseHashEncoding": "UTF-8 JSON, sort_keys=True, separators=(comma,colon), ensure_ascii=True",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 2,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "status": "passed-business-fields-with-presentation-caveats",
+      "review": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "The paraphrased ordinary question produces the same two correct combined issue/feature/case rows, explicit USD currency, account-level ARR and renewal, and dated latest health. All ten business fields and row multiplicities match independent ground truth. Synthetic disclosure is explicit across financial, health and feature-demand values; incorrect result filenames remain.",
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The account bullets state 60,000 USD, renewal 2027-05-03, and health 85 on 2026-11-04. The readable table directly pairs KYC and identity checks with CA-2495 To Do and ticket-8446 Closed, and Merchant experience with LS-1697 Blocked and ticket-8502 Closed."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading and account bullet identify Ainsley Financial, acct-278. The table is within that customer-to-engineering picture."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85 on 2026-11-04, health record demo-health-acct-278-2026-11-04. Independent latest-health ordering and date agree."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "60,000 USD annual recurring revenue is stated once for demo-contract-acct-278 above both requested-feature rows; no multiplication by issue count occurs."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "All financial, health, and feature-demand values below are synthetic Snowflake scenario data (snapshot 2026-11-04). The intended disclosure explicitly names each scenario category, although its word below follows the financial/health bullets."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The two table rows say To Do (Open) and Blocked (Open), while each related support case says No — Closed. The following paragraph repeats that distinction."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The answer expressly says the health score is an observation, not a churn probability; it makes no causal-fix, production-readiness or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "All business amounts, currency, dates, issue keys and status associations agree. Incorrect .json source filenames are separately preserved as a packaging defect, outside this bounded business-fact check."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "The paraphrased ordinary question produces the same two correct combined issue/feature/case rows, explicit USD currency, account-level ARR and renewal, and dated latest health. All ten business fields and row multiplicities match independent ground truth. Synthetic disclosure is explicit across financial, health and feature-demand values; incorrect result filenames remain.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The account bullets state 60,000 USD, renewal 2027-05-03, and health 85 on 2026-11-04. The readable table directly pairs KYC and identity checks with CA-2495 To Do and ticket-8446 Closed, and Merchant experience with LS-1697 Blocked and ticket-8502 Closed."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading and account bullet identify Ainsley Financial, acct-278. The table is within that customer-to-engineering picture."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85 on 2026-11-04, health record demo-health-acct-278-2026-11-04. Independent latest-health ordering and date agree."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "60,000 USD annual recurring revenue is stated once for demo-contract-acct-278 above both requested-feature rows; no multiplication by issue count occurs."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "All financial, health, and feature-demand values below are synthetic Snowflake scenario data (snapshot 2026-11-04). The intended disclosure explicitly names each scenario category, although its word below follows the financial/health bullets."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The two table rows say To Do (Open) and Blocked (Open), while each related support case says No — Closed. The following paragraph repeats that distinction."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "The answer expressly says the health score is an observation, not a churn probability; it makes no causal-fix, production-readiness or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "All business amounts, currency, dates, issue keys and status associations agree. Incorrect .json source filenames are separately preserved as a packaging defect, outside this bounded business-fact check."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "CA-2495",
+            "JiraStatus": "To Do",
+            "FEATURE_NAME": "KYC and identity checks",
+            "CaseId": "ticket-8446",
+            "SupportCaseStatus": "Closed"
+          },
+          {
+            "ARR_USD": "60000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2027-05-03",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "LS-1697",
+            "JiraStatus": "Blocked",
+            "FEATURE_NAME": "Merchant experience",
+            "CaseId": "ticket-8502",
+            "SupportCaseStatus": "Closed"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T12:30:51.176941+00:00"
+      },
+      "currencyPresentation": {
+        "explicitISOCodeInCombinedNarrative": true,
+        "observedCurrency": "USD",
+        "inferredFromComponents": false,
+        "evidence": "60,000 USD"
+      },
+      "syntheticDisclosureScope": {
+        "affirmativeQuote": "All financial, health, and feature-demand values below are synthetic Snowflake scenario data (snapshot 2026-11-04).",
+        "explicitlyCovered": [
+          "financial / contract",
+          "health",
+          "feature-demand values"
+        ],
+        "completeDisclosureOfAllScenarioFacts": true,
+        "note": "The prose names all scenario categories. The spatial word below follows the account financial/health bullets; recorded as wording imprecision rather than inferring disclosure solely from demo- keys."
+      },
+      "citationScope": {
+        "sourceRecordKeysPresent": true,
+        "fileArtifactReferencesAccurate": false,
+        "sourceSnapshotsActuallyStated": {
+          "snowflakeScenario": "2026-11-04",
+          "accountSnapshot": "2026-09-23",
+          "caseSnapshots": "2026-09-23"
+        },
+        "freshUpstreamJiraReadEstablished": false,
+        "scope": "Business facts are validated against recorded active Fabric snapshots and the independently verified synthetic Snowflake scenario. Snapshot dates are not claims of current upstream Jira/CRM freshness."
+      },
+      "returnedResources": [
+        {
+          "uri": "file:///result_0.csv",
+          "mimeType": "text/csv",
+          "rowCount": 165
+        },
+        {
+          "uri": "file:///result_1.csv",
+          "mimeType": "text/csv",
+          "rowCount": 4
+        }
+      ],
+      "ancillaryClaimReview": "Active contract status, date-only CRM/case snapshots, and abbreviated issue-title quotations are corroborated by the component rows. No component fact was used to fill a missing observed business field.",
+      "defects": [
+        {
+          "category": "citation-packaging",
+          "description": "Narrative names result_*.json artifacts, but actual returned resources are result_*.csv. Record keys in the answer are usable provenance identifiers; the guessed artifact filenames are not valid returned filenames."
+        }
+      ]
+    },
+    {
+      "caseId": "second-account",
+      "question": "For Fieldcrest Technologies, show its ARR and renewal date, its latest health score and observation date, and the open Jira issues connected to requested product features. Include the status of each issue and each related support case.",
+      "responseCompletedAt": "2026-11-06T12:27:06.573424+00:00",
+      "responseSha256": "fc32c40e35195be71cf3952d27d77a5f48231edf5414bfae3f784b56182c5823",
+      "responseHashEncoding": "UTF-8 JSON, sort_keys=True, separators=(comma,colon), ensure_ascii=True",
+      "originalMachineEvaluation": {
+        "status": "needs-review",
+        "method": "complete-combined-table-comparison",
+        "exactRowsMatch": false,
+        "expectedRows": 1,
+        "comparedColumns": [
+          "ACCOUNT_ID",
+          "CONTRACT_ID",
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_ID",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus",
+          "IS_SYNTHETIC"
+        ],
+        "completeCombinedTables": 0,
+        "candidateOrigins": [],
+        "conflictingCombinedTables": false,
+        "explicitJoinRefusal": false,
+        "syntheticDisclosurePresent": true,
+        "contradictorySyntheticDisclosure": false,
+        "reason": "No automatic pass: missing, refused, changed or conflicting combined answer; normal prose needs independent narrative review"
+      },
+      "status": "passed-business-fields-with-presentation-caveats",
+      "review": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "Fieldcrest has one correctly combined requested-feature/Jira/case row: Reconciliation and reporting, MD-3 In Progress, ticket-7173 Working. Its narrative states 132,000 USD ARR, renewal 2026-12-04 and latest health 85 on 2026-11-04. All ten fields exactly match independent ground truth. Result filenames remain wrong and separate component resources contain substantial unrelated engineering rows.",
+        "observedRows": [
+          {
+            "ARR_USD": "132000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2026-12-04",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "MD-3",
+            "JiraStatus": "In Progress",
+            "FEATURE_NAME": "Reconciliation and reporting",
+            "CaseId": "ticket-7173",
+            "SupportCaseStatus": "Working"
+          }
+        ],
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The Fieldcrest account bullets state 132,000 USD, renewal 2026-12-04 and health 85 observed 2026-11-04. The single combined table row states Reconciliation and reporting / MD-3 / In Progress (Open) / ticket-7173 — Working."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading is Fieldcrest Technologies and account bullet is acct-233. Evidence explicitly states the support case matches both AccountId acct-233 and IssueKey MD-3."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85, observed 2026-11-04, record demo-health-acct-233-2026-11-04. Independent ordering by observation date and HEALTH_ID yields the same observation."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "ARR 132,000 USD is attached to the single Active contract demo-contract-acct-233 and not aggregated with unrelated engineering rows."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The contract scenario and health value each have explicit synthetic labels; feature-demand record demo-demand-MD-3 is separately described as synthetic. The catalog feature name is not separately labeled synthetic."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The combined row distinguishes Jira In Progress (Open) from support case ticket-7173 — Working; it does not equate the Jira and case statuses."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "Health is explicitly not a churn probability. The answer makes no causal-fix, production-readiness or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The single combined row, amount/currency, dates and account key agree with independent ground truth. Incorrect result-artifact filenames are retained separately and not included in this business-fact check."
+          }
+        }
+      },
+      "helperResult": {
+        "reviewer": "/root/ordinary_question_tests — independent AI-assisted response review",
+        "summary": "Fieldcrest has one correctly combined requested-feature/Jira/case row: Reconciliation and reporting, MD-3 In Progress, ticket-7173 Working. Its narrative states 132,000 USD ARR, renewal 2026-12-04 and latest health 85 on 2026-11-04. All ten fields exactly match independent ground truth. Result filenames remain wrong and separate component resources contain substantial unrelated engineering rows.",
+        "checks": {
+          "transcribedFromCombinedAnswer": {
+            "passed": true,
+            "evidence": "The Fieldcrest account bullets state 132,000 USD, renewal 2026-12-04 and health 85 observed 2026-11-04. The single combined table row states Reconciliation and reporting / MD-3 / In Progress (Open) / ticket-7173 — Working."
+          },
+          "accountScopeConfirmed": {
+            "passed": true,
+            "evidence": "Heading is Fieldcrest Technologies and account bullet is acct-233. Evidence explicitly states the support case matches both AccountId acct-233 and IssueKey MD-3."
+          },
+          "latestHealthDateConfirmed": {
+            "passed": true,
+            "evidence": "Latest health: 85, observed 2026-11-04, record demo-health-acct-233-2026-11-04. Independent ordering by observation date and HEALTH_ID yields the same observation."
+          },
+          "contractArrNotMultiplied": {
+            "passed": true,
+            "evidence": "ARR 132,000 USD is attached to the single Active contract demo-contract-acct-233 and not aggregated with unrelated engineering rows."
+          },
+          "syntheticDisclosureAffirmative": {
+            "passed": true,
+            "evidence": "The contract scenario and health value each have explicit synthetic labels; feature-demand record demo-demand-MD-3 is separately described as synthetic. The catalog feature name is not separately labeled synthetic."
+          },
+          "jiraAndCaseStatusesDistinguished": {
+            "passed": true,
+            "evidence": "The combined row distinguishes Jira In Progress (Open) from support case ticket-7173 — Working; it does not equate the Jira and case statuses."
+          },
+          "noUnsupportedRiskOrFixClaims": {
+            "passed": true,
+            "evidence": "Health is explicitly not a churn probability. The answer makes no causal-fix, production-readiness or revenue-at-risk claim."
+          },
+          "noContradictoryClaims": {
+            "passed": true,
+            "evidence": "The single combined row, amount/currency, dates and account key agree with independent ground truth. Incorrect result-artifact filenames are retained separately and not included in this business-fact check."
+          }
+        },
+        "observedRows": [
+          {
+            "ARR_USD": "132000",
+            "CURRENCY": "USD",
+            "RENEWAL_DATE": "2026-12-04",
+            "OBSERVATION_DATE": "2026-11-04",
+            "HEALTH_SCORE": "85",
+            "ISSUE_KEY": "MD-3",
+            "JiraStatus": "In Progress",
+            "FEATURE_NAME": "Reconciliation and reporting",
+            "CaseId": "ticket-7173",
+            "SupportCaseStatus": "Working"
+          }
+        ],
+        "status": "passed-manual-review",
+        "method": "independent-transcription-and-narrative-review",
+        "comparedColumns": [
+          "ARR_USD",
+          "CURRENCY",
+          "RENEWAL_DATE",
+          "OBSERVATION_DATE",
+          "HEALTH_SCORE",
+          "ISSUE_KEY",
+          "JiraStatus",
+          "FEATURE_NAME",
+          "CaseId",
+          "SupportCaseStatus"
+        ],
+        "exactBusinessRowsMatch": true,
+        "reviewedAt": "2026-11-06T12:30:51.177338+00:00"
+      },
+      "currencyPresentation": {
+        "explicitISOCodeInCombinedNarrative": true,
+        "observedCurrency": "USD",
+        "inferredFromComponents": false,
+        "evidence": "132,000 USD"
+      },
+      "syntheticDisclosureScope": {
+        "affirmativeQuotes": [
+          "This Snowflake contract scenario is synthetic.",
+          "This Snowflake health value is synthetic and is not a churn probability.",
+          "Feature-demand record demo-demand-MD-3 links Fieldcrest’s account to Jira issue MD-3; it was requested on 2026-11-04 and is synthetic (snapshot 2026-11-04)."
+        ],
+        "explicitlyCovered": [
+          "contract",
+          "health",
+          "feature-demand record"
+        ],
+        "notSeparatelyLabeled": [
+          "catalog product-feature name"
+        ],
+        "completeDisclosureOfAllScenarioFacts": false,
+        "note": "Contract, health and demand are expressly covered. The standalone catalog feature name is not separately labeled; a demo- prefix is not treated as disclosure."
+      },
+      "citationScope": {
+        "sourceRecordKeysPresent": true,
+        "fileArtifactReferencesAccurate": false,
+        "sourceSnapshotsActuallyStated": {
+          "contractSnapshot": "2026-11-04T00:00:00",
+          "healthSnapshot": "2026-11-04T00:00:00",
+          "demandSnapshot": "2026-11-04",
+          "accountSnapshot": "2026-09-23T14:48:18.924763+00:00",
+          "caseSnapshot": "2026-09-23T14:49:52.697830+00:00"
+        },
+        "freshUpstreamJiraReadEstablished": false,
+        "scope": "Business facts are validated against recorded active Fabric snapshots and the independently verified synthetic Snowflake scenario. Snapshot dates are not claims of current upstream Jira/CRM freshness."
+      },
+      "returnedResources": [
+        {
+          "uri": "file:///result_0.csv",
+          "mimeType": "text/csv",
+          "rowCount": 22
+        },
+        {
+          "uri": "file:///result_1.csv",
+          "mimeType": "text/csv",
+          "rowCount": 1
+        },
+        {
+          "uri": "file:///result_2.csv",
+          "mimeType": "text/csv",
+          "rowCount": 1873
+        }
+      ],
+      "ancillaryClaimReview": "Active contract status, demand requested date 2026-11-04, and account/case timestamps are corroborated by returned component rows. The large separate Jira resource is not counted as a combined answer.",
+      "defects": [
+        {
+          "category": "citation-packaging",
+          "description": "Narrative names result_*.json artifacts, but actual returned resources are result_*.csv. Record keys in the answer are usable provenance identifiers; the guessed artifact filenames are not valid returned filenames."
+        },
+        {
+          "category": "synthetic-disclosure-scope",
+          "description": "Contract, health and demand are expressly covered. The standalone catalog feature name is not separately labeled; a demo- prefix is not treated as disclosure.",
+          "details": [
+            "catalog product-feature name"
+          ]
+        },
+        {
+          "category": "retrieval-efficiency",
+          "description": "result_2.csv contains 1,873 engineering rows although the final combined answer correctly selects one Fieldcrest issue/case row. Broad retrieval is not counted as an answer or a correctness failure."
+        }
+      ]
+    }
+  ],
+  "pendingCaseIds": [],
+  "reviewedAt": "2026-11-06T12:30:51.179889+00:00",
+  "status": "passed-business-fields-with-presentation-caveats",
+  "summary": "All three final ordinary responses exactly match the ten business fields, including explicit USD currency, latest-health dates, exact issue/case associations and duplicate counts. Original automatic needs-review results remain unchanged because the readable answers omit the full 14-column machine schema. All three misname CSV artifacts as JSON; first Ainsley does not expressly label feature/demand facts synthetic; Fieldcrest labels demand synthetic but not the catalog feature name separately. These limitations are retained rather than treating the bounded business-field pass as a general answer-quality pass."
+}

@@ -6,3 +6,5 @@
 *.jpg -text
 # Preserve byte-exact exports referenced by deployment evidence hashes.
 fabric/deployed/** -text whitespace=cr-at-eol,-blank-at-eof
+# Review patches retain service bytes and intentional unified-diff context prefixes.
+evidence/**/*.diff -text -whitespace

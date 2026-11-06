@@ -1,0 +1,14 @@
+rule CustomerImpactEvidence
+	statement: Observed customer support escalations to Jira require explicit CaseEscalatesToIssue records: customer_accounts.AccountId = support_cases.AccountId, support_cases.CaseId = case_issues.CaseId, and case_issues.IssueKey = jira_issues.IssueKey. Synthetic customer feature demand is a separate explicit path through FEATURE_DEMAND.ACCOUNT_ID = customer_accounts.AccountId, FEATURE_DEMAND.ISSUE_KEY = jira_issues.IssueKey, and FEATURE_DEMAND.FEATURE_ID = PRODUCT_FEATURES.FEATURE_ID. Always label that feature-demand path synthetic; it does not prove an observed support escalation. When attaching a support case to a feature demand, require both the same account and issue. Missing or unmatched links are unknown, not unaffected. Case Priority is not customer priority; Tier and Employees do not establish an XXL classification. CRM SnapshotAt is collection time, not a live feed.
+	lineageTag: c12d730a-1118-537f-8cb2-fe64b73584b9
+
+	ruleReferencedEntity CustomerAccount
+
+	ruleReferencedEntity SupportCase
+
+	ruleReferencedEntity JiraIssue
+
+	ruleReferencedEntity FeatureDemand
+
+	ruleReferencedEntity ProductFeature
+

@@ -1,0 +1,16 @@
+rule FeaturePlanningEvidence
+	statement: ProductFeature and IssueFeatureLink are synthetic planning scenarios, not Jira Epics or observed roadmap commitments. Join only exact FEATURE_ID, ISSUE_KEY and ACCOUNT_ID values. Aggregate distinct customers and issues before joining daily health observations, PRs or commits; never multiply ARR across issue or health rows.
+	lineageTag: 7843ce24-16c0-5480-ac83-b3dd6f4c5d98
+
+	ruleReferencedEntity CustomerContract
+
+	ruleReferencedEntity CustomerHealthObservation
+
+	ruleReferencedEntity RetentionSignal
+
+	ruleReferencedEntity ProductFeature
+
+	ruleReferencedEntity IssueFeatureLink
+
+	ruleReferencedEntity FeatureDemand
+

@@ -1,0 +1,16 @@
+{
+  "status": "published",
+  "verifiedAt": "2026-11-06T12:23:42.191559+00:00",
+  "ontologySha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+  "agentSha256": "42c209cc853a9415e37c978cbd322280464d7ef3485aa43d0306bf6016b5159c",
+  "ontologyChangedPaths": [],
+  "agentChangedPaths": [
+    "Files/Config/draft/lakehouse-tables-ArvelisSnowflakeLanding/datasource.json",
+    "Files/Config/draft/stage_config.json"
+  ],
+  "selectedSnowflakeTables": 6,
+  "selectedSnowflakeColumns": 61,
+  "physicalRelationshipsPreserved": true,
+  "accessPreserved": true,
+  "queryVerified": false
+}

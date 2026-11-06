@@ -1,0 +1,10 @@
+{
+  "planSha256": "9b682c3319848bbc77e3b480b059905e7ea3185671e8fe9daf7ece4989e853e0",
+  "phase": "published-verified",
+  "checkedAt": "2026-11-06T12:23:42.191559+00:00",
+  "savedOntologySha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155",
+  "responseStatus": 200,
+  "operationId": null,
+  "savedAgentSha256": "9cd0590322d95005aee35feb19ed6e28e099a9285e3458a39260fb02cf4cbd67",
+  "publishedAgentSha256": "42c209cc853a9415e37c978cbd322280464d7ef3485aa43d0306bf6016b5159c"
+}

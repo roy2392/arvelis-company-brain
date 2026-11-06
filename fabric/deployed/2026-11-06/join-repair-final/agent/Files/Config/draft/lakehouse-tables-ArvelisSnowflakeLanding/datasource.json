@@ -1,0 +1,642 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+  "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "dataSourceInstructions": "[ARVELIS_CROSS_SOURCE_JOIN_CONTRACT_V1]\nThis source contains the six synthetic Snowflake scenario tables. Return source evidence for the requested customer/account and issue scope; do not invent Jira or support-case columns that belong to ArvelisEngineeringData. Keep ACCOUNT_ID, CONTRACT_ID, ISSUE_KEY and FEATURE_ID available for exact reconciliation with that source.\n\nCUSTOMER_CONTRACTS has grain CONTRACT_ID. Resolve a customer name through the customer account mapping and use ACCOUNT_ID; ACCOUNT_NAME may corroborate a match but names are not cross-source join keys. Keep ARR_USD, CURRENCY and RENEWAL_DATE attached to the contract. CUSTOMER_HEALTH_DAILY is backed by ontology entity CustomerHealthObservation. Select one latest row per ACCOUNT_ID using ROW_NUMBER() OVER (PARTITION BY ACCOUNT_ID ORDER BY OBSERVATION_DATE DESC, HEALTH_ID DESC), then filter row number 1 before joining other facts.\n\nFEATURE_DEMAND has grain DEMAND_ID and explicitly links ACCOUNT_ID, ISSUE_KEY and FEATURE_ID. PRODUCT_FEATURES has grain FEATURE_ID and supplies FEATURE_NAME. Join these on FEATURE_ID. ISSUE_FEATURE_LINKS provides synthetic issue/feature mappings; it does not by itself establish a customer's request. Do not broaden a customer's demands to every issue with the same feature. Check duplicate demand tuples before projecting the requested contract/issue/feature grain; do not silently mask conflicting facts with DISTINCT.\n\nFor combined customer/Jira questions, return the contract, latest health, demanded issue and feature records with all exact keys, dates and IS_SYNTHETIC flags. Always select and return CURRENCY alongside ARR_USD so the final business answer can state the ISO currency explicitly. Jira status and optional related support cases are obtained from the engineering source and reconciled by the orchestrating agent. Never require one cross-lakehouse SQL query as a condition for returning source evidence. Preserve contracts with no requested linkage when the question asks about all contracts, and report missing/ambiguous links explicitly. Never sum ARR after expanding demand or daily-health rows. Label these data synthetic and retain SNAPSHOT_AT; seeded health and retention tiers are not churn predictions.\n[/ARVELIS_CROSS_SOURCE_JOIN_CONTRACT_V1]",
+  "displayName": "ArvelisSnowflakeLanding",
+  "type": "lakehouse_tables",
+  "userDescription": null,
+  "metadata": null,
+  "elements": [
+    {
+      "id": "b11db00d-1115-4ed7-9c5c-e0d118a1e024",
+      "is_selected": false,
+      "display_name": "Schemas",
+      "type": "schema_grouping",
+      "description": null,
+      "children": [
+        {
+          "id": "39f0cc83-2b97-4f10-8272-fd9aff96b31e",
+          "is_selected": false,
+          "display_name": "dbo",
+          "type": "lakehouse_tables.schema",
+          "description": null,
+          "children": [
+            {
+              "id": "7c29cf2f-39ec-4328-8cbc-6335dbf3cca0",
+              "is_selected": false,
+              "display_name": "Tables",
+              "type": "table_grouping",
+              "description": null,
+              "children": [
+                {
+                  "id": "431ad586-3d1e-48f1-af50-5f9fc20d38f4",
+                  "is_selected": true,
+                  "display_name": "CUSTOMER_CONTRACTS",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "18b83af7-8188-4ba3-8ad7-acadd8389bca",
+                      "is_selected": true,
+                      "display_name": "CONTRACT_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "a6f10898-0589-4b1e-81b6-475f9f6eb54d",
+                      "is_selected": true,
+                      "display_name": "ACCOUNT_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "6b794c0a-0a8a-4e76-918b-d8aee3e62bf1",
+                      "is_selected": true,
+                      "display_name": "ACCOUNT_NAME",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "28dc40f0-133f-499a-b607-fcdffdf611dd",
+                      "is_selected": true,
+                      "display_name": "ARR_USD",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "ed9853d7-7abf-4e93-bee1-79e746d29b6b",
+                      "is_selected": true,
+                      "display_name": "CURRENCY",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0234a39f-f101-40ea-be06-c5bbb63fdf3e",
+                      "is_selected": true,
+                      "display_name": "START_DATE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "801d9089-4b3b-4886-a90c-5691d7db6f77",
+                      "is_selected": true,
+                      "display_name": "RENEWAL_DATE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "3d66d1d3-b678-4433-9fab-741107d242ae",
+                      "is_selected": true,
+                      "display_name": "CONTRACT_STATUS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "19295cf6-2c09-40ff-8566-f29ed1d79c62",
+                      "is_selected": true,
+                      "display_name": "SOURCE_SYSTEM",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0eb91f9d-6952-41f6-ae58-1825322b16f0",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "6b825c66-17f2-49ef-8380-64aa581a9f7f",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0402d50f-8ead-4cbb-9fa5-184902195087",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "8c62ef7b-49dd-4c10-92bf-bda391457393",
+                  "is_selected": true,
+                  "display_name": "CUSTOMER_HEALTH_DAILY",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "ccf9ae7f-5843-465d-b231-618307a8f0ff",
+                      "is_selected": true,
+                      "display_name": "HEALTH_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "563e858b-6fb2-42b3-831c-bf75f72d82c9",
+                      "is_selected": true,
+                      "display_name": "ACCOUNT_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "67486a84-aa12-432e-a944-a8810899d403",
+                      "is_selected": true,
+                      "display_name": "OBSERVATION_DATE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "9ab9376b-86b0-4a2a-83c0-a58da22c9f6d",
+                      "is_selected": true,
+                      "display_name": "ACTIVE_USERS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "fc44948a-b752-42c0-8f1f-f36444e0625b",
+                      "is_selected": true,
+                      "display_name": "LICENSED_USERS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "d6561a3c-02af-4eb6-8c1e-654d4df28dc8",
+                      "is_selected": true,
+                      "display_name": "SUCCESSFUL_TRANSACTIONS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "a44e2bc5-96d7-4241-9a4b-e8948d54bde5",
+                      "is_selected": true,
+                      "display_name": "FAILED_TRANSACTIONS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "437d5226-f8f6-496d-be90-eb990e32be28",
+                      "is_selected": true,
+                      "display_name": "CSAT_SCORE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "7afcb584-2d5a-474c-afc0-1003a16d0d73",
+                      "is_selected": true,
+                      "display_name": "HEALTH_SCORE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "59ec010b-6242-4985-82f9-b14ddfb4a084",
+                      "is_selected": true,
+                      "display_name": "HEALTH_SCORE_METHOD",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "ee2e72bf-112f-4473-a3e6-37e2ac49efe0",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "e698e76d-c57f-4480-8c40-344244d0969f",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "a5811a7c-de52-4bcc-a777-f0f106ece408",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "9bc846db-bed8-4690-9759-16b6a773d3fe",
+                  "is_selected": true,
+                  "display_name": "FEATURE_DEMAND",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "17ad8af9-cbc1-4244-9370-41627a53f61b",
+                      "is_selected": true,
+                      "display_name": "DEMAND_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "88e28f9c-fa67-4952-b126-63a9f0fc84d0",
+                      "is_selected": true,
+                      "display_name": "ACCOUNT_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "fbb1b61a-65b3-4ae7-82a5-18ee5c414b8d",
+                      "is_selected": true,
+                      "display_name": "FEATURE_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0d1dfdd2-7c30-4a6c-ab5d-a388e8ad4ee8",
+                      "is_selected": true,
+                      "display_name": "ISSUE_KEY",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "2cc59901-3eb1-42d2-8199-008cf861ea4b",
+                      "is_selected": true,
+                      "display_name": "REQUESTED_DATE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "68faa41a-3667-4188-a4c5-14735b2c69a5",
+                      "is_selected": true,
+                      "display_name": "REQUEST_PRIORITY",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "698dcf18-3e54-4b77-92e0-78b1b2a84fce",
+                      "is_selected": true,
+                      "display_name": "EVIDENCE_SOURCE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "ee02077b-a1af-4abd-aaa9-321298a846f4",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "20b952e1-cf15-431b-9176-b077f337172a",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "be63280d-de1d-4a8e-869d-0574984c3c09",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "2b89f825-d1f3-4f58-a888-64145eb7bc3c",
+                  "is_selected": true,
+                  "display_name": "ISSUE_FEATURE_LINKS",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "86e6f8b6-51f8-4fc3-a37c-a0ae1218dfb9",
+                      "is_selected": true,
+                      "display_name": "LINK_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "41ebe58d-f76a-4eed-a8a0-b3ddde14e012",
+                      "is_selected": true,
+                      "display_name": "ISSUE_KEY",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "2b549c14-3f27-4720-ab81-07ac822d8aac",
+                      "is_selected": true,
+                      "display_name": "FEATURE_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "886dd63c-90c4-43d3-84d9-6a334d8a7b9e",
+                      "is_selected": true,
+                      "display_name": "MAPPING_BASIS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "6edad089-fb5c-4c55-aa44-7b2dab52d2fe",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "719f7580-c678-4a50-808b-4e54c0026904",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "dab8e87c-7410-41c1-b127-29b6cbd6143f",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "55fa3a33-7acb-495a-854d-92ea0c3ef512",
+                  "is_selected": true,
+                  "display_name": "PRODUCT_FEATURES",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "dcbd65d5-ce7f-43de-96dd-6d018e83895a",
+                      "is_selected": true,
+                      "display_name": "FEATURE_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "bf1de79b-92a0-409f-8eca-d813e043a062",
+                      "is_selected": true,
+                      "display_name": "FEATURE_NAME",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "42c7faf0-cdd5-4188-a092-6daf3b483f6e",
+                      "is_selected": true,
+                      "display_name": "STATUS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "c365226b-c371-4342-939a-be7112fec9b6",
+                      "is_selected": true,
+                      "display_name": "ESTIMATED_ENGINEER_DAYS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "decimal",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "944ddd8d-6f51-4cc9-a40e-5109a38d7053",
+                      "is_selected": true,
+                      "display_name": "ESTIMATE_BASIS",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0146ea9b-d614-4d2d-9bf4-be051f90a06d",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "c0074359-82fb-4997-9c43-0a2dd06ae25d",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "ca6c2c0d-68ab-4d8a-a90f-673a5d47201b",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "6afc22d6-f47b-41a4-a2d4-42d11d7deece",
+                  "is_selected": true,
+                  "display_name": "RETENTION_SIGNALS",
+                  "type": "lakehouse_tables.table",
+                  "description": null,
+                  "children": [
+                    {
+                      "id": "ecec15bb-1116-4355-9fd4-061d0063643e",
+                      "is_selected": true,
+                      "display_name": "SIGNAL_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "9bb9e809-b0f6-4a74-8fb3-b8856057c584",
+                      "is_selected": true,
+                      "display_name": "ACCOUNT_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "494248f7-5095-447e-88ce-b8bdc7a02623",
+                      "is_selected": true,
+                      "display_name": "SIGNAL_DATE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "2833dd8d-08a3-420b-b2e3-a758f9338d20",
+                      "is_selected": true,
+                      "display_name": "SIGNAL_TYPE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "b2c7dc0b-e4eb-4e23-854f-eec83381ba87",
+                      "is_selected": true,
+                      "display_name": "DEMO_RISK_TIER",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "18395e16-1fa9-4d4c-bd70-5b86df187b27",
+                      "is_selected": true,
+                      "display_name": "EVIDENCE_TEXT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "0dc6f7a1-ab04-4533-897b-e326da421e27",
+                      "is_selected": true,
+                      "display_name": "EVIDENCE_SOURCE",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "33432bd2-4ba3-4d02-b21a-6ddd1a6f006b",
+                      "is_selected": true,
+                      "display_name": "IS_EXPLICIT_NONRENEWAL",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "c865ee35-c8f2-4fb7-afea-71561d7a83d1",
+                      "is_selected": true,
+                      "display_name": "IS_SYNTHETIC",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "bit",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "55fc46a4-28b4-49f1-a33c-70adff664222",
+                      "is_selected": true,
+                      "display_name": "SCENARIO_ID",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "varchar",
+                      "description": null,
+                      "children": []
+                    },
+                    {
+                      "id": "6a27cac7-836d-41ca-a4c1-0b104bbd2065",
+                      "is_selected": true,
+                      "display_name": "SNAPSHOT_AT",
+                      "type": "lakehouse_tables.column",
+                      "data_type": "datetime2",
+                      "description": null,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

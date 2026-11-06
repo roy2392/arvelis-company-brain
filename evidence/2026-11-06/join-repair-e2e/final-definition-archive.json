@@ -1,0 +1,36 @@
+{
+  "archivedAt": "2026-11-06T12:24:12.030776+00:00",
+  "directory": "fabric/deployed/2026-11-06/join-repair-final",
+  "trees": {
+    "baseline-ontology": {
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155"
+    },
+    "baseline-agent": {
+      "parts": 11,
+      "sha256": "4429513bdef6c96ddf569cca6aeb1555ac3b934243dc7f95d00cf726b44a84b5"
+    },
+    "ontology": {
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155"
+    },
+    "agent": {
+      "parts": 11,
+      "sha256": "e6034304ea0625e70a7ea0442677361ac547e286c8ff63ba6aadf911c16b44b9"
+    },
+    "saved-ontology": {
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155"
+    },
+    "saved-agent": {
+      "parts": 11,
+      "sha256": "9cd0590322d95005aee35feb19ed6e28e099a9285e3458a39260fb02cf4cbd67"
+    },
+    "published-agent": {
+      "parts": 11,
+      "sha256": "42c209cc853a9415e37c978cbd322280464d7ef3485aa43d0306bf6016b5159c"
+    }
+  },
+  "ontologyWriteSkipped": true,
+  "readbackNotes": "Ontology bytes unchanged. Agent draft and published stages match the reviewed instruction-only refinement."
+}

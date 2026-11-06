@@ -1,0 +1,36 @@
+{
+  "archivedAt": "2026-11-06T12:14:14.183908+00:00",
+  "directory": "fabric/deployed/2026-11-06/join-repair",
+  "trees": {
+    "baseline-ontology": {
+      "parts": 46,
+      "sha256": "460cbf4bbaa29fb528a700295ff612b83ac5b442b5434c30eee348d2ffc473b5"
+    },
+    "baseline-agent": {
+      "parts": 11,
+      "sha256": "c8517d8974562ab9a68a5ebd39aee50239f420349620c0f1aae4d17928d759fd"
+    },
+    "ontology": {
+      "parts": 47,
+      "sha256": "b560d5186bbbfc1fd0ab5f59b141aa3cd0658b475e3d7335328faab6e4cad37c"
+    },
+    "agent": {
+      "parts": 11,
+      "sha256": "259916abefc1b4778c15b54a7792ed60b513afec27f224977fb89fc14dddcca1"
+    },
+    "saved-ontology": {
+      "parts": 47,
+      "sha256": "31df899bf42ff75a07fa176ec5b40c548b4ee171df1f14205b3831c9f5455155"
+    },
+    "saved-agent": {
+      "parts": 11,
+      "sha256": "d796c0f9fbb5052748c6c10c9233f08beaaa426adb265834464764f82cf45f7b"
+    },
+    "published-agent": {
+      "parts": 11,
+      "sha256": "4429513bdef6c96ddf569cca6aeb1555ac3b934243dc7f95d00cf726b44a84b5"
+    }
+  },
+  "readbackNotes": "Fabric canonicalized the new rule to statement before lineageTag and CRLF; all values and references matched. Agent draft and published configurations matched the reviewed draft.",
+  "manualOntologyContextRefresh": "Fabric editor failed to render; no manual refresh claimed. Published endpoint tests are recorded separately."
+}

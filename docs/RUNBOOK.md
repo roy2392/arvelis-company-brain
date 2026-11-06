@@ -6,6 +6,8 @@
 
 Read `LIVE_STATUS.md` before continuing a live operation. It records the most recent integration result. Keep manual run evidence separate from historical snapshots and promote only sanitized results into `evidence/`.
 
+For combined customer/Jira/Snowflake questions, use the [join repair and ordinary-question testing runbook](COMPANY_BRAIN_JOINS.md). It covers the published evidence rules, exact source keys, deployment recovery, and independent review of answers without prompt-level join guidance.
+
 ## Snowflake source and landing
 
 1. Adopt existing resources using the Terraform import instructions before applying infrastructure changes.

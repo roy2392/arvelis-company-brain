@@ -1,0 +1,117 @@
+/// A synthetic GitHub commit. Sha uniquely identifies the generated demo record. PullRequestId and JiraIssueKey are explicit links. Commits do not have an open/closed lifecycle status.
+entity Commit
+	lineageTag: 9b02c730-4233-5b89-a43c-a3ccc9442a9c
+	backingTable: commits
+	keyProperty: Sha
+
+	property Sha
+		dataType: string
+		lineageTag: 31f71efe-6e1c-567e-ab10-7f090ff27679
+
+		backingConfiguration
+			valueColumn: commits.Sha
+
+	property RepositoryId
+		dataType: string
+		lineageTag: f7958648-e890-56db-81e7-1ac952aa71be
+
+		backingConfiguration
+			valueColumn: commits.RepositoryId
+
+	property RepositoryName
+		dataType: string
+		lineageTag: 7e9f789e-c186-570f-b237-9c2c8d2bfa58
+
+		backingConfiguration
+			valueColumn: commits.RepositoryName
+
+	property PullRequestId
+		dataType: string
+		lineageTag: 93fe6259-71dd-56c1-a10e-35b4941142d9
+
+		backingConfiguration
+			valueColumn: commits.PullRequestId
+
+	property JiraIssueKey
+		dataType: string
+		lineageTag: 1643c423-cf9f-5d1c-9dd7-66185961aec1
+
+		backingConfiguration
+			valueColumn: commits.JiraIssueKey
+
+	property Message
+		dataType: string
+		lineageTag: 382f5207-3005-5db9-86ae-d8ed78ccbda0
+
+		backingConfiguration
+			valueColumn: commits.Message
+
+	property AuthorLogin
+		dataType: string
+		lineageTag: 8c01b790-73f7-5d83-9a5e-1eb88cf515d6
+
+		backingConfiguration
+			valueColumn: commits.AuthorLogin
+
+	property CommittedAt
+		dataType: string
+		lineageTag: 117ec628-f104-5cdb-b15f-ce2eacdccfc7
+
+		backingConfiguration
+			valueColumn: commits.CommittedAt
+
+	property Additions
+		dataType: int64
+		lineageTag: b1724e43-f982-50c1-8033-5a1e02189af8
+
+		backingConfiguration
+			valueColumn: commits.Additions
+
+	property Deletions
+		dataType: int64
+		lineageTag: 1c9c7115-905a-5dff-b12a-5f86f78317ee
+
+		backingConfiguration
+			valueColumn: commits.Deletions
+
+	property IsSynthetic
+		dataType: boolean
+		lineageTag: 1c75d2c7-d4c9-5641-b059-65b0ba19ce68
+
+		backingConfiguration
+			valueColumn: commits.IsSynthetic
+
+	property SourceSystem
+		dataType: string
+		lineageTag: 3c86e17f-ba3c-5188-88b0-7315a57d3900
+
+		backingConfiguration
+			valueColumn: commits.SourceSystem
+
+	property GeneratorVersion
+		dataType: string
+		lineageTag: 755954c6-b978-5709-a667-8e64684c67af
+
+		backingConfiguration
+			valueColumn: commits.GeneratorVersion
+
+	property GeneratedAt
+		dataType: string
+		lineageTag: accb0016-c54f-5ef4-90cf-dfbf5863151d
+
+		backingConfiguration
+			valueColumn: commits.GeneratedAt
+
+	property ProjectKey
+		dataType: string
+		lineageTag: a198102f-6ef8-50a3-b9be-64167f7738c8
+
+		backingConfiguration
+			valueColumn: commits.ProjectKey
+
+	synonym 'commit SHA'
+
+	synonym 'code commit'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00
+

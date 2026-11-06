@@ -1,0 +1,63 @@
+/// A Jira fixVersion referenced by one or more issues. ReleaseId combines project key and version ID. ReleaseDate and IsReleased reflect source metadata; a fixVersion is not proof of production deployment. No separate quarterly roadmap has been ingested.
+entity Release
+	lineageTag: f9555505-4c03-577a-a726-8de07926a620
+	backingTable: releases
+	keyProperty: ReleaseId
+
+	property ReleaseId
+		dataType: string
+		lineageTag: 2da71118-b075-54e2-8aa1-ec1eec62c720
+
+		backingConfiguration
+			valueColumn: releases.ReleaseId
+
+	property ProjectKey
+		dataType: string
+		lineageTag: 77771177-df60-58fc-ab86-4af1778d8223
+
+		backingConfiguration
+			valueColumn: releases.ProjectKey
+
+	property ReleaseName
+		dataType: string
+		lineageTag: 7e6c50dd-685b-5f6e-b010-27564f6158ff
+
+		backingConfiguration
+			valueColumn: releases.ReleaseName
+
+	property IsReleased
+		dataType: boolean
+		lineageTag: 58e84640-2a33-5c23-b301-bbc8904d9874
+
+		backingConfiguration
+			valueColumn: releases.IsReleased
+
+	property IsArchived
+		dataType: boolean
+		lineageTag: 3027741e-3279-5936-8179-662a8f4264f6
+
+		backingConfiguration
+			valueColumn: releases.IsArchived
+
+	property ReleaseDate
+		dataType: string
+		lineageTag: a8b2ddd1-a643-5fd6-acdd-8b020e48687a
+
+		backingConfiguration
+			valueColumn: releases.ReleaseDate
+
+	property Description
+		dataType: string
+		lineageTag: 7b644757-882d-56cb-abb1-4761ed2995f8
+
+		backingConfiguration
+			valueColumn: releases.Description
+
+	synonym 'fix version'
+
+	synonym 'target release'
+
+	synonym 'release plan'
+
+	annotation SourceSnapshotAt = 2026-11-01T16:19:06.872536+00:00
+

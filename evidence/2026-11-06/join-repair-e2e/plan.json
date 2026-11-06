@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "ontologyId": "c4c11c74-682a-450b-aede-97d63961ee34",
+  "agentId": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+  "verificationSha256": "07d4eaae7bf608b43a5042d5bf718c59a7ca538217f162d17ab00d12816b2e36",
+  "baselineOntologySha256": "460cbf4bbaa29fb528a700295ff612b83ac5b442b5434c30eee348d2ffc473b5",
+  "baselineAgentSha256": "c8517d8974562ab9a68a5ebd39aee50239f420349620c0f1aae4d17928d759fd",
+  "ontologySha256": "b560d5186bbbfc1fd0ab5f59b141aa3cd0658b475e3d7335328faab6e4cad37c",
+  "agentSha256": "259916abefc1b4778c15b54a7792ed60b513afec27f224977fb89fc14dddcca1",
+  "ontologyChangedPaths": [
+    "model.tmdl",
+    "rules/CrossSourceJoinEvidence.tmdl",
+    "rules/CustomerImpactEvidence.tmdl"
+  ],
+  "agentChangedPaths": [
+    "Files/Config/draft/lakehouse-tables-ArvelisEngineeringData/datasource.json",
+    "Files/Config/draft/lakehouse-tables-ArvelisSnowflakeLanding/datasource.json",
+    "Files/Config/draft/stage_config.json"
+  ],
+  "physicalRelationshipsChanged": false,
+  "sourceDataChanged": false,
+  "accessChanged": false
+}

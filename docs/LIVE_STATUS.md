@@ -39,39 +39,50 @@ physical/declared type mismatches. A successful run status alone is insufficient
 
 ## Company Brain
 
-The latest repeat test returned **mixed results**: the original combined
-question retrieved both sources but refused the join; a diagnostic variant
-with explicit exact-key reconciliation guidance passed all 14 fields across two
-rows. Fresh source verification still matched all 287 Snowflake rows. No
-configuration was changed, so this is a guided pass with a reproducibility gap,
-not a permanent fix. See [the complete repeat-test record](../evidence/2026-11-06/e2e-jira-snowflake-1143/README.md).
+The Jira–Snowflake join repair is published. The final ordinary-question test
+completed at **12:27:06 UTC**: **all three questions produced correct combined
+business facts**, verified by direct answer transcription against fresh OneLake
+reads. The original Ainsley question, its paraphrase and a second customer
+(Fieldcrest Technologies) contained no technical join instructions or expected
+values. This is a bounded business-field correctness pass with presentation
+caveats, not a general accuracy claim.
 
-The ontology preserves the original nine entities and adds six Snowflake
-entities, eight relationships and three evidence rules. The enriched data agent
-was published at **10:31:46 UTC**. Its published readback confirms all six new
-entities, six tables and 61 selected columns with matching types.
+A conflicting rule previously allowed customer/Jira evidence only through
+support cases, excluding the declared synthetic feature-demand path. The repair
+corrects that rule, adds explicit cross-source reconciliation guidance, and
+persists instructions in the agent and both mounted sources. Cases match both
+account and issue; latest health is selected before row expansion; ARR remains
+at contract grain. An instruction-only refinement requires explicit ISO currency.
 
-The actual published agent answered the Ainsley Financial combined question
-with the same two rows produced by independent live OneLake reads. Its returned
-keys, synthetic ARR of **60,000 USD**, renewal **2027-05-03**, latest health
-score **85** dated **2026-11-04**, feature links, Jira statuses and closed support
-cases all match. The response explicitly discloses the synthetic business facts
-and makes no churn-probability or production-fix claim. The complete combined CSV
-appears in a CSV code block; separate returned CSV resources contain the
-component query results. The checker compares the complete returned rows,
-including duplicate and missing-value checks, regardless of that packaging.
+The saved and published definitions were verified at **12:23:42 UTC**. All 15
+entities and the six Snowflake tables/61 selected columns remain available.
+Source data, access, physical relationship topology and Terraform ownership
+were preserved. Fresh Snowflake/Fabric verification at **12:10:05 UTC** matched
+all 287 rows, full contents, references and physical column types.
 
-Evidence: [published configuration](../evidence/2026-11-06/snowflake-ontology-deployment.json),
-[actual answer and independent comparison](../evidence/2026-11-06/snowflake-agent-evaluation.json),
-and [byte-exact definition archive](../evidence/2026-11-06/snowflake-ontology-archive.json).
-This checks one combined demonstration question, not general answer accuracy.
+Ainsley's answers state **60,000 USD**, renewal **2027-05-03**, health **85** on
+**2026-11-04**, and correctly pair open CA-2495/LS-1697 work with closed
+support cases. Fieldcrest's answer states **132,000 USD**, renewal **2026-12-04**,
+the same dated health score, and MD-3 In Progress with case ticket-7173 Working.
+The Snowflake values are synthetic scenario data; Jira/CRM are ingested snapshots.
 
-Fabric's staging Create Datasource API repeatedly returned a temporary
-operation-status error. After confirming SQL metadata readiness, a reviewed
-full-definition update mounted the same existing landing source. Real schema
-element discovery and complete draft/published selection checks then succeeded.
-The supported recovery workflow and exact captured baselines are retained in
-[the ontology runbook](SNOWFLAKE_ONTOLOGY.md).
+The automatic 14-column-table checker retains `needs-review` because the prompts
+ask for ordinary answers, not a technical schema. Separate AI-assisted reviews
+compare the ten business fields exactly without assembling missing facts from
+component files. All three answers still misname returned CSV attachments as
+JSON. One Ainsley answer labels contract/health synthetic without explicitly
+labeling its feature-demand values; the other two make that scope explicit.
+These limitations are retained rather than converted into a perfect-answer claim.
+
+See [the complete repair and retest record](../evidence/2026-11-06/join-repair-e2e/README.md),
+[final published readback](../evidence/2026-11-06/join-repair-e2e/final-deployment-result.json),
+and [the repair/recovery runbook](COMPANY_BRAIN_JOINS.md). All 76 local tests pass.
+The [earlier join refusal and guided pass](../evidence/2026-11-06/e2e-jira-snowflake-1143/README.md)
+remain available as historical evidence.
+
+The original Snowflake ontology extension and supported source-mount recovery
+are documented in [the ontology runbook](SNOWFLAKE_ONTOLOGY.md). Terraform manages
+item metadata; the versioned REST workflow owns these Gen2 definitions.
 
 ## Access and operating state
 

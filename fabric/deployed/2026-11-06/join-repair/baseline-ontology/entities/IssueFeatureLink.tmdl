@@ -1,0 +1,55 @@
+/// An explicitly synthetic scenario mapping from a Jira issue identifier to a product feature. It is not an observed Jira Epic relationship.
+entity IssueFeatureLink
+	lineageTag: 7ed3cd44-240d-59ed-bca5-9ce3b1996b76
+	backingTable: ISSUE_FEATURE_LINKS
+	keyProperty: LINK_ID
+
+	property LINK_ID
+		dataType: string
+		lineageTag: 7fd43a5a-e568-5b52-b74b-6b784a250684
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.LINK_ID
+
+	property ISSUE_KEY
+		dataType: string
+		lineageTag: da344a35-d023-5b80-83d5-16eb69de46d3
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.ISSUE_KEY
+
+	property FEATURE_ID
+		dataType: string
+		lineageTag: 8d254537-80bb-541a-ab44-174efea6e87a
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.FEATURE_ID
+
+	property MAPPING_BASIS
+		dataType: string
+		lineageTag: 7dd87bf3-023e-50cf-8fb9-f6d7676778a7
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.MAPPING_BASIS
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 1f9f7a53-ec6e-5947-b586-6347f5364b1c
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: 8d2437ab-f400-518d-a23a-d73997008f30
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 38e089e3-b363-50fc-812d-33194c3e1a86
+
+		backingConfiguration
+			valueColumn: ISSUE_FEATURE_LINKS.SNAPSHOT_AT
+

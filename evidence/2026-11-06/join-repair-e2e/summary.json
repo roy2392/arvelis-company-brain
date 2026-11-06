@@ -1,0 +1,30 @@
+{
+  "status": "passed-business-fields-with-presentation-caveats",
+  "publishedAt": "2026-11-06T12:23:42.191559+00:00",
+  "completedAt": "2026-11-06T12:27:06.577491+00:00",
+  "ordinaryQuestions": 3,
+  "customers": 2,
+  "answerRows": 5,
+  "comparedBusinessFieldsPerRow": 10,
+  "exactBusinessComparisonsPassed": 3,
+  "automaticTechnicalTableStatus": "needs-review",
+  "reviewMethod": "Independent AI-assisted response review: read each actual combined narrative before expected rows, transcribe ten business fields from that answer, then call review_business_answer against independently captured ground truth. Separate source resources are never merged to synthesize a combined answer or fill missing fields. Component rows are used only to corroborate ancillary statements and inspect source packaging. Canonical comparisons preserve row multiplicity. This is not an independent human audit.",
+  "promptsContainJoinGuidance": false,
+  "promptsContainExpectedValues": false,
+  "localTestsPassed": 76,
+  "sourceVerificationRows": 287,
+  "sourceVerificationStatus": "passed",
+  "physicalRelationshipsChanged": false,
+  "accessChanged": false,
+  "terraformChanged": false,
+  "limitations": [
+    "Three questions do not establish general accuracy or aggregate-ARR coverage.",
+    "CSV artifacts are still named as JSON in all final narratives.",
+    "Synthetic feature-demand/catalog disclosure is not uniformly explicit in every answer.",
+    "Engineering/Jira source is an ingested snapshot; Snowflake values are synthetic.",
+    "Fieldcrest retrieves more engineering rows than necessary."
+  ],
+  "details": "README.md",
+  "rawAnswers": "ordinary-questions-final.json",
+  "separateReview": "final-answer-reviews.json"
+}

@@ -1,0 +1,77 @@
+table CUSTOMER_HEALTH_DAILY
+	lineageTag: e17c9ad3-e250-57c8-9c17-dc749ab2f6db
+
+	column HEALTH_ID
+		dataType: string
+		lineageTag: 5e870860-599c-5c30-b7cb-988e77b8922d
+		sourceColumn: HEALTH_ID
+
+	column ACCOUNT_ID
+		dataType: string
+		lineageTag: b0aae496-cdfc-5299-b974-c38d2eecbab1
+		sourceColumn: ACCOUNT_ID
+
+	column OBSERVATION_DATE
+		dataType: dateTime
+		lineageTag: ff2e3944-57d5-560f-b17e-e64ea3fac72c
+		sourceColumn: OBSERVATION_DATE
+
+	column ACTIVE_USERS
+		dataType: decimal
+		lineageTag: 3f28a663-d657-59df-be2f-0b20c0bd11cf
+		sourceColumn: ACTIVE_USERS
+
+	column LICENSED_USERS
+		dataType: decimal
+		lineageTag: fd412504-1d4e-5989-ab8b-47c64012bc1f
+		sourceColumn: LICENSED_USERS
+
+	column SUCCESSFUL_TRANSACTIONS
+		dataType: decimal
+		lineageTag: d7778e19-1ce2-53b1-aa9d-5e5fb2c11a16
+		sourceColumn: SUCCESSFUL_TRANSACTIONS
+
+	column FAILED_TRANSACTIONS
+		dataType: decimal
+		lineageTag: ea886629-6cac-524f-80d6-05706f0b6490
+		sourceColumn: FAILED_TRANSACTIONS
+
+	column CSAT_SCORE
+		dataType: decimal
+		lineageTag: 917ebb42-a4a6-5edb-9546-6c00612815e4
+		sourceColumn: CSAT_SCORE
+
+	column HEALTH_SCORE
+		dataType: decimal
+		lineageTag: 2cbd8681-ce9e-5ac4-9dd1-a689ecf1002d
+		sourceColumn: HEALTH_SCORE
+
+	column HEALTH_SCORE_METHOD
+		dataType: string
+		lineageTag: 2a89fcf2-1b98-5967-bfef-6848409420ee
+		sourceColumn: HEALTH_SCORE_METHOD
+
+	column IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: f2b889be-5772-5bc5-b6b7-cde9e041bc75
+		sourceColumn: IS_SYNTHETIC
+
+	column SCENARIO_ID
+		dataType: string
+		lineageTag: 029a5795-ad3c-52b3-984b-76e00638cb5b
+		sourceColumn: SCENARIO_ID
+
+	column SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: d8e33b3f-0b2d-5029-bafb-02a4dfb99b50
+		sourceColumn: SNAPSHOT_AT
+
+	partition CUSTOMER_HEALTH_DAILY = entity
+		mode: directLake
+		source
+			entityName: CUSTOMER_HEALTH_DAILY
+			schemaName: dbo
+			expressionSource: SnowflakeDirectLakeSource
+
+		annotation ONT_PinnedAtUtc = 2026-11-06T10:05:39.806418+00:00
+
