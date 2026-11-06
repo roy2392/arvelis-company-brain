@@ -1,12 +1,13 @@
 """Remote boundary tests: real JWT verification, ASGI MCP, isolation and failures."""
 import asyncio
+from contextlib import asynccontextmanager
 import json
 from pathlib import Path
 import sys
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 import jwt
@@ -20,6 +21,9 @@ from app import create_app
 from auth import EntraVerifier, FabricDelegation, Principal
 from jobs import BlobJobs, result, transient_storage_error
 from settings import Settings
+from upstream import FabricUpstream, safe_failure_details
+from mcp.shared.exceptions import McpError
+from mcp import types
 
 TENANT = "11111111-1111-4111-8111-111111111111"
 BACKEND = "22222222-2222-4222-8222-222222222222"
@@ -392,6 +396,59 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
             return SimpleNamespace(lease=SimpleNamespace(state="available"))
         blob.get_blob_properties = complete_and_release
         self.assertEqual(payload(await self.jobs.poll(self.user.owner, query_id))["answer"], "finished")
+
+
+class UpstreamDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
+    def test_nested_failures_log_only_fixed_categories_and_protocol_codes(self):
+        request = httpx.Request("POST", "https://private.example/PRIVATE_PATH?token=PRIVATE_TOKEN")
+        response = httpx.Response(403, request=request, text="PRIVATE BODY")
+        error = ExceptionGroup("PRIVATE GROUP", [
+            httpx.HTTPStatusError("PRIVATE MESSAGE", request=request, response=response),
+            ExceptionGroup("PRIVATE INNER", [McpError(types.ErrorData(code=-32602, message="PRIVATE ARGUMENT")),
+                                            RuntimeError("PRIVATE RESULT")])])
+        details = safe_failure_details(error)
+        self.assertEqual(details, {"categories": ["http_status", "mcp_error", "other"],
+                                   "http_statuses": [403], "mcp_error_codes": [-32602]})
+        self.assertNotIn("PRIVATE", json.dumps(details))
+
+    async def test_failure_diagnostic_identifies_stage_without_credentials_or_body(self):
+        request = httpx.Request("POST", "https://private.example/PRIVATE_PATH")
+        response = httpx.Response(403, request=request, text="PRIVATE BODY")
+        failure = ExceptionGroup("PRIVATE GROUP", [
+            httpx.HTTPStatusError("PRIVATE TOKEN", request=request, response=response)])
+        class Session:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_): pass
+            async def initialize(self): raise failure
+        @asynccontextmanager
+        async def stream(*_, **__): yield None, None, None
+        upstream = FabricUpstream(settings(), SimpleNamespace(token=AsyncMock(return_value="PRIVATE TOKEN")))
+        with patch("upstream.streamable_http_client", stream), patch("upstream.ClientSession", return_value=Session()):
+            with self.assertLogs("company_brain.upstream", level="INFO") as logs:
+                with self.assertRaises(ExceptionGroup):
+                    await upstream.call(None, "ontology", "list_ontology_entities", {})
+        rendered = "\n".join(logs.output)
+        self.assertIn("upstream_delegation route=ontology status=completed", rendered)
+        self.assertIn("stage=fabric_initialize", rendered)
+        self.assertIn("http_statuses=[403]", rendered)
+        self.assertNotIn("PRIVATE", rendered)
+
+    async def test_mcp_error_result_is_distinguished_from_transport_success(self):
+        class Session:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_): pass
+            async def initialize(self): pass
+            async def call_tool(self, *_): return result("PRIVATE ERROR RESULT", True)
+        @asynccontextmanager
+        async def stream(*_, **__): yield None, None, None
+        upstream = FabricUpstream(settings(), SimpleNamespace(token=AsyncMock(return_value="PRIVATE TOKEN")))
+        with patch("upstream.streamable_http_client", stream), patch("upstream.ClientSession", return_value=Session()):
+            with self.assertLogs("company_brain.upstream", level="INFO") as logs:
+                answer = await upstream.call(None, "ontology", "list_ontology_entities", {})
+        self.assertTrue(answer.isError)
+        rendered = "\n".join(logs.output)
+        self.assertIn("upstream_result route=ontology is_error=True", rendered)
+        self.assertNotIn("PRIVATE", rendered)
 
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):

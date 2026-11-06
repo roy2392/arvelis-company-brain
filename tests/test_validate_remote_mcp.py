@@ -103,6 +103,20 @@ class ValidatorTests(unittest.TestCase):
         with self.assertRaises(validate.ValidationFailure):
             validate.independent_review(lambda _: {"raw_answer": "private data"}, {})
 
+    def test_nested_task_group_preserves_only_controlled_failure_code(self):
+        error = ExceptionGroup("PRIVATE GROUP", [ExceptionGroup("PRIVATE INNER", [
+            validate.ValidationFailure("delegation_required")])])
+        self.assertEqual(validate.failure_evidence(error), {"error_code": "delegation_required"})
+
+    def test_mixed_task_group_keeps_unknown_errors_redacted(self):
+        error = ExceptionGroup("PRIVATE GROUP", [validate.ValidationFailure("upstream_failed"),
+            RuntimeError("PRIVATE TOKEN"), validate.ValidationFailure("PRIVATE UNKNOWN CODE")])
+        evidence = validate.failure_evidence(error)
+        self.assertEqual(evidence["error_code"], "validation_execution_failed")
+        self.assertEqual(evidence["controlled_error_codes"], ["upstream_failed"])
+        self.assertEqual(evidence["unclassified_error_count"], 2)
+        self.assertNotIn("PRIVATE", json.dumps(evidence))
+
     def test_private_answer_is_owner_only_and_refuses_git_locations(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "answer.json"
@@ -172,6 +186,15 @@ class AsyncValidatorTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(validate, "public_checks", side_effect=boundary):
             evidence = await validate.run_validation(config())
         self.assertEqual(evidence["status"], "failed")
+        self.assertNotIn("PRIVATE", json.dumps(evidence))
+
+    async def test_execution_reports_controlled_failure_inside_task_group(self):
+        async def boundary(*_):
+            raise ExceptionGroup("PRIVATE TRANSPORT", [validate.ValidationFailure("upstream_failed")])
+        with patch.object(validate, "public_checks", side_effect=boundary):
+            evidence = await validate.run_validation(config())
+        self.assertEqual(evidence["status"], "failed")
+        self.assertEqual(evidence["error_code"], "upstream_failed")
         self.assertNotIn("PRIVATE", json.dumps(evidence))
 
     async def test_successful_transport_still_requires_review_and_saves_raw_data_only_privately(self):

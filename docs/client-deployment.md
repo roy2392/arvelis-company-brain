@@ -118,6 +118,13 @@ terraform -chdir=infra/fabric plan \
 
 Review the saved plan before apply. Expected adoption has no replacement or deletion. A subsequent exit code 0 is the no-change check. Provider definition normalization may require reviewing a difference; do not disable protections or accept a replacement to force a clean plan. State, variables containing environment IDs, plans, runtime inputs and private keys stay outside Git. Every managed item has `prevent_destroy`; this protects configured Terraform operations, not deletion through the Fabric portal.
 
+The pinned provider does not reconstruct KQL database creation configuration on
+import. The module preserves that create-only field and checks the actual
+database type and parent Eventhouse with a Terraform postcondition. A mismatched
+parent or type fails the adoption check. This avoids recreating an existing
+database merely to populate provider state. See the
+[provider's create-only configuration contract](https://microsoft.github.io/terraform-provider-fabric/resources/kql_database/).
+
 ## API references
 
 - [Fabric item creation](https://learn.microsoft.com/rest/api/fabric/core/items/create-item)

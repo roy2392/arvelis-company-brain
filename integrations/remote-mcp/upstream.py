@@ -3,11 +3,51 @@ from __future__ import annotations
 
 from datetime import timedelta
 import importlib.util
+import logging
 from pathlib import Path
 
 import httpx
 from mcp import ClientSession, types
 from mcp.client.streamable_http import streamable_http_client
+from mcp.shared.exceptions import McpError
+
+from auth import DelegationError
+
+LOG = logging.getLogger("company_brain.upstream")
+
+
+def safe_failure_details(error):
+    """Only fixed categories and protocol status numbers may enter operational logs."""
+    pending, categories, statuses, rpc_codes = [error], set(), set(), set()
+    inspected = 0
+    while pending and inspected < 100:
+        current = pending.pop()
+        inspected += 1
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        elif isinstance(current, httpx.HTTPStatusError):
+            categories.add("http_status")
+            status = current.response.status_code
+            if type(status) is int and 100 <= status <= 599:
+                statuses.add(status)
+        elif isinstance(current, (httpx.TimeoutException, TimeoutError)):
+            categories.add("timeout")
+        elif isinstance(current, httpx.TransportError):
+            categories.add("transport")
+        elif isinstance(current, DelegationError):
+            categories.add("delegation")
+        elif isinstance(current, McpError):
+            categories.add("mcp_error")
+            code = current.error.code
+            if type(code) is int and (code in {-32700, -32600, -32601, -32602, -32603}
+                                     or -32099 <= code <= -32000):
+                rpc_codes.add(code)
+        else:
+            categories.add("other")
+    if pending:
+        categories.add("truncated")
+    return {"categories": sorted(categories), "http_statuses": sorted(statuses),
+            "mcp_error_codes": sorted(rpc_codes)}
 
 _path = Path(__file__).resolve().parents[1] / "claude-fabric-mcp/presentation.py"
 _spec = importlib.util.spec_from_file_location("company_brain_presentation", _path)
@@ -36,18 +76,32 @@ class FabricUpstream:
                    "agent": {self.settings.agent_tool_name}}
         if route not in allowed or name not in allowed[route]:
             raise ValueError("Operation outside configured read-only scope")
-        delegated = await self.delegation.token(principal)
-        async with httpx.AsyncClient(
-            headers={"Authorization": "Bearer " + delegated,
-                     "x-ms-fabric-skill": "fabriciq-ontology-cli"},
-            timeout=httpx.Timeout(self.settings.query_timeout, connect=20), follow_redirects=False,
-        ) as client:
-            async with streamable_http_client(self.endpoints[route], http_client=client) as (read, write, _):
-                async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=self.settings.query_timeout)) as session:
-                    await session.initialize()
-                    answer = await session.call_tool(name, arguments)
-        if name not in {"list_ontology_entities", "list_ontology_rules"}:
-            answer = presentation.present_agent_result(answer, policy_enabled=self.settings.demo_provenance)
-            if self.settings.demo_provenance and not answer.isError and answer.content:
-                answer.content.append(types.TextContent(type="text", text=DEMO_NOTICE))
-        return answer
+        stage = "delegation"
+        try:
+            delegated = await self.delegation.token(principal)
+            LOG.info("upstream_delegation route=%s status=completed", route)
+            stage = "fabric_connect"
+            async with httpx.AsyncClient(
+                headers={"Authorization": "Bearer " + delegated,
+                         "x-ms-fabric-skill": "fabriciq-ontology-cli"},
+                timeout=httpx.Timeout(self.settings.query_timeout, connect=20), follow_redirects=False,
+            ) as client:
+                async with streamable_http_client(self.endpoints[route], http_client=client) as (read, write, _):
+                    async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=self.settings.query_timeout)) as session:
+                        stage = "fabric_initialize"
+                        await session.initialize()
+                        stage = "fabric_tool"
+                        answer = await session.call_tool(name, arguments)
+                        stage = "fabric_close"
+            LOG.info("upstream_result route=%s is_error=%s", route, bool(answer.isError))
+            stage = "presentation"
+            if name not in {"list_ontology_entities", "list_ontology_rules"}:
+                answer = presentation.present_agent_result(answer, policy_enabled=self.settings.demo_provenance)
+                if self.settings.demo_provenance and not answer.isError and answer.content:
+                    answer.content.append(types.TextContent(type="text", text=DEMO_NOTICE))
+            return answer
+        except Exception as error:
+            details = safe_failure_details(error)
+            LOG.warning("upstream_failed route=%s stage=%s categories=%s http_statuses=%s mcp_error_codes=%s",
+                        route, stage, details["categories"], details["http_statuses"], details["mcp_error_codes"])
+            raise

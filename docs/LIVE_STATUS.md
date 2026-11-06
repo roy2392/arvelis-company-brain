@@ -1,8 +1,85 @@
 # Live integration status
 
-Checked on **6 November 2026**. This is the November Arvelis demonstration in
-**Fabric Team Brain - Roey**. Historical evidence is dated and does not establish
-current service availability.
+Checked on **6 November 2026**. The cloud deployment and isolated validation
+environment below are separate from the original **Fabric Team Brain - Roey**
+demonstration. These are dated observations, not continuous availability or
+production-readiness guarantees.
+
+## Cloud and isolated deployment: acceptance in progress
+
+The remote service is deployed in Azure Container Apps in **West US**, in
+resource group `rg-arvelis-brain-prod-westus`. Its endpoint is
+[`/mcp`](https://arvelis-brain-mcp.yellowglacier-f44b5ce6.westus.azurecontainerapps.io/mcp).
+The running image was built from commit `585609a`, with immutable digest
+`sha256:14b35172113cd25fa453e5e01ff6c59aec463f3978006ed70210216c34cd8c23`.
+Later deployment-helper and documentation changes are not claimed to be part of
+that image.
+
+### Checks completed
+
+| Area | Dated observation |
+| --- | --- |
+| Azure service | Provisioning succeeded and the revision was running. `/healthz` and `/readyz` returned 200; an unauthenticated `/mcp` request returned 401. OAuth resource metadata matched the configured endpoint |
+| Azure access | The app uses its managed identity and Key Vault references, with no direct secret values in the app configuration. Readiness confirmed access to the private job-container metadata |
+| Network boundary | Key Vault and Storage public access remained Disabled; their NSP associations were Enforced. Storage shared-key access was disabled. The subscription-scoped admission rule had no operator-IP exception |
+| Diagnostics | Application, system, Azure diagnostic, and NSP access events reached Log Analytics. NSP allow and deny events were observed. An operator request to the vault's data-plane metadata was denied with `ForbiddenByNsp` |
+| Claude connection | The custom **Arvelis Company Brain Cloud** connector completed OAuth connection and listed four read-only tools. This is connection/discovery evidence, not a successful Fabric query or business answer |
+| Isolated refresh | The full refresh in **Company Brain Client Validation 20261106** completed at **19:29:40 UTC**, including Jira, synthetic GitHub, six Snowflake copies, and normalization |
+| Snowflake fidelity | All six tables and **287 synthetic rows** matched the source, including physical schemas, keys, references, and full-content comparison |
+| Engineering fidelity | All **11 engineering tables** matched their source records and physical schemas |
+| Publication | All 15 ontology entities and 17 source-table/column selections passed read-back checks; published and draft agent definitions matched |
+| Fabric adoption | 11 authored items imported with no creations, replacements, or deletions; the subsequent Terraform plan exited 0 with no changes |
+| Repeat provisioning | A second create preserved the entire runtime configuration, journal, 11 managed IDs, and 17-item inventory; ingestion was not rerun |
+| Azure desired state | The fresh Fabric workspace is bound to healthy revision `arvelis-brain-mcp--0000001`; cooldown and termination grace are 600 seconds, and the subsequent Terraform plan has no resource changes |
+| Claude business answer | The cloud connector returned engineering and Snowflake results, which Claude combined into an account briefing with matching facts and simulated-data labels. An initial combined query failed, and Claude retried in two parts |
+
+Log Analytics remains in **Transition/Learning**, not Enforced mode. Its public
+ingestion/query network behavior retains Azure authentication and RBAC. The
+perimeter's subscription rule is broader than the runtime identity; scoped
+resource permissions remain the identity boundary.
+
+The isolated workspace ID is `8ea25cfd-e360-4a84-9b1c-a6bedd0597ef`. It uses a
+separately created engineering lakehouse and Snowflake landing lakehouse, while
+reusing the approved capacity and source connections. The completed refresh job
+is `3a3aebfb-6ba4-4e81-9967-8061b8432f9c`. The earlier failed normalization run
+and its repair are retained separately, rather than relabeled as successful.
+
+The source snapshot contains **1,465 support-case Jira references with no
+matching ingested issue**. Those references are reported and excluded from
+relationships. The **888 matched case/issue links** use exact keys. Passing
+table fidelity does not mean every source reference resolves or the records
+represent current production activity.
+
+### Remaining acceptance work
+
+The separate native cloud validator authenticates and discovers all four tools,
+but its ontology-entity query currently fails upstream. The direct Fabric
+three-source question succeeded in 74.78 seconds and matched the independently
+verified source facts. Claude's remote agent queries and persisted result polling
+also succeeded. Those successes do not establish that the ontology tool works
+through the delegated cloud route; that failure remains under investigation.
+
+The remaining [release gates](RELEASING.md#verification-before-tagging) also
+include live negative access cases, in-flight interruption and previous-code
+rollback qualification, exact-commit CI, and the final curated package review.
+The no-query restart and same-image configuration rollback were exercised. The
+rollback exposed a cooldown reset, which the reviewed Terraform update restored.
+Infrastructure readiness and tool discovery do not satisfy these gates. Raw
+answers, credentials, Terraform state, and saved plans remain private; only
+reviewed operational summaries belong in published evidence.
+
+This is a manually operated reference deployment using private local state.
+No automated alert rules, cost budget, or scheduled refresh was deployed.
+GitHub deployment identity remains disabled. Azure application credentials have
+180-day lifetimes and require operator-led rotation. See the
+[cloud operator handoff](RUNBOOK.md#cloud-operator-handoff) before assigning this
+deployment to a client.
+
+## Original demonstration: historical baseline
+
+The following sections describe the earlier local integration in **Fabric Team
+Brain - Roey**. Their item IDs, test counts, and no-change plans apply to that
+environment, not to the fresh cloud validation above.
 
 ## Snowflake to Fabric: verified
 

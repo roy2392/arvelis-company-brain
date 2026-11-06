@@ -42,6 +42,14 @@ EXPECTED_TOOLS = {"ask_company_brain", "get_query_result", "list_ontology_entiti
 REVIEW_CHECKS = {"combined_answer_correct", "source_provenance_correct",
                  "no_unsupported_release_claim", "synthetic_labels_complete"}
 SAFE_ERROR_CODES = {"delegation_required", "query_interrupted", "query_timeout", "upstream_failed"}
+SAFE_VALIDATION_CODES = SAFE_ERROR_CODES | {
+    "unexpected_token_claims", "interactive_authentication_failed", "public_readiness_failed",
+    "unauthenticated_mcp_not_denied", "oauth_discovery_missing", "oauth_metadata_origin_invalid",
+    "oauth_metadata_unavailable", "oauth_metadata_invalid", "oauth_metadata_mismatch",
+    "invalid_token_not_denied", "empty_tool_response", "invalid_job_reference",
+    "query_did_not_start_as_job", "job_reference_changed", "validation_poll_deadline_exceeded",
+    "invalid_independent_review", "unexpected_tool_inventory", "empty_ontology_response", "mcp_tool_failed",
+}
 
 
 class ValidationFailure(Exception):
@@ -50,6 +58,32 @@ class ValidationFailure(Exception):
 
 def failure(code):
     raise ValidationFailure(code)
+
+
+def failure_evidence(error):
+    """Preserve controlled failures wrapped by async task groups, never their messages."""
+    pending, codes, unclassified = [error], set(), 0
+    inspected = 0
+    while pending and inspected < 100:
+        current = pending.pop()
+        inspected += 1
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        elif (isinstance(current, ValidationFailure) and current.args
+              and isinstance(current.args[0], str) and current.args[0] in SAFE_VALIDATION_CODES):
+            codes.add(current.args[0])
+        else:
+            unclassified += 1
+    unclassified += bool(pending)
+    if len(codes) == 1 and not unclassified:
+        return {"error_code": next(iter(codes))}
+    details = {"error_code": "validation_execution_failed"}
+    if isinstance(error, BaseExceptionGroup):
+        details.update(error_type="ExceptionGroup", controlled_error_codes=sorted(codes),
+                       unclassified_error_count=unclassified)
+    else:
+        details["error_type"] = type(error).__name__
+    return details
 
 
 def configuration(public_url, tenant_id, backend_client_id, validation_client_id):
@@ -290,11 +324,9 @@ async def run_validation(config, *, private_answer_path=None, reviewer=None, log
         evidence["transport_status"] = "passed"
         evidence["status"] = ("passed" if evidence["business_review"]["status"] == "passed" and all(evidence["surface_coverage_checks"].values())
                               else "needs-review" if evidence["business_review"]["status"] != "failed" else "failed")
-    except ValidationFailure as error:
-        evidence.update(status="failed", failed_stage=stage, error_code=str(error))
     except Exception as error:
         # No exception message, traceback or response body may enter evidence/logs.
-        evidence.update(status="failed", failed_stage=stage, error_code="validation_execution_failed", error_type=type(error).__name__)
+        evidence.update(status="failed", failed_stage=stage, **failure_evidence(error))
     finally:
         token = None
     return evidence

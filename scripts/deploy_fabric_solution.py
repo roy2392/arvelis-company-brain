@@ -221,6 +221,27 @@ def lakehouse_ready(api, workspace_id, item_id, deadline_seconds=300):
         time.sleep(5)
 
 
+def preserve_publication_bindings(config, journal, previous, found):
+    """A repeated create must not erase a later publication's runtime bindings."""
+    if previous and previous.get("workspace_id") != config["workspace_id"]:
+        raise ValueError("Existing runtime configuration belongs to another workspace")
+    for key in ("ontology", "agent"):
+        expected = journal["items"].get(key)
+        if not expected:
+            continue
+        if (found.get(key) or {}).get("id") != expected:
+            raise ValueError("Published item no longer matches the deployment journal: " + key)
+        if previous.get(key + "_id") not in {None, expected}:
+            raise ValueError("Runtime publication binding differs from the deployment journal: " + key)
+        config[key + "_id"] = expected
+    provenance = previous.get("response_provenance")
+    if provenance:
+        bindings = ("tenant_id", "workspace_id", "agent_id", "snowflake_landing_lakehouse_id")
+        if any(not config.get(key) or provenance.get(key) != config[key] for key in bindings):
+            raise ValueError("Runtime provenance is not bound to this deployment")
+        config["response_provenance"] = copy.deepcopy(provenance)
+
+
 def create(api, reviewed, output):
     spec = check_plan(reviewed)
     output.mkdir(parents=True, exist_ok=True)
@@ -321,6 +342,9 @@ def create(api, reviewed, output):
         journal["created"].append(item["id"])
     checkpoint(path, journal)
     config["refresh_pipeline_id"] = item["id"]
+    previous_path = output / "runtime-config.json"
+    previous = json.loads(previous_path.read_text()) if previous_path.exists() else {}
+    preserve_publication_bindings(config, journal, previous, found)
     safe_write(output / "refresh-pipeline.json", definition)
     safe_write(output / "normalization.ipynb", notebook)
     safe_write(output / "snowflake-pipeline.json", pipeline)
@@ -668,11 +692,42 @@ def agent_seed(config, ontology_name, agent_name):
                                 ("ArvelisSnowflakeLanding", config["snowflake_landing_lakehouse"])):
         source = json.loads(template[DRAFT + f"lakehouse-tables-{old_name}/datasource.json"])
         source.update(artifactId=lakehouse["id"], workspaceId=config["workspace_id"], displayName=lakehouse["displayName"], elements=[])
+        for old, new in replacements.items():
+            source["dataSourceInstructions"] = source.get("dataSourceInstructions", "").replace(old, new)
         parts[DRAFT + f'lakehouse-tables-{lakehouse["displayName"]}/datasource.json'] = json.dumps(source)
     context = json.loads(template[DRAFT + "ontologies/ArvelisEngineeringOntology/ontology.json"])
     context.update(artifactId=config["ontology_id"], workspaceId=config["workspace_id"], displayName=ontology_name)
     parts[DRAFT + f"ontologies/{ontology_name}/ontology.json"] = json.dumps(context)
     return parts
+
+
+def refresh_sql_metadata(api, config, lakehouse, wanted):
+    """Synchronize the exact source tables before the agent caches its schema.
+
+    Fabric can cache an empty schema when an agent is created before the SQL
+    endpoint finishes its first sync. Never drop/recreate SQL tables to fix it.
+    https://learn.microsoft.com/rest/api/fabric/sqlendpoint/items/refresh-sql-endpoint-metadata
+    """
+    endpoint_id = lakehouse["properties"]["sqlEndpointProperties"]["id"]
+    path = f'/workspaces/{config["workspace_id"]}/sqlEndpoints/{endpoint_id}/refreshMetadata'
+    result = finish(api, call(api, "POST", path, {
+        "recreateTables": False,
+        "tables": [{"schema": "dbo", "tableNames": sorted(wanted)}],
+    }), result=True)
+    expected = {"dbo." + name for name in wanted}
+    statuses = {}
+    for table in result.get("value", []):
+        name = table["tableName"]
+        # Non-schema lakehouses report bare names, but resolve only under dbo.
+        qualified = name if "." in name else "dbo." + name
+        if qualified in statuses or qualified not in expected:
+            raise ValueError("Unexpected or duplicate SQL refresh table: " + name)
+        if table.get("status") not in {"Success", "NotRun"} or not table.get("lastSuccessfulSyncDateTime"):
+            raise ValueError("SQL endpoint table has not synchronized: " + name)
+        statuses[qualified] = {key: table[key] for key in ("status", "lastSuccessfulSyncDateTime")}
+    if set(statuses) != expected:
+        raise ValueError("SQL endpoint refresh did not confirm all reviewed source tables")
+    return {"lakehouseId": lakehouse["id"], "sqlEndpointId": endpoint_id, "tables": statuses}
 
 
 def select_tables(api, config, lakehouse_id, wanted):
@@ -709,7 +764,9 @@ def select_tables(api, config, lakehouse_id, wanted):
             elif element.get("hasSubElements") and current_schema in {None, "dbo"}:
                 pending.append((element["id"], current_schema))
     if set(found) != set(wanted):
-        raise ValueError("Not all source tables are discoverable; wait for SQL endpoint sync before retrying")
+        missing = ", ".join(sorted(set(wanted) - set(found)))
+        raise ValueError("Source tables are not discoverable: " + missing +
+                         ". If SQL synchronization has completed, refresh this datasource in the Data Agent editor before retrying.")
     return found
 
 
@@ -729,6 +786,11 @@ def publish(api, reviewed, output, verification):
     if seed.get("status") != "verified" or seed.get("workspaceId") != config["workspace_id"] or seed.get("lakehouseId") != config["engineering_lakehouse"]["id"]:
         raise ValueError("The target engineering snapshot has not been verified")
     validate_engineering_gate(json.loads((output / "engineering-verification.json").read_text()), config)
+    engineering = json.loads(ENGINEERING_MANIFEST.read_text())["tables"]
+    sql_refresh = [refresh_sql_metadata(api, config, config["engineering_lakehouse"], engineering),
+                   refresh_sql_metadata(api, config, config["snowflake_landing_lakehouse"], verification["targetSchemas"])]
+    safe_write(output / "sql-metadata-verification.json", {"sources": sql_refresh,
+               "verifiedAt": dt.datetime.now(dt.timezone.utc).isoformat()})
     ontology = rebind_ontology(config, names(spec)["ontology"])
     expected = journal["items"].get("ontology") or (reviewed["items"]["ontology"] or {}).get("id")
     item, created = ensure_item(api, config["workspace_id"], "Ontology", names(spec)["ontology"], expected, encode_parts(ontology))
@@ -751,7 +813,6 @@ def publish(api, reviewed, output, verification):
     if not created and item["id"] not in journal["created"]:
         # An existing customer agent may contain unrelated drafts. Never publish it.
         return verify(api, config, verification)
-    engineering = json.loads(ENGINEERING_MANIFEST.read_text())["tables"]
     selected_engineering = select_tables(api, config, config["engineering_lakehouse"]["id"], {table: [c[0] for c in metadata["columns"]] for table, metadata in engineering.items()})
     selected_landing = select_tables(api, config, config["snowflake_landing_lakehouse_id"], {table: [c["columnName"] for c in columns] for table, columns in verification["targetSchemas"].items()})
     draft = get_definition(api, config, config["agent_id"])

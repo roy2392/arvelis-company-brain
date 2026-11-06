@@ -110,6 +110,28 @@ class DeploymentTests(unittest.TestCase):
         self.assertTrue(all(source["elements"] == [] for source in sources))
         self.assertTrue(all(source["workspaceId"] == self.config["workspace_id"] for source in sources))
         self.assertFalse(any(k.startswith(deploy.PUBLISHED) for k in seed))
+        self.assertNotIn("ArvelisEngineeringData", " ".join(source.get("dataSourceInstructions", "") for source in sources))
+        self.assertIn("ClientEngineeringData", " ".join(source.get("dataSourceInstructions", "") for source in sources))
+
+    def test_sql_refresh_scopes_tables_without_recreation_and_accepts_already_synced(self):
+        result = {"value": [
+            {"tableName": "dbo.jira_issues", "status": "Success", "lastSuccessfulSyncDateTime": "2026-11-06T19:00:00Z"},
+            {"tableName": "customer_accounts", "status": "NotRun", "lastSuccessfulSyncDateTime": "2026-11-06T19:00:00Z"},
+        ]}
+        with patch.object(deploy, "call", return_value=(200, {}, result)) as request:
+            actual = deploy.refresh_sql_metadata(None, self.config, self.config["engineering_lakehouse"],
+                                                 {"jira_issues": [], "customer_accounts": []})
+        self.assertEqual(request.call_args.args[3], {"recreateTables": False,
+            "tables": [{"schema": "dbo", "tableNames": ["customer_accounts", "jira_issues"]}]})
+        self.assertEqual(set(actual["tables"]), {"dbo.jira_issues", "dbo.customer_accounts"})
+
+    def test_sql_refresh_rejects_missing_failed_or_never_synced_table(self):
+        for rows in ([], [{"tableName": "dbo.jira_issues", "status": "Failure"}],
+                     [{"tableName": "dbo.jira_issues", "status": "NotRun"}],
+                     [{"tableName": "other.jira_issues", "status": "Success", "lastSuccessfulSyncDateTime": "2026-11-06T19:00:00Z"}]):
+            with self.subTest(rows=rows), patch.object(deploy, "call", return_value=(200, {}, {"value": rows})):
+                with self.assertRaises(ValueError):
+                    deploy.refresh_sql_metadata(None, self.config, self.config["engineering_lakehouse"], {"jira_issues": []})
 
     def test_ontology_rebinding_and_notebook_compile(self):
         parts = deploy.rebind_ontology(self.config, "ClientOntology")
@@ -133,6 +155,25 @@ class DeploymentTests(unittest.TestCase):
         with patch.object(deploy, "list_all", return_value=[{"type": "Lakehouse", "displayName": "Taken", "id": "unexpected"}]):
             with self.assertRaisesRegex(ValueError, "unreviewed"):
                 deploy.ensure_item(None, self.config["workspace_id"], "Lakehouse", "Taken", None)
+
+    def test_repeat_create_preserves_only_matching_publication_bindings(self):
+        agent_id = "88888888-8888-8888-8888-888888888888"
+        previous = {**self.config, "agent_id": agent_id}
+        provenance = {key: previous[key] for key in ("tenant_id", "workspace_id", "agent_id", "snowflake_landing_lakehouse_id")}
+        previous["response_provenance"] = {"profile": "arvelis-synthetic-snowflake-v1", **provenance}
+        journal = {"items": {"ontology": previous["ontology_id"], "agent": agent_id}}
+        found = {key: {"id": value} for key, value in journal["items"].items()}
+        config = {key: value for key, value in self.config.items() if key != "ontology_id"}
+        deploy.preserve_publication_bindings(config, journal, previous, found)
+        self.assertEqual(config["agent_id"], agent_id)
+        self.assertEqual(config["response_provenance"], previous["response_provenance"])
+        for bad in ({**previous, "workspace_id": "another-workspace"},
+                    {**previous, "agent_id": "another-agent"},
+                    {**previous, "response_provenance": {**previous["response_provenance"], "agent_id": "another-agent"}}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                deploy.preserve_publication_bindings(config, journal, bad, found)
+        with self.assertRaises(ValueError):
+            deploy.preserve_publication_bindings(config, journal, previous, {**found, "agent": {"id": "replacement"}})
 
     def test_engineering_gate_checks_scope_complete_tables_and_freshness(self):
         report = {"status": "passed", "sourceTargetMatch": True, "physicalSchemasVerified": True,

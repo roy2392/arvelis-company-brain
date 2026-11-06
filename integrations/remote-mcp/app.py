@@ -22,7 +22,7 @@ from starlette.routing import Route, Mount
 from auth import EntraVerifier, FabricDelegation
 from jobs import BlobJobs, result
 from settings import Settings
-from upstream import FabricUpstream
+from upstream import FabricUpstream, safe_failure_details
 
 VERSION = "2.0.0"
 PRINCIPAL = ContextVar("company_brain_principal", default=None)
@@ -93,6 +93,11 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
         logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+    # The MCP client SDK logs raw exception messages in transport task groups.
+    # Our upstream wrapper emits bounded, redacted diagnostics instead.
+    client_logger = logging.getLogger("mcp.client")
+    client_logger.handlers = [logging.NullHandler()]
+    client_logger.propagate = False
     settings = settings or Settings.from_env()
     verifier = verifier or EntraVerifier(settings)
     jobs = jobs or BlobJobs(settings)
@@ -124,9 +129,12 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
             else:
                 return result({"error": "Tool outside the read-only scope"}, True)
             return await jobs.start(principal.owner, lambda: upstream.call(principal, route, upstream_name, params))
-        except Exception:
+        except Exception as error:
             # Log neither exceptions nor tool arguments: both may contain sensitive data.
-            logging.getLogger("company_brain").warning("tool_failed operation=%s", name if name in {t.name for t in tools()} else "unknown")
+            details = safe_failure_details(error)
+            logging.getLogger("company_brain").warning("tool_failed operation=%s categories=%s http_statuses=%s",
+                name if name in {t.name for t in tools()} else "unknown",
+                details["categories"], details["http_statuses"])
             return result({"error": "The query service could not complete the operation. Retry later."}, True)
 
     host = urlsplit(settings.public_url).netloc

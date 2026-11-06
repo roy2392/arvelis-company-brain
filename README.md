@@ -50,11 +50,12 @@ scenarios. See [data and trademark notices](NOTICE.md).
 
 ## Delivery status
 
-The repository is being upgraded from the verified local demonstration to a
-cloud-hosted client deliverable. **Remote deployment and clean-target delivery
-are not yet claimed verified.** The authoritative current status is
-[the live handoff](docs/LIVE_STATUS.md); dated evidence does not establish that a
-service is running now.
+The Azure service is deployed. Claude has connected to its HTTPS endpoint with
+OAuth and lists its four read-only tools. The isolated Fabric environment has
+completed ingestion and independent data checks. **The cloud business-answer
+test and remaining release gates are still pending.** These observations do not
+establish a production-ready client handoff. See [the live handoff](docs/LIVE_STATUS.md)
+for the exact checks, environment, and outstanding work.
 
 | Capability | Evidence and current scope |
 | --- | --- |
@@ -62,7 +63,8 @@ service is running now.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP and client provisioning | Implementation and live verification in progress; see [release acceptance criteria](docs/RELEASING.md) |
+| Remote MCP | Azure health/readiness and anonymous-denial checks passed; Claude OAuth connection lists four tools. Delegated Fabric query and business-answer proof remain pending |
+| Isolated Fabric deployment | Full refresh and independent checks passed for 11 engineering tables and six Snowflake tables. Publication and eleven-item Terraform adoption remain pending |
 
 Fabric IQ and data-agent capabilities can include preview dependencies. Each
 client deployment must verify tenant eligibility, region, licensing, identity
@@ -176,6 +178,12 @@ Source refresh, identity expiry, capacity state, and monitoring need an assigned
 operator. Existing source runs were manual. The synthetic GitHub generator adds
 stable missing IDs and does not turn into a real GitHub connector or continuously
 refresh existing records. Configure and test each client's refresh policy.
+
+The current deployment uses private local Terraform state and manual operations.
+Diagnostic logs are flowing, but no automated alert rules or cost budget were
+deployed. Azure application credentials require rotation before their 180-day
+expiry. The [operations runbook](docs/RUNBOOK.md#cloud-operator-handoff) identifies
+these handoff responsibilities and the remaining recovery tests.
 
 The demo's Snowflake reader has an explicitly bounded lifetime. Terraform
 preserves its original expiry rather than silently renewing access. Review the

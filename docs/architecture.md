@@ -2,14 +2,16 @@
 
 Arvelis Company Brain connects customer context, engineering work, and commercial
 signals through Microsoft Fabric. An authenticated remote MCP service exposes
-the scoped Fabric tools to Claude and other compatible clients. Source data
-stays in its configured Fabric workspace; the service preserves the caller's
-delegated access instead of granting a shared identity access to every user.
+the scoped Fabric tools to Claude and other compatible clients. Source systems
+and Fabric retain their records. Returned answers are temporarily stored in
+private Azure Blob storage and sent to the requesting AI client. The service
+preserves the caller's delegated Fabric access.
 
-**Implementation status:** this document records the selected cloud design.
-The remote deployment is being implemented and verified. Current live facts
-and verification limits belong in [LIVE_STATUS.md](LIVE_STATUS.md); a diagram
-alone does not establish that its components are deployed or production ready.
+**Implementation status:** the Azure service is deployed and Claude has
+connected and discovered its tools. Delegated Fabric queries and the remaining
+release gates are still being verified. Current live facts and limits belong
+in [LIVE_STATUS.md](LIVE_STATUS.md); the diagram is not a production-readiness
+claim.
 
 ![Arvelis Company Brain reference architecture](assets/architecture.svg)
 
@@ -115,7 +117,8 @@ Transition/Learning mode so diagnostics can use the selected logging route.
 **Log Analytics is not perimeter-enforced.** It retains its existing public
 ingestion/query network behavior, with normal Azure authentication and RBAC.
 This association does not introduce a new public endpoint or make logs anonymous.
-The complete diagnostics flow still needs a live test.
+The 6 November validation observed application, system, Azure diagnostic, and
+NSP access events at this workspace, including allowed and denied requests.
 
 NSP governs the service HTTPS endpoints; this design does not create private
 endpoints or a VNet. Enforced NSP rules can govern resources whose public network
@@ -125,10 +128,13 @@ and [Storage subscription-rule scope](https://learn.microsoft.com/en-us/azure/st
 There is no operator public-IP exception. Secret bootstrap uses an authorized
 ARM control-plane deployment with `secureString` parameters outside Terraform;
 the Claude credential handoff stays in an owner-only local file. This does not
-grant the operator routine data-plane network access. Runtime managed-identity
-connectivity, inherited-policy compliance, and allowed/denied NSP diagnostic
-events still require live verification. If those checks fail, do not weaken the
-policy or claim the deployment ready; review a private-endpoint design instead.
+grant the operator routine data-plane network access. The 6 November validation
+confirmed the deployed network settings, successful runtime storage readiness,
+and an operator vault-metadata request denied by NSP. Credentials were bootstrapped
+through ARM, and the app's Key Vault references resolved during deployment.
+Authenticated job writes and delegated Fabric queries remain separate acceptance
+checks. Each new deployment must repeat the relevant live checks. If they fail,
+review a private-endpoint design without weakening inherited policy.
 
 The deployment helper includes the native validation client by default. It is
 used for operator acceptance tests and can be omitted when validation uses an

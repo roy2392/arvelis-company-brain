@@ -29,7 +29,13 @@ resource "fabric_kql_database" "bootstrap" {
   }
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [description]
+    # Configuration is create-only and is not reconstructed during import by
+    # Fabric provider 1.14.0. Check the actual read-back properties below.
+    ignore_changes = [description, configuration]
+    postcondition {
+      condition     = self.properties.database_type == "ReadWrite" && self.properties.eventhouse_id == var.bootstrap_items["eventhouse"].id
+      error_message = "The adopted KQL database must remain a ReadWrite database in the reviewed Eventhouse."
+    }
   }
 }
 resource "fabric_notebook" "bootstrap" {
