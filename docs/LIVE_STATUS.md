@@ -97,13 +97,21 @@ with owner-only access. The Gen2 ontology and agent definitions use the versione
 REST workflow; Terraform manages their metadata because the current provider
 does not support these definition paths.
 
-The Snowflake configuration validates and its two mocked access-policy tests
-pass. A live source-only plan covers the database, schema and six tables with
-eight imports, no creates or destroys, and no table changes. **Full Snowflake
-adoption has not been applied:** it needs a deployment identity that can inspect
-and manage the service user. The application reader's restricted metadata view
-causes the provider to propose a user replacement, which `prevent_destroy`
-blocks. Its permissions were not expanded to bypass this guard.
+The Snowflake stack was **adopted with `roey.zalta / ACCOUNTADMIN`** at
+**11:28:08 UTC**, using temporary browser OAuth without storing an admin
+credential or changing account security settings. Terraform imported **20
+existing resources**, created and destroyed none, and reported one reader
+update limited to computed SHOW metadata. All 88 configurable reader fields
+were unchanged in the reviewed plan. The final full plan returned exit code 0
+with **no changes**.
+
+Fresh authenticated before/after reads confirm all **287 source rows and their
+full-content hashes**, the reader key, role membership, and exact nine grants
+remain unchanged. The original reader expiry is preserved at
+**6 December 2026, 09:38:03.536 UTC**. State is outside Git with owner-only access.
+Both mocked policy tests pass. The earlier reader-only metadata limitation is
+resolved by using the authorized administrator; the reader's access was not
+expanded. See [Snowflake adoption evidence](../evidence/2026-11-06/snowflake-terraform-adoption.json).
 
 See [Terraform instructions](../infra/README.md) and
 [validation evidence](../infra/validation.json). This is an adoption of the

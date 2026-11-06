@@ -3,8 +3,8 @@
 The two independent Terraform roots use the official providers pinned to
 `microsoft/fabric = 1.14.0` and `snowflakedb/snowflake = 2.23.0`. Provider versions
 and schemas were checked on 6 November 2026. Commit their dependency lock files.
-The existing five Fabric items have been adopted successfully; the post-apply
-plan reports no changes. Snowflake source adoption remains plan-only.
+The existing five Fabric items and 20 Snowflake resources have been adopted
+successfully. Full post-apply plans for both roots report no changes.
 
 | Root | Managed resources | Preserved dependencies |
 | --- | --- | --- |
@@ -25,11 +25,31 @@ plan files, credentials, private keys, or populated local variable files.
    The deployment identity requires the necessary database/schema ownership and
    ability to manage the dedicated role, user and grants. The application reader
    receives only warehouse/database/schema USAGE and SELECT on the six tables.
-   `SNOWFLAKE_AUTHENTICATOR=EXTERNALBROWSER` requires configured SAML 2.0 SSO;
-   signing into Snowsight with a password does not establish provider credentials.
-   OIDC-based sign-in instead requires `OAUTH_AUTHORIZATION_CODE` and its configured
-   integration. The provider supports these authenticator settings, but account
-   setup and successful administrator authentication must be verified separately.
+   This account's existing `SNOWFLAKE$LOCAL_APPLICATION` integration supports
+   browser OAuth. The following settings successfully authenticated `roey.zalta`
+   with `ACCOUNTADMIN`, without creating credentials or changing account security
+   settings. Choose a free local port for the redirect:
+
+   ```sh
+   export SNOWFLAKE_USER='roey.zalta'
+   export SNOWFLAKE_ROLE='ACCOUNTADMIN'
+   export SNOWFLAKE_AUTHENTICATOR='OAUTH_AUTHORIZATION_CODE'
+   export SNOWFLAKE_OAUTH_CLIENT_ID='LOCAL_APPLICATION'
+   export SNOWFLAKE_OAUTH_CLIENT_SECRET='LOCAL_APPLICATION'
+   export SNOWFLAKE_OAUTH_REDIRECT_URI='http://127.0.0.1:8765'
+   export SNOWFLAKE_CLIENT_STORE_TEMPORARY_CREDENTIAL='false'
+   export SNOWFLAKE_EXTERNAL_BROWSER_TIMEOUT='600'
+   ```
+
+   Both `LOCAL_APPLICATION` values are public constants for Snowflake's built-in
+   local client, not account secrets. The driver implements PKCE and opens the
+   browser; complete any sign-in prompt there. Do not copy tokens into Terraform
+   configuration, state, logs or Git. Leave custom OAuth authorization/token URLs
+   unset so the provider derives this account's endpoints. For other accounts,
+   verify that the existing integration and role permit the login; do not weaken
+   security policies to force it. `EXTERNALBROWSER` is a separate SAML-based flow.
+   Use `-parallelism=1` for Snowflake plan and apply: with credential caching
+   disabled, concurrent provider connections can compete for the callback port.
 2. Copy `infra/snowflake/terraform.tfvars.example` to
    `infra/snowflake/terraform.tfvars`. Set the path of the actual **public** key
    corresponding to the Fabric connection. Set `adopt_existing_reader = true`
@@ -40,7 +60,7 @@ plan files, credentials, private keys, or populated local variable files.
    mkdir -p "$HOME/.config/arvelis-company-brain/terraform"
    chmod 700 "$HOME/.config/arvelis-company-brain/terraform"
    terraform -chdir=infra/snowflake init -backend-config="path=$HOME/.config/arvelis-company-brain/terraform/snowflake.tfstate"
-   terraform -chdir=infra/snowflake plan -out=adoption.tfplan
+   terraform -chdir=infra/snowflake plan -parallelism=1 -out=adoption.tfplan
    ```
 
    `adopt_existing_data = true` imports the already seeded database, schema and
@@ -71,7 +91,7 @@ plan files, credentials, private keys, or populated local variable files.
 6. Apply a reviewed saved plan only against the intended environment:
 
    ```sh
-   terraform -chdir=infra/snowflake apply adoption.tfplan
+   terraform -chdir=infra/snowflake apply -parallelism=1 adoption.tfplan
    terraform -chdir=infra/fabric apply adoption.tfplan
    ```
 
@@ -100,6 +120,11 @@ authorized Snowflake change and rotate the key when needed. Supply only
 the public key to Terraform. Create/test the Fabric connection through the
 project's connection workflow with the private key kept outside the repository
 and Terraform variables/state. An authenticated connection ID is not a credential.
+
+The reader's existing login name, display name, comment and enabled status are
+explicit. `mins_to_unlock` is ignored because the provider does not refresh this
+countdown and its default sentinel could otherwise issue `UNSET MINS_TO_UNLOCK`
+during adoption. Temporary login locks remain under Snowflake's control.
 
 The current Fabric provider's ontology definition contract still lists the
 Generation 1 JSON paths. This project uses Generation 2 TMDL. Its data-agent
@@ -138,20 +163,33 @@ flags, references and physical column types; see
 `evidence/2026-11-06/snowflake-fabric-verification.json`. State is stored outside
 the repository with owner-only access.
 
-A Snowflake plan authenticated successfully with the application reader's JWT,
-but was blocked by `prevent_destroy`. Review found a provider-default mismatch
-for the permanent schema; the configuration now explicitly preserves
-`is_transient = "false"`. The reader's `SHOW USERS` result hides user type, which
-still causes a service-user replacement proposal. The 61 table columns were
-independently checked against live `INFORMATION_SCHEMA`; primary-key nullability
-and canonical types now match. See `snowflake/observed-columns.json`. **Do not apply with the
-application reader or disable these guards.** Run adoption with an authorized
-deployment identity that can inspect and manage these objects. The source-only read plan succeeded for the database, schema and six tables with
-eight imports, no creates or destroys, and no changes to any of the six
-tables. One schema in-place update is proposed with no public attribute
-difference in the plan JSON. This targeted diagnostic is not a
-full deployment plan. A successful administrator plan and live data-copy proof
-are separate checks.
+Snowflake adoption completed on 6 November 2026 at 11:28:08 UTC using
+`roey.zalta` with `ACCOUNTADMIN` through the existing local-application browser
+OAuth integration. All 20 existing resources were imported: the database,
+schema, six tables, reader role, service user, role membership and nine exact
+SELECT/USAGE grants. Terraform reported **20 imported, 0 added, 1 changed,
+0 destroyed**. The single reported change refreshed the reader's computed
+`SHOW` metadata; all 88 configurable reader fields were identical and fully
+known in the reviewed plan. No editable resource settings were changed.
+
+The subsequent full plan covered all 20 managed resources and returned exit
+code 0 with **no changes**. Independent before/after checks confirmed unchanged
+reader settings, public-key fingerprints, nine grants, role membership and all
+287 synthetic source rows with matching full-content hashes. The reader's exact
+approved expiration remains **2026-12-06T09:38:03.536Z**. State is stored outside
+the repository with owner-only access; authentication credentials were not
+persisted. See the [Snowflake adoption evidence](../evidence/2026-11-06/snowflake-terraform-adoption.json).
+
+Earlier diagnostic plans using the application reader could not inspect the
+user type and proposed a replacement, which `prevent_destroy` blocked. The
+administrator adoption resolved that visibility issue. The configuration also
+explicitly preserves the permanent schema's `is_transient = "false"` and the
+reader's observed identity settings. All 61 table columns were independently
+checked against live `INFORMATION_SCHEMA`, including primary-key nullability
+and canonical types; see `snowflake/observed-columns.json`. Continue to use an
+authorized deployment identity for Terraform and keep the destruction guards
+enabled. Terraform adoption and live source-to-target data verification remain
+separate checks, both recorded for this demonstration.
 
 ## Validation without cloud changes
 
@@ -187,3 +225,4 @@ must be recorded separately.
 - [Fabric data-agent resource contract](https://github.com/microsoft/terraform-provider-fabric/blob/v1.14.0/docs/resources/data_agent.md)
 - [Snowflake service user](https://github.com/snowflakedb/terraform-provider-snowflake/blob/v2.23.0/docs/resources/service_user.md)
 - [Snowflake table preview resource](https://github.com/snowflakedb/terraform-provider-snowflake/blob/v2.23.0/docs/resources/table.md)
+- [Snowflake OAuth for local applications](https://docs.snowflake.com/en/user-guide/oauth-local-applications)

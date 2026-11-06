@@ -34,7 +34,7 @@ flowchart LR
   MCP --> CLAUDE[Claude Desktop]
 ```
 
-The diagram shows the deployed integration. Runs are manual and the engineering layer is a dated snapshot. Terraform infrastructure, verified Fabric adoption and the remaining Snowflake administrator adoption step are documented in [`infra/`](infra/).
+The diagram shows the deployed integration. Runs are manual and the engineering layer is a dated snapshot. Terraform infrastructure and the verified Fabric and Snowflake adoptions are documented in [`infra/`](infra/).
 
 ## Repository map
 

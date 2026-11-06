@@ -43,6 +43,10 @@ resource "snowflake_account_role" "reader" {
 }
 resource "snowflake_service_user" "reader" {
   name                           = var.reader_user_name
+  login_name                     = var.reader_user_name
+  display_name                   = var.reader_user_name
+  comment                        = "Read-only six-table synthetic Arvelis Fabric demo; expires after 30 days"
+  disabled                       = "false"
   default_role                   = snowflake_account_role.reader.name
   default_warehouse              = var.warehouse_name
   default_secondary_roles_option = "NONE"
@@ -50,9 +54,10 @@ resource "snowflake_service_user" "reader" {
   rsa_public_key                 = local.reader_public_key
   lifecycle {
     prevent_destroy = true
-    # Initial lifetime is set only on creation. Adoption and routine applies must
-    # not renew a countdown-based service identity's approved expiration.
-    ignore_changes = [days_to_expiry]
+    # These countdowns are intentionally not refreshed by the provider. Preserve
+    # the approved expiration and leave temporary login locks to Snowflake;
+    # adoption must not renew the lifetime or issue UNSET MINS_TO_UNLOCK.
+    ignore_changes = [days_to_expiry, mins_to_unlock]
     precondition {
       condition     = !strcontains(file(var.reader_rsa_public_key_file), "PRIVATE KEY")
       error_message = "The public key input must never contain a private key."

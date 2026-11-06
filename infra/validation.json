@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-06T10:09:55.877878+00:00",
+  "checkedAt": "2026-11-06T11:28:08.759327+00:00",
   "terraformVersion": "1.14.8",
   "fabric": {
     "livePlanSucceeded": true,
@@ -61,7 +61,9 @@
       "Set source primary-key columns NOT NULL from live INFORMATION_SCHEMA",
       "Canonicalize all 61 live column types",
       "Set schema is_transient=false and with_managed_access=false"
-    ]
+    ],
+    "historicalDiagnostic": true,
+    "supersededBy": "snowflakeAdministratorAdoption"
   },
   "snowflakeSourceOnlyPlan": {
     "checkedAt": "2026-11-06T09:44:57.770215+00:00",
@@ -133,6 +135,52 @@
         "importing": true,
         "changedFields": []
       }
-    ]
+    ],
+    "historicalDiagnostic": true,
+    "supersededBy": "snowflakeAdministratorAdoption"
+  },
+  "snowflakeAdministratorAdoption": {
+    "checkedAt": "2026-11-06T11:28:08.759327+00:00",
+    "livePlanSucceeded": true,
+    "applied": true,
+    "administrator": "roey.zalta",
+    "role": "ACCOUNTADMIN",
+    "importCount": 20,
+    "createCount": 0,
+    "reportedUpdateCount": 1,
+    "configuredUpdateCount": 0,
+    "destroyCount": 0,
+    "updateNote": "Computed SHOW metadata refresh only; all 88 configurable reader fields were unchanged and known in the reviewed plan.",
+    "managedResources": [
+      "snowflake_account_role.reader",
+      "snowflake_database.demo",
+      "snowflake_grant_account_role.reader",
+      "snowflake_grant_privileges_to_account_role.database_usage",
+      "snowflake_grant_privileges_to_account_role.schema_usage",
+      "snowflake_grant_privileges_to_account_role.table_select[\"CUSTOMER_CONTRACTS\"]",
+      "snowflake_grant_privileges_to_account_role.table_select[\"CUSTOMER_HEALTH_DAILY\"]",
+      "snowflake_grant_privileges_to_account_role.table_select[\"FEATURE_DEMAND\"]",
+      "snowflake_grant_privileges_to_account_role.table_select[\"ISSUE_FEATURE_LINKS\"]",
+      "snowflake_grant_privileges_to_account_role.table_select[\"PRODUCT_FEATURES\"]",
+      "snowflake_grant_privileges_to_account_role.table_select[\"RETENTION_SIGNALS\"]",
+      "snowflake_grant_privileges_to_account_role.warehouse_usage",
+      "snowflake_schema.demo",
+      "snowflake_service_user.reader",
+      "snowflake_table.source[\"CUSTOMER_CONTRACTS\"]",
+      "snowflake_table.source[\"CUSTOMER_HEALTH_DAILY\"]",
+      "snowflake_table.source[\"FEATURE_DEMAND\"]",
+      "snowflake_table.source[\"ISSUE_FEATURE_LINKS\"]",
+      "snowflake_table.source[\"PRODUCT_FEATURES\"]",
+      "snowflake_table.source[\"RETENTION_SIGNALS\"]"
+    ],
+    "postApplyPlanExitCode": 0,
+    "postApplyPlanNoChanges": true,
+    "readerExpiryPreserved": true,
+    "readerKeyPreserved": true,
+    "exactGrantsPreserved": true,
+    "all287SourceRowsPreserved": true,
+    "stateStoredOutsideRepository": true,
+    "stateOwnerOnlyPermissions": true,
+    "evidence": "evidence/2026-11-06/snowflake-terraform-adoption.json"
   }
 }
