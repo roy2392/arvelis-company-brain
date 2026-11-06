@@ -14,10 +14,10 @@ import msal
 LOG = logging.getLogger("company_brain.auth")
 OBO_SCOPES = {
     "agent": ("https://api.fabric.microsoft.com/.default",),
-    # The ontology OAuth contract names these existing Power BI delegated scopes.
-    # This selects their resource-qualified form; it adds no permission or consent.
-    "ontology": ("https://analysis.windows.net/powerbi/api/Item.Execute.All",
-                 "https://analysis.windows.net/powerbi/api/Item.Read.All"),
+    # Match the ontology endpoint's advertised Fabric API resource while keeping
+    # the same two delegated permission names. This adds no permission or consent.
+    "ontology": ("https://api.fabric.microsoft.com/Item.Execute.All",
+                 "https://api.fabric.microsoft.com/Item.Read.All"),
 }
 
 

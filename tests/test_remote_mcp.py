@@ -91,7 +91,7 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         client.acquire_token_on_behalf_of.assert_called_once_with(
             user_assertion="gateway-only-token", scopes=["https://api.fabric.microsoft.com/.default"])
 
-    async def test_ontology_obo_uses_only_existing_explicit_power_bi_permissions(self):
+    async def test_ontology_obo_uses_existing_permissions_on_advertised_fabric_resource(self):
         client = Mock()
         token_marker = "synthetic token for an offline test"
         client.acquire_token_on_behalf_of.return_value = {"access_token": token_marker}
@@ -100,8 +100,8 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         await delegation.token(principal, route="ontology")
         client.acquire_token_on_behalf_of.assert_called_once_with(
             user_assertion="gateway-only-token", scopes=[
-                "https://analysis.windows.net/powerbi/api/Item.Execute.All",
-                "https://analysis.windows.net/powerbi/api/Item.Read.All"])
+                "https://api.fabric.microsoft.com/Item.Execute.All",
+                "https://api.fabric.microsoft.com/Item.Read.All"])
         client.reset_mock()
         with self.assertRaises(ValueError):
             await delegation.token(principal, route="unsupported")
