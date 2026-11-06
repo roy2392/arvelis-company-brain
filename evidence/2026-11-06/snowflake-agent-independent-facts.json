@@ -1,0 +1,70 @@
+{
+  "verifiedAt": "2026-11-06T10:19:49.619449+00:00",
+  "question": "Use the published Arvelis ontology and connected lakehouses to investigate Ainsley Financial. Return contract ARR/currency and renewal date, the latest dated health observation, the product features demanded by this account linked to its open Jira issues, and the status of each support case explicitly linking this account to each issue. Use exact ACCOUNT_ID/AccountId, ISSUE_KEY/IssueKey and FEATURE_ID joins. Return one row per contract, issue, feature and associated support case; do not multiply by daily health rows. Provide a CSV result resource with these exact columns: ACCOUNT_ID, CONTRACT_ID, ARR_USD, CURRENCY, RENEWAL_DATE, OBSERVATION_DATE, HEALTH_SCORE, ISSUE_KEY, JiraStatus, FEATURE_ID, FEATURE_NAME, CaseId, SupportCaseStatus, IS_SYNTHETIC. Use ISO dates, raw numeric values, and true/false for IS_SYNTHETIC. Cite the included record keys, explicitly disclose which facts are synthetic, and do not infer churn probability or production fixes. Query the sources; do not guess missing values.",
+  "independentMethod": "Authenticated live OneLake Delta reads and exact identifier joins; no local snapshot fallback",
+  "snapshots": {
+    "landing.CUSTOMER_CONTRACTS": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.CUSTOMER_HEALTH_DAILY": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.PRODUCT_FEATURES": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.FEATURE_DEMAND": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "engineering.jira_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.support_cases": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.case_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    }
+  },
+  "expected": [
+    {
+      "ACCOUNT_ID": "acct-278",
+      "CONTRACT_ID": "demo-contract-acct-278",
+      "ARR_USD": "60000",
+      "CURRENCY": "USD",
+      "RENEWAL_DATE": "2027-05-03",
+      "OBSERVATION_DATE": "2026-11-04",
+      "HEALTH_SCORE": "85",
+      "ISSUE_KEY": "CA-2495",
+      "JiraStatus": "To Do",
+      "FEATURE_ID": "demo-feature-kyc",
+      "FEATURE_NAME": "KYC and identity checks",
+      "CaseId": "ticket-8446",
+      "SupportCaseStatus": "Closed",
+      "IS_SYNTHETIC": true
+    },
+    {
+      "ACCOUNT_ID": "acct-278",
+      "CONTRACT_ID": "demo-contract-acct-278",
+      "ARR_USD": "60000",
+      "CURRENCY": "USD",
+      "RENEWAL_DATE": "2027-05-03",
+      "OBSERVATION_DATE": "2026-11-04",
+      "HEALTH_SCORE": "85",
+      "ISSUE_KEY": "LS-1697",
+      "JiraStatus": "Blocked",
+      "FEATURE_ID": "demo-feature-merchant",
+      "FEATURE_NAME": "Merchant experience",
+      "CaseId": "ticket-8502",
+      "SupportCaseStatus": "Closed",
+      "IS_SYNTHETIC": true
+    }
+  ],
+  "status": "independent-facts-read"
+}

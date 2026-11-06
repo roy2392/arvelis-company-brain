@@ -1,0 +1,1691 @@
+{
+  "properties": {
+    "description": "Six synthetic Snowflake demo tables; reviewed staging; no schedule.",
+    "activities": [
+      {
+        "name": "Copy_CUSTOMER_CONTRACTS",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "CONTRACT_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ACCOUNT_NAME",
+                  "type": "String"
+                },
+                {
+                  "name": "ARR_USD",
+                  "type": "String"
+                },
+                {
+                  "name": "CURRENCY",
+                  "type": "String"
+                },
+                {
+                  "name": "START_DATE",
+                  "type": "String"
+                },
+                {
+                  "name": "RENEWAL_DATE",
+                  "type": "String"
+                },
+                {
+                  "name": "CONTRACT_STATUS",
+                  "type": "String"
+                },
+                {
+                  "name": "SOURCE_SYSTEM",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "CUSTOMER_CONTRACTS"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "CONTRACT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ACCOUNT_NAME",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ARR_USD",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "CURRENCY",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "START_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                },
+                {
+                  "name": "RENEWAL_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                },
+                {
+                  "name": "CONTRACT_STATUS",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SOURCE_SYSTEM",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "CUSTOMER_CONTRACTS"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "CONTRACT_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "CONTRACT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACCOUNT_NAME",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACCOUNT_NAME",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ARR_USD",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ARR_USD",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "CURRENCY",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "CURRENCY",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "START_DATE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "START_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              },
+              {
+                "source": {
+                  "name": "RENEWAL_DATE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "RENEWAL_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              },
+              {
+                "source": {
+                  "name": "CONTRACT_STATUS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "CONTRACT_STATUS",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SOURCE_SYSTEM",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SOURCE_SYSTEM",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy_CUSTOMER_HEALTH_DAILY",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "HEALTH_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "OBSERVATION_DATE",
+                  "type": "String"
+                },
+                {
+                  "name": "ACTIVE_USERS",
+                  "type": "String"
+                },
+                {
+                  "name": "LICENSED_USERS",
+                  "type": "String"
+                },
+                {
+                  "name": "SUCCESSFUL_TRANSACTIONS",
+                  "type": "String"
+                },
+                {
+                  "name": "FAILED_TRANSACTIONS",
+                  "type": "String"
+                },
+                {
+                  "name": "CSAT_SCORE",
+                  "type": "String"
+                },
+                {
+                  "name": "HEALTH_SCORE",
+                  "type": "String"
+                },
+                {
+                  "name": "HEALTH_SCORE_METHOD",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "CUSTOMER_HEALTH_DAILY"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "HEALTH_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "OBSERVATION_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                },
+                {
+                  "name": "ACTIVE_USERS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "LICENSED_USERS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "SUCCESSFUL_TRANSACTIONS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "FAILED_TRANSACTIONS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "CSAT_SCORE",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "HEALTH_SCORE",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "HEALTH_SCORE_METHOD",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "CUSTOMER_HEALTH_DAILY"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "HEALTH_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "HEALTH_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "OBSERVATION_DATE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "OBSERVATION_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACTIVE_USERS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACTIVE_USERS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "LICENSED_USERS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "LICENSED_USERS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "SUCCESSFUL_TRANSACTIONS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SUCCESSFUL_TRANSACTIONS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "FAILED_TRANSACTIONS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "FAILED_TRANSACTIONS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "CSAT_SCORE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "CSAT_SCORE",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "HEALTH_SCORE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "HEALTH_SCORE",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "HEALTH_SCORE_METHOD",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "HEALTH_SCORE_METHOD",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy_RETENTION_SIGNALS",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "SIGNAL_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SIGNAL_DATE",
+                  "type": "String"
+                },
+                {
+                  "name": "SIGNAL_TYPE",
+                  "type": "String"
+                },
+                {
+                  "name": "DEMO_RISK_TIER",
+                  "type": "String"
+                },
+                {
+                  "name": "EVIDENCE_TEXT",
+                  "type": "String"
+                },
+                {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_EXPLICIT_NONRENEWAL",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "RETENTION_SIGNALS"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "SIGNAL_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SIGNAL_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                },
+                {
+                  "name": "SIGNAL_TYPE",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "DEMO_RISK_TIER",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "EVIDENCE_TEXT",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_EXPLICIT_NONRENEWAL",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "RETENTION_SIGNALS"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "SIGNAL_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SIGNAL_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SIGNAL_DATE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SIGNAL_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              },
+              {
+                "source": {
+                  "name": "SIGNAL_TYPE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SIGNAL_TYPE",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "DEMO_RISK_TIER",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "DEMO_RISK_TIER",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "EVIDENCE_TEXT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "EVIDENCE_TEXT",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_EXPLICIT_NONRENEWAL",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_EXPLICIT_NONRENEWAL",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy_PRODUCT_FEATURES",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "FEATURE_NAME",
+                  "type": "String"
+                },
+                {
+                  "name": "STATUS",
+                  "type": "String"
+                },
+                {
+                  "name": "ESTIMATED_ENGINEER_DAYS",
+                  "type": "String"
+                },
+                {
+                  "name": "ESTIMATE_BASIS",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "PRODUCT_FEATURES"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "FEATURE_NAME",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "STATUS",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ESTIMATED_ENGINEER_DAYS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                },
+                {
+                  "name": "ESTIMATE_BASIS",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "PRODUCT_FEATURES"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "FEATURE_NAME",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "FEATURE_NAME",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "STATUS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "STATUS",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ESTIMATED_ENGINEER_DAYS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ESTIMATED_ENGINEER_DAYS",
+                  "type": "Decimal",
+                  "physicalType": "decimal",
+                  "precision": 18,
+                  "scale": 0
+                }
+              },
+              {
+                "source": {
+                  "name": "ESTIMATE_BASIS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ESTIMATE_BASIS",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy_ISSUE_FEATURE_LINKS",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "LINK_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ISSUE_KEY",
+                  "type": "String"
+                },
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "MAPPING_BASIS",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "ISSUE_FEATURE_LINKS"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "LINK_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ISSUE_KEY",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "MAPPING_BASIS",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "ISSUE_FEATURE_LINKS"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "LINK_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "LINK_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ISSUE_KEY",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ISSUE_KEY",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "MAPPING_BASIS",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "MAPPING_BASIS",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      },
+      {
+        "name": "Copy_FEATURE_DEMAND",
+        "type": "Copy",
+        "dependsOn": [],
+        "description": "Copy labeled synthetic Snowflake demo data into its isolated landing table.",
+        "policy": {
+          "timeout": "0.00:55:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": true,
+          "secureOutput": true
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SnowflakeV2Source",
+            "exportSettings": {
+              "type": "SnowflakeExportCopyCommand"
+            },
+            "datasetSettings": {
+              "type": "SnowflakeV2Table",
+              "schema": [
+                {
+                  "name": "DEMAND_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "ISSUE_KEY",
+                  "type": "String"
+                },
+                {
+                  "name": "REQUESTED_DATE",
+                  "type": "String"
+                },
+                {
+                  "name": "REQUEST_PRIORITY",
+                  "type": "String"
+                },
+                {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                }
+              ],
+              "typeProperties": {
+                "database": "ARVELIS_FABRIC_DEMO",
+                "schema": "V20261104",
+                "table": "FEATURE_DEMAND"
+              },
+              "externalReferences": {
+                "connection": "f409d017-789b-4aaa-8f6b-9df28c80fc63"
+              }
+            }
+          },
+          "sink": {
+            "type": "LakehouseTableSink",
+            "tableActionOption": "OverwriteSchema",
+            "applyVOrder": true,
+            "datasetSettings": {
+              "type": "LakehouseTable",
+              "schema": [
+                {
+                  "name": "DEMAND_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "ISSUE_KEY",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "REQUESTED_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                },
+                {
+                  "name": "REQUEST_PRIORITY",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                },
+                {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                },
+                {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              ],
+              "typeProperties": {
+                "schema": "dbo",
+                "table": "FEATURE_DEMAND"
+              },
+              "linkedService": {
+                "name": "ArvelisSnowflakeLanding",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+                    "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+                    "rootFolder": "Tables"
+                  }
+                }
+              }
+            }
+          },
+          "enableStaging": true,
+          "enableSkipIncompatibleRow": false,
+          "parallelCopies": 1,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "DEMAND_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "DEMAND_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ACCOUNT_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "FEATURE_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "FEATURE_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "ISSUE_KEY",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ISSUE_KEY",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "REQUESTED_DATE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "REQUESTED_DATE",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              },
+              {
+                "source": {
+                  "name": "REQUEST_PRIORITY",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "REQUEST_PRIORITY",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "EVIDENCE_SOURCE",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "IS_SYNTHETIC",
+                  "type": "Boolean",
+                  "physicalType": "boolean"
+                }
+              },
+              {
+                "source": {
+                  "name": "SCENARIO_ID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SCENARIO_ID",
+                  "type": "String",
+                  "physicalType": "string"
+                }
+              },
+              {
+                "source": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "SNAPSHOT_AT",
+                  "type": "DateTime",
+                  "physicalType": "timestamp"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": false,
+              "treatBooleanAsNumber": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

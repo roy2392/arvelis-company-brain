@@ -1,0 +1,58 @@
+relationship IssueInProject
+	fromColumn: jira_issues.ProjectKey
+	toColumn: projects.ProjectKey
+
+relationship RepositoryForProject
+	fromColumn: repositories.ProjectKey
+	toColumn: projects.ProjectKey
+
+relationship PullRequestImplementsIssue
+	fromColumn: pull_requests.JiraIssueKey
+	toColumn: jira_issues.IssueKey
+
+relationship CommitInPullRequest
+	fromColumn: commits.PullRequestId
+	toColumn: pull_requests.PullRequestId
+
+relationship PullRequestInRepository
+	isActive: false
+	fromColumn: pull_requests.RepositoryId
+	toColumn: repositories.RepositoryId
+
+relationship CommitInRepository
+	isActive: false
+	fromColumn: commits.RepositoryId
+	toColumn: repositories.RepositoryId
+
+relationship IssueInEpic
+	isActive: false
+	fromColumn: jira_issues.EpicKey
+	toColumn: epics.EpicKey
+
+relationship ReleaseForProject
+	isActive: false
+	fromColumn: releases.ProjectKey
+	toColumn: projects.ProjectKey
+
+relationship CaseForCustomer
+	fromColumn: support_cases.AccountId
+	toColumn: customer_accounts.AccountId
+
+relationship IssueTargetsRelease_source
+	fromColumn: issue_releases.IssueKey
+	toColumn: jira_issues.IssueKey
+
+relationship IssueTargetsRelease_target
+	isActive: false
+	fromColumn: issue_releases.ReleaseId
+	toColumn: releases.ReleaseId
+
+relationship CaseEscalatesToIssue_source
+	fromColumn: case_issues.CaseId
+	toColumn: support_cases.CaseId
+
+relationship CaseEscalatesToIssue_target
+	isActive: false
+	fromColumn: case_issues.IssueKey
+	toColumn: jira_issues.IssueKey
+

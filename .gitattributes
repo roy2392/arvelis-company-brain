@@ -4,3 +4,5 @@
 *.parquet -text
 *.png -text
 *.jpg -text
+# Preserve byte-exact exports referenced by deployment evidence hashes.
+fabric/deployed/** -text whitespace=cr-at-eol,-blank-at-eof

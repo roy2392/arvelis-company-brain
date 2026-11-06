@@ -1,0 +1,29 @@
+{
+  "status": "published",
+  "verifiedAt": "2026-11-06T10:31:46.081485+00:00",
+  "newEntities": [
+    "CustomerContract",
+    "CustomerHealthObservation",
+    "RetentionSignal",
+    "ProductFeature",
+    "IssueFeatureLink",
+    "FeatureDemand"
+  ],
+  "datasourceId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "selectedTables": [
+    "CUSTOMER_CONTRACTS",
+    "CUSTOMER_HEALTH_DAILY",
+    "FEATURE_DEMAND",
+    "ISSUE_FEATURE_LINKS",
+    "PRODUCT_FEATURES",
+    "RETENTION_SIGNALS"
+  ],
+  "selectedColumns": 61,
+  "queryVerified": true,
+  "nextStep": "Broader questions and resilience remain outside this single validated example.",
+  "publishedAt": "2026-11-06T10:31:46.081485+00:00",
+  "queryVerifiedAt": "2026-11-06T10:33:42.911771+00:00",
+  "queryEvaluationEvidence": "evidence/2026-11-06/snowflake-agent-evaluation.json",
+  "queryAnswerOrigin": "narrative-csv-fence with separate supporting backend query resources",
+  "validatedQuestionCount": 1
+}

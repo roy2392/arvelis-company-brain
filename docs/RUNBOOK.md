@@ -15,6 +15,41 @@ Read `LIVE_STATUS.md` before continuing a live operation. It records the most re
 5. Configure and run the Snowflake-to-Fabric copy using the live integration utility and Terraform instructions. A completed upload of bootstrap SQL/CSV files is not proof of Snowflake ingestion.
 6. Compare all six destination counts, primary keys, synthetic flags, and values against Snowflake. Validate customer and Jira identifiers against the engineering lakehouse before extending the ontology or making a combined-answer claim.
 
+### Manual Snowflake refresh and verification
+
+The committed `fabric/pipelines/snowflake_pipeline.json` is the definition read back from the successful November 6 run. Workspace staging and all 61 typed mappings were verified by execution through the Fabric API; setup did not rely on a working pipeline editor. The utility checks the saved definition before each run. Each refresh overwrites only the six configured demo landing tables and creates no schedule.
+
+Run these commands from the repository root with the project virtual environment installed and Azure CLI signed into the configured tenant. The existing Snowflake connection already stores its key; running the pipeline does not need a local private key. If intentionally deploying a reviewed definition change, first inspect its diff, then update the existing item:
+
+```sh
+.venv/bin/python scripts/snowflake_fabric.py deploy-pipeline \
+  --definition fabric/pipelines/snowflake_pipeline.json \
+  --pipeline-id 27bb2eb1-ea61-4456-9b73-42edc5dc9cc5
+```
+
+Start the manual refresh and retain the returned `jobId`:
+
+```sh
+.venv/bin/python scripts/snowflake_fabric.py run \
+  --pipeline-id 27bb2eb1-ea61-4456-9b73-42edc5dc9cc5
+
+.venv/bin/python scripts/snowflake_fabric.py status \
+  --pipeline-id 27bb2eb1-ea61-4456-9b73-42edc5dc9cc5 \
+  --job-id '<jobId returned by run>'
+```
+
+After that job reports `Completed`, independently compare the source with the live destination and engineering references. The following path is the local external key location used for this environment; keep the file owner-readable only. Do not put the key or an encrypted-key passphrase in arguments, source files or Terraform state. For an encrypted key, supply the passphrase through `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE` from an approved secret store.
+
+```sh
+.venv/bin/python scripts/snowflake_fabric.py verify \
+  --server asjbpbu-ow16151.snowflakecomputing.com \
+  --private-key-file "$HOME/.config/arvelis-company-brain/arvelis_fabric_reader.p8" \
+  --destination-reader onelake \
+  --output work/snowflake-fabric-verification.json
+```
+
+Require `status: passed`, `totalRows: 287`, `sourceTargetMatch: true`, `referencesVerified: true`, `featureReferencesVerified: true` and `physicalSchemasVerified: true`. This reads Snowflake directly and the active OneLake Delta files, checks their physical Parquet types, and compares complete row content. It does not substitute committed CSVs or bootstrap uploads for live evidence. Review the sanitized output before retaining a new dated copy under `evidence/`; preserve historical reports. The ontology extension accepts proof no more than 24 hours old.
+
 ## Jira ingestion
 
 `fabric/pipelines/jira_pipeline.json` preserves the verified Era Jira contract: `/rest/api/3/search`, `startAt`, `maxResults=100`, and the `issues` collection. Pagination continues until that collection is empty. The REST connection ID is environment-specific; replace it when deploying elsewhere.

@@ -1,0 +1,18 @@
+{
+  "status": "mounted",
+  "method": "Supported full definition update with no invented schema element IDs",
+  "readbackSha256": "db3895dfc775cdc19e6fb7ac5e95bea1c607e85ba4845919bc5e889d6f2ce146",
+  "landingSources": [
+    {
+      "id": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+      "type": "LakehouseTables",
+      "displayName": "ArvelisSnowflakeLanding",
+      "lakehouseReference": {
+        "referenceType": "ById",
+        "itemId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+        "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8"
+      },
+      "selectionState": "None"
+    }
+  ]
+}

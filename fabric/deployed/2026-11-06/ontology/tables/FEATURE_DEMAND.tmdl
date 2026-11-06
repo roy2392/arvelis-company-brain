@@ -1,0 +1,77 @@
+table FEATURE_DEMAND
+	lineageTag: a38ad213-d9bc-5146-867a-18f98b927492
+
+	column DEMAND_ID
+		dataType: string
+		lineageTag: 4ccb6ea9-cbac-5fb9-bef0-842e96a7f57e
+		sourceColumn: DEMAND_ID
+
+	column ACCOUNT_ID
+		dataType: string
+		lineageTag: fafc9df3-3072-51eb-b7c6-35272f9feb91
+		sourceColumn: ACCOUNT_ID
+
+	column FEATURE_ID
+		dataType: string
+		lineageTag: 9f481d43-40d5-5f76-b7df-847255824c7b
+		sourceColumn: FEATURE_ID
+
+	column ISSUE_KEY
+		dataType: string
+		lineageTag: aed9cce4-82fa-5cc2-822f-1867e4fbdaab
+		sourceColumn: ISSUE_KEY
+
+	column REQUESTED_DATE
+		dataType: dateTime
+		lineageTag: 5d8ecc45-0e92-569b-b5a1-22a3ca6872ff
+		sourceColumn: REQUESTED_DATE
+
+	column REQUEST_PRIORITY
+		dataType: string
+		lineageTag: 465caaf9-20f0-50b7-9f66-1230a4b5ee1a
+		sourceColumn: REQUEST_PRIORITY
+
+	column EVIDENCE_SOURCE
+		dataType: string
+		lineageTag: 22d51ca0-bc8f-57c6-8793-f95743d9e034
+		sourceColumn: EVIDENCE_SOURCE
+
+	column IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 4499f59c-fc3a-5eea-b2b7-b7860edbc258
+		sourceColumn: IS_SYNTHETIC
+
+	column SCENARIO_ID
+		dataType: string
+		lineageTag: 34b25d18-ec1f-5d19-9aa1-d9e0207e6b5f
+		sourceColumn: SCENARIO_ID
+
+	column SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 2543436f-78ed-5665-9b8d-5e541870d008
+		sourceColumn: SNAPSHOT_AT
+
+	partition FEATURE_DEMAND = entity
+		mode: directLake
+		source
+			entityName: FEATURE_DEMAND
+			schemaName: dbo
+			expressionSource: SnowflakeDirectLakeSource
+
+		annotation ONT_WorkspaceId = 1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8
+
+		annotation ONT_ItemId = 8880aae7-9b86-4489-82af-bd3ebcef350b
+
+		annotation ONT_ItemKind = Lakehouse
+
+		annotation ONT_WorkspaceName = Fabric Team Brain - Roey
+
+		annotation ONT_ItemName = ArvelisSnowflakeLanding
+
+		annotation ONT_SqlEndpoint = xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com
+
+		annotation ONT_SqlDatabase = ArvelisSnowflakeLanding
+
+		annotation ONT_SqlEndpointItemId = 481b85e9-3246-456e-9cae-be0ab4a5b3f0
+
+		annotation ONT_PinnedAtUtc = 2026-11-06T10:05:39.806418+00:00

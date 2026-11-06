@@ -1,51 +1,110 @@
 # Live integration status
 
-Checked on **6 November 2026**. Historical evidence under `evidence/2026-11-01`
-and `evidence/2026-11-04` is dated evidence, not a claim about current availability.
+Checked on **6 November 2026**. This is the November Arvelis demonstration in
+**Fabric Team Brain - Roey**. Historical evidence is dated and does not establish
+current service availability.
 
-## Verified in this session
+## Snowflake to Fabric: verified
 
-- Microsoft Azure sign-in was refreshed for the existing demo tenant.
-- Fabric REST lists the existing `ArvelisEngineeringData`,
-  `ArvelisEngineeringOntology`, `ArvelisEngineeringAgent`, and
-  `ArvelisSnowflakeLanding` items in **Fabric Team Brain - Roey**.
-- The existing `fabricteambrainrz260920` capacity was resumed at **F8** for
-  integration testing. It is **Active**, with normal billing resumed.
-- `ArvelisSnowflakeReadOnly` was created with connection testing enabled.
-  Connection ID: `f409d017-789b-4aaa-8f6b-9df28c80fc63`.
-- `ArvelisSnowflakeIngestion` was created. Its first Copy definition is being
-  tested; pipeline ID: `27bb2eb1-ea61-4456-9b73-42edc5dc9cc5`.
-- The private repository is <https://github.com/roy2392/arvelis-company-brain>.
+`ArvelisSnowflakeIngestion` copied **287 explicitly synthetic rows across six
+tables** from `ARVELIS_FABRIC_DEMO.V20261104` into
+`ArvelisSnowflakeLanding.dbo`. Run `a6f43140-156b-4b77-bb1b-dbe58cfd3d4e`
+completed at **10:03:44 UTC**. The native pipeline uses workspace staging,
+explicit per-table type conversions, and typed materialization. Runs are manual;
+no recurring schedule was created.
 
-## Snowflake handoff
+Independent authenticated reads compared complete Snowflake contents with the
+active Fabric Delta snapshots. All row counts, content hashes, unique keys,
+synthetic flags, customer/Jira/feature references, and **61 physical column
+types** passed. This proof reads live sources; it does not use the committed
+CSV or engineering snapshots as substitutes.
 
-The user completed sign-in to account **ASJBPBU.OW16151** (locator **JX29533**,
-AWS EU Central 2). Fresh authenticated SQL on 6 November verified **287 explicitly
-synthetic rows across six tables** in `ARVELIS_FABRIC_DEMO.V20261104`. The
-independent service-user check also verifies unique keys and records content hashes
-in `evidence/2026-11-06/snowflake-source-verification.json`.
+| Table | Verified rows |
+| --- | ---: |
+| CUSTOMER_CONTRACTS | 25 |
+| CUSTOMER_HEALTH_DAILY | 175 |
+| RETENTION_SIGNALS | 25 |
+| PRODUCT_FEATURES | 8 |
+| ISSUE_FEATURE_LINKS | 27 |
+| FEATURE_DEMAND | 27 |
 
-After explicit approval, `ARVELIS_FABRIC_READER` was created with a fresh public
-key, a 30-day expiry, no default secondary roles, and only six SELECT plus three
-parent USAGE grants. Its private key is stored outside this repository and is
-not part of Terraform state. The old temporary key has not been reused.
+Evidence: [pipeline run](../evidence/2026-11-06/snowflake-pipeline-run.json)
+and [independent data verification](../evidence/2026-11-06/snowflake-fabric-verification.json).
 
-## Completion gates
+Earlier trial runs revealed two connector requirements. Staged copy rejects the
+optional `validateDataConsistency` flag. It can also report success while storing
+strings under numeric/date/boolean declarations without explicit conversion and
+materialization. The saved pipeline fixes this, and regression tests reject
+physical/declared type mismatches. A successful run status alone is insufficient.
 
-1. Complete and validate the six-table Copy run. The first attempt exposed that
-   Fabric's optional `validateDataConsistency` flag is incompatible with staging;
-   independent full-row verification remains required.
-2. Compare source/target contents, counts, synthetic flags, account IDs, and issue keys.
-3. Add the verified Snowflake facts to the ontology and data-agent context and
-   test one customer/renewal/feature query before claiming an integrated demo.
+## Company Brain
 
-## Terraform
+The ontology preserves the original nine entities and adds six Snowflake
+entities, eight relationships and three evidence rules. The enriched data agent
+was published at **10:31:46 UTC**. Its published readback confirms all six new
+entities, six tables and 61 selected columns with matching types.
 
-Separate Fabric and Snowflake roots validate successfully. A live Fabric adoption
-plan has no creates or destroys. A source-only Snowflake plan has no table changes.
-Full Snowflake identity adoption needs a deployment identity able to inspect user
-metadata; the read-only application user deliberately lacks that access. No
-Terraform apply has been performed at this checkpoint. See `infra/validation.json`.
+The actual published agent answered the Ainsley Financial combined question
+with the same two rows produced by independent live OneLake reads. Its returned
+keys, synthetic ARR of **60,000 USD**, renewal **2027-05-03**, latest health
+score **85** dated **2026-11-04**, feature links, Jira statuses and closed support
+cases all match. The response explicitly discloses the synthetic business facts
+and makes no churn-probability or production-fix claim. The complete combined CSV
+appears in a CSV code block; separate returned CSV resources contain the
+component query results. The checker compares the complete returned rows,
+including duplicate and missing-value checks, regardless of that packaging.
 
-Terraform validation and local tests alone do not establish a successful cloud
-deployment, Snowflake ingestion, or an updated ontology.
+Evidence: [published configuration](../evidence/2026-11-06/snowflake-ontology-deployment.json),
+[actual answer and independent comparison](../evidence/2026-11-06/snowflake-agent-evaluation.json),
+and [byte-exact definition archive](../evidence/2026-11-06/snowflake-ontology-archive.json).
+This checks one combined demonstration question, not general answer accuracy.
+
+Fabric's staging Create Datasource API repeatedly returned a temporary
+operation-status error. After confirming SQL metadata readiness, a reviewed
+full-definition update mounted the same existing landing source. Real schema
+element discovery and complete draft/published selection checks then succeeded.
+The supported recovery workflow and exact captured baselines are retained in
+[the ontology runbook](SNOWFLAKE_ONTOLOGY.md).
+
+## Access and operating state
+
+The user completed sign-in to Snowflake account **ASJBPBU.OW16151** (locator
+**JX29533**, AWS EU Central 2) and approved the scoped identity and Fabric
+connection. `ARVELIS_FABRIC_READER` has a fresh key, an initial **30-day expiry**,
+no default secondary roles, and exactly six SELECT plus three parent USAGE
+grants. Its private key is outside the repository and Terraform state. Terraform
+preserves the original expiry instead of renewing it on routine applies.
+
+The connection was created with a successful live connection test:
+`ArvelisSnowflakeReadOnly`, ID `f409d017-789b-4aaa-8f6b-9df28c80fc63`.
+The pipeline ID is `27bb2eb1-ea61-4456-9b73-42edc5dc9cc5`.
+
+The existing `fabricteambrainrz260920` capacity was resumed at **F8** for this
+integration. It remains **Active**, with normal billing. The stack preserves
+the shared workspace and capacity. Other resources and their IDs are in
+[`config/demo.json`](../config/demo.json).
+
+## Terraform and repository
+
+The private repository is [roy2392/arvelis-company-brain](https://github.com/roy2392/arvelis-company-brain).
+The project includes the source data, scripts, definitions, runbooks, dated
+evidence, provider locks and separate Fabric/Snowflake Terraform roots.
+
+The Fabric stack was **applied**, adopting five existing items without creating
+or destroying resources. Its final plan reports **no changes**, and the live
+pipeline definition matches the tested version. State is outside the repository
+with owner-only access. The Gen2 ontology and agent definitions use the versioned
+REST workflow; Terraform manages their metadata because the current provider
+does not support these definition paths.
+
+The Snowflake configuration validates and its two mocked access-policy tests
+pass. A live source-only plan covers the database, schema and six tables with
+eight imports, no creates or destroys, and no table changes. **Full Snowflake
+adoption has not been applied:** it needs a deployment identity that can inspect
+and manage the service user. The application reader's restricted metadata view
+causes the provider to propose a user replacement, which `prevent_destroy`
+blocks. Its permissions were not expanded to bypass this guard.
+
+See [Terraform instructions](../infra/README.md) and
+[validation evidence](../infra/validation.json). This is an adoption of the
+existing demo, not a one-command deployment into an empty tenant.

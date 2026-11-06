@@ -1,0 +1,195 @@
+/// Exact project key supplied by Jira.
+entityRelationship IssueInProject
+	label: IssueInProject
+	lineageTag: a483567a-970c-5f86-9f67-529c339ad1fa
+	fromEntity: JiraIssue
+	toEntity: Project
+
+	backingConfiguration
+		relationship: IssueInProject
+
+/// Synthetic repository assigned to a Jira project.
+entityRelationship RepositoryForProject
+	label: RepositoryForProject
+	lineageTag: 5ad67f0c-a620-5140-b466-5fa4eaf22923
+	fromEntity: Repository
+	toEntity: Project
+
+	backingConfiguration
+		relationship: RepositoryForProject
+
+/// Explicit synthetic demo link; not proof of an actual fix.
+entityRelationship PullRequestImplementsIssue
+	label: PullRequestImplementsIssue
+	lineageTag: 01aee6de-fabf-5b3d-8982-b924a0d166e1
+	fromEntity: PullRequest
+	toEntity: JiraIssue
+
+	backingConfiguration
+		relationship: PullRequestImplementsIssue
+
+/// Explicit synthetic commit to pull-request membership.
+entityRelationship CommitInPullRequest
+	label: CommitInPullRequest
+	lineageTag: f15768d0-e416-5ba8-80d3-cdc9e8984384
+	fromEntity: Commit
+	toEntity: PullRequest
+
+	backingConfiguration
+		relationship: CommitInPullRequest
+
+/// Explicit synthetic repository membership.
+entityRelationship PullRequestInRepository
+	label: PullRequestInRepository
+	lineageTag: dbd2d6fb-bbb2-5404-b395-db3842272534
+	fromEntity: PullRequest
+	toEntity: Repository
+
+	backingConfiguration
+		relationship: PullRequestInRepository
+
+/// Explicit synthetic repository membership.
+entityRelationship CommitInRepository
+	label: CommitInRepository
+	lineageTag: c99ce490-7ef4-579f-9f7d-1f324e7efa93
+	fromEntity: Commit
+	toEntity: Repository
+
+	backingConfiguration
+		relationship: CommitInRepository
+
+/// Exact Jira parent reference where parent type is Epic; empty for other parent types.
+entityRelationship IssueInEpic
+	label: IssueInEpic
+	lineageTag: 1f66f672-7299-580e-b522-fe17d49d2b6c
+	fromEntity: JiraIssue
+	toEntity: Epic
+
+	backingConfiguration
+		relationship: IssueInEpic
+
+/// Release version belongs to this Jira project.
+entityRelationship ReleaseForProject
+	label: ReleaseForProject
+	lineageTag: 087e1aef-8d7e-5d1b-a14a-9fbca587c159
+	fromEntity: Release
+	toEntity: Project
+
+	backingConfiguration
+		relationship: ReleaseForProject
+
+/// Exact Salesforce AccountId; no name-based customer inference.
+entityRelationship CaseForCustomer
+	label: CaseForCustomer
+	lineageTag: 06793cdb-01bd-5db3-9ea2-1edc27b0869d
+	fromEntity: SupportCase
+	toEntity: CustomerAccount
+
+	backingConfiguration
+		relationship: CaseForCustomer
+
+/// Exact Jira fixVersions membership; does not prove production deployment.
+entityRelationship IssueTargetsRelease
+	label: IssueTargetsRelease
+	lineageTag: a409ebac-98dc-5f78-ae07-da71b875fce2
+	fromEntity: JiraIssue
+	toEntity: Release
+
+	backingConfiguration
+		type: table
+		table: issue_releases
+		fromRelationship: IssueTargetsRelease_source
+		toRelationship: IssueTargetsRelease_target
+
+/// Salesforce Jira_Issue_Id__c exactly matches the current Jira ID or key. Unmatched references are excluded.
+entityRelationship CaseEscalatesToIssue
+	label: CaseEscalatesToIssue
+	lineageTag: eb1c7a5a-2b2e-5aa1-8ad3-012a915a2597
+	fromEntity: SupportCase
+	toEntity: JiraIssue
+
+	backingConfiguration
+		type: table
+		table: case_issues
+		fromRelationship: CaseEscalatesToIssue_source
+		toRelationship: CaseEscalatesToIssue_target
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship ContractForCustomer
+	label: ContractForCustomer
+	lineageTag: 07dc123e-050c-5f56-a87a-65cb906ebc33
+	fromEntity: CustomerContract
+	toEntity: CustomerAccount
+
+	backingConfiguration
+		relationship: ContractForCustomer
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship HealthForCustomer
+	label: HealthForCustomer
+	lineageTag: 350a97ab-deec-5f01-a868-451898eb7f9b
+	fromEntity: CustomerHealthObservation
+	toEntity: CustomerAccount
+
+	backingConfiguration
+		relationship: HealthForCustomer
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship RetentionForCustomer
+	label: RetentionForCustomer
+	lineageTag: a4ec2fe5-ceb2-53ea-95b7-384242d17213
+	fromEntity: RetentionSignal
+	toEntity: CustomerAccount
+
+	backingConfiguration
+		relationship: RetentionForCustomer
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship FeatureLinkForIssue
+	label: FeatureLinkForIssue
+	lineageTag: 90986eff-02fb-5928-a65c-78a7abe4c96b
+	fromEntity: IssueFeatureLink
+	toEntity: JiraIssue
+
+	backingConfiguration
+		relationship: FeatureLinkForIssue
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship FeatureLinkForFeature
+	label: FeatureLinkForFeature
+	lineageTag: c8dfad15-2a08-5971-89cd-a335cd759238
+	fromEntity: IssueFeatureLink
+	toEntity: ProductFeature
+
+	backingConfiguration
+		relationship: FeatureLinkForFeature
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship DemandForCustomer
+	label: DemandForCustomer
+	lineageTag: 6e3019dd-7045-5aae-a195-87a8647c4d64
+	fromEntity: FeatureDemand
+	toEntity: CustomerAccount
+
+	backingConfiguration
+		relationship: DemandForCustomer
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship DemandForFeature
+	label: DemandForFeature
+	lineageTag: 40c37b85-5b35-50b2-a715-49fadf398ed6
+	fromEntity: FeatureDemand
+	toEntity: ProductFeature
+
+	backingConfiguration
+		relationship: DemandForFeature
+
+/// Exact identifier link within the synthetic Snowflake scenario.
+entityRelationship DemandForIssue
+	label: DemandForIssue
+	lineageTag: 5388c26f-bef7-5589-aa84-9240ad7113e8
+	fromEntity: FeatureDemand
+	toEntity: JiraIssue
+
+	backingConfiguration
+		relationship: DemandForIssue

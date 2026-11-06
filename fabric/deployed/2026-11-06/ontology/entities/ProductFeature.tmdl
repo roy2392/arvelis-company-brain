@@ -1,0 +1,61 @@
+/// A synthetic product-planning feature, separate from Jira Epic. Effort estimates and status are illustrative planning assumptions.
+entity ProductFeature
+	lineageTag: aa975b93-7b7b-557e-afcb-d9df69f69b8c
+	backingTable: PRODUCT_FEATURES
+	keyProperty: FEATURE_ID
+
+	property FEATURE_ID
+		dataType: string
+		lineageTag: 2b16ad58-4011-5f80-9c33-8843e7bea127
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.FEATURE_ID
+
+	property FEATURE_NAME
+		dataType: string
+		lineageTag: 7e068461-e7e1-564c-8db0-30f79266dfc5
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.FEATURE_NAME
+
+	property STATUS
+		dataType: string
+		lineageTag: 8446c302-773f-5f48-907a-3bc452dc2ced
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.STATUS
+
+	property ESTIMATED_ENGINEER_DAYS
+		dataType: decimal
+		lineageTag: 5452db41-1452-5d76-b652-555d6e47e8c7
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.ESTIMATED_ENGINEER_DAYS
+
+	property ESTIMATE_BASIS
+		dataType: string
+		lineageTag: 33dda131-2fa0-5140-b40e-93e3605e9de3
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.ESTIMATE_BASIS
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: eb50980b-4ac5-5cb1-b177-b4d5c51f7687
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: 7d7f2ee7-a4b8-52fb-9868-6d20c261374a
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 64a5e0eb-7c91-552e-b776-3788672236ab
+
+		backingConfiguration
+			valueColumn: PRODUCT_FEATURES.SNAPSHOT_AT

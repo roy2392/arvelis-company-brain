@@ -66,7 +66,7 @@ async def remote_session(mode):
     # Acquire afresh for each operation; Azure CLI handles its cached token refresh.
     token = await get_token()
     async with httpx.AsyncClient(
-        headers={"Authorization": "Bearer " + token},
+        headers={"Authorization": "Bearer " + token, "x-ms-fabric-skill": "fabriciq-ontology-cli"},
         timeout=httpx.Timeout(600, connect=30), follow_redirects=False,
     ) as client:
         async with streamable_http_client(ENDPOINTS[mode], http_client=client) as (read, write, _):

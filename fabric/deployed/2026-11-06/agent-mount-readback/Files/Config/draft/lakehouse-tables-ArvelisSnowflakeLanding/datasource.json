@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+  "artifactId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "dataSourceInstructions": null,
+  "displayName": "ArvelisSnowflakeLanding",
+  "type": "lakehouse_tables",
+  "userDescription": null,
+  "metadata": null,
+  "elements": []
+}

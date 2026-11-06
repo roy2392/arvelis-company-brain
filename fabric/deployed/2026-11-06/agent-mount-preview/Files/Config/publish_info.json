@@ -1,0 +1,4 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/publishInfo/1.0.0/schema.json",
+  "description": "Answers questions about Arvelis customer accounts, support cases, Jira projects/issues/epics/releases, and linked GitHub repositories, pull requests and commits using ArvelisEngineeringOntology. Supports customer impact, open versus closed status, and explicit case-to-issue-to-PR-to-commit traceability. All GitHub data is synthetic demo data and does not prove a real fix or deployment. Uses the normalized snapshot; not live synchronization."
+}

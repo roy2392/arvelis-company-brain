@@ -1,63 +1,51 @@
 {
-  "checkedAt": "2026-11-06T09:38:23.253543+00:00",
+  "checkedAt": "2026-11-06T10:09:55.877878+00:00",
   "terraformVersion": "1.14.8",
   "fabric": {
     "livePlanSucceeded": true,
-    "applied": false,
-    "importCount": 4,
+    "applied": true,
+    "importCount": 5,
     "createCount": 0,
     "destroyCount": 0,
-    "changes": [
-      {
-        "resource": "fabric_data_agent.engineering",
-        "actions": [
-          "update"
-        ],
-        "importing": true,
-        "changedFields": [
-          "definition_update_enabled"
-        ]
-      },
-      {
-        "resource": "fabric_lakehouse.engineering",
-        "actions": [
-          "update"
-        ],
-        "importing": true,
-        "changedFields": [
-          "definition_update_enabled",
-          "properties"
-        ]
-      },
-      {
-        "resource": "fabric_lakehouse.snowflake",
-        "actions": [
-          "update"
-        ],
-        "importing": true,
-        "changedFields": [
-          "definition_update_enabled",
-          "properties"
-        ]
-      },
-      {
-        "resource": "fabric_ontology.engineering",
-        "actions": [
-          "update"
-        ],
-        "importing": true,
-        "changedFields": [
-          "definition_update_enabled"
-        ]
-      }
-    ]
+    "managedResources": [
+      "fabric_data_agent.engineering",
+      "fabric_data_pipeline.snowflake[0]",
+      "fabric_lakehouse.engineering",
+      "fabric_lakehouse.snowflake",
+      "fabric_ontology.engineering"
+    ],
+    "postApplyPlanExitCode": 0,
+    "postApplyPlanNoChanges": true,
+    "pipelineMatchesLiveDefinition": true,
+    "pipelineCanonicalSha256": "008a25ba8d1a0ee8f6a415e708034ef8af00d002360cf0ac909d36f5a1a5225a",
+    "pipelineFileSha256": "d8e78de533d34cab904d9653aec926e44f2e38102cd661743c18bbd92c66f199",
+    "stateStoredOutsideRepository": true,
+    "stateOwnerOnlyPermissions": true,
+    "latestDefinitionPendingRevalidation": false,
+    "pipelineVerificationNote": "Corrected explicit type mappings were independently verified for all 287 rows and physical schemas, then adopted. The final full Terraform plan has no changes.",
+    "latestApply": {
+      "created": 0,
+      "updated": 1,
+      "destroyed": 0,
+      "resource": "fabric_data_pipeline.snowflake[0]"
+    },
+    "rowVerificationEvidence": "evidence/2026-11-06/snowflake-fabric-verification.json"
   },
   "validation": {
     "snowflake": "passed",
     "fabric": "passed",
     "snowflakeMockPolicyTests": {
-      "passed": 1,
-      "failed": 0
+      "passed": 2,
+      "failed": 0,
+      "checks": [
+        "six exact SELECT grants",
+        "USAGE-only parent access",
+        "no grant option",
+        "no secondary roles",
+        "30-day initial lifetime",
+        "routine plans do not renew existing expiry",
+        "synthetic-data flag in every source table"
+      ]
     }
   },
   "snowflakeLivePlan": {

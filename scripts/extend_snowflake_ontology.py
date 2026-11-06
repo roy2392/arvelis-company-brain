@@ -62,7 +62,9 @@ def uid(label):
 
 
 def read_parts(directory):
-    return {p.relative_to(directory).as_posix(): p.read_text() for p in Path(directory).rglob("*") if p.is_file()}
+    # Fabric definitions can use CRLF; universal-newline decoding changes the
+    # reviewed hash and would lose the byte-identical captured baseline.
+    return {p.relative_to(directory).as_posix(): p.read_bytes().decode("utf-8") for p in Path(directory).rglob("*") if p.is_file()}
 
 
 def encode_parts(parts):
@@ -95,13 +97,13 @@ def sql_schema(sql):
 
 
 def physical_type(value):
-    value = value.lower().split("(")[0].strip()
-    if value in {"varchar", "nvarchar", "char", "nchar", "string"}: return "string"
+    value = value.lower().split("(")[0].split("[")[0].strip()
+    if value in {"varchar", "nvarchar", "char", "nchar", "string", "large_string", "utf8"}: return "string"
     if value in {"bit", "bool", "boolean"}: return "boolean"
-    if value in {"bigint", "int", "smallint", "tinyint", "long", "int64"}: return "int64"
-    if value in {"decimal", "numeric", "number", "money"}: return "decimal"
+    if value in {"bigint", "int", "smallint", "tinyint", "long", "int64", "int32", "int16", "int8"}: return "int64"
+    if value in {"decimal", "decimal128", "decimal256", "numeric", "number", "money"}: return "decimal"
     if value in {"float", "real", "double"}: return "double"
-    if value in {"date", "datetime", "datetime2", "smalldatetime", "datetimeoffset", "timestamp", "timestamp_ntz"}: return "dateTime"
+    if value in {"date", "date32", "date64", "datetime", "datetime2", "smalldatetime", "datetimeoffset", "timestamp", "timestamp_ntz"}: return "dateTime"
     raise ValueError("Unsupported live column type: " + value)
 
 
@@ -128,9 +130,9 @@ def effective_schema(source, verification=None):
 def validate_gate(report, config, now=None):
     """Reject local fixtures, incomplete comparisons, wrong targets and stale proof."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    required = ["sourceTargetMatch", "referencesVerified", "featureReferencesVerified"]
+    required = ["sourceTargetMatch", "referencesVerified", "featureReferencesVerified", "physicalSchemasVerified"]
     if report.get("status") != "passed" or any(report.get(k) is not True for k in required):
-        raise ValueError("Live source, destination and relationship verification must pass")
+        raise ValueError("Live source, destination, physical schema and relationship verification must pass")
     verified = dt.datetime.fromisoformat(report["verifiedAt"].replace("Z", "+00:00"))
     if verified.tzinfo is None or not dt.timedelta(0) <= now - verified <= dt.timedelta(hours=24):
         raise ValueError("Live verification must be no more than 24 hours old")
@@ -244,6 +246,35 @@ def selected_source_tables(parts, landing_id):
     return selected
 
 
+def verify_source_selection(parts, config, report, stage="draft"):
+    """Require every observed table/column, not just a table checkbox."""
+    sources = [json.loads(value) for path, value in parts.items()
+               if path.startswith(f"Files/Config/{stage}/") and path.endswith("/datasource.json")]
+    sources = [s for s in sources if s.get("artifactId") == config["snowflake_landing_lakehouse_id"]]
+    if len(sources) != 1:
+        raise RuntimeError("Expected exactly one landing datasource in " + stage)
+    selected = {}
+    def walk(elements, table=None):
+        for element in elements:
+            current = table
+            if element.get("type") == "lakehouse_tables.table":
+                current = element["display_name"]
+                if not element.get("is_selected"):
+                    raise RuntimeError("Landing table is not selected: " + current)
+                selected[current] = {}
+            if element.get("type") == "lakehouse_tables.column" and current:
+                if not element.get("is_selected"):
+                    raise RuntimeError("Landing column is not selected: " + element["display_name"])
+                selected[current][element["display_name"]] = physical_type(element["data_type"])
+            walk(element.get("children", []), current)
+    walk(sources[0].get("elements", []))
+    expected = {table: {c["columnName"]: physical_type(c["dataType"]) for c in columns}
+                for table, columns in report["targetSchemas"].items()}
+    if selected != expected:
+        raise RuntimeError("Agent table/column selections or types differ from verified live schema")
+    return sum(len(columns) for columns in selected.values())
+
+
 def verify_ontology_readback(saved, baseline, config):
     if not {p for p in baseline if p.startswith("entities/")} <= set(saved):
         raise RuntimeError("Ontology readback dropped an existing engineering entity")
@@ -339,9 +370,85 @@ def prepare(config, landing, ontology, agent, output, report=None):
     write_tree(output / "agent-preview", enriched_agent)
     write_tree(output / "baseline-ontology", ontology)
     write_tree(output / "baseline-agent", agent)
-    plan = {"workspaceId": config["workspace_id"], "ontologyId": config["ontology_id"], "agentId": config["agent_id"], "landingLakehouseId": landing["id"], "baselineOntologySha256": digest(ontology), "baselineAgentSha256": digest(agent), "ontologySha256": digest(enriched), "newEntities": list(ENTITIES), "newTables": [v[0] for v in ENTITIES.values()], "newRelationships": [r[0] for r in RELATIONSHIPS], "newRules": list(RULES), "verificationSha256": digest(report) if report else None, "schemaSource": "live Fabric INFORMATION_SCHEMA" if report and report.get("targetSchemas") else "source Snowflake DDL only; deployment blocked"}
+    plan = {"workspaceId": config["workspace_id"], "ontologyId": config["ontology_id"], "agentId": config["agent_id"], "landingLakehouseId": landing["id"], "baselineOntologySha256": digest(ontology), "baselineAgentSha256": digest(agent), "ontologySha256": digest(enriched), "newEntities": list(ENTITIES), "newTables": [v[0] for v in ENTITIES.values()], "newRelationships": [r[0] for r in RELATIONSHIPS], "newRules": list(RULES), "verificationSha256": digest(report) if report else None, "schemaSource": "independently observed live Fabric target schema" if report and report.get("targetSchemas") else "source Snowflake DDL only; deployment blocked"}
     (output / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     return plan
+
+
+def mount_preview(current, config, landing):
+    """Import a real source reference; Fabric must supply all schema element IDs."""
+    for path, content in current.items():
+        if path.startswith("Files/Config/draft/") and path.endswith("/datasource.json"):
+            if json.loads(content).get("artifactId") == landing["id"]:
+                raise ValueError("Landing source already exists; use guarded resume")
+    if landing["id"] != config["snowflake_landing_lakehouse_id"]:
+        raise ValueError("Unexpected landing lakehouse")
+    name = landing["displayName"]
+    if not re.fullmatch(r"[A-Za-z0-9_ -]+", name):
+        raise ValueError("Source display name is unsafe for a definition part")
+    path = f"Files/Config/draft/lakehouse-tables-{name}/datasource.json"
+    source = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/dataSource/1.0.0/schema.json",
+              "artifactId": landing["id"], "workspaceId": config["workspace_id"],
+              "dataSourceInstructions": None, "displayName": name, "type": "lakehouse_tables",
+              "userDescription": None, "metadata": None, "elements": []}
+    desired = dict(current)
+    desired[path] = json.dumps(source, indent=2) + "\n"
+    return desired, path
+
+
+def prepare_source_mount(api, config, output, report):
+    reviewed_plan(config, output, report)
+    landing = resolve(api, config)
+    current = get_definition(api, config, config["agent_id"])
+    validate_agent_resume(current, read_parts(output / "baseline-agent"), config)
+    desired, path = mount_preview(current, config, landing)
+    if (output / "agent-mount-plan.json").exists():
+        raise ValueError("A mount review already exists; preserve and inspect it before replacing")
+    write_tree(output / "agent-mount-baseline", current)
+    write_tree(output / "agent-mount-preview", desired)
+    plan = {"operation": "Mount observed landing lakehouse using full DataAgent definition update",
+            "contract": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/data-agent-definition",
+            "currentAgentSha256": digest(current), "proposedAgentSha256": digest(desired),
+            "newPart": path, "existingPartsChanged": [], "elementIdsSupplied": 0,
+            "nextStep": "Read back and discover real source elements before selection or publication"}
+    (output / "agent-mount-plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+    return plan
+
+
+def mount_source(api, config, output, report):
+    reviewed_plan(config, output, report)
+    journal = json.loads((output / "operation-phase.json").read_text())
+    if digest(get_definition(api, config, config["ontology_id"])) != journal["ontologySha256"]:
+        raise ValueError("Live ontology changed; source mount refused")
+    plan = json.loads((output / "agent-mount-plan.json").read_text())
+    current = get_definition(api, config, config["agent_id"])
+    desired = read_parts(output / "agent-mount-preview")
+    if digest(current) != plan["currentAgentSha256"] or digest(desired) != plan["proposedAgentSha256"]:
+        raise ValueError("Source mount review hashes changed; inspect before retrying")
+    validate_agent_resume(desired, read_parts(output / "baseline-agent"), config)
+    response = call(api, "POST", f'/workspaces/{config["workspace_id"]}/dataAgents/{config["agent_id"]}/updateDefinition', encode_parts(desired))
+    headers = {k.lower(): v for k, v in response[1].items()}
+    operation = {"httpStatus": response[0], "phase": "request-accepted"}
+    if "x-ms-operation-id" in headers:
+        operation["operationId"] = str(uuid.UUID(headers["x-ms-operation-id"]))
+        operation["statusUrl"] = BASE + "/operations/" + operation["operationId"]
+    operation_path = output / "agent-mount-operation.json"
+    operation_path.write_text(json.dumps(operation, indent=2) + "\n")
+    finish(api, response)
+    saved = get_definition(api, config, config["agent_id"])
+    validate_agent_resume(saved, read_parts(output / "baseline-agent"), config)
+    write_tree(output / "agent-mount-readback", saved)
+    sources = list_all(api, f'/workspaces/{config["workspace_id"]}/dataAgents/{config["agent_id"]}/staging/datasources')
+    matching = [s for s in sources if s.get("lakehouseReference", {}).get("itemId") == config["snowflake_landing_lakehouse_id"]]
+    result = {"status": "mounted" if len(matching) == 1 else "not-discovered",
+              "method": "Supported full definition update with no invented schema element IDs",
+              "readbackSha256": digest(saved), "landingSources": matching}
+    (output / "agent-mount-result.json").write_text(json.dumps(result, indent=2) + "\n")
+    if len(matching) != 1:
+        raise RuntimeError("Landing source not discovered after definition import; inspect before retrying")
+    operation.update(phase="mount-verified", readbackSha256=digest(saved))
+    operation_path.write_text(json.dumps(operation, indent=2) + "\n")
+    return result
 
 
 def select_landing_tables(api, config):
@@ -366,13 +473,13 @@ def select_landing_tables(api, config):
             if element["type"] == "Table":
                 if element["displayName"] in wanted and schema_name in {None, "dbo"}:
                     if element.get("state") != "Available": raise ValueError("Landing table is not available to the agent")
-                    changed = call(api, "PATCH", elements_path + "?" + urlencode({"id": element["id"]}), {"isSelected": True})[2]
+                    changed = element if element.get("isSelected") is True else call(api, "PATCH", elements_path + "?" + urlencode({"id": element["id"]}), {"isSelected": True})[2]
                     if changed.get("isSelected") is not True:
                         raise RuntimeError("Fabric did not confirm table selection")
                     # Select actual discovered columns as well; no schema IDs are invented.
                     for column in list_all(api, elements_path + "?" + urlencode({"rootId": element["id"]})):
                         if column["type"] == "Column":
-                            changed = call(api, "PATCH", elements_path + "?" + urlencode({"id": column["id"]}), {"isSelected": True})[2]
+                            changed = column if column.get("isSelected") is True else call(api, "PATCH", elements_path + "?" + urlencode({"id": column["id"]}), {"isSelected": True})[2]
                             if changed.get("isSelected") is not True:
                                 raise RuntimeError("Fabric did not confirm column selection")
                     selected.add(element["displayName"])
@@ -382,37 +489,96 @@ def select_landing_tables(api, config):
     return {"datasourceId": matching[0]["id"], "selectedTables": sorted(selected)}
 
 
-def deploy(api, config, output, report, publish=False):
+def canonical_content(text):
+    try:
+        return json.dumps(json.loads(text), sort_keys=True, separators=(",", ":"))
+    except json.JSONDecodeError:
+        return text.replace("\r\n", "\n").strip()
+
+
+def validate_agent_resume(current, baseline, config):
+    """Allow only our exact draft edits and one scoped landing source addition."""
+    enriched = enrich_agent(baseline, config)
+    owned = {"Files/Config/draft/stage_config.json", "Files/Config/draft/ontologies/ArvelisEngineeringOntology/ontology.json"}
+    def without_selection(value):
+        if isinstance(value, dict):
+            return {key: without_selection(child) for key, child in value.items() if key != "is_selected"}
+        if isinstance(value, list):
+            return [without_selection(child) for child in value]
+        return value
+    for path, content in baseline.items():
+        if path not in current:
+            raise ValueError("Agent resume would lose a pre-existing definition part: " + path)
+        allowed = {canonical_content(content)}
+        if path in owned:
+            allowed.add(canonical_content(enriched[path]))
+        if path.startswith("Files/Config/draft/") and path.endswith("/datasource.json"):
+            previous_source = json.loads(content)
+            if previous_source.get("artifactId") == config["snowflake_landing_lakehouse_id"]:
+                if without_selection(previous_source) == without_selection(json.loads(current[path])):
+                    continue
+        if canonical_content(current[path]) not in allowed:
+            raise ValueError("Unrelated agent edit detected during resume: " + path)
+    wanted = {v[0] for v in ENTITIES.values()}
+    for path in set(current) - set(baseline):
+        if not path.startswith("Files/Config/draft/") or not path.endswith("/datasource.json"):
+            raise ValueError("Unexpected new agent part during resume: " + path)
+        source = json.loads(current[path])
+        if source.get("artifactId") != config["snowflake_landing_lakehouse_id"] or source.get("workspaceId") != config["workspace_id"] or source.get("type") != "lakehouse_tables":
+            raise ValueError("Unexpected datasource appeared during resume")
+        if source.get("dataSourceInstructions") or source.get("userDescription"):
+            raise ValueError("Landing datasource instructions changed outside this workflow")
+        def check(elements):
+            for element in elements:
+                if element.get("type") == "lakehouse_tables.table" and element.get("display_name") not in wanted:
+                    raise ValueError("Unexpected table appeared in the landing datasource")
+                check(element.get("children", []))
+        check(source.get("elements", []))
+    return True
+
+
+def save_phase(output, journal, phase, **values):
+    journal.update(phase=phase, **values)
+    temporary = output / "operation-phase.json.tmp"
+    temporary.write_text(json.dumps(journal, indent=2) + "\n")
+    temporary.replace(output / "operation-phase.json")
+
+
+def reviewed_plan(config, output, report):
     validate_gate(report, config)
-    output = Path(output)
     plan = json.loads((output / "plan.json").read_text())
-    if plan["verificationSha256"] != digest(report): raise ValueError("Review plan was built from different verification evidence")
+    if plan["verificationSha256"] != digest(report):
+        raise ValueError("Review plan was built from different verification evidence")
     if plan["workspaceId"] != config["workspace_id"] or plan["ontologyId"] != config["ontology_id"] or plan["agentId"] != config["agent_id"] or plan["landingLakehouseId"] != config["snowflake_landing_lakehouse_id"]:
         raise ValueError("Review plan targets do not match configured resources")
-    resolve(api, config)
-    current = get_definition(api, config, config["ontology_id"])
-    agent = get_definition(api, config, config["agent_id"])
-    if digest(current) != plan["baselineOntologySha256"] or digest(agent) != plan["baselineAgentSha256"]:
-        raise ValueError("Live definitions changed since preparation; capture and review again")
-    desired = read_parts(output / "ontology")
-    if digest(desired) != plan["ontologySha256"]: raise ValueError("Prepared ontology differs from the reviewed plan")
-    prefix = f'/workspaces/{config["workspace_id"]}'
-    finish(api, call(api, "POST", prefix + f'/items/{config["ontology_id"]}/updateDefinition', encode_parts(desired)))
-    saved = get_definition(api, config, config["ontology_id"])
-    verify_ontology_readback(saved, current, config)
-    write_tree(output / "saved-ontology", saved)
+    if digest(read_parts(output / "ontology")) != plan["ontologySha256"]:
+        raise ValueError("Prepared ontology differs from the reviewed plan")
+    if digest(read_parts(output / "baseline-ontology")) != plan["baselineOntologySha256"] or digest(read_parts(output / "baseline-agent")) != plan["baselineAgentSha256"]:
+        raise ValueError("Captured baseline differs from the reviewed plan")
+    return plan
+
+
+def configure_agent(api, config, output, journal, publish, report):
     selected = select_landing_tables(api, config)
-    # Preserve service-generated source elements and published configuration.
     mounted = get_definition(api, config, config["agent_id"])
+    validate_agent_resume(mounted, read_parts(output / "baseline-agent"), config)
+    selected["selectedColumns"] = verify_source_selection(mounted, config, report)
+    write_tree(output / "mounted-agent", mounted)
+    save_phase(output, journal, "agent-source-verified", mountedAgentSha256=digest(mounted))
+    # Preserve service-generated source elements and published configuration.
     desired_agent = enrich_agent(mounted, config)
+    prefix = f'/workspaces/{config["workspace_id"]}'
     finish(api, call(api, "POST", prefix + f'/dataAgents/{config["agent_id"]}/updateDefinition', encode_parts(desired_agent)))
     saved_agent = get_definition(api, config, config["agent_id"])
     write_tree(output / "saved-agent", saved_agent)
     context_path = "Files/Config/draft/ontologies/ArvelisEngineeringOntology/ontology.json"
     selected_entities = {e["id"] for e in json.loads(saved_agent[context_path])["elements"] if e.get("is_selected")}
-    if not set(ENTITIES) <= selected_entities: raise RuntimeError("Agent readback is missing selected Snowflake entities")
+    if not set(ENTITIES) <= selected_entities:
+        raise RuntimeError("Agent readback is missing selected Snowflake entities")
     if not {v[0] for v in ENTITIES.values()} <= selected_source_tables(saved_agent, config["snowflake_landing_lakehouse_id"]):
         raise RuntimeError("Agent readback is missing selected landing source tables")
+    verify_source_selection(saved_agent, config, report)
+    save_phase(output, journal, "agent-draft-verified", savedAgentSha256=digest(saved_agent))
     if publish:
         call(api, "POST", prefix + f'/dataAgents/{config["agent_id"]}/staging/publish', {"publishedDescription": "Customer/Jira engineering traceability with verified ingestion of explicitly synthetic Snowflake renewal, health and feature scenarios."})
         published = get_definition(api, config, config["agent_id"])
@@ -423,9 +589,53 @@ def deploy(api, config, output, report, publish=False):
         published_entities = {e["id"] for e in json.loads(published[published_context])["elements"] if e.get("is_selected")}
         if not set(ENTITIES) <= published_entities:
             raise RuntimeError("Published agent is missing selected Snowflake entities")
+        verify_source_selection(published, config, report, "published")
+        save_phase(output, journal, "published-verified", publishedAgentSha256=digest(published))
     result = {"status": "published" if publish else "draft-updated", "verifiedAt": dt.datetime.now(dt.timezone.utc).isoformat(), "newEntities": list(ENTITIES), **selected, "queryVerified": False, "nextStep": "Run a combined customer/renewal/feature question and compare returned keys and values against independently queried sources."}
     (output / "deployment-result.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def deploy(api, config, output, report, publish=False):
+    output = Path(output)
+    plan = reviewed_plan(config, output, report)
+    resolve(api, config)
+    current = get_definition(api, config, config["ontology_id"])
+    agent = get_definition(api, config, config["agent_id"])
+    if digest(current) != plan["baselineOntologySha256"] or digest(agent) != plan["baselineAgentSha256"]:
+        raise ValueError("Live definitions changed since preparation; use reviewed recovery for a partial run")
+    desired = read_parts(output / "ontology")
+    prefix = f'/workspaces/{config["workspace_id"]}'
+    finish(api, call(api, "POST", prefix + f'/items/{config["ontology_id"]}/updateDefinition', encode_parts(desired)))
+    saved = get_definition(api, config, config["ontology_id"])
+    verify_ontology_readback(saved, current, config)
+    write_tree(output / "saved-ontology", saved)
+    journal = {"reviewPlanSha256": digest(plan), "verificationSha256": digest(report)}
+    save_phase(output, journal, "ontology-verified", ontologySha256=digest(saved))
+    return configure_agent(api, config, output, journal, publish, report)
+
+
+def resume_agent(api, config, output, report, publish=False):
+    output = Path(output)
+    plan = reviewed_plan(config, output, report)
+    journal = json.loads((output / "operation-phase.json").read_text())
+    if journal["reviewPlanSha256"] != digest(plan) or journal["verificationSha256"] != digest(report):
+        raise ValueError("Operation journal does not match the reviewed plan/evidence")
+    saved = read_parts(output / "saved-ontology")
+    if digest(saved) != journal["ontologySha256"]:
+        raise ValueError("Successful ontology readback changed on disk")
+    resolve(api, config)
+    current = get_definition(api, config, config["ontology_id"])
+    if digest(current) != journal["ontologySha256"]:
+        raise ValueError("Live ontology changed after the successful update; resume refused")
+    verify_ontology_readback(current, read_parts(output / "baseline-ontology"), config)
+    agent = get_definition(api, config, config["agent_id"])
+    if journal["phase"] == "published-verified":
+        if digest(agent) != journal["publishedAgentSha256"]:
+            raise ValueError("Published agent changed after verification")
+        return json.loads((output / "deployment-result.json").read_text())
+    validate_agent_resume(agent, read_parts(output / "baseline-agent"), config)
+    return configure_agent(api, config, output, journal, publish, report)
 
 
 def main(argv=None):
@@ -437,11 +647,16 @@ def main(argv=None):
     prep.add_argument("--verification", type=Path)
     prep.add_argument("--capture-live", action="store_true")
     prep.add_argument("--landing-item", type=Path)
-    apply = sub.add_parser("deploy")
-    apply.add_argument("--output", type=Path, required=True)
-    apply.add_argument("--verification", type=Path, required=True)
-    apply.add_argument("--publish", action="store_true")
-    apply.add_argument("--apply-reviewed-plan", action="store_true", required=True)
+    mount = sub.add_parser("prepare-source-mount")
+    mount.add_argument("--output", type=Path, required=True)
+    mount.add_argument("--verification", type=Path, required=True)
+    for command in ("deploy", "resume-agent", "mount-source"):
+        apply = sub.add_parser(command)
+        apply.add_argument("--output", type=Path, required=True)
+        apply.add_argument("--verification", type=Path, required=True)
+        if command != "mount-source":
+            apply.add_argument("--publish", action="store_true")
+        apply.add_argument("--apply-reviewed-plan", action="store_true", required=True)
     args = parser.parse_args(argv)
     args.output = args.output.expanduser().resolve()
     os.environ["ARVELIS_CONFIG"] = str(args.config.resolve())
@@ -461,7 +676,9 @@ def main(argv=None):
         result = prepare(config, landing, ontology, agent, args.output, report)
     else:
         import fabric_api as api
-        result = deploy(api, config, args.output, report, args.publish)
+        operations = {"deploy": deploy, "resume-agent": resume_agent, "prepare-source-mount": prepare_source_mount, "mount-source": mount_source}
+        operation = operations[args.command]
+        result = operation(api, config, args.output, report, args.publish) if args.command in {"deploy", "resume-agent"} else operation(api, config, args.output, report)
     print(json.dumps(result, indent=2))
 
 

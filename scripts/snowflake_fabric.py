@@ -1,14 +1,16 @@
 """Create the scoped Snowflake connection, deploy reviewed Copy JSON and verify it.
 
-No credentials are printed or written. Pipeline generation deliberately requires
-one Copy activity exported from Fabric after reviewing workspace staging in the UI.
-The generator does not guess Fabric's evolving staging contract.
+No credentials are printed or written. Pipeline generation requires one reviewed
+native Copy activity, including an activity from the committed runtime-tested
+definition. The current workspace-staging contract was validated by an actual
+Fabric run and API definition read-back; the UI was unavailable during setup.
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import copy
+from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 from decimal import Decimal
 import hashlib
@@ -20,7 +22,8 @@ import stat
 import struct
 import sys
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote, unquote
+import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,8 +151,38 @@ def extract_activity(document):
     return activities[0]
 
 
+def column_contract():
+    metadata = json.loads((ROOT / "data/snowflake/schema.json").read_text())["tables"]
+    if set(metadata) != set(TABLE_KEYS):
+        raise ValueError("Observed Snowflake schema must describe all six demo tables")
+    for table, columns in metadata.items():
+        names = [identifier(column["columnName"]) for column in columns]
+        if len(names) != len(set(names)) or TABLE_KEYS[table] not in names or "IS_SYNTHETIC" not in names:
+            raise ValueError("Observed Snowflake schema has incomplete or duplicate columns")
+    return metadata
+
+
+def typed_mappings(table):
+    mappings = []
+    for column in column_contract()[table]:
+        native = column["dataType"]
+        types = {"TEXT": ("String", "string"), "BOOLEAN": ("Boolean", "boolean"),
+                 "NUMBER": ("Decimal", "decimal"), "DATE": ("DateTime", "timestamp"),
+                 "TIMESTAMP_NTZ": ("DateTime", "timestamp")}
+        if native not in types:
+            raise ValueError("An observed Snowflake type is outside the supported demo mapping")
+        interim, physical = types[native]
+        sink = {"name": column["columnName"], "type": interim, "physicalType": physical}
+        if native == "NUMBER":
+            sink.update(precision=column["numericPrecision"], scale=column["numericScale"])
+        # The observed Snowflake staged export contains strings. Explicitly parse
+        # those into the declared target types; never accept all-string Parquet.
+        mappings.append({"source": {"name": column["columnName"], "type": "String"}, "sink": sink})
+    return mappings
+
+
 def build_pipeline(config, connection_id, reviewed_document):
-    """Expand a tenant-exported, reviewed Copy activity to only the six demo tables."""
+    """Expand a reviewed native Copy activity to only the six demo tables."""
     s = settings(config)
     connection_id = guid(connection_id)
     template = extract_activity(reviewed_document)
@@ -183,20 +216,23 @@ def build_pipeline(config, connection_id, reviewed_document):
         # The verify command independently compares all source/destination rows.
         p["enableSkipIncompatibleRow"] = False
         p["parallelCopies"] = 1
+        mappings = typed_mappings(table)
+        p["translator"] = {"type": "TabularTranslator", "mappings": mappings, "typeConversion": True,
+                           "typeConversionSettings": {"allowDataTruncation": False, "treatBooleanAsNumber": False}}
         src = p["source"]
         src.pop("query", None)
         src.pop("sqlReaderQuery", None)
         src.pop("additionalColumns", None)
         src["datasetSettings"] = {
-            "type": source_dataset["type"], "schema": [],
+            "type": source_dataset["type"], "schema": [{"name": m["source"]["name"], "type": "String"} for m in mappings],
             "typeProperties": {"database": s["database"], "schema": s["schema"], "table": table},
             "externalReferences": {"connection": connection_id},
         }
         # Remove arbitrary pre-copy scripts and template partition/upsert settings.
         p["sink"] = {
-            "type": "LakehouseTableSink", "tableActionOption": "OverwriteSchema",
+            "type": "LakehouseTableSink", "tableActionOption": "OverwriteSchema", "applyVOrder": True,
             "datasetSettings": {
-                "type": "LakehouseTable", "schema": [],
+                "type": "LakehouseTable", "schema": [copy.deepcopy(m["sink"]) for m in mappings],
                 "typeProperties": {"schema": s["destination_schema"], "table": table},
                 "linkedService": {
                     "name": "ArvelisSnowflakeLanding",
@@ -250,6 +286,13 @@ def validate_pipeline(config, pipeline):
             raise ValueError("Staging and fail-on-incompatible-row safeguards are required")
         if p.get("validateDataConsistency") is True:
             raise ValueError("Fabric does not support validateDataConsistency with staged copy; use independent verification")
+        translator = p.get("translator", {})
+        if translator.get("type") != "TabularTranslator" or translator.get("mappings") != typed_mappings(table):
+            raise ValueError("Each Copy needs its complete observed per-table column and type mappings")
+        if translator.get("typeConversion") is not True or translator.get("typeConversionSettings") != {"allowDataTruncation": False, "treatBooleanAsNumber": False}:
+            raise ValueError("Explicit non-truncating native type conversion is required")
+        if sink.get("applyVOrder") is not True:
+            raise ValueError("The copied target must materialize the mapped physical types")
         policy = activity.get("policy", {})
         if not policy.get("secureInput") or not policy.get("secureOutput"):
             raise ValueError("Secure Copy input and output logging is required")
@@ -400,19 +443,24 @@ def compare_tables(source, sink, expected, account_ids=None, jira_keys=None):
             "referencesVerified": account_ids is not None, "featureReferencesVerified": True}
 
 
-def source_tables(config, server, key_path, passphrase=None):
+def source_connection(config, server, key_path, passphrase=None):
     import snowflake.connector
     from cryptography.hazmat.primitives.serialization import load_pem_private_key, Encoding, PrivateFormat, NoEncryption
     s = settings(config)
     key = load_pem_private_key(read_private_key(key_path).encode(), passphrase.encode() if passphrase else None)
     host = server_name(server)
     account = config.get("snowflake_account") or host.removesuffix(".snowflakecomputing.com")
-    connection = snowflake.connector.connect(
+    return snowflake.connector.connect(
         account=account, host=host, user=s["username"], private_key=key.private_bytes(Encoding.DER, PrivateFormat.PKCS8, NoEncryption()),
         warehouse=s["warehouse"], database=s["database"], schema=s["schema"], role=s["role"],
         login_timeout=30, network_timeout=60, session_parameters={"QUERY_TAG": "arvelis-fabric-independent-verification"},
         enable_server_session_keep_alive_auto_detection=False,
     )
+
+
+def source_tables(config, server, key_path, passphrase=None):
+    s = settings(config)
+    connection = source_connection(config, server, key_path, passphrase)
     try:
         result = {}
         with connection.cursor() as cursor:
@@ -420,6 +468,29 @@ def source_tables(config, server, key_path, passphrase=None):
                 cursor.execute(f'SELECT * FROM "{s["database"]}"."{s["schema"]}"."{table}"')
                 names = [column[0] for column in cursor.description]
                 result[table] = [dict(zip(names, row)) for row in cursor.fetchall()]
+        return result
+    finally:
+        connection.close()
+
+
+def source_schemas(config, server, key_path, passphrase=None):
+    s = settings(config)
+    connection = source_connection(config, server, key_path, passphrase)
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f'SELECT TABLE_NAME,COLUMN_NAME,DATA_TYPE,NUMERIC_PRECISION,NUMERIC_SCALE,DATETIME_PRECISION,IS_NULLABLE '
+                f'FROM "{s["database"]}".INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=%s '
+                'AND TABLE_NAME IN (' + ','.join('%s' for _ in TABLE_KEYS) + ') ORDER BY TABLE_NAME,ORDINAL_POSITION',
+                (s["schema"], *TABLE_KEYS),
+            )
+            result = {table: [] for table in TABLE_KEYS}
+            for table, column, data_type, precision, scale, date_precision, nullable in cursor.fetchall():
+                result[table].append({"columnName": column, "dataType": data_type,
+                                      "numericPrecision": precision, "numericScale": scale,
+                                      "datetimePrecision": date_precision, "nullable": nullable == "YES"})
+        if any(not columns for columns in result.values()):
+            raise ValueError("Snowflake did not expose all six table schemas")
         return result
     finally:
         connection.close()
@@ -480,6 +551,122 @@ def destination_schemas(api, config):
         conn.close()
 
 
+def validate_delta_features(protocol, configuration):
+    features = set(protocol.reader_features or [])
+    if features - {"timestampNtz"} or protocol.min_reader_version > 3:
+        raise ValueError("This independent verifier does not support the table's Delta reader features")
+    if configuration.get("delta.enableDeletionVectors", "false").lower() == "true" or configuration.get("delta.columnMapping.mode", "none") != "none":
+        raise ValueError("Active-file verification cannot bypass deletion vectors or column mapping")
+
+
+def validate_physical_schema(delta_fields, physical_schema, columns=None):
+    """A typed Delta declaration cannot make physical Parquet strings acceptable."""
+    import pyarrow as pa
+    selected = set(columns) if columns is not None else {field["name"] for field in delta_fields}
+    if set(physical_schema.names) != selected:
+        raise ValueError("Physical Parquet columns differ from the selected Delta columns")
+    checks = {"string": pa.types.is_string, "boolean": pa.types.is_boolean,
+              "binary": pa.types.is_binary, "byte": pa.types.is_int8, "short": pa.types.is_int16,
+              "integer": pa.types.is_int32, "long": pa.types.is_int64,
+              "float": pa.types.is_float32, "double": pa.types.is_float64,
+              "date": pa.types.is_date, "timestamp": pa.types.is_timestamp, "timestamp_ntz": pa.types.is_timestamp}
+    for field in delta_fields:
+        if field["name"] not in selected:
+            continue
+        kind = field["type"]
+        physical = physical_schema.field(field["name"]).type
+        decimal = re.fullmatch(r"decimal\((\d+),(\d+)\)", kind) if isinstance(kind, str) else None
+        if decimal:
+            compatible = pa.types.is_decimal(physical) and physical.precision == int(decimal[1]) and physical.scale == int(decimal[2])
+        else:
+            compatible = kind in checks and checks[kind](physical)
+        if not compatible:
+            raise ValueError("Physical Parquet type differs from Delta declaration for column " + field["name"])
+
+
+def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=None, storage_token=None):
+    """Read only active Parquet files selected by a live Delta snapshot.
+
+    Fabric's staged Snowflake writer can put date-only strings in timestamp
+    statistics. delta-rs' Arrow dataset statistics parser rejects those strings.
+    The active file list still resolves correctly. Read those files directly,
+    without filtering on the problematic statistics, and preserve Parquet types.
+    Never use this fallback on deletion vectors or column-mapped tables.
+    """
+    from deltalake import DeltaTable
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    s = settings(config)
+    lakehouse_id, table = guid(lakehouse_id), identifier(table)
+    if schema is not None:
+        schema = identifier(schema)
+    relative_root = lakehouse_id + "/Tables/" + (schema + "/" if schema else "") + table
+    uri = f"abfss://{s['workspace']}@onelake.dfs.fabric.microsoft.com/{relative_root}"
+    storage_token = storage_token or api.token("https://storage.azure.com/")
+    delta = DeltaTable(uri, storage_options={"bearer_token": storage_token, "use_fabric_endpoint": "true"})
+    validate_delta_features(delta.protocol(), delta.metadata().configuration)
+    if delta.metadata().partition_columns:
+        raise ValueError("The active-file demo verifier does not reconstruct partition columns")
+    delta_fields = json.loads(delta.schema().to_json())["fields"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    records = []
+    uris = delta.file_uris()
+    for file_uri in uris:
+        if not file_uri.startswith(uri + "/"):
+            raise ValueError("Delta references a file outside the requested OneLake table")
+        suffix = unquote(file_uri[len(uri) + 1:])
+        if ".." in Path(suffix).parts or not suffix.endswith(".parquet"):
+            raise ValueError("An unexpected active Delta file path was returned")
+        url = f"https://onelake.blob.fabric.microsoft.com/{s['workspace']}/" + quote(relative_root + "/" + suffix, safe="/")
+        request = urllib.request.Request(url, headers={"Authorization": "Bearer " + storage_token, "x-ms-version": "2023-11-03"})
+        with opener.open(request, timeout=60) as response:
+            raw = response.read(64 * 1024 * 1024 + 1)
+        if len(raw) > 64 * 1024 * 1024:
+            raise ValueError("An active file exceeds the demo verifier's memory limit")
+        physical_table = pq.read_table(pa.BufferReader(raw), columns=columns)
+        validate_physical_schema(delta_fields, physical_table.schema, columns)
+        records.extend(physical_table.to_pylist())
+    schemas = []
+    for field in delta_fields:
+        data_type = field["type"]
+        if not isinstance(data_type, str):
+            raise ValueError("Nested Delta types are not supported by this demo schema verifier")
+        decimal = re.fullmatch(r"decimal\((\d+),(\d+)\)", data_type)
+        schemas.append({"columnName": field["name"], "dataType": "decimal" if decimal else data_type,
+                        "numericPrecision": int(decimal[1]) if decimal else None,
+                        "numericScale": int(decimal[2]) if decimal else None,
+                        "datetimePrecision": 6 if data_type in {"timestamp", "timestamp_ntz"} else None,
+                        "nullable": field["nullable"]})
+    return {"rows": records, "schema": schemas, "deltaVersion": delta.version(), "activeFileCount": len(uris), "physicalSchemasVerified": True}
+
+
+def onelake_destination(api, config):
+    s = settings(config)
+    storage_token = api.token("https://storage.azure.com/")
+    def read(table):
+        return table, read_onelake_table(api, config, s["lakehouse"], table, s["destination_schema"], storage_token=storage_token)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tables = dict(pool.map(read, TABLE_KEYS))
+    return ({table: value["rows"] for table, value in tables.items()},
+            {table: value["schema"] for table, value in tables.items()},
+            {table: {key: value[key] for key in ("deltaVersion", "activeFileCount", "physicalSchemasVerified")} for table, value in tables.items()})
+
+
+def onelake_reference_sets(api, config):
+    lakehouse = config["engineering_lakehouse"]["id"]
+    schema = config.get("engineering_destination_schema")
+    storage_token = api.token("https://storage.azure.com/")
+    def read(item):
+        table, column = item
+        return read_onelake_table(api, config, lakehouse, table, schema, columns=[column], storage_token=storage_token)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        accounts, issues = pool.map(read, [("customer_accounts", "AccountId"), ("jira_issues", "IssueKey")])
+    return {r["AccountId"] for r in accounts["rows"]}, {r["IssueKey"] for r in issues["rows"]}
+
+
 def reference_sets(api, config):
     conn = sql_connection(api, config, config["engineering_lakehouse"]["id"])
     try:
@@ -502,6 +689,7 @@ def main(argv=None):
         cmd.add_argument("--passphrase-env", default="SNOWFLAKE_PRIVATE_KEY_PASSPHRASE")
         if name == "verify":
             cmd.add_argument("--output", type=Path, required=True)
+            cmd.add_argument("--destination-reader", choices=("onelake", "sql"), default="onelake")
     build = commands.add_parser("build-pipeline")
     build.add_argument("--connection-id", required=True)
     build.add_argument("--reviewed-activity", type=Path, required=True)
@@ -540,19 +728,28 @@ def main(argv=None):
         result = job_status(api, config, args.pipeline_id, args.job_id)
     else:
         source = source_tables(config, args.server, args.private_key_file, os.getenv(args.passphrase_env))
-        sink = destination_tables(api, config)
-        accounts, issues = reference_sets(api, config)
+        if args.destination_reader == "onelake":
+            sink, schemas, delta_snapshots = onelake_destination(api, config)
+            accounts, issues = onelake_reference_sets(api, config)
+        else:
+            sink = destination_tables(api, config)
+            schemas = destination_schemas(api, config)
+            accounts, issues = reference_sets(api, config)
+            delta_snapshots = None
         expected = json.loads((ROOT / "data/snowflake/manifest.json").read_text())["rows"]
         result = compare_tables(source, sink, expected, accounts, issues)
-        result["targetSchemas"] = destination_schemas(api, config)
+        result["targetSchemas"] = schemas
+        if delta_snapshots:
+            result["deltaSnapshots"] = delta_snapshots
+            result["physicalSchemasVerified"] = all(value["physicalSchemasVerified"] for value in delta_snapshots.values())
         s = settings(config)
         result["provenance"] = {
             "source": {"kind": "Snowflake", "method": "Authenticated SQL using service-user key pair",
                        "server": server_name(args.server), "database": s["database"], "schema": s["schema"]},
-            "destination": {"kind": "Fabric", "method": "Independent SQL analytics endpoint queries",
+            "destination": {"kind": "Fabric", "method": "Authenticated OneLake active-Parquet reads selected by live Delta snapshots" if delta_snapshots else "Independent SQL analytics endpoint queries",
                             "workspaceId": s["workspace"], "lakehouseId": s["lakehouse"],
                             "schema": s["destination_schema"]},
-            "references": {"kind": "Fabric", "method": "Live customer_accounts and jira_issues SQL queries",
+            "references": {"kind": "Fabric", "method": "Live OneLake customer_accounts and jira_issues Delta snapshot reads" if delta_snapshots else "Live customer_accounts and jira_issues SQL queries",
                            "lakehouseId": guid(config["engineering_lakehouse"]["id"])},
         }
         safe_write(args.output, result)

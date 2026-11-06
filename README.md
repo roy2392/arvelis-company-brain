@@ -8,7 +8,9 @@ This is the **November 2026 Arvelis project**, consolidated from the Jira/Eventh
 
 Read [the current integration handoff](docs/LIVE_STATUS.md) for the latest run and remaining work. Historical evidence is dated and retained under [`evidence/`](evidence/); those files do not assert that a service is running now.
 
-The verified November 1 snapshot contains 17,973 Jira issues, 7,015 customer accounts, 15,000 support cases, 21 synthetic repositories, 17,973 synthetic pull requests, and 35,946 synthetic commits. There are 888 exact support-case-to-Jira links. The November 4 Snowflake source verification contains 287 labeled synthetic rows across six tables.
+The verified November 1 snapshot contains 17,973 Jira issues, 7,015 customer accounts, 15,000 support cases, 21 synthetic repositories, 17,973 synthetic pull requests, and 35,946 synthetic commits. There are 888 exact support-case-to-Jira links. On November 6, the Snowflake pipeline copied all **287 labeled synthetic rows across six tables** into Fabric. Independent checks matched complete source/target contents, verified all 61 stored column types, and resolved customer, Jira and feature references. See [the live data proof](evidence/2026-11-06/snowflake-fabric-verification.json).
+
+The ontology and data agent are published with six new entities and eight relationships, preserving the original nine entities. The live Ainsley Financial answer matches an independent join of the Fabric tables and explicitly discloses the synthetic facts. See [publication evidence](evidence/2026-11-06/snowflake-ontology-deployment.json) and [the actual answer and comparison](evidence/2026-11-06/snowflake-agent-evaluation.json).
 
 **All business data is demonstration data.** Jira and Salesforce records originate from Era's simulated enterprise environment. GitHub activity and Snowflake business facts are generated scenarios. A synthetic PR does not prove a production fix; seeded health scores do not predict churn. See [provenance](NOTICE.md).
 
@@ -25,14 +27,14 @@ flowchart LR
   SF[Snowflake: six synthetic business tables] --> SP[Snowflake Copy pipeline]
   SP --> LAND[ArvelisSnowflakeLanding lakehouse]
   ENG --> ONT[Fabric IQ ontology]
-  LAND -. validated extension .-> ONT
+  LAND --> ONT
   ONT --> AGENT[Fabric data agent]
   ONT --> MCP[Scoped local MCP bridge]
   AGENT --> MCP
   MCP --> CLAUDE[Claude Desktop]
 ```
 
-The diagram describes the intended integration. The current handoff distinguishes verified steps from pending ones. Terraform infrastructure and adoption instructions are in [`infra/`](infra/).
+The diagram shows the deployed integration. Runs are manual and the engineering layer is a dated snapshot. Terraform infrastructure, verified Fabric adoption and the remaining Snowflake administrator adoption step are documented in [`infra/`](infra/).
 
 ## Repository map
 
@@ -61,7 +63,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Tests verify the Snowflake scenario's counts, checksums, provenance, keys and relationships; the engineering snapshot's counts and joins; Jira pagination and secure parameter handling; and the MCP bridge's background-query behavior. CI also formats and validates Terraform without applying it.
+Tests verify the scenario's counts, checksums, provenance, keys and relationships; the engineering snapshot's joins; safe pipeline scope and stored column types; ontology preservation and deployment gates; combined-answer evaluation; Jira pagination and secure parameter handling; and the MCP bridge's background-query behavior. CI also formats and validates Terraform and tests the reader's access policy with a mocked provider.
 
 Rebuild the deterministic Snowflake scenario into ignored working files:
 
@@ -69,7 +71,7 @@ Rebuild the deterministic Snowflake scenario into ignored working files:
 .venv/bin/python scripts/prepare_snowflake_demo.py --output work/generated-snowflake
 ```
 
-The generated SQL uses insert-only MERGE statements. Terraform manages the Snowflake table definitions; the seed step manages their demonstration contents. Do not run the SQL against unrelated schemas.
+The generated SQL uses insert-only MERGE statements. Terraform defines the Snowflake table schemas; adopting the existing source requires an authorized deployment identity. The seed step manages the demonstration contents. Do not run the SQL against unrelated schemas.
 
 ## Cloud configuration
 
@@ -92,7 +94,7 @@ Follow [the Claude MCP setup](integrations/claude-fabric-mcp/README.md). Useful 
 - Which open Jira issues are explicitly linked to Ainsley Financial's support cases? Count distinct issues, PRs and commits.
 - Which customers have linked open Jira work, and which support cases are still open?
 - What evidence is missing to establish PR merge readiness?
-- After the Snowflake extension is verified: which approaching renewals intersect with open support cases and requested features, and which inputs are synthetic assumptions?
+- Which approaching renewals intersect with open support cases and requested features, and which inputs are synthetic assumptions?
 
 The bridge exposes only the discovered read-only ontology and data-agent tools. Long ontology requests return an in-memory query ID and are retrieved through a polling helper.
 

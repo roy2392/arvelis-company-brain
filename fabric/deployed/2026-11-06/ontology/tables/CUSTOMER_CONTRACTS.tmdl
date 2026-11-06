@@ -1,0 +1,87 @@
+table CUSTOMER_CONTRACTS
+	lineageTag: bf7e617e-1bbe-5b7c-b5b0-dea77ec8ce3e
+
+	column CONTRACT_ID
+		dataType: string
+		lineageTag: 281225ae-8945-56eb-8d90-93bd28bd0d3e
+		sourceColumn: CONTRACT_ID
+
+	column ACCOUNT_ID
+		dataType: string
+		lineageTag: 45f728d8-466d-5428-a335-04ac1dba8f2d
+		sourceColumn: ACCOUNT_ID
+
+	column ACCOUNT_NAME
+		dataType: string
+		lineageTag: f889c635-c271-5ab7-bbc8-2fa86ae9baa2
+		sourceColumn: ACCOUNT_NAME
+
+	column ARR_USD
+		dataType: decimal
+		lineageTag: c17066f1-529a-568b-a220-33140127a04a
+		sourceColumn: ARR_USD
+
+	column CURRENCY
+		dataType: string
+		lineageTag: 7377f31d-176f-557a-a138-43f7931d487f
+		sourceColumn: CURRENCY
+
+	column START_DATE
+		dataType: dateTime
+		lineageTag: 15a6fd30-8716-56fc-9a8e-8873a3208cd4
+		sourceColumn: START_DATE
+
+	column RENEWAL_DATE
+		dataType: dateTime
+		lineageTag: e0b5ffda-feaa-5a68-a564-0be7745d5b20
+		sourceColumn: RENEWAL_DATE
+
+	column CONTRACT_STATUS
+		dataType: string
+		lineageTag: 3ebe5aba-4515-5af0-b5e4-63141b0a4888
+		sourceColumn: CONTRACT_STATUS
+
+	column SOURCE_SYSTEM
+		dataType: string
+		lineageTag: 469d0e0b-b4bd-59fe-8cbc-2258c80c60a8
+		sourceColumn: SOURCE_SYSTEM
+
+	column IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 5f746395-2319-5a5a-80f1-c14dfa332f50
+		sourceColumn: IS_SYNTHETIC
+
+	column SCENARIO_ID
+		dataType: string
+		lineageTag: 246ea781-dc69-51de-b6fc-1c3e99889da0
+		sourceColumn: SCENARIO_ID
+
+	column SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 706079bb-7263-58e3-9275-965fca9690ad
+		sourceColumn: SNAPSHOT_AT
+
+	partition CUSTOMER_CONTRACTS = entity
+		mode: directLake
+		source
+			entityName: CUSTOMER_CONTRACTS
+			schemaName: dbo
+			expressionSource: SnowflakeDirectLakeSource
+
+		annotation ONT_WorkspaceId = 1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8
+
+		annotation ONT_ItemId = 8880aae7-9b86-4489-82af-bd3ebcef350b
+
+		annotation ONT_ItemKind = Lakehouse
+
+		annotation ONT_WorkspaceName = Fabric Team Brain - Roey
+
+		annotation ONT_ItemName = ArvelisSnowflakeLanding
+
+		annotation ONT_SqlEndpoint = xtlsoz2cqj4uvbgjharoahjnjm-hmny4hsghvouza73djj2ygapxa.datawarehouse.fabric.microsoft.com
+
+		annotation ONT_SqlDatabase = ArvelisSnowflakeLanding
+
+		annotation ONT_SqlEndpointItemId = 481b85e9-3246-456e-9cae-be0ab4a5b3f0
+
+		annotation ONT_PinnedAtUtc = 2026-11-06T10:05:39.806418+00:00

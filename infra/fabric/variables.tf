@@ -30,9 +30,9 @@ variable "existing_data_agent_id" {
   default = "0c1f61fb-7547-475e-9f29-71152887ed7d"
 }
 variable "manage_snowflake_pipeline" {
-  description = "Enable only after an authenticated connection and validated definition are available."
+  description = "Manage the runtime-tested six-table Snowflake pipeline."
   type        = bool
-  default     = false
+  default     = true
 }
 variable "snowflake_pipeline_name" {
   type    = string
@@ -51,5 +51,5 @@ variable "snowflake_pipeline_tokens" {
 variable "existing_snowflake_pipeline_id" {
   description = "Import the pipeline created during the live demo. Null creates a new pipeline when enabled."
   type        = string
-  default     = null
+  default     = "27bb2eb1-ea61-4456-9b73-42edc5dc9cc5"
 }

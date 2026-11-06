@@ -1,0 +1,52 @@
+{
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "lakehouseId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "sqlEndpointId": "481b85e9-3246-456e-9cae-be0ab4a5b3f0",
+  "provisioningStatus": "Success",
+  "oneLakeCatalog": {
+    "httpStatus": 200,
+    "schema": "dbo",
+    "tableCount": 6,
+    "hasContinuation": false
+  },
+  "refresh": {
+    "method": "POST refreshMetadata",
+    "httpStatus": 200,
+    "recreateTables": false,
+    "scope": "Only the six synthetic Snowflake landing tables under dbo",
+    "tables": [
+      {
+        "tableName": "dbo.CUSTOMER_CONTRACTS",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:47.7807277Z"
+      },
+      {
+        "tableName": "dbo.CUSTOMER_HEALTH_DAILY",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:46.4342153Z"
+      },
+      {
+        "tableName": "dbo.RETENTION_SIGNALS",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:47.8277272Z"
+      },
+      {
+        "tableName": "dbo.PRODUCT_FEATURES",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:46.418589Z"
+      },
+      {
+        "tableName": "dbo.ISSUE_FEATURE_LINKS",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:47.107781Z"
+      },
+      {
+        "tableName": "dbo.FEATURE_DEMAND",
+        "status": "Success",
+        "lastSuccessfulSyncDateTime": "2026-11-06T10:17:47.1859009Z"
+      }
+    ]
+  },
+  "interpretation": "Successful SQL metadata synchronization is confirmed. This is separate from full row-content verification and does not by itself establish data-agent attachment or answer correctness.",
+  "reference": "https://learn.microsoft.com/en-us/rest/api/fabric/sqlendpoint/items/refresh-sql-endpoint-metadata"
+}

@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("snowflake_fabric", ROOT / "scripts/snowflake_fabric.py")
@@ -105,6 +106,21 @@ class PipelineScopeTests(unittest.TestCase):
         self.assertEqual(api.request.call_count, 1)
         self.assertTrue(api.request.call_args.args[1].endswith("/getDefinition"))
 
+    def test_each_mapping_uses_its_own_complete_table_schema(self):
+        contract = sf.column_contract()
+        seen = 0
+        for activity in self.pipeline["properties"]["activities"]:
+            props = activity["typeProperties"]
+            table = props["source"]["datasetSettings"]["typeProperties"]["table"]
+            mappings = props["translator"]["mappings"]
+            self.assertEqual({m["sink"]["name"] for m in mappings}, {c["columnName"] for c in contract[table]})
+            seen += len(mappings)
+        self.assertEqual(seen, 61)
+        malformed = copy.deepcopy(self.pipeline)
+        activities = malformed["properties"]["activities"]
+        activities[1]["typeProperties"]["translator"] = activities[0]["typeProperties"]["translator"]
+        with self.assertRaises(ValueError): sf.validate_pipeline(CONFIG, malformed)
+
 
 class CredentialsTests(unittest.TestCase):
     def test_connection_has_live_test_and_only_expected_snowflake_fields(self):
@@ -195,6 +211,25 @@ class VerificationTests(unittest.TestCase):
 
     def test_without_live_reference_sets_result_is_partial(self):
         self.assertEqual(sf.compare_tables(self.source, self.sink, self.expected)["status"], "partial")
+
+    def test_active_file_reader_refuses_deletion_vectors_column_mapping_and_unknown_protocol(self):
+        for version, features, config in (
+            (3, ["deletionVectors"], {}), (1, [], {"delta.enableDeletionVectors": "true"}),
+            (2, [], {"delta.columnMapping.mode": "name"}), (4, [], {}),
+            (3, ["unknownFutureFeature"], {}),
+        ):
+            with self.subTest(version=version, features=features, config=config), self.assertRaises(ValueError):
+                sf.validate_delta_features(SimpleNamespace(min_reader_version=version, reader_features=features), config)
+        sf.validate_delta_features(SimpleNamespace(min_reader_version=1, reader_features=None), {})
+
+    @unittest.skipUnless(importlib.util.find_spec("pyarrow"), "pyarrow is required for physical-schema tests")
+    def test_physical_date_boolean_and_number_strings_never_pass_as_typed_delta(self):
+        import pyarrow as pa
+        for declared in ("timestamp", "boolean", "decimal(18,0)"):
+            with self.subTest(declared=declared), self.assertRaises(ValueError):
+                sf.validate_physical_schema([{"name": "VALUE", "type": declared}], pa.schema([("VALUE", pa.string())]))
+        sf.validate_physical_schema([{"name": "VALUE", "type": "timestamp"}], pa.schema([("VALUE", pa.timestamp("us"))]))
+        sf.validate_physical_schema([{"name": "VALUE", "type": "decimal(18,0)"}], pa.schema([("VALUE", pa.decimal128(18, 0))]))
 
 
 if __name__ == "__main__":

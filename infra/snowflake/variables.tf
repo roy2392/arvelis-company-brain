@@ -36,8 +36,9 @@ variable "reader_rsa_public_key_file" {
   }
 }
 variable "reader_days_to_expiry" {
-  type    = number
-  default = 30
+  description = "Initial lifetime for a new identity. Existing expiry is preserved; renew separately and explicitly."
+  type        = number
+  default     = 30
   validation {
     condition     = var.reader_days_to_expiry > 0 && var.reader_days_to_expiry <= 90
     error_message = "Use a temporary demo identity with expiry between 1 and 90 days."

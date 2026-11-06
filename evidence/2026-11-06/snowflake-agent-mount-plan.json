@@ -1,0 +1,10 @@
+{
+  "operation": "Mount observed landing lakehouse using full DataAgent definition update",
+  "contract": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/data-agent-definition",
+  "currentAgentSha256": "1afd51ce6663f276b59d84599369a76dd9ca37315a29ef311e0b230f1e7cad19",
+  "proposedAgentSha256": "33016f66934bc90cf7cc03d747363f2511f07f5e83e460f17b701b8fe23257b1",
+  "newPart": "Files/Config/draft/lakehouse-tables-ArvelisSnowflakeLanding/datasource.json",
+  "existingPartsChanged": [],
+  "elementIdsSupplied": 0,
+  "nextStep": "Read back and discover real source elements through staging API before selecting six tables/61columns or publication"
+}

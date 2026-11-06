@@ -52,5 +52,8 @@ resource "fabric_data_pipeline" "snowflake" {
       tokens = var.snowflake_pipeline_tokens
     }
   }
-  lifecycle { prevent_destroy = true }
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [description]
+  }
 }

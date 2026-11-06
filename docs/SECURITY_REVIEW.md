@@ -24,6 +24,10 @@ Every Snowflake row is explicitly synthetic. Customer identifiers and Jira issue
 
 Use isolated demo destination tables. Validate all six row counts, synthetic labels and customer/Jira references after ingestion. Do not treat successful pipeline creation or a successful connection test as evidence of a completed data copy.
 
+The November 6 live verification passed for all 287 rows. It independently compared complete Snowflake query results with the active Fabric Delta snapshots, checked all 61 physical Parquet column types against Delta declarations, and resolved customer, Jira and feature references. The [verification evidence](../evidence/2026-11-06/snowflake-fabric-verification.json) contains counts, hashes, schemas and provenance without credentials or source rows.
+
+The OneLake reader uses only active files selected by the Delta snapshot. It rejects deletion vectors, column mapping, partitioned tables and unsupported reader features rather than silently ignoring their semantics. It never casts string-encoded booleans, dates or numbers to make a malformed physical table pass. The Copy pipeline performs those conversions explicitly using the observed per-table schema and materializes the typed output.
+
 ## Fabric connector findings
 
 Fabric's Snowflake KeyPair credential contract uses `identifier`, `privateKey` and an optional `passphrase` for encrypted keys. Use the tenant's supported connection metadata for its Snowflake creation method; the generic REST example currently shows unrelated SQL connection details. See [Create Connection](https://learn.microsoft.com/en-us/rest/api/fabric/core/connections/create-connection).

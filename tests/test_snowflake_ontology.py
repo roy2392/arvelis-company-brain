@@ -14,6 +14,13 @@ SPEC.loader.exec_module(module)
 
 
 class SnowflakeOntologyTests(unittest.TestCase):
+    def test_definition_tree_roundtrip_preserves_live_crlf_hash(self):
+        parts = {"model.tmdl": "model Model\r\n\tcompatibilityLevel: 1604\r\n", "entities/Example.tmdl": "entity Example\n"}
+        with tempfile.TemporaryDirectory() as directory:
+            module.write_tree(directory, parts)
+            self.assertEqual(module.read_parts(Path(directory)), parts)
+            self.assertEqual(module.digest(module.read_parts(Path(directory))), module.digest(parts))
+
     def setUp(self):
         self.config = json.loads((ROOT / "config/demo.json").read_text())
         self.ontology = module.read_parts(ROOT / "fabric/ArvelisEngineeringOntology")
@@ -25,6 +32,7 @@ class SnowflakeOntologyTests(unittest.TestCase):
         self.report = {
             "status": "passed", "verifiedAt": self.now.isoformat(), "sourceTargetMatch": True,
             "referencesVerified": True, "featureReferencesVerified": True, "totalRows": 287,
+            "physicalSchemasVerified": True,
             "tables": {name: {"rowCount": count, "syntheticRows": count, "primaryKeysUnique": True, "allRowsSynthetic": True, "sha256": "a" * 64} for name, count in counts.items()},
             "targetSchemas": {table: [{"columnName": c, "dataType": {"string": "varchar", "decimal": "decimal", "boolean": "bit", "dateTime": "datetime2"}[t]} for c, t in columns] for table, columns in self.schema.items()},
             "provenance": {
@@ -73,6 +81,7 @@ class SnowflakeOntologyTests(unittest.TestCase):
             lambda r: r.update(status="partial"),
             lambda r: r.update(sourceTargetMatch=False),
             lambda r: r.update(referencesVerified=False),
+            lambda r: r.update(physicalSchemasVerified=False),
             lambda r: r.update(targetSchemas={}),
             lambda r: r.update(verifiedAt=(self.now-dt.timedelta(days=2)).isoformat()),
             lambda r: r["provenance"]["source"].update(kind="LocalCSV"),
@@ -118,6 +127,16 @@ class SnowflakeOntologyTests(unittest.TestCase):
         parts = {"Files/Config/draft/a/datasource.json": item(self.landing["id"], "CUSTOMER_CONTRACTS"), "Files/Config/draft/b/datasource.json": item("unrelated", "PRIVATE_TABLE")}
         self.assertEqual(module.selected_source_tables(parts, self.landing["id"]), {"CUSTOMER_CONTRACTS"})
 
+    def test_source_mount_preview_keeps_all_parts_and_never_invents_element_ids(self):
+        desired, path = module.mount_preview(self.agent, self.config, self.landing)
+        self.assertEqual(set(desired) - set(self.agent), {path})
+        self.assertTrue(all(desired[p] == value for p, value in self.agent.items()))
+        source = json.loads(desired[path])
+        self.assertEqual(source["elements"], [])
+        self.assertEqual(source["artifactId"], self.landing["id"])
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            module.mount_preview(desired, self.config, self.landing)
+
     def test_readback_requires_actual_source_bindings_and_preserved_entities(self):
         saved = module.enrich_ontology(self.ontology, self.config, self.landing, self.schema, self.now.isoformat())
         self.assertTrue(module.verify_ontology_readback(saved, self.ontology, self.config))
@@ -129,6 +148,37 @@ class SnowflakeOntologyTests(unittest.TestCase):
         del broken["entities/JiraIssue.tmdl"]
         with self.assertRaisesRegex(RuntimeError, "dropped an existing"):
             module.verify_ontology_readback(broken, self.ontology, self.config)
+
+    def test_agent_readback_requires_all_live_columns_and_types_in_each_stage(self):
+        tables = [{"type": "lakehouse_tables.table", "display_name": table, "is_selected": True,
+                   "children": [{"type": "lakehouse_tables.column", "display_name": c["columnName"], "is_selected": True, "data_type": c["dataType"]} for c in columns]}
+                  for table, columns in self.report["targetSchemas"].items()]
+        source = {"artifactId": self.landing["id"], "elements": tables}
+        draft = "Files/Config/draft/landing/datasource.json"
+        parts = {draft: json.dumps(source), draft.replace("/draft/", "/published/"): json.dumps(source)}
+        self.assertEqual(module.verify_source_selection(parts, self.config, self.report), 61)
+        self.assertEqual(module.verify_source_selection(parts, self.config, self.report, "published"), 61)
+        tables[0]["children"][0]["is_selected"] = False
+        parts[draft] = json.dumps(source)
+        with self.assertRaisesRegex(RuntimeError, "column is not selected"):
+            module.verify_source_selection(parts, self.config, self.report)
+
+    def test_resume_accepts_only_owned_agent_edits_and_rejects_unrelated_changes(self):
+        current = module.enrich_agent(self.agent, self.config)
+        landing_path = "Files/Config/draft/lakehouse-tables-ArvelisSnowflakeLanding/datasource.json"
+        current[landing_path] = json.dumps({"artifactId": self.landing["id"], "workspaceId": self.config["workspace_id"], "type": "lakehouse_tables", "elements": [{"type": "lakehouse_tables.table", "display_name": "CUSTOMER_CONTRACTS", "is_selected": True}]})
+        self.assertTrue(module.validate_agent_resume(current, self.agent, self.config))
+        modified = dict(current)
+        path = "Files/Config/draft/stage_config.json"
+        stage = json.loads(modified[path])
+        stage["aiInstructions"] += " Unrelated unreviewed instruction."
+        modified[path] = json.dumps(stage)
+        with self.assertRaisesRegex(ValueError, "Unrelated agent edit"):
+            module.validate_agent_resume(modified, self.agent, self.config)
+        modified = dict(current)
+        modified[landing_path] = current[landing_path].replace("CUSTOMER_CONTRACTS", "UNREVIEWED_TABLE")
+        with self.assertRaisesRegex(ValueError, "Unexpected table"):
+            module.validate_agent_resume(modified, self.agent, self.config)
 
 
 if __name__ == "__main__":

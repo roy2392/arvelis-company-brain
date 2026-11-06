@@ -1,0 +1,9 @@
+rule RenewalEvidence
+	lineageTag: e05c1591-497b-5624-850f-e46c02ea9ffb
+	statement: Use explicit RENEWAL_DATE and the question's as-of date for renewal windows. Use latest OBSERVATION_DATE per ACCOUNT_ID for health. A DEMO_RISK_TIER or declining seeded score does not establish churn probability. Do not infer nonrenewal unless IS_EXPLICIT_NONRENEWAL is true, and still label the scenario synthetic.
+	ruleReferencedEntity CustomerContract
+	ruleReferencedEntity CustomerHealthObservation
+	ruleReferencedEntity RetentionSignal
+	ruleReferencedEntity ProductFeature
+	ruleReferencedEntity IssueFeatureLink
+	ruleReferencedEntity FeatureDemand

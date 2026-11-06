@@ -1,0 +1,23 @@
+{
+  "pipelineId": "27bb2eb1-ea61-4456-9b73-42edc5dc9cc5",
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "job": {
+    "id": "a6f43140-156b-4b77-bb1b-dbe58cfd3d4e",
+    "status": "Completed",
+    "startTimeUtc": "2026-11-06T10:00:57.6414808",
+    "endTimeUtc": "2026-11-06T10:03:44.84"
+  },
+  "definitionReadBack": true,
+  "definitionFile": "fabric/pipelines/snowflake_pipeline.json",
+  "workspaceStaging": {
+    "enableStaging": true,
+    "stagingSettingsPresent": false
+  },
+  "typedMappings": 61,
+  "applyVOrder": true,
+  "runtimeContractNote": "Staged source values require explicit typed mapping and materialization. Fabric rejects validateDataConsistency with staging; independent verification is separate.",
+  "dataVerified": true,
+  "verificationFile": "evidence/2026-11-06/snowflake-fabric-verification.json",
+  "verifiedRows": 287,
+  "verificationTime": "2026-11-06T10:05:39.806418+00:00"
+}

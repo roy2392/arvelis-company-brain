@@ -1,0 +1,82 @@
+/// An authored synthetic retention scenario. DEMO_RISK_TIER is not a measured risk prediction; IS_EXPLICIT_NONRENEWAL distinguishes an explicit scenario statement from assumed cancellation intent.
+entity RetentionSignal
+	lineageTag: 690c4179-c1a3-5325-9b2a-5c8630e329b8
+	backingTable: RETENTION_SIGNALS
+	keyProperty: SIGNAL_ID
+
+	property SIGNAL_ID
+		dataType: string
+		lineageTag: a6bfce61-b331-53b1-9d7a-194a4a64cb29
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.SIGNAL_ID
+
+	property ACCOUNT_ID
+		dataType: string
+		lineageTag: 16b1020b-bbec-565d-8076-27076345aa8b
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.ACCOUNT_ID
+
+	property SIGNAL_DATE
+		dataType: dateTime
+		lineageTag: 8c4db64b-aaad-5f77-b765-946ba400b51b
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.SIGNAL_DATE
+
+	property SIGNAL_TYPE
+		dataType: string
+		lineageTag: adf208de-8f4e-5afd-a8fb-932e984a29d7
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.SIGNAL_TYPE
+
+	property DEMO_RISK_TIER
+		dataType: string
+		lineageTag: 78f5b1a0-0c0c-5367-909d-ebbee389479f
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.DEMO_RISK_TIER
+
+	property EVIDENCE_TEXT
+		dataType: string
+		lineageTag: 03c85242-94f0-567e-8f6f-bc0ec6b07a85
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.EVIDENCE_TEXT
+
+	property EVIDENCE_SOURCE
+		dataType: string
+		lineageTag: 9541dcc1-1787-5b11-a2b3-6353109fbef4
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.EVIDENCE_SOURCE
+
+	property IS_EXPLICIT_NONRENEWAL
+		dataType: boolean
+		lineageTag: fa71b8ec-1ee6-5fa3-af34-183434d47966
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.IS_EXPLICIT_NONRENEWAL
+
+	property IS_SYNTHETIC
+		dataType: boolean
+		lineageTag: 8d02f5ae-6854-58d0-bb55-f43149d3c700
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.IS_SYNTHETIC
+
+	property SCENARIO_ID
+		dataType: string
+		lineageTag: f1ba1efa-8977-5208-ab8f-d78d8b928a89
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.SCENARIO_ID
+
+	property SNAPSHOT_AT
+		dataType: dateTime
+		lineageTag: 83d7ceac-59a7-564b-8aa8-8c4b6d2c284b
+
+		backingConfiguration
+			valueColumn: RETENTION_SIGNALS.SNAPSHOT_AT

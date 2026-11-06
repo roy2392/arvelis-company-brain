@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/ontology/1.0.0/schema.json",
+  "artifactId": "c4c11c74-682a-450b-aede-97d63961ee34",
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "displayName": "ArvelisEngineeringOntology",
+  "elements": [
+    {
+      "id": "Repository",
+      "is_selected": true,
+      "display_name": "Repository",
+      "type": "ontology.entity",
+      "description": "A synthetic GitHub repository generated for an Era Jira project. All records have IsSynthetic=true; FullName is a demo name, not a verified live GitHub repository.",
+      "children": []
+    },
+    {
+      "id": "Project",
+      "is_selected": true,
+      "display_name": "Project",
+      "type": "ontology.entity",
+      "description": "A Jira project from Era Arvelis. ProjectKey identifies the project; ProjectName is its descriptive name.",
+      "children": []
+    },
+    {
+      "id": "JiraIssue",
+      "is_selected": true,
+      "display_name": "JiraIssue",
+      "type": "ontology.entity",
+      "description": "An ingested Era Jira issue. IssueType distinguishes Bug, Story (feature work), Task, Subtask, Epic and Change. StatusGroup is Closed only when Jira status category is done. ParentKey preserves the exact upstream parent.",
+      "children": []
+    },
+    {
+      "id": "Epic",
+      "is_selected": true,
+      "display_name": "Epic",
+      "type": "ontology.entity",
+      "description": "An exact subset of Jira issues with IssueType Epic. Do not add epic rows to JiraIssue counts; they represent the same records. Linked child issues have an explicit Epic parent.",
+      "children": []
+    },
+    {
+      "id": "Release",
+      "is_selected": true,
+      "display_name": "Release",
+      "type": "ontology.entity",
+      "description": "A Jira fixVersion referenced by one or more issues. ReleaseId combines project key and version ID. ReleaseDate and IsReleased reflect source metadata; a fixVersion is not proof of production deployment. No separate quarterly roadmap has been ingested.",
+      "children": []
+    },
+    {
+      "id": "PullRequest",
+      "is_selected": true,
+      "display_name": "PullRequest",
+      "type": "ontology.entity",
+      "description": "A synthetic GitHub pull request linked by JiraIssueKey to an ingested Jira issue. State and IsMerged are generated demo values, not evidence of a real fix or deployment. PR Number is scoped to RepositoryId.",
+      "children": []
+    },
+    {
+      "id": "Commit",
+      "is_selected": true,
+      "display_name": "Commit",
+      "type": "ontology.entity",
+      "description": "A synthetic GitHub commit. Sha uniquely identifies the generated demo record. PullRequestId and JiraIssueKey are explicit links. Commits do not have an open/closed lifecycle status.",
+      "children": []
+    },
+    {
+      "id": "CustomerAccount",
+      "is_selected": true,
+      "display_name": "CustomerAccount",
+      "type": "ontology.entity",
+      "description": "An Era Salesforce account from the existing EraCompanyBrain snapshot. AccountName, Tier, Employees and AnnualRevenue are source values. Do not infer merchant priority or XXL size; those classifications are not present. SnapshotAt is the CRM collection time.",
+      "children": []
+    },
+    {
+      "id": "SupportCase",
+      "is_selected": true,
+      "display_name": "SupportCase",
+      "type": "ontology.entity",
+      "description": "An Era Salesforce support case from the existing EraCompanyBrain snapshot. Priority is case priority, not account priority. An escalation link exists only when SourceJiraReference exactly matches an ingested Jira ID or key. Unmatched references are retained without inventing a target.",
+      "children": []
+    }
+  ],
+  "entitiesWithUserAuthoredDescriptions": []
+}

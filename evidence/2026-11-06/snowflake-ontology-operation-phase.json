@@ -1,0 +1,9 @@
+{
+  "reviewPlanSha256": "15165885270d943abb019449a032abb0486753b185e54bd95aab7e926bf08705",
+  "verificationSha256": "9fb433373880926b27cc1c94c95bc7667d39ba51188246eedd69f8088c79ad31",
+  "phase": "published-verified",
+  "ontologySha256": "460cbf4bbaa29fb528a700295ff612b83ac5b442b5434c30eee348d2ffc473b5",
+  "mountedAgentSha256": "90253fdf41827307af97d8411d1f0e0cae6d900d4e0a156bbb799f5b92ca2e42",
+  "savedAgentSha256": "bf3a6e570e041ff01e48c5b45091ce77b85ddb5577eccd618eac18e543249d93",
+  "publishedAgentSha256": "c8517d8974562ab9a68a5ebd39aee50239f420349620c0f1aae4d17928d759fd"
+}

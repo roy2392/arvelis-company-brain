@@ -1,0 +1,42 @@
+{
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "ontologyId": "c4c11c74-682a-450b-aede-97d63961ee34",
+  "agentId": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+  "landingLakehouseId": "8880aae7-9b86-4489-82af-bd3ebcef350b",
+  "baselineOntologySha256": "9b7d961f424687c1f58bc9a4cd3ff3c4bf31ace5624884c647469d47df70ceb2",
+  "baselineAgentSha256": "1afd51ce6663f276b59d84599369a76dd9ca37315a29ef311e0b230f1e7cad19",
+  "ontologySha256": "57c131053b531bb47570755a2ad4e95c36d020eb52baf95128a89c4433ce7349",
+  "newEntities": [
+    "CustomerContract",
+    "CustomerHealthObservation",
+    "RetentionSignal",
+    "ProductFeature",
+    "IssueFeatureLink",
+    "FeatureDemand"
+  ],
+  "newTables": [
+    "CUSTOMER_CONTRACTS",
+    "CUSTOMER_HEALTH_DAILY",
+    "RETENTION_SIGNALS",
+    "PRODUCT_FEATURES",
+    "ISSUE_FEATURE_LINKS",
+    "FEATURE_DEMAND"
+  ],
+  "newRelationships": [
+    "ContractForCustomer",
+    "HealthForCustomer",
+    "RetentionForCustomer",
+    "FeatureLinkForIssue",
+    "FeatureLinkForFeature",
+    "DemandForCustomer",
+    "DemandForFeature",
+    "DemandForIssue"
+  ],
+  "newRules": [
+    "SyntheticSnowflake",
+    "RenewalEvidence",
+    "FeaturePlanningEvidence"
+  ],
+  "verificationSha256": "9fb433373880926b27cc1c94c95bc7667d39ba51188246eedd69f8088c79ad31",
+  "schemaSource": "independently observed live Fabric target schema"
+}

@@ -50,6 +50,9 @@ resource "snowflake_service_user" "reader" {
   rsa_public_key                 = local.reader_public_key
   lifecycle {
     prevent_destroy = true
+    # Initial lifetime is set only on creation. Adoption and routine applies must
+    # not renew a countdown-based service identity's approved expiration.
+    ignore_changes = [days_to_expiry]
     precondition {
       condition     = !strcontains(file(var.reader_rsa_public_key_file), "PRIVATE KEY")
       error_message = "The public key input must never contain a private key."
