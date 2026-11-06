@@ -1,0 +1,151 @@
+{
+  "verifiedAt": "2026-11-06T11:49:23.249918+00:00",
+  "question": "Use the published Arvelis ontology and connected lakehouses to investigate Ainsley Financial. Return contract ARR/currency and renewal date, the latest dated health observation, the product features demanded by this account linked to its open Jira issues, and the status of each support case explicitly linking this account to each issue. Use exact ACCOUNT_ID/AccountId, ISSUE_KEY/IssueKey and FEATURE_ID joins. Return one row per contract, issue, feature and associated support case; do not multiply by daily health rows. Provide a CSV result resource with these exact columns: ACCOUNT_ID, CONTRACT_ID, ARR_USD, CURRENCY, RENEWAL_DATE, OBSERVATION_DATE, HEALTH_SCORE, ISSUE_KEY, JiraStatus, FEATURE_ID, FEATURE_NAME, CaseId, SupportCaseStatus, IS_SYNTHETIC. Use ISO dates, raw numeric values, and true/false for IS_SYNTHETIC. Cite the included record keys, explicitly disclose which facts are synthetic, and do not infer churn probability or production fixes. Query the sources; do not guess missing values. A single backend SQL query is not required. You may query the two connected lakehouses separately and reconcile the retrieved rows in your answer using the exact account, issue and feature key contracts documented in the published agent instructions. Do not infer matches from names. Check key uniqueness and preserve the requested contract/issue/feature/case granularity; report ambiguity instead of joining ambiguous keys. The published health entity is CustomerHealthObservation. Return the complete combined CSV in the answer or as a CSV resource, with all requested columns.",
+  "independentMethod": "Authenticated live OneLake Delta reads and exact identifier joins; no local snapshot fallback",
+  "snapshots": {
+    "landing.CUSTOMER_CONTRACTS": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.CUSTOMER_HEALTH_DAILY": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.PRODUCT_FEATURES": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "landing.FEATURE_DEMAND": {
+      "deltaVersion": 3,
+      "activeFileCount": 1
+    },
+    "engineering.jira_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.support_cases": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    },
+    "engineering.case_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 1
+    }
+  },
+  "expected": [
+    {
+      "ACCOUNT_ID": "acct-278",
+      "CONTRACT_ID": "demo-contract-acct-278",
+      "ARR_USD": "60000",
+      "CURRENCY": "USD",
+      "RENEWAL_DATE": "2027-05-03",
+      "OBSERVATION_DATE": "2026-11-04",
+      "HEALTH_SCORE": "85",
+      "ISSUE_KEY": "CA-2495",
+      "JiraStatus": "To Do",
+      "FEATURE_ID": "demo-feature-kyc",
+      "FEATURE_NAME": "KYC and identity checks",
+      "CaseId": "ticket-8446",
+      "SupportCaseStatus": "Closed",
+      "IS_SYNTHETIC": true
+    },
+    {
+      "ACCOUNT_ID": "acct-278",
+      "CONTRACT_ID": "demo-contract-acct-278",
+      "ARR_USD": "60000",
+      "CURRENCY": "USD",
+      "RENEWAL_DATE": "2027-05-03",
+      "OBSERVATION_DATE": "2026-11-04",
+      "HEALTH_SCORE": "85",
+      "ISSUE_KEY": "LS-1697",
+      "JiraStatus": "Blocked",
+      "FEATURE_ID": "demo-feature-merchant",
+      "FEATURE_NAME": "Merchant experience",
+      "CaseId": "ticket-8502",
+      "SupportCaseStatus": "Closed",
+      "IS_SYNTHETIC": true
+    }
+  ],
+  "status": "passed",
+  "exactRowsMatch": true,
+  "syntheticDisclosurePresent": true,
+  "expectedRows": 2,
+  "comparableCsvResults": 1,
+  "comparedColumns": [
+    "ACCOUNT_ID",
+    "CONTRACT_ID",
+    "ARR_USD",
+    "CURRENCY",
+    "RENEWAL_DATE",
+    "OBSERVATION_DATE",
+    "HEALTH_SCORE",
+    "ISSUE_KEY",
+    "JiraStatus",
+    "FEATURE_ID",
+    "FEATURE_NAME",
+    "CaseId",
+    "SupportCaseStatus",
+    "IS_SYNTHETIC"
+  ],
+  "candidateOrigins": [
+    "narrative-csv-fence"
+  ],
+  "matchingCandidateOrigins": [
+    "narrative-csv-fence"
+  ],
+  "reason": "Complete CSV rows and synthetic disclosure matched",
+  "tool": "DataAgent_ArvelisEngineeringAgent",
+  "agentResponse": {
+    "meta": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "```csv\nACCOUNT_ID,CONTRACT_ID,ARR_USD,CURRENCY,RENEWAL_DATE,OBSERVATION_DATE,HEALTH_SCORE,ISSUE_KEY,JiraStatus,FEATURE_ID,FEATURE_NAME,CaseId,SupportCaseStatus,IS_SYNTHETIC\nacct-278,demo-contract-acct-278,60000.0000000000,USD,2027-05-03T00:00:00,2026-11-04T00:00:00,85.0000000000,CA-2495,To Do,demo-feature-kyc,KYC and identity checks,ticket-8446,Closed,true\nacct-278,demo-contract-acct-278,60000.0000000000,USD,2027-05-03T00:00:00,2026-11-04T00:00:00,85.0000000000,LS-1697,Blocked,demo-feature-merchant,Merchant experience,ticket-8502,Closed,true\n```\n\n**Exact key reconciliation:** `acct-278` / `acct-278`; issue keys `CA-2495` and `LS-1697`; feature keys `demo-feature-kyc` and `demo-feature-merchant`. Both support cases explicitly link to their listed Jira issues and are **Closed**, while the Jira work remains open (`To Do` and `Blocked`, respectively).\n\n**Record keys cited:** contract `demo-contract-acct-278`; cases `ticket-8446`, `ticket-8502`; issues `CA-2495`, `LS-1697`; features `demo-feature-kyc`, `demo-feature-merchant`.\n\nAll contract, health, feature-demand, and product-feature facts are marked **synthetic** (`IS_SYNTHETIC=true`; scenario `ARVELIS_SYNTHETIC_RETENTION_20261104_V1`, snapshot `2026-11-04T00:00:00`). The customer/support snapshot is `2026-09-23T14:48:18.924763+00:00`. The health score is a dated synthetic observation, **not** a churn probability. No production fix or deployment is implied by the linked Jira work.\n\nFile(s) result_0.json, result_1.json were generated as a result of the query.",
+        "annotations": null,
+        "meta": null
+      },
+      {
+        "type": "resource",
+        "resource": {
+          "uri": "file:///result_0.csv",
+          "mimeType": "text/csv",
+          "meta": {
+            "title": "Result for Use the published Arvelis ontology and connected lakehouses to investigate Ainsley Financial. Return contract ARR/currency and renewal date, the latest dated health observation, the product features demanded by this account linked to its open Jira issues, and the status of each support case explicitly linking this account to each issue. Use exact ACCOUNT_ID/AccountId, ISSUE_KEY/IssueKey and FEATURE_ID joins. Return one row per contract, issue, feature and associated support case; do not multiply by daily health rows. Provide a CSV result resource with these exact columns: ACCOUNT_ID, CONTRACT_ID, ARR_USD, CURRENCY, RENEWAL_DATE, OBSERVATION_DATE, HEALTH_SCORE, ISSUE_KEY, JiraStatus, FEATURE_ID, FEATURE_NAME, CaseId, SupportCaseStatus, IS_SYNTHETIC. Use ISO dates, raw numeric values, and true/false for IS_SYNTHETIC. Cite the included record keys, explicitly disclose which facts are synthetic, and do not infer churn probability or production fixes. Query the sources; do not guess missing values. A single backend SQL query is not required. You may query the two connected lakehouses separately and reconcile the retrieved rows in your answer using the exact account, issue and feature key contracts documented in the published agent instructions. Do not infer matches from names. Check key uniqueness and preserve the requested contract/issue/feature/case granularity; report ambiguity instead of joining ambiguous keys. The published health entity is CustomerHealthObservation. Return the complete combined CSV in the answer or as a CSV resource, with all requested columns."
+          },
+          "text": "AccountId,AccountName,SnapshotAt,CaseId,CaseStatus,IssueKey,JiraStatus\r\nacct-278,Ainsley Financial,2026-09-23T14:48:18.924763+00:00,ticket-8502,Closed,LS-1697,Blocked\r\nacct-278,Ainsley Financial,2026-09-23T14:48:18.924763+00:00,ticket-8446,Closed,CA-2495,To Do\r\n"
+        },
+        "annotations": {
+          "audience": [
+            "user",
+            "assistant"
+          ],
+          "priority": 1.0,
+          "lastModified": "2026-11-06T11:50:07.9100345+00:00"
+        },
+        "meta": null
+      },
+      {
+        "type": "resource",
+        "resource": {
+          "uri": "file:///result_1.csv",
+          "mimeType": "text/csv",
+          "meta": {
+            "title": "Result for Use the published Arvelis ontology and connected lakehouses to investigate Ainsley Financial. Return contract ARR/currency and renewal date, the latest dated health observation, the product features demanded by this account linked to its open Jira issues, and the status of each support case explicitly linking this account to each issue. Use exact ACCOUNT_ID/AccountId, ISSUE_KEY/IssueKey and FEATURE_ID joins. Return one row per contract, issue, feature and associated support case; do not multiply by daily health rows. Provide a CSV result resource with these exact columns: ACCOUNT_ID, CONTRACT_ID, ARR_USD, CURRENCY, RENEWAL_DATE, OBSERVATION_DATE, HEALTH_SCORE, ISSUE_KEY, JiraStatus, FEATURE_ID, FEATURE_NAME, CaseId, SupportCaseStatus, IS_SYNTHETIC. Use ISO dates, raw numeric values, and true/false for IS_SYNTHETIC. Cite the included record keys, explicitly disclose which facts are synthetic, and do not infer churn probability or production fixes. Query the sources; do not guess missing values. A single backend SQL query is not required. You may query the two connected lakehouses separately and reconcile the retrieved rows in your answer using the exact account, issue and feature key contracts documented in the published agent instructions. Do not infer matches from names. Check key uniqueness and preserve the requested contract/issue/feature/case granularity; report ambiguity instead of joining ambiguous keys. The published health entity is CustomerHealthObservation. Return the complete combined CSV in the answer or as a CSV resource, with all requested columns."
+          },
+          "text": "RECORD_TYPE,ACCOUNT_NAME,ACCOUNT_ID,CONTRACT_ID,ARR_USD,CURRENCY,RENEWAL_DATE,OBSERVATION_DATE,HEALTH_SCORE,ISSUE_KEY,FEATURE_ID,FEATURE_NAME,IS_SYNTHETIC,SCENARIO_ID,SNAPSHOT_AT\r\nCONTRACT,Ainsley Financial,acct-278,demo-contract-acct-278,60000.0000000000,USD,2027-05-03T00:00:00,{},{},{},{},{},True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04T00:00:00\r\nLATEST_HEALTH,Ainsley Financial,acct-278,{},{},{},{},2026-11-04T00:00:00,85.0000000000,{},{},{},True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04T00:00:00\r\nFEATURE_DEMAND,Ainsley Financial,acct-278,{},{},{},{},{},{},CA-2495,demo-feature-kyc,KYC and identity checks,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04T00:00:00\r\nFEATURE_DEMAND,Ainsley Financial,acct-278,{},{},{},{},{},{},LS-1697,demo-feature-merchant,Merchant experience,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04T00:00:00\r\n"
+        },
+        "annotations": {
+          "audience": [
+            "user",
+            "assistant"
+          ],
+          "priority": 1.0,
+          "lastModified": "2026-11-06T11:50:07.9100395+00:00"
+        },
+        "meta": null
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-11-06T11:51:38.656466+00:00",
+  "overallStatus": "mixed-results-guided-variant-passed",
+  "sourceVerification": "passed",
+  "sourceRowCount": 287,
+  "initialAttempt": {
+    "evaluationStatus": "needs-review",
+    "combinedAnswerPassed": false,
+    "responseAt": "2026-11-06T11:45:22.4695583+00:00",
+    "reason": "Returned correct separate source records but explicitly refused the combined result."
+  },
+  "diagnosticAttempt": {
+    "evaluationStatus": "passed",
+    "combinedAnswerPassed": true,
+    "responseAt": "2026-11-06T11:50:07.9100395+00:00",
+    "exactRowsMatch": true,
+    "rows": 2,
+    "columns": 14,
+    "guidanceAdded": [
+      "Separate source reads and answer-level reconciliation are explicitly permitted.",
+      "Use published exact account/issue/feature keys; reject ambiguous matches.",
+      "Use the correct CustomerHealthObservation entity name."
+    ]
+  },
+  "deploymentChanged": false,
+  "pipelineRerun": false,
+  "upstreamJiraQueried": false,
+  "sourceMethod": "Fresh read-only Snowflake SQL compared with active Fabric Delta contents. Agent separately queried its published Fabric sources.",
+  "jiraProvenance": "Ingested engineering snapshot created 2026-11-01T16:19:06.872536+00:00; current upstream Jira statuses were not checked.",
+  "limitation": "The initial combined-answer test remains failed. The guided variant does not demonstrate reliable behavior across prompts, and the extra instructions were not published as a fix.",
+  "interpretation": "Data access, source equality and deterministic independent joins passed. The cause of the first agent refusal is not established; live definitions match the prior deployment and runtime metadata exposes all 15 entities.",
+  "narrativeReview": {
+    "status": "passed-for-guided-variant",
+    "exactKeysCited": true,
+    "syntheticFactsExplicit": true,
+    "openJiraAndClosedCasesDistinguished": true,
+    "churnOrProductionFixNotInferred": true,
+    "packagingNote": "Combined result is an explicit CSV code fence. The narrative footer inaccurately names JSON files although component resources are CSV."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-11-06T11:45:43.373838+00:00",
+  "agentId": "0c1f61fb-7547-475e-9f29-71152887ed7d",
+  "workspaceId": "1e8e1b3b-3d46-4c5d-83fb-1a53ac180fb8",
+  "publishedSnowflakeSourceSelected": true,
+  "selectedTables": 6,
+  "selectedColumns": 61,
+  "publishedDefinitionSha256": "9651d28e0b089558b8f6dddabe29b9620e0f0377540d0baa967ac7fff7466208",
+  "fullDefinitionSha256": "c8517d8974562ab9a68a5ebd39aee50239f420349620c0f1aae4d17928d759fd"
+}

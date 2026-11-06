@@ -1,0 +1,3 @@
+ACCOUNT_ID,CONTRACT_ID,ARR_USD,CURRENCY,RENEWAL_DATE,OBSERVATION_DATE,HEALTH_SCORE,ISSUE_KEY,JiraStatus,FEATURE_ID,FEATURE_NAME,CaseId,SupportCaseStatus,IS_SYNTHETIC
+acct-278,demo-contract-acct-278,60000,USD,2027-05-03,2026-11-04,85,CA-2495,To Do,demo-feature-kyc,KYC and identity checks,ticket-8446,Closed,True
+acct-278,demo-contract-acct-278,60000,USD,2027-05-03,2026-11-04,85,LS-1697,Blocked,demo-feature-merchant,Merchant experience,ticket-8502,Closed,True

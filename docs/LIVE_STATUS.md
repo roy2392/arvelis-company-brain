@@ -39,6 +39,13 @@ physical/declared type mismatches. A successful run status alone is insufficient
 
 ## Company Brain
 
+The latest repeat test returned **mixed results**: the original combined
+question retrieved both sources but refused the join; a diagnostic variant
+with explicit exact-key reconciliation guidance passed all 14 fields across two
+rows. Fresh source verification still matched all 287 Snowflake rows. No
+configuration was changed, so this is a guided pass with a reproducibility gap,
+not a permanent fix. See [the complete repeat-test record](../evidence/2026-11-06/e2e-jira-snowflake-1143/README.md).
+
 The ontology preserves the original nine entities and adds six Snowflake
 entities, eight relationships and three evidence rules. The enriched data agent
 was published at **10:31:46 UTC**. Its published readback confirms all six new

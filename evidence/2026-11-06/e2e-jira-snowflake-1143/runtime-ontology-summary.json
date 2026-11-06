@@ -1,0 +1,128 @@
+{
+  "status": "verified",
+  "entityCount": 15,
+  "runtimeResponseSha256": "4e7014bf4f8f4b78bc9b41b211dbc93adf6ba03793f02e8df3162b1dfc63d7db",
+  "entities": [
+    {
+      "name": "Commit",
+      "backingTable": "commits",
+      "keyProperties": [
+        "Sha"
+      ],
+      "propertyCount": 15
+    },
+    {
+      "name": "CustomerAccount",
+      "backingTable": "customer_accounts",
+      "keyProperties": [
+        "AccountId"
+      ],
+      "propertyCount": 9
+    },
+    {
+      "name": "CustomerContract",
+      "backingTable": "CUSTOMER_CONTRACTS",
+      "keyProperties": [
+        "CONTRACT_ID"
+      ],
+      "propertyCount": 12
+    },
+    {
+      "name": "CustomerHealthObservation",
+      "backingTable": "CUSTOMER_HEALTH_DAILY",
+      "keyProperties": [
+        "HEALTH_ID"
+      ],
+      "propertyCount": 13
+    },
+    {
+      "name": "Epic",
+      "backingTable": "epics",
+      "keyProperties": [
+        "EpicKey"
+      ],
+      "propertyCount": 18
+    },
+    {
+      "name": "FeatureDemand",
+      "backingTable": "FEATURE_DEMAND",
+      "keyProperties": [
+        "DEMAND_ID"
+      ],
+      "propertyCount": 10
+    },
+    {
+      "name": "IssueFeatureLink",
+      "backingTable": "ISSUE_FEATURE_LINKS",
+      "keyProperties": [
+        "LINK_ID"
+      ],
+      "propertyCount": 7
+    },
+    {
+      "name": "JiraIssue",
+      "backingTable": "jira_issues",
+      "keyProperties": [
+        "IssueKey"
+      ],
+      "propertyCount": 18
+    },
+    {
+      "name": "ProductFeature",
+      "backingTable": "PRODUCT_FEATURES",
+      "keyProperties": [
+        "FEATURE_ID"
+      ],
+      "propertyCount": 8
+    },
+    {
+      "name": "Project",
+      "backingTable": "projects",
+      "keyProperties": [
+        "ProjectKey"
+      ],
+      "propertyCount": 3
+    },
+    {
+      "name": "PullRequest",
+      "backingTable": "pull_requests",
+      "keyProperties": [
+        "PullRequestId"
+      ],
+      "propertyCount": 23
+    },
+    {
+      "name": "Release",
+      "backingTable": "releases",
+      "keyProperties": [
+        "ReleaseId"
+      ],
+      "propertyCount": 7
+    },
+    {
+      "name": "Repository",
+      "backingTable": "repositories",
+      "keyProperties": [
+        "RepositoryId"
+      ],
+      "propertyCount": 11
+    },
+    {
+      "name": "RetentionSignal",
+      "backingTable": "RETENTION_SIGNALS",
+      "keyProperties": [
+        "SIGNAL_ID"
+      ],
+      "propertyCount": 11
+    },
+    {
+      "name": "SupportCase",
+      "backingTable": "support_cases",
+      "keyProperties": [
+        "CaseId"
+      ],
+      "propertyCount": 14
+    }
+  ],
+  "scope": "Metadata listing confirms entities and their source-column bindings; it does not establish successful cross-source traversal."
+}

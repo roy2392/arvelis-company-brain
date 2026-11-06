@@ -105,6 +105,8 @@ The committed seed scenario expects account `acct-278`, contract `demo-contract-
 
 On 2026-11-06 the independent live OneLake join and the published agent's actual answer matched these values exactly across two rows and all 14 comparison columns. [The evaluation](../evidence/2026-11-06/snowflake-agent-evaluation.json) preserves the question, source snapshot versions, raw response, component query resources and exact comparison. [The answer](../evidence/2026-11-06/snowflake-agent-answer.md) explicitly labels the Snowflake facts synthetic and distinguishes closed support cases from open Jira work. The combined CSV is in the answer's code fence; the backend returned separate supporting query resources. Only this one combined question has been validated. `sql/fabric-snowflake-ainsley.sql` also supplies a repeatable SQL comparison.
 
+A later repeat on the same day exposed inconsistent answer planning: the original prompt refused the combined result despite retrieving correct component rows. A diagnostic variant explicitly permitting exact-key reconciliation across separate source queries passed the same two-row, 14-column check. Neither ontology nor agent configuration was changed. The original failure is retained alongside the guided pass in [the repeat-test record](../evidence/2026-11-06/e2e-jira-snowflake-1143/README.md); do not treat the earlier successful run as proof of repeatability.
+
 The automated evaluation reads the live landing and engineering Delta tables independently, then asks the published agent without putting expected values in its question:
 
 ```sh
