@@ -182,8 +182,8 @@ refresh existing records. Configure and test each client's refresh policy.
 The current deployment uses private local Terraform state and manual operations.
 Diagnostic logs are flowing, but no automated alert rules or cost budget were
 deployed. Azure application credentials require rotation before their 180-day
-expiry. The [operations runbook](docs/RUNBOOK.md#cloud-operator-handoff) identifies
-these handoff responsibilities and the remaining recovery tests.
+expiry. The [cloud operator handoff](docs/cloud-operations.md), also included in
+the curated package, covers these responsibilities and recovery checks.
 
 The demo's Snowflake reader has an explicitly bounded lifetime. Terraform
 preserves its original expiry rather than silently renewing access. Review the

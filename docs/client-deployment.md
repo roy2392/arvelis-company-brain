@@ -98,6 +98,10 @@ Both verification reports must be fresh, complete and scoped to the new workspac
 
 Finally configure the remote MCP deployment with this environment's generated `runtime-config.json`, grant the querying user the required Fabric access, and run the cross-source smoke prompts through an authenticated MCP client. `published-bindings-verified` alone is not a successful business-answer test. Preserve the successful job, verification and MCP evidence with the release; sanitize it before committing.
 
+Complete the [cloud operator handoff](cloud-operations.md) before delivery,
+including named ownership, credential rotation, source freshness, monitoring,
+and an exercised recovery procedure. The curated package includes this guide.
+
 ## Adopt every created item with Terraform
 
 Publication generates `fabric.auto.tfvars.json` with all eleven item IDs and exact pipeline/notebook paths. The optional `bootstrap_items` map extends the original five-item module with Eventhouse, KQL database, Jira/GitHub/refresh pipelines and normalization notebook. The workspace/capacity remain external, read-only dependencies. Ontology/data-agent metadata are adopted; their Generation 2 definitions and publication remain owned by the REST workflow because the pinned provider cannot represent those definition paths.

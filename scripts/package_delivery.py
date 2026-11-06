@@ -31,8 +31,10 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_package_delivery.py",
     "tests/test_snowflake_fabric.py",
     "tests/test_validate_remote_mcp.py",
+    "tests/test_upstream_auth_diagnostics.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",
+    "docs/cloud-operations.md",
     "docs/assets/arvelis-mark.svg", "docs/assets/architecture.svg",
     "docs/assets/architecture.builder.json", "docs/assets/render_architecture.py",
     "docs/assets/icons/NOTICE.md", "docs/assets/icons/sources.json",
@@ -215,6 +217,7 @@ archives or the full development repository.
 - [Architecture](docs/architecture.md) and [security policy](SECURITY.md).
 - [Azure remote MCP deployment](infra/azure/README.md).
 - [Fabric provisioning workflow](docs/client-deployment.md).
+- [Cloud operator handoff](docs/cloud-operations.md).
 - [Terraform modules](infra/README.md) and [release gates](docs/RELEASING.md).
 
 The included `config/demo.json` is generated with placeholder IDs and has no demo

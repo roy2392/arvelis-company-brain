@@ -171,6 +171,11 @@ Entra does not provide dynamic client registration for this integration; the exp
 
 ## Validation and operations
 
+Use the [cloud operator handoff](../../docs/cloud-operations.md) for the manual
+operating model, protected state, alert and cost-control gaps, credential
+rotation, and safe rollout/recovery. That guide is included in the curated
+delivery package.
+
 ```sh
 python3 -m unittest discover -s tests -p test_deploy_remote_mcp.py -v
 terraform -chdir=infra/azure init -backend=false

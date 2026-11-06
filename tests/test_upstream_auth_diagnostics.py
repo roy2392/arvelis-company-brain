@@ -1,0 +1,113 @@
+"""Bounded authentication-error diagnostics must never become a data log."""
+import asyncio
+import json
+from pathlib import Path
+import sys
+import unittest
+
+import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remote-mcp"))
+from upstream import AUTH_DIAGNOSTIC_BYTES, inspect_auth_response, safe_auth_response_details
+
+
+class AuthDiagnosticTests(unittest.TestCase):
+    def test_codes_and_fixed_reasons_survive_private_surrounding_text(self):
+        header = ('Bearer error="invalid_request", error_description="IDX10214: Audience validation failed. '
+                  'PRIVATE USER PRIVATE TOKEN", scope="https://analysis.windows.net/powerbi/api/Item.Read.All PRIVATE_SCOPE"')
+        body = json.dumps({"error": {"code": "PRIVATE_CODE", "message":
+            "AADSTS65001: Consent is required for PRIVATE USER. https://PRIVATE.example/path"},
+            "private": "PRIVATE DATA"}).encode()
+        details = safe_auth_response_details(header, body)
+        self.assertEqual(details, {"standard_codes": ["AADSTS65001", "IDX10214"],
+            "reason_categories": ["audience_error_text", "consent_error_text"],
+            "challenged_scopes": ["Item.Read.All"]})
+        self.assertNotIn("PRIVATE", json.dumps(details))
+
+    def test_unknown_claims_headers_and_body_fields_are_never_emitted(self):
+        details = safe_auth_response_details(
+            'Bearer error="PRIVATE_ERROR", claims="PRIVATE_CLAIMS", resource_metadata="https://PRIVATE.example"',
+            json.dumps({"records": ["PRIVATE DATA"], "error": {"code": "PRIVATE_CODE", "message": "PRIVATE BODY"}}).encode())
+        self.assertEqual(details, {"standard_codes": [], "reason_categories": [], "challenged_scopes": []})
+
+    def test_standard_aad_numeric_codes_are_bounded_and_typed(self):
+        details = safe_auth_response_details("", json.dumps({"error_codes": [65001, True, "PRIVATE", 123456789012345]}).encode())
+        self.assertEqual(details["standard_codes"], ["AADSTS65001"])
+
+    def test_oversized_or_malformed_diagnostics_are_ignored(self):
+        for body in (b'{"error":', b'\xff', b'x' * (AUTH_DIAGNOSTIC_BYTES + 1), b'[' * 2000 + b']' * 2000):
+            self.assertEqual(safe_auth_response_details('x' * 4097, body),
+                             {"standard_codes": [], "reason_categories": [], "challenged_scopes": []})
+
+    def test_generic_mentions_do_not_claim_a_failure_reason(self):
+        details = safe_auth_response_details('Bearer error_description="audience issuer scope consent token PRIVATE"')
+        self.assertEqual(details["reason_categories"], [])
+
+    def test_exact_client_authorization_phrases_get_fixed_category(self):
+        for phrase in ("The client application is not authorized.", "This app is not supported.",
+                       "Unsupported client application."):
+            details = safe_auth_response_details('Bearer error_description="' + phrase + ' PRIVATE NAME"')
+            self.assertEqual(details["reason_categories"], ["client_application_error_text"])
+            self.assertNotIn("PRIVATE", json.dumps(details))
+        details = safe_auth_response_details('Bearer error_description="The client application PRIVATE has permissions."')
+        self.assertEqual(details["reason_categories"], [])
+
+
+class AuthResponseHookTests(unittest.IsolatedAsyncioTestCase):
+    async def test_hook_keeps_http_failure_and_only_logs_redacted_details(self):
+        class Body(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield b'{"error":{"message":"IDX10223: Token has expired for PRIVATE USER"}}'
+        async def handler(request):
+            return httpx.Response(401, request=request, headers={"content-type": "application/json"}, stream=Body())
+        async def hook(response):
+            await inspect_auth_response(response, "ontology")
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler), event_hooks={"response": [hook]}) as client:
+            with self.assertLogs("company_brain.upstream", level="WARNING") as logs:
+                with self.assertRaises(httpx.HTTPStatusError) as error:
+                    async with client.stream("POST", "https://PRIVATE.example/PRIVATE_PATH") as response:
+                        response.raise_for_status()
+        self.assertEqual(error.exception.response.status_code, 401)
+        rendered = "\n".join(logs.output)
+        self.assertIn("IDX10223", rendered)
+        self.assertIn("expired_token_text", rendered)
+        self.assertNotIn("PRIVATE", rendered)
+
+    async def test_successful_business_response_is_not_read(self):
+        class Body(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                raise AssertionError("Successful business response must not be inspected")
+                yield b""
+        response = httpx.Response(200, stream=Body())
+        await inspect_auth_response(response, "agent")
+        self.assertFalse(response.is_stream_consumed)
+
+    async def test_oversized_error_is_bounded_and_partial_json_is_not_analyzed(self):
+        reads = []
+        class Body(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                for index in range(5):
+                    reads.append(index)
+                    yield b"x" * AUTH_DIAGNOSTIC_BYTES
+        response = httpx.Response(401, headers={"content-type": "application/json"}, stream=Body())
+        with self.assertLogs("company_brain.upstream", level="WARNING") as logs:
+            await inspect_auth_response(response, "ontology")
+        self.assertEqual(reads, [0, 1])
+        self.assertIn("body_read_state=truncated", "\n".join(logs.output))
+
+    async def test_error_body_timeout_does_not_hide_http_status(self):
+        class Body(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                await asyncio.sleep(1)
+                yield b"PRIVATE DATA"
+        response = httpx.Response(401, headers={"content-type": "application/json"}, stream=Body())
+        with self.assertLogs("company_brain.upstream", level="WARNING") as logs:
+            await inspect_auth_response(response, "ontology", read_timeout=0.001)
+        rendered = "\n".join(logs.output)
+        self.assertIn("http_status=401", rendered)
+        self.assertIn("body_read_state=unavailable", rendered)
+        self.assertNotIn("PRIVATE", rendered)
+
+
+if __name__ == "__main__":
+    unittest.main()
