@@ -32,7 +32,7 @@ class RemoteDeploymentTests(unittest.TestCase):
 
     def test_service_requires_pinned_image_and_explicit_ids(self):
         service = {**self.config, "enable_service": True,
-                   **{key: self.config["tenant_id"] for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id")},
+                   **{key: self.config["tenant_id"] for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id")},
                    "allowed_client_ids": [self.config["tenant_id"]]}
         with self.assertRaises(ValueError):
             deploy.validate_config({**service, "image": "example.azurecr.io/mcp:latest"})
@@ -44,6 +44,42 @@ class RemoteDeploymentTests(unittest.TestCase):
         with patch.object(deploy, "az", return_value={"subscription": self.config["subscription_id"], "tenant": "wrong"}):
             with self.assertRaises(ValueError):
                 deploy.assert_account(self.config)
+
+    def test_demo_and_oidc_require_real_booleans_and_bounded_query_timeout(self):
+        for addition in ({"demo_provenance_enabled": "true"}, {"enable_github_deployment": "false"},
+                         {"query_timeout_seconds": 501}, {"query_timeout_seconds": 30.5},
+                         {"github_environment": "staging"}, {"github_repository": "../.."}):
+            with self.subTest(addition=addition), self.assertRaises(ValueError):
+                deploy.validate_config({**self.config, **addition})
+
+    def test_oidc_is_off_by_default_and_cannot_be_created_in_foundation(self):
+        with patch.object(deploy, "run") as run:
+            deploy.assert_github_boundary(self.config)
+            run.assert_not_called()
+        with self.assertRaises(ValueError):
+            deploy.validate_config({**self.config, "enable_github_deployment": True})
+
+    def test_enabled_oidc_requires_private_repository_reviewers_and_branch_restrictions(self):
+        enabled = {**self.config, "enable_github_deployment": True}
+        private = {"private": True, "full_name": "roy2392/arvelis-company-brain"}
+        protected = {"protection_rules": [{"type": "required_reviewers", "reviewers": [{"id": 123}]}],
+                     "deployment_branch_policy": {"protected_branches": True}}
+        with patch.object(deploy, "run", side_effect=[private, protected]):
+            deploy.assert_github_boundary(enabled)
+        for responses in ([{**private, "private": False}], [private, {**protected, "protection_rules": []}],
+                          [private, {**protected, "deployment_branch_policy": None}],
+                          [private, {**protected, "deployment_branch_policy": {"custom_branch_policies": True}}, {"branch_policies": [{"name": "*"}]}]):
+            with self.subTest(responses=responses), patch.object(deploy, "run", side_effect=responses), self.assertRaises(ValueError):
+                deploy.assert_github_boundary(enabled)
+
+    def test_oidc_supports_a_clients_private_repository_with_exact_protected_subject(self):
+        enabled = {**self.config, "enable_github_deployment": True, "github_repository": "client/brain"}
+        with patch.object(deploy, "run", side_effect=[{"private": True, "full_name": "client/brain"},
+             {"protection_rules": [{"type": "required_reviewers", "reviewers": [{"id": 123}]}],
+              "deployment_branch_policy": {"custom_branch_policies": True}},
+             {"branch_policies": [{"name": "main"}]}]) as run:
+            deploy.assert_github_boundary(enabled)
+        self.assertEqual(run.call_args_list[1].args[0], ["gh", "api", "repos/client/brain/environments/production"])
 
     def resource(self, actions, **after):
         return {"address": "azurerm_container_app.mcp[0]", "type": "azurerm_container_app", "mode": "managed",

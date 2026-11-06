@@ -9,8 +9,14 @@
   "fabric_workspace_id": "00000000-0000-0000-0000-000000000004",
   "fabric_ontology_id": "00000000-0000-0000-0000-000000000005",
   "fabric_agent_id": "00000000-0000-0000-0000-000000000006",
+  "fabric_landing_lakehouse_id": "00000000-0000-0000-0000-000000000007",
   "fabric_agent_tool_name": "DataAgent_ArvelisEngineeringAgent",
+  "demo_provenance_enabled": false,
+  "enable_github_deployment": false,
+  "github_repository": "roy2392/arvelis-company-brain",
+  "github_environment": "production",
   "min_replicas": 1,
   "max_replicas": 2,
-  "query_ttl_seconds": 3600
+  "query_ttl_seconds": 3600,
+  "query_timeout_seconds": 480
 }

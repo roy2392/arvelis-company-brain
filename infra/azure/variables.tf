@@ -58,6 +58,16 @@ variable "fabric_agent_id" {
   type    = string
   default = ""
 }
+variable "fabric_landing_lakehouse_id" {
+  type        = string
+  default     = ""
+  description = "Actual Snowflake landing lakehouse ID in the deployed Fabric workspace; required for the service phase."
+}
+variable "demo_provenance_enabled" {
+  type        = bool
+  default     = false
+  description = "Explicitly label the configured deployment as the Arvelis synthetic reference profile. Leave false for customer data; never inherit the bundled demo identity."
+}
 variable "fabric_agent_tool_name" {
   type    = string
   default = "DataAgent_ArvelisEngineeringAgent"
@@ -77,6 +87,18 @@ variable "max_replicas" {
 variable "query_ttl_seconds" {
   type    = number
   default = 3600
+  validation {
+    condition     = var.query_ttl_seconds >= 600 && var.query_ttl_seconds <= 86400 && floor(var.query_ttl_seconds) == var.query_ttl_seconds
+    error_message = "Result retention must be an integer between 600 and 86400 seconds."
+  }
+}
+variable "query_timeout_seconds" {
+  type    = number
+  default = 480
+  validation {
+    condition     = var.query_timeout_seconds >= 30 && var.query_timeout_seconds <= 500 && floor(var.query_timeout_seconds) == var.query_timeout_seconds
+    error_message = "Query timeout must be an integer between 30 and 500 seconds, leaving room for graceful job draining inside the 600-second ACA shutdown window."
+  }
 }
 variable "tags" {
   type = map(string)

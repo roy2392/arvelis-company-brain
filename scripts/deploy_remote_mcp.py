@@ -39,9 +39,11 @@ TF_KEYS = {
     "image", "entra_client_id", "allowed_client_ids", "obo_secret_name",
     "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id",
     "fabric_agent_tool_name", "min_replicas", "max_replicas", "query_ttl_seconds", "tags",
+    "fabric_landing_lakehouse_id", "demo_provenance_enabled", "query_timeout_seconds",
+    "enable_github_deployment", "github_repository", "github_environment",
 }
 GUID_KEYS = {"subscription_id", "tenant_id", "operator_object_id", "entra_client_id",
-             "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id"}
+             "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id"}
 SECRET_KEYS = re.compile(r"(?i)(secret(?!_name$)|password|token|credential|private.?key|connection.?string)")
 
 
@@ -102,16 +104,29 @@ def validate_config(config):
             raise ValueError("Missing required input: " + key)
     for key in GUID_KEYS:
         if config.get(key):
-            uuid.UUID(config[key])
+            if str(uuid.UUID(config[key])) != config[key].lower():
+                raise ValueError("Use a canonical GUID for " + key)
     for value in config.get("allowed_client_ids", []):
         uuid.UUID(value)
+    for key in ("enable_service", "demo_provenance_enabled", "enable_github_deployment"):
+        if key in config and type(config[key]) is not bool:
+            raise ValueError("Use an explicit JSON boolean for " + key)
+    timeout = config.get("query_timeout_seconds", 480)
+    if type(timeout) is not int or not 30 <= timeout <= 500:
+        raise ValueError("Query timeout must be 30–500 seconds to fit the service shutdown window")
+    if "github_repository" in config and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", config["github_repository"]):
+        raise ValueError("GitHub repository must be an exact owner/repository")
+    if config.get("github_environment", "production") != "production":
+        raise ValueError("GitHub deployment trust is restricted to the production environment")
+    if config.get("enable_github_deployment") and not config.get("enable_service"):
+        raise ValueError("GitHub OIDC can be enabled only in an explicitly reviewed service-phase configuration")
     for key in ("resource_group_name", "container_app_name", "name_prefix", "location", "obo_secret_name"):
         if key in config and not re.fullmatch(r"[A-Za-z0-9_.-]{1,90}", config[key]):
             raise ValueError("Invalid Azure resource name: " + key)
     if config.get("enable_service"):
         if not re.fullmatch(r"[a-z0-9.-]+\.azurecr\.io/[a-z0-9/_.-]+@sha256:[a-f0-9]{64}", config.get("image", "")):
             raise ValueError("Service image must be an immutable Azure Container Registry digest")
-        for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id"):
+        for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id"):
             if not config.get(key):
                 raise ValueError("Service deployment requires " + key)
         if not config.get("allowed_client_ids"):
@@ -123,6 +138,25 @@ def assert_account(config):
     account = az("account", "show", "--query", "{subscription:id,tenant:tenantId}")
     if account != {"subscription": config["subscription_id"], "tenant": config["tenant_id"]}:
         raise ValueError("Azure CLI subscription/tenant differs from the reviewed deployment; select the intended account first")
+
+
+def assert_github_boundary(config):
+    """Read-only checks; never create an environment or silently enable trust."""
+    if not config.get("enable_github_deployment", False):
+        return
+    repository = config.get("github_repository", "roy2392/arvelis-company-brain")
+    metadata = run(["gh", "api", "repos/" + repository], json_result=True)
+    if metadata.get("private") is not True or metadata.get("full_name", "").lower() != repository.lower():
+        raise ValueError("OIDC deployment requires the reviewed repository to remain private")
+    environment = run(["gh", "api", "repos/" + repository + "/environments/production"], json_result=True)
+    reviewers = [rule for rule in environment.get("protection_rules", []) if rule.get("type") == "required_reviewers" and rule.get("reviewers")]
+    branch_policy = environment.get("deployment_branch_policy") or {}
+    if not reviewers or not (branch_policy.get("protected_branches") or branch_policy.get("custom_branch_policies")):
+        raise ValueError("Production environment must require reviewers and restrict deployment branches before OIDC trust is planned")
+    if branch_policy.get("custom_branch_policies"):
+        policies = run(["gh", "api", "repos/" + repository + "/environments/production/deployment-branch-policies"], json_result=True)
+        if not policies.get("branch_policies") or any(policy.get("name") in (None, "", "*", "**") for policy in policies["branch_policies"]):
+            raise ValueError("Production environment has no allowed deployment branch policies")
 
 
 def tf_environment(workdir):
@@ -181,6 +215,7 @@ def plan(workdir, config, phase):
     config = dict(config, enable_service=(phase == "service"))
     validate_config(config)
     assert_account(config)
+    assert_github_boundary(config)
     init(workdir)
     state_path = workdir / "azure.tfstate"
     if phase == "foundation" and state_path.exists():
@@ -209,6 +244,7 @@ def apply(workdir, phase):
             or review["plan_sha256"] != hashlib.sha256(plan_path.read_bytes()).hexdigest()):
         raise ValueError("Plan, configuration or Terraform files changed; generate and review a fresh plan")
     assert_account(config)
+    assert_github_boundary(config)
     init(workdir)
     assert_plan_safe(tf(workdir, "show", "-json", plan_path, json_result=True), config)
     tf(workdir, "apply", "-input=false", "-no-color", plan_path)

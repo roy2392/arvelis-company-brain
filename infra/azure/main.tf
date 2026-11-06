@@ -2,21 +2,38 @@ locals {
   suffix       = substr(sha256("${var.subscription_id}/${var.resource_group_name}"), 0, 10)
   compact_name = "${var.name_prefix}${local.suffix}"
   mcp_url      = "https://${var.container_app_name}.${azurerm_container_app_environment.mcp.default_domain}/mcp"
+  runtime_config = merge({
+    tenant_id                      = var.tenant_id
+    workspace_id                   = var.fabric_workspace_id
+    ontology_id                    = var.fabric_ontology_id
+    agent_id                       = var.fabric_agent_id
+    agent_tool_name                = var.fabric_agent_tool_name
+    snowflake_landing_lakehouse_id = var.fabric_landing_lakehouse_id
+    }, var.demo_provenance_enabled ? {
+    response_provenance = {
+      profile                        = "arvelis-synthetic-snowflake-v1"
+      tenant_id                      = var.tenant_id
+      workspace_id                   = var.fabric_workspace_id
+      agent_id                       = var.fabric_agent_id
+      snowflake_landing_lakehouse_id = var.fabric_landing_lakehouse_id
+    }
+  } : {})
   environment = {
-    FABRIC_TENANT_ID        = var.tenant_id
-    FABRIC_WORKSPACE_ID     = var.fabric_workspace_id
-    FABRIC_ONTOLOGY_ID      = var.fabric_ontology_id
-    FABRIC_AGENT_ID         = var.fabric_agent_id
-    FABRIC_AGENT_TOOL_NAME  = var.fabric_agent_tool_name
-    ENTRA_CLIENT_ID         = var.entra_client_id
-    MCP_PUBLIC_URL          = local.mcp_url
-    MCP_REQUIRED_SCOPE      = "tool.execute"
-    MCP_ALLOWED_CLIENT_IDS  = join(",", var.allowed_client_ids)
-    AZURE_CLIENT_ID         = azurerm_user_assigned_identity.runtime.client_id
-    MCP_STORAGE_ACCOUNT_URL = azurerm_storage_account.jobs.primary_blob_endpoint
-    MCP_STORAGE_CONTAINER   = azurerm_storage_container.jobs.name
-    MCP_QUERY_TTL_SECONDS   = tostring(var.query_ttl_seconds)
-    ARVELIS_CONFIG          = "/app/config/demo.json"
+    FABRIC_TENANT_ID          = var.tenant_id
+    FABRIC_WORKSPACE_ID       = var.fabric_workspace_id
+    FABRIC_ONTOLOGY_ID        = var.fabric_ontology_id
+    FABRIC_AGENT_ID           = var.fabric_agent_id
+    FABRIC_AGENT_TOOL_NAME    = var.fabric_agent_tool_name
+    ENTRA_CLIENT_ID           = var.entra_client_id
+    MCP_PUBLIC_URL            = local.mcp_url
+    MCP_REQUIRED_SCOPE        = "tool.execute"
+    MCP_ALLOWED_CLIENT_IDS    = join(",", var.allowed_client_ids)
+    AZURE_CLIENT_ID           = azurerm_user_assigned_identity.runtime.client_id
+    MCP_STORAGE_ACCOUNT_URL   = azurerm_storage_account.jobs.primary_blob_endpoint
+    MCP_STORAGE_CONTAINER     = azurerm_storage_container.jobs.name
+    MCP_QUERY_TTL_SECONDS     = tostring(var.query_ttl_seconds)
+    MCP_QUERY_TIMEOUT_SECONDS = tostring(var.query_timeout_seconds)
+    ARVELIS_CONFIG_JSON       = jsonencode(local.runtime_config)
   }
 }
 
@@ -175,8 +192,10 @@ resource "azurerm_container_app" "mcp" {
     }
   }
   template {
-    min_replicas = var.min_replicas
-    max_replicas = var.max_replicas
+    min_replicas                     = var.min_replicas
+    max_replicas                     = var.max_replicas
+    termination_grace_period_seconds = 600
+    cooldown_period_in_seconds       = 600
     http_scale_rule {
       name                = "concurrent-requests"
       concurrent_requests = "10"
@@ -229,8 +248,8 @@ resource "azurerm_container_app" "mcp" {
       error_message = "Deploy an immutable image digest, never a mutable tag."
     }
     precondition {
-      condition     = alltrue([for id in concat([var.entra_client_id, var.fabric_workspace_id, var.fabric_ontology_id, var.fabric_agent_id], var.allowed_client_ids) : can(regex("^[a-fA-F0-9-]{36}$", id))]) && length(var.allowed_client_ids) > 0
-      error_message = "Service deployment requires the backend, allowed OAuth clients, and all Fabric item IDs."
+      condition     = alltrue([for id in concat([var.tenant_id, var.entra_client_id, var.fabric_workspace_id, var.fabric_ontology_id, var.fabric_agent_id, var.fabric_landing_lakehouse_id], var.allowed_client_ids) : can(regex("^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$", id))]) && length(var.allowed_client_ids) > 0
+      error_message = "Service deployment requires canonical tenant/backend/allowed-client GUIDs and actual Fabric workspace, ontology, agent and landing lakehouse GUIDs."
     }
     precondition {
       condition     = var.max_replicas >= var.min_replicas

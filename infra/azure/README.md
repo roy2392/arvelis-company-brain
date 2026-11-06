@@ -8,7 +8,7 @@ Fabric ontology and some Fabric data-agent authentication features are still pre
 
 | Resource | Purpose and access |
 |---|---|
-| Container Apps environment and app | TLS ingress, one warm replica, maximum two; immutable image digest; health probes |
+| Container Apps environment and app | TLS ingress, one warm replica, maximum two; immutable image digest; health probes; 600-second shutdown and scale-down windows |
 | Azure Container Registry Basic | Private image repository; admin credential disabled; runtime `AcrPull` |
 | Runtime user-assigned managed identity | Pull image, read Key Vault credential, read/write this job container |
 | Key Vault | RBAC, purge protection, OBO credential reference; no secret values in Terraform |
@@ -20,6 +20,8 @@ The Blob endpoint is network-reachable but denies anonymous requests. A private 
 The application performs issuer, audience, expiry, scope and authorized-client checks. Its public metadata routes support OAuth discovery. Azure managed identity is used only for Azure resources. Fabric calls carry a newly acquired delegated token; the incoming Company Brain token is never forwarded to Fabric. The user's existing Fabric permissions still apply.
 
 Job results are scoped to the authenticated tenant/user, expire in the application after one hour by default, and are removed by storage lifecycle processing after one day. Application tokens remain in process memory. The app uses renewable Blob leases so results can be polled through either replica. Graceful shutdown stops new jobs and drains active work within a bounded deadline; forced termination or an expired lease returns an explicit failure. Query execution defaults to 480 seconds and is capped at 500 seconds. Transient lease/result-storage retries are bounded; they do not replay a Fabric query.
+
+The 600-second Container Apps termination grace period leaves time for the HTTP server and active jobs to drain. Scaling uses a 600-second cooldown to reduce interruption of background queries.
 
 ## Prerequisites
 
@@ -35,6 +37,8 @@ Use an isolated resource group. Local state and deployment journals belong under
 ## Deploy in reviewable stages
 
 From the repository root, copy `infra/azure/terraform.tfvars.json.example` to `.local/azure/foundation.tfvars.json`. Replace every example identifier. `operator_object_id` is the object ID of the deployment operator, not an application client ID. The operator receives `Key Vault Secrets Officer` only on the new vault.
+
+Supply the actual Fabric workspace, ontology, agent and Snowflake landing lakehouse IDs. Terraform builds `ARVELIS_CONFIG_JSON` from these typed inputs, so customer deployments cannot inherit the repository's bundled demo identity. `demo_provenance_enabled` defaults to `false`. Enable it only when deploying the explicitly synthetic Arvelis reference dataset; the generated notice profile is bound to the current tenant/workspace/agent/landing IDs. This flag describes data provenance, not operational readiness.
 
 First select the intended Azure subscription and sign in with the deployment account. The helper checks the active tenant and subscription before every deployment operation; it never changes them automatically.
 
@@ -91,6 +95,16 @@ python3 scripts/deploy_remote_mcp.py --workdir .local/azure verify
 
 Review the service plan before applying it. The app must reference an immutable `@sha256:` image. `verify` checks health, storage readiness, unauthenticated rejection and correct OAuth metadata. It does not claim that a combined business query succeeded; complete the authenticated end-to-end validation separately.
 
+## Optional GitHub deployment identity
+
+GitHub deployment access is disabled by default. A service deployment does not enable it automatically, and foundation bootstrap cannot create it. For a reviewed CI deployment, explicitly set `enable_github_deployment: true` in the service configuration and set `github_repository` to the exact private `owner/repository`. This environment's reviewed target is `roy2392/arvelis-company-brain`. The environment must be named `production`.
+
+Before enabling trust, create and protect that GitHub environment through a separately authorized repository administration process. It must require reviewers and restrict deployment branches. The helper reads repository visibility and protection settings before both plan and apply; it refuses a public repository, missing required reviewers, or unrestricted branch policy. Custom branch policies must exist and cannot be a catch-all `*` or `**`. This helper never creates or weakens GitHub environment protections.
+
+The optional plan adds four resources: a separate user-assigned deployment identity, one federated credential, `Contributor` on this resource group only, and `AcrPush` on this registry only. The trust is exactly `repo:<owner/repository>:environment:production`, with GitHub's issuer and the Azure token-exchange audience. It has no runtime identity credentials, client secret, tenant-wide role or authority to grant new Azure roles. Deployment rights allow replacing running code, so the protected environment is part of the trust boundary. Keep the feature disabled when CI deployment is unused.
+
+The template supports a client's own private repository. This portability does not authorize changing the repository in an already reviewed plan: the helper's configuration/plan hash requires a new review, and the exact trust subject appears in the Terraform plan and outputs.
+
 ## Connect Claude
 
 In Claude's custom remote connector settings, use the Terraform `mcp_url` output and **Use your own OAuth client**. Use the Claude client ID from the registration result. To produce a temporary owner-only credential handoff:
@@ -124,6 +138,8 @@ terraform -chdir=infra/azure test
 ```
 
 Terraform tests use a mocked provider and create no cloud resources. They verify private Entra-only storage, purge-protected vault, disabled registry admin access, TLS ingress, scaling and secret references. Helper tests cover plan safety, credential redaction/resumption, registration boundaries, full resource scopes and combined consent.
+
+Service wiring tests also verify actual-ID configuration, explicit demo provenance, bounded query timeout, shutdown/cooldown windows, disabled-by-default OIDC, and exact repository/environment trust with resource-scoped roles.
 
 Do not run `terraform destroy` as a routine rollback. The service, storage account and vault have destruction protection. Roll back by deploying a previously verified image digest through a fresh service plan; retain the same identities and storage. Application logs should contain operation IDs and status, never prompts, business results or bearer tokens. Monitor failed authentication, readiness failures, job interruption rate and the workspace daily ingestion quota.
 

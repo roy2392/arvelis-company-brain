@@ -37,6 +37,7 @@ SOURCE_FILES = tuple(sorted({
     "docs/assets/icons/NOTICE.md", "docs/assets/icons/sources.json",
     "infra/README.md", "infra/azure/README.md",
     "infra/azure/terraform.tfvars.json.example",
+    "infra/azure/github_oidc.tf",
     "infra/azure/tests/security.tftest.hcl",
     "infra/snowflake/tables.json", "infra/snowflake/observed-columns.json",
     "integrations/claude-fabric-mcp/presentation.py",
