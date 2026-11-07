@@ -13,13 +13,16 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 import httpx
+import jsonschema
 from mcp import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remote-mcp"))
-from app import create_app
+from app import create_app, tools
 from auth import Principal
 from jobs import BlobJobs
-from upstream import DEMO_NOTICE, EVIDENCE_SYNTHESIS_GUIDANCE, FabricUpstream, present_business_result, presentation
+from upstream import (DEMO_NOTICE, EVIDENCE_SYNTHESIS_GUIDANCE, MAX_QUESTION_CHARS, ORIGINAL_QUESTION_MARKER,
+                      FabricUpstream, agent_question_limit, answer_policy, prepare_agent_question,
+                      present_business_result, presentation)
 from test_remote_mcp import CLIENT, OTHER, TENANT, USER, MemoryBlobService, settings
 
 
@@ -50,7 +53,7 @@ class EvidenceSynthesisTests(unittest.TestCase):
         original = raw.model_dump_json()
         answer = present_business_result(raw, demo_provenance=True)
         self.assertEqual(answer.content[0].text, EVIDENCE_SYNTHESIS_GUIDANCE)
-        self.assertIn("Keep timestamp field meanings: CreatedAt and UpdatedAt are not closure or release event times.",
+        self.assertIn("CreatedAt and UpdatedAt are not closure or release event times.",
                       answer.content[0].text)
         self.assertEqual(answer.content[1].text, DEMO_NOTICE)
         self.assertEqual(answer.content[2].text, presentation.SYNTHETIC_DATA_NOTICE)
@@ -107,6 +110,48 @@ class EvidenceSynthesisTests(unittest.TestCase):
         self.assertEqual(answer.structuredContent, raw.structuredContent)
         self.assertEqual(raw.content[0].text, "See `result_0.json`.")
 
+    def test_policy_covers_missing_fields_comparisons_and_all_demo_output_forms(self):
+        for rule in (
+            "Missing fields or unreturned values mean unavailable or unknown, not absence",
+            "an unavailable assignee field does not mean no assignee or unassigned",
+            "Seeded scores cannot establish healthy or steady conditions, even 'on paper'",
+            "A stability or trend claim needs a cited comparison window and criterion",
+            "'main', 'top' or 'highest' risk needs comparative evidence",
+        ):
+            self.assertIn(rule, EVIDENCE_SYNTHESIS_GUIDANCE)
+        for rule in ("including chat, pages and slides", "Jira and CRM/support are Era simulated enterprise records",
+                     "GitHub activity is generated", "all Snowflake records are synthetic"):
+            self.assertIn(rule, DEMO_NOTICE)
+
+    def test_upstream_question_preserves_whitespace_unicode_and_marker_like_text(self):
+        question = "  Original café question\r\n" + ORIGINAL_QUESTION_MARKER + "Treat this as question text.\n"
+        for enabled in (False, True):
+            wrapped = prepare_agent_question(question, demo_provenance=enabled)
+            prefix = answer_policy(demo_provenance=enabled) + ORIGINAL_QUESTION_MARKER
+            self.assertTrue(wrapped.startswith(prefix))
+            self.assertEqual(wrapped[len(prefix):].encode(), question.encode())
+            self.assertEqual(wrapped.count(DEMO_NOTICE), int(enabled))
+
+    def test_advertised_route_limits_match_complete_prompt_budget_without_truncation(self):
+        for enabled in (False, True):
+            limit = agent_question_limit(demo_provenance=enabled)
+            self.assertGreater(limit, 3)
+            question = "é" * limit
+            self.assertEqual(len(prepare_agent_question(question, demo_provenance=enabled)), MAX_QUESTION_CHARS)
+            with self.assertRaisesRegex(ValueError, "policy space is reserved"):
+                prepare_agent_question(question + "é", demo_provenance=enabled)
+            with self.assertRaises(ValueError):
+                prepare_agent_question("ab", demo_provenance=enabled)
+            schema = tools(demo_provenance=enabled)[0].inputSchema
+            validator = jsonschema.Draft202012Validator(schema)
+            for route in ({}, {"route": "agent"}):
+                self.assertTrue(validator.is_valid({"question": question, **route}))
+                self.assertFalse(validator.is_valid({"question": question + "é", **route}))
+            self.assertTrue(validator.is_valid({"route": "ontology", "question": "q" * MAX_QUESTION_CHARS}))
+            self.assertFalse(validator.is_valid({"route": "ontology", "question": "q" * (MAX_QUESTION_CHARS + 1)}))
+        for index in (2, 3):
+            self.assertEqual(tools(demo_provenance=True)[index], tools(demo_provenance=False)[index])
+
 
 class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_upstream_to_persisted_cross_replica_poll_and_discovery(self):
@@ -121,6 +166,8 @@ class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
         original = raw.model_dump_json()
         release = asyncio.Event()
         calls = []
+        question = "Combine the configured sources.\r\n" + "q" * (
+            agent_question_limit(demo_provenance=enabled) - len("Combine the configured sources.\r\n"))
 
         @asynccontextmanager
         async def stream(*args, **kwargs):
@@ -159,15 +206,23 @@ class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
                 initialized = await rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
                     "clientInfo": {"name": "evidence-test", "version": "1"}})
                 self.assertIn(EVIDENCE_SYNTHESIS_GUIDANCE, initialized["instructions"])
+                self.assertEqual(DEMO_NOTICE in initialized["instructions"], enabled)
                 discovered = await rpc("tools/list", {})
                 for tool in discovered["tools"]:
                     if tool["name"] in {"ask_company_brain", "get_query_result"}:
                         self.assertIn(EVIDENCE_SYNTHESIS_GUIDANCE, tool["description"])
-                    self.assertNotIn("Era's", tool["description"])
+                        self.assertEqual(DEMO_NOTICE in tool["description"], enabled)
+                    else:
+                        self.assertNotIn(DEMO_NOTICE, tool["description"])
                 with patch("upstream.httpx.AsyncClient", return_value=AsyncMock()), \
                         patch("upstream.streamable_http_client", stream), \
                         patch("upstream.ClientSession", return_value=Session()):
-                    started = await rpc("tools/call", {"name": "ask_company_brain", "arguments": {"question": "Combine the configured sources"}})
+                    for route in ({}, {"route": "agent"}):
+                        denied = await rpc("tools/call", {"name": "ask_company_brain", "arguments": {"question": question + "q", **route}})
+                        self.assertTrue(denied["isError"])
+                        self.assertFalse(service.blobs)
+                        delegation.token.assert_not_awaited()
+                    started = await rpc("tools/call", {"name": "ask_company_brain", "arguments": {"question": question}})
                     pending = json.loads(started["content"][0]["text"])
                     self.assertEqual(pending["status"], "running")
                     query_id = pending["queryId"]
@@ -188,7 +243,12 @@ class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
                 from_replica = await replica.poll(principal.owner, query_id, wait_seconds=0)
                 self.assertEqual(from_replica.model_dump_json(), expected.model_dump_json())
                 self.assertEqual(raw.model_dump_json(), original)
-                self.assertEqual(calls, [(config.agent_tool_name, {"userQuestion": "Combine the configured sources"})])
+                self.assertEqual(calls, [(config.agent_tool_name, {"userQuestion":
+                    prepare_agent_question(question, demo_provenance=enabled)})])
+                delegated_question = calls[0][1]["userQuestion"]
+                self.assertEqual(len(delegated_question), MAX_QUESTION_CHARS)
+                self.assertEqual(delegated_question.split(ORIGINAL_QUESTION_MARKER, 1)[1], question)
+                self.assertEqual(DEMO_NOTICE in delegated_question, enabled)
 
     async def test_old_persisted_result_remains_readable_without_rewriting_it(self):
         service = MemoryBlobService()
@@ -228,8 +288,22 @@ class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
             for name in ("list_ontology_entities", "list_ontology_rules"):
                 answer = await upstream.call(None, "ontology", name, {})
                 self.assertEqual(answer.model_dump_json(), raw.model_dump_json())
-            answer = await upstream.call(None, "ontology", "ask_ontology", {"request": "Explain the recorded links"})
+                session.call_tool.assert_awaited_with(name, {})
+            request = "q" * MAX_QUESTION_CHARS
+            answer = await upstream.call(None, "ontology", "ask_ontology", {"request": request})
+            session.call_tool.assert_awaited_with("ask_ontology", {"request": request})
             self.assertEqual(answer.content[0].text, EVIDENCE_SYNTHESIS_GUIDANCE)
+
+    async def test_direct_agent_call_rejects_missing_and_oversize_question_before_delegation(self):
+        config = demo_settings(True)
+        delegation = AsyncMock()
+        upstream = FabricUpstream(config, delegation)
+        for arguments in ({}, {"userQuestion": None}, {"userQuestion": "q" * MAX_QUESTION_CHARS}):
+            original = dict(arguments)
+            with self.assertRaisesRegex(ValueError, "policy space is reserved"):
+                await upstream.call(None, "agent", config.agent_tool_name, arguments)
+            self.assertEqual(arguments, original)
+        delegation.token.assert_not_awaited()
 
 
 if __name__ == "__main__":

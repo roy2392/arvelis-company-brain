@@ -35,9 +35,44 @@ claim.
 5. Long questions return a job handle. The client polls for the result rather
    than holding one tool call open through a desktop wait limit. Job ownership
    is tied to the authenticated caller; another caller cannot read it.
-6. The response preserves source records, timestamps, resource bytes, and
-   synthetic-data labels. The model presents a combined answer with evidence
-   references, rather than treating a generated scenario as an observed fact.
+6. The response wrapper preserves source records, timestamps and resource bytes,
+   and supplies evidence-interpretation guidance before the saved result is
+   returned. The client's final answer still requires independent review.
+
+### Answer policy and question limits
+
+The service exposes the same evidence policy in MCP initialization instructions,
+business-tool descriptions and successful business results. It also prefixes
+the Fabric data agent's `userQuestion` with that policy, followed by a marker
+and the original question verbatim through the end of the message. It does not
+modify ontology requests or source values. The existing resource-backed filename
+repair remains separate from these added instructions.
+
+The policy treats missing fields or unreturned values as unavailable, preserves
+timestamp meanings and release uncertainty, and requires a cited comparison
+window and criterion for trends or comparative evidence for risk rankings.
+Seeded scores do not establish current customer health. With the verified demo
+profile enabled, instructions explicitly require Era simulated Jira/CRM,
+generated GitHub and synthetic Snowflake labels in chat, pages and slides.
+Neutral profiles receive no assertion that their sources are demonstration data.
+
+The complete delegated agent prompt has a local 10,000-character budget. Tool
+discovery advertises the resulting original-question limits and validates the
+default `agent` route separately from an explicit `ontology` route:
+
+| Route and profile | Maximum original question |
+| --- | ---: |
+| Agent, verified demo profile | 8,397 characters |
+| Agent, neutral profile | 8,748 characters |
+| Ontology, either profile | 10,000 characters |
+
+The agent limit reserves space for policy and the marker. Oversize questions
+are rejected before a job or delegated query starts; the service never silently
+truncates them. These are application bounds, not a statement of Fabric's
+undocumented maximum. Connector metadata must be refreshed after policy changes.
+Offline request/persistence checks establish this behavior, not faithful model
+synthesis or live client compatibility. A fresh ordinary client question and
+independent answer review remain required before claiming demonstration success.
 
 ```mermaid
 sequenceDiagram

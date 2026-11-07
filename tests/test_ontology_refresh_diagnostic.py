@@ -275,7 +275,8 @@ class RefreshInitializeTests(unittest.IsolatedAsyncioTestCase):
                 try:
                     answer = await instance.call(PRINCIPAL, route,
                         "list_ontology_entities" if route == "ontology" else "agent_tool",
-                        {"url": "https://PRIVATE.example/override"})
+                        {"url": "https://PRIVATE.example/override",
+                         **({"userQuestion": "Offline diagnostic control"} if route == "agent" else {})})
                 except BaseException as error:
                     caught = error
         rendered = "\n".join(logs.output)

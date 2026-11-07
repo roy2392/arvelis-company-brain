@@ -54,9 +54,18 @@ A release tag does not establish continuous service availability.
 
 ### Fixed
 
-- Shared MCP instructions and leading result context preserve uncertainty,
-  source provenance, field meanings, and currency through client synthesis.
-  This guides the client; it does not guarantee answer correctness.
+- Shared MCP instructions, business-tool descriptions and leading result context
+  carry evidence rules for uncertainty, field meanings, provenance and currency.
+  They distinguish missing fields from absent facts and require evidence for
+  trends and risk rankings. The demo profile explicitly labels Era simulated
+  Jira/CRM, generated GitHub and synthetic Snowflake in every output form.
+- Agent requests now include the same policy before the unchanged user question.
+  The complete delegated prompt is bounded to 10,000 characters: user questions
+  allow 8,397 characters for the demo profile or 8,748 for neutral profiles.
+  Ontology requests retain their 10,000-character limit and original contents.
+  Oversize requests fail before execution; no text is silently truncated.
+  These controls enforce request construction, not model correctness or a
+  successful live demonstration; fresh client verification remains required.
 - Saved asynchronous results preserve MCP metadata aliases through polling and
   a second service instance. Existing saved results remain readable.
 - New-client deployment carries the exact published Fabric agent tool name

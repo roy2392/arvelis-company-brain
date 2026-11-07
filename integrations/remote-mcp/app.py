@@ -22,7 +22,7 @@ from starlette.routing import Route, Mount
 from auth import EntraVerifier, FabricDelegation
 from jobs import BlobJobs, result
 from settings import Settings
-from upstream import EVIDENCE_SYNTHESIS_GUIDANCE, FabricUpstream, safe_failure_details
+from upstream import MAX_QUESTION_CHARS, FabricUpstream, agent_question_limit, answer_policy, safe_failure_details
 
 VERSION = "2.0.0"
 PRINCIPAL = ContextVar("company_brain_principal", default=None)
@@ -52,8 +52,10 @@ class AuthenticatedMCP:
             PRINCIPAL.reset(context)
 
 
-def tools():
+def tools(*, demo_provenance=False):
     read_only = types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
+    policy = answer_policy(demo_provenance=demo_provenance)
+    agent_limit = agent_question_limit(demo_provenance=demo_provenance)
     return [
         types.Tool(
             name="ask_company_brain",
@@ -61,17 +63,21 @@ def tools():
                          "Uses the signed-in user's Fabric access. Starts a cloud query and returns queryId quickly. "
                          "Call get_query_result until completed; never fabricate an answer from a pending or failed query. "
                          "Use route agent for cross-source business questions, ontology for relationship exploration. "
-                         + EVIDENCE_SYNTHESIS_GUIDANCE),
+                         f"Agent-route questions allow at most {agent_limit} characters; ontology allows {MAX_QUESTION_CHARS}. "
+                         + policy),
             inputSchema={"type": "object", "properties": {
-                "question": {"type": "string", "minLength": 3, "maxLength": 10000},
+                "question": {"type": "string", "minLength": 3, "maxLength": MAX_QUESTION_CHARS},
                 "route": {"type": "string", "enum": ["agent", "ontology"], "default": "agent"},
-            }, "required": ["question"], "additionalProperties": False}, annotations=read_only,
+            }, "required": ["question"], "additionalProperties": False,
+                "allOf": [{"if": {"properties": {"route": {"const": "ontology"}}, "required": ["route"]},
+                           "then": {}, "else": {"properties": {"question": {"maxLength": agent_limit}}}}]},
+            annotations=read_only,
         ),
         types.Tool(
             name="get_query_result",
             description=("Retrieve a cloud query owned by the signed-in user. A running result is not an answer. "
                          "Call again with the same ID until completed. An interrupted/expired query is an explicit failure; "
-                         "submit it again only when a new query is wanted. " + EVIDENCE_SYNTHESIS_GUIDANCE),
+                         "submit it again only when a new query is wanted. " + policy),
             inputSchema={"type": "object", "properties": {"queryId": {
                 "type": "string", "pattern": "^[a-f0-9]{32}$"}}, "required": ["queryId"], "additionalProperties": False},
             annotations=read_only,
@@ -104,11 +110,12 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
     upstream = upstream or FabricUpstream(settings, FabricDelegation(settings))
     server = Server("Company Brain", version=VERSION,
                     instructions=("Read-only access to configured Fabric business data. Long queries run as cloud jobs. "
-                                  "Always retrieve query results before answering. " + EVIDENCE_SYNTHESIS_GUIDANCE))
+                                  "Always retrieve query results before answering. "
+                                  + answer_policy(demo_provenance=settings.demo_provenance)))
 
     @server.list_tools()
     async def list_tools():
-        return tools()
+        return tools(demo_provenance=settings.demo_provenance)
 
     @server.call_tool()
     async def call_tool(name, arguments):
@@ -120,6 +127,8 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
                 return await jobs.poll(principal.owner, arguments["queryId"])
             if name == "ask_company_brain":
                 route = arguments.get("route", "agent")
+                if route == "agent" and len(arguments["question"]) > agent_question_limit(demo_provenance=settings.demo_provenance):
+                    return result({"error": "Question exceeds the agent-route limit shown in tool discovery; shorten it and retry."}, True)
                 upstream_name = settings.agent_tool_name if route == "agent" else "ask_ontology"
                 params = {"userQuestion" if route == "agent" else "request": arguments["question"]}
             elif name in {"list_ontology_entities", "list_ontology_rules"}:

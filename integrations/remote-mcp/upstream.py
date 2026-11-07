@@ -213,25 +213,47 @@ presentation = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(presentation)
 
 EVIDENCE_SYNTHESIS_GUIDANCE = (
-    "Evidence interpretation: Keep evidence dates, exact statuses, identifiers, ISO currency codes and "
-    "source-specific provenance in the answer. Keep timestamp field meanings: CreatedAt and UpdatedAt "
-    "are not closure or release event times. Preserve uncertainty in its opening and conclusion: "
-    "missing fix, release or deployment evidence means unknown, not 'not fixed' or 'not released'. "
-    "A Closed support case does not prove defect resolution or no current impact. Do not infer "
-    "current health, current impact or future risk solely from old snapshots or synthetic data. "
-    "Synthetic activity does not establish real engineering work or deployment. "
-    "Preserve recorded links; qualify counts by relationship type and keep synthetic planning links "
-    "separate. Date or symptom conflicts are caveats, not proof of a wrong link. "
-    "Apply each scenario label only to its source."
+    "Evidence interpretation: Keep dates, field meanings, exact statuses, identifiers, ISO currency codes "
+    "and source-specific provenance in every output. Missing fields or unreturned values mean unavailable "
+    "or unknown, not absence: an unavailable assignee field does not mean no assignee or unassigned. "
+    "CreatedAt and UpdatedAt are not closure or release event times. Keep uncertainty in openings and "
+    "conclusions: missing fix/release evidence means unknown, not 'not fixed' or 'not released'. "
+    "A Closed case proves neither defect resolution nor no current impact. Do not infer current health, "
+    "impact or future risk from old snapshots or synthetic data. Seeded scores cannot establish healthy "
+    "or steady conditions, even 'on paper'. A stability or trend claim needs a cited comparison window "
+    "and criterion; 'main', 'top' or 'highest' risk needs comparative evidence. Synthetic activity does "
+    "not establish real engineering work or deployment. Preserve recorded links, qualify counts by relationship "
+    "type, and distinguish synthetic planning links. Date/symptom conflicts are caveats, not proof a "
+    "link is wrong. Scope each scenario label to its source."
 )
 
 DEMO_NOTICE = (
-    "Source context: This Arvelis reference environment contains demonstration data. "
-    "Jira and CRM/support records come from Era's simulated enterprise snapshots; "
-    "GitHub pull requests and commits are generated scenarios. Synthetic code activity "
-    "does not establish real work, a merged change, a released fix, or a deployment. "
-    "Keep recorded Jira statuses unchanged. Missing release evidence means unknown, not proof that no fix exists."
+    "Demo provenance: In every answer form, including chat, pages and slides, explicitly say Jira and "
+    "CRM/support are Era simulated enterprise records, GitHub activity is generated, and all Snowflake "
+    "records are synthetic. Calling Jira/CRM merely dated snapshots is insufficient. Preserve dates "
+    "and keep the Snowflake scenario label confined to Snowflake."
 )
+
+# Keep the complete delegated prompt within the service's existing question
+# budget. This is a local bound, not a claim about an undocumented Fabric limit.
+MAX_QUESTION_CHARS = 10000
+ORIGINAL_QUESTION_MARKER = "\n\nOriginal user question (verbatim, from the next marker to end of message):\n---BEGIN ORIGINAL USER QUESTION---\n"
+
+
+def answer_policy(*, demo_provenance: bool) -> str:
+    return EVIDENCE_SYNTHESIS_GUIDANCE + ("\n" + DEMO_NOTICE if demo_provenance else "")
+
+
+def agent_question_limit(*, demo_provenance: bool) -> int:
+    return MAX_QUESTION_CHARS - len(answer_policy(demo_provenance=demo_provenance) + ORIGINAL_QUESTION_MARKER)
+
+
+def prepare_agent_question(question: str, *, demo_provenance: bool) -> str:
+    """Prefix policy once at the agent boundary; leave the user's text intact."""
+    limit = agent_question_limit(demo_provenance=demo_provenance)
+    if not isinstance(question, str) or not 3 <= len(question) <= limit:
+        raise ValueError(f"Agent question must contain 3 to {limit} characters; policy space is reserved.")
+    return answer_policy(demo_provenance=demo_provenance) + ORIGINAL_QUESTION_MARKER + question
 
 
 def present_business_result(raw: types.CallToolResult, *, demo_provenance: bool) -> types.CallToolResult:
@@ -293,6 +315,10 @@ class FabricUpstream:
                    "agent": {self.settings.agent_tool_name}}
         if route not in allowed or name not in allowed[route]:
             raise ValueError("Operation outside configured read-only scope")
+        if route == "agent":
+            arguments = dict(arguments)
+            arguments["userQuestion"] = prepare_agent_question(
+                arguments.get("userQuestion"), demo_provenance=self.settings.demo_provenance)
         stage = "delegation"
         diagnostic_delegation = None
         try:

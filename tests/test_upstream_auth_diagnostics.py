@@ -211,7 +211,9 @@ class OntologyMetadataPreflightTests(unittest.IsolatedAsyncioTestCase):
                 patch("upstream.streamable_http_client", stream), \
                 patch("upstream.ClientSession", return_value=Session()):
             with self.assertLogs("company_brain.upstream", level="INFO") as logs:
-                answer = await instance.call(principal, route, name, {"url": "https://PRIVATE.example/override"})
+                answer = await instance.call(principal, route, name,
+                    {"url": "https://PRIVATE.example/override",
+                     **({"userQuestion": "Offline diagnostic control"} if route == "agent" else {})})
         delegation.token.assert_awaited_once_with(principal, route=route)
         self.assertFalse(answer.isError)
         if requests:
