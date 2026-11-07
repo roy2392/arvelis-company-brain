@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T16:06:18.483776+00:00",
+  "status": "incomplete",
+  "release_ready": false,
+  "observation_date": "2026-11-07",
+  "source_commit": "2e26406775850c676eba0e2ee0e62edaff69c613",
+  "image_digest": "sha256:e1b0f61b55a5941c74bf7059c89dfd7e66a4554b2390f527df98aa9eab66dd9a",
+  "deployment": {
+    "ready_revision": "0000016",
+    "checked_at": "2026-11-07T15:48:22.325662+00:00",
+    "sole_healthy_serving_revision": true,
+    "old_revisions_inactive_zero_replicas": true,
+    "health": "ok",
+    "storage_readiness": "ok",
+    "unauthenticated_mcp_status": 401,
+    "image_only_resource_change": true,
+    "identity_access_network_and_scaling_preserved": true,
+    "ontology_diagnostics_enabled": false,
+    "final_terraform_checked_at": "2026-11-07T15:49:53.119686+00:00",
+    "final_terraform_resource_changes": 0,
+    "final_terraform_resource_drift": 0,
+    "final_terraform_output_changes": 0,
+    "computed_revision_output_only_sync_performed": true
+  },
+  "source_validation": {
+    "ci_run_url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42387457071",
+    "ci_conclusion": "success",
+    "ci_successful_jobs": 2,
+    "ci_status_source": "Root operator confirmed the exact-commit workflow and both jobs through the GitHub connector.",
+    "python_tests_accounted_for": 359,
+    "test_count_scope": "Retained 358-test full suite for the initial UI source plus one container-boundary test added at the deployed commit.",
+    "live_model_behavior_guaranteed": false
+  },
+  "rehearsal": {
+    "client": "Claude web",
+    "reviewed_at": "2026-11-07T15:58:09.408156+00:00",
+    "main_chat": {
+      "status": "passed_bounded_semantics",
+      "general_answer_accuracy_established": false,
+      "full_current_source_audit": false
+    },
+    "generated_artifact": {
+      "status": "needs_revision",
+      "material_finding": "unqualified_exclusive_recorded_relationship",
+      "required_correction": "Limit the statement to the returned relationship type and evidence; retain the separate synthetic planning relationship.",
+      "clarity_observations": [
+        "release_lookup_scope",
+        "mapped_relationship_vs_raw_source_reference"
+      ],
+      "host_refresh_recovered_preview": true
+    },
+    "mcp_apps_view": {
+      "status": "incomplete_text_only_after_host_retry",
+      "initial_host_display_error_count": 4,
+      "rendered_after_host_retry": true,
+      "demo_profile_notice_visible": true,
+      "generated_explanation_labeled_for_review": true,
+      "raw_csv_text_visible": true,
+      "source_resource_cards_observed": 0,
+      "source_tables_observed": 0,
+      "table_field_fidelity_pass": false,
+      "complete_attachment_delivery_established": false,
+      "cause_established_by_dom_review": false,
+      "raw_host_notification_inspected": false
+    },
+    "corrective_prompt_or_answer_edit": false,
+    "comparison_scope": "Selected retained engineering records/schema and retained Snowflake scenario files; not a current OneLake audit.",
+    "source_freshness_verified": false,
+    "current_generation_timestamps_independently_verified": false,
+    "known_stored_result_read": "failed_no_replacement_payload_evidence"
+  },
+  "local_follow_up": {
+    "change": "metadata_fallback_correction",
+    "status": "work_in_progress_not_deployed",
+    "python_tests_passed": 363,
+    "node_tests_passed": 19,
+    "live_field_view_fix_established": false
+  },
+  "access_continuation": {
+    "native_mac_access": "restored_observed",
+    "fresh_native_authentication_completed": false,
+    "new_authentication_acceptance_closed": false,
+    "source_cli_principal_drift": "unresolved"
+  },
+  "remaining_gates": [
+    "delegated_ontology_initialization_http_401",
+    "distinct_user_validation_pending",
+    "remaining_independent_token_boundary_cases",
+    "source_operator_session_and_freshness",
+    "generated_artifact_relationship_scope",
+    "live_mcp_apps_literal_field_view",
+    "overall_release_and_client_delivery_acceptance"
+  ],
+  "client_materials": {
+    "index": "../../../docs/client-deep-dive/README.md",
+    "paper_pages": 19,
+    "slides": 15,
+    "session_minutes": 60,
+    "included_live_demo_minutes": 18,
+    "readiness_established_by_materials": false
+  },
+  "private_receipt_sha256": {
+    "runtime_build": "bdaef3170b73f8276e9f3e4581c2e3b8cd89893f56b510ca15ef24b91bc49230",
+    "independent_image_plan_review": "a84043d0471f1811bdb6898a01212294d1e27cd0d91f3866fb4901aa2cf84578",
+    "ready_revision_readback": "ea4f2b7e5a2a7e1e374927efb38911fdf03676093c11cfdf4d2a9feb87345cb1",
+    "final_no_change_plan": "0cb171fce061c2828773cf11ee7b98e2ae76e042ea9e67b093f4a738de622afe",
+    "independent_rehearsal_review": "53ad13b32e6a11ef73d8546b15925953b31fd564364a688acb40aa11f9b9dd58",
+    "stored_result_read_attempt": "3546feb22eb76bfb654bf3acb8d01b32cd9ef18816f4e0b3a7b80d20089af7d0"
+  },
+  "data_minimization": {
+    "business_records_or_identifiers_included": false,
+    "raw_answers_or_tool_payloads_included": false,
+    "credentials_included": false,
+    "private_paths_or_application_urls_included": false
+  },
+  "limits": [
+    "Dated observations do not establish continuous service availability.",
+    "A bounded chat review does not close generated-artifact or literal-field-view gates.",
+    "Retained source comparisons do not establish current upstream or OneLake source freshness.",
+    "Local correction tests do not change the observed deployed revision.",
+    "No production-readiness or completed client release is claimed."
+  ]
+}

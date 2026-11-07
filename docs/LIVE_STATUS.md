@@ -7,6 +7,56 @@ production-readiness guarantees.
 
 ## 7 November current cloud status
 
+At **15:48:22 UTC**, revision `arvelis-brain-mcp--0000016` was the sole healthy
+serving revision. It uses source
+`2e26406775850c676eba0e2ee0e62edaff69c613` and image digest
+`sha256:e1b0f61b55a5941c74bf7059c89dfd7e66a4554b2390f527df98aa9eab66dd9a`.
+Independent plan review found only an application-image change; identity,
+client policy, scopes, secret references, network settings and both disabled
+ontology diagnostics were preserved. Service/storage health passed and
+anonymous MCP returned 401. After computed-revision-output synchronization,
+the **15:49:53 UTC** plan showed zero resource changes, output changes or drift.
+The exact-source [CI run](https://github.com/roy2392/arvelis-company-brain/actions/runs/42387457071)
+passed both jobs. Its Python validation accounts for 359 tests: the retained
+358-test full suite plus the added container-boundary check.
+
+This revision adds a read-only MCP Apps evidence view intended to show literal
+returned CSV fields separately from generated explanation. It adds no source
+queries, permissions or actions. In a fresh Claude web rehearsal, the host
+showed four initial app-display errors. Host Retry recovered the final card,
+including the deployment-profile demonstration notice and labeled generated
+explanation, but all visible CSV evidence remained plain text: zero source
+resource cards or tables were observed. This is not a passing field-view test.
+The separate generated artifact recovered through its own Refresh control.
+No corrective prompt or answer edit was supplied.
+
+Independent review separates the three surfaces. The **main chat passed bounded
+semantic review** against selected retained records and schemas. The
+**generated artifact needs revision** because it claims an exclusive recorded
+connection without restricting that claim to the returned relationship type
+and evidence; a separate authored planning relationship exists. The
+**MCP Apps field view remains incomplete**. Selected retained rows and source
+schemas support this review; no fresh full OneLake audit or complete raw host
+notification inspection was established. Neither the bounded chat result nor
+the visible plain text closes source freshness or general answer acceptance.
+
+Local cleanup, atomic-checkpoint and metadata-fallback corrections pass
+**375 Python tests and 19 Node tests**. It is work in progress and **is not deployed**; it does not change the
+revision-16 observation. Native Mac access is restored, but fresh native
+authentication has not yet completed. The earlier CLI source-operator mismatch
+and failed source reread remain unresolved. Delegated ontology initialization
+still returns 401; distinct-user validation, remaining independent token-boundary
+cases and final delivery gates remain open. No new authentication or source
+freshness acceptance is established by this rehearsal.
+
+See the [sanitized revision-16 record](../evidence/2026-11-07/cloud-evidence-view/README.md)
+for separate outcomes and limitations. The [one-hour presenter materials](client-deep-dive/README.md)
+include a reviewed 19-page paper, editable document/PDF, timed demo runbook and
+15-slide source. They explain the new view and retain the live verification
+gate; their preparation does not establish a completed client release.
+
+## Earlier 7 November revision 15 rehearsal
+
 At **14:49:58 UTC**, ready revision `arvelis-brain-mcp--0000015` was the sole
 serving revision, healthy with the previous revisions at zero replicas. It uses
 source `6996877401d4f9d580fd3729de8161090985eab3` and image digest

@@ -15,12 +15,14 @@ import argparse
 import base64
 import copy
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -74,10 +76,32 @@ def validate_saved(value):
 
 
 def safe_write(path, value):
+    """Publish complete owner-only JSON without truncating the last checkpoint."""
     validate_saved(value)
+    serialized = json.dumps(value, indent=2) + "\n"
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2) + "\n")
+    descriptor, temporary = tempfile.mkstemp(prefix="." + path.name + "-", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(serialized)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        # Persist the directory entry where supported. A failure after replace
+        # leaves the complete new checkpoint, never a partially written one.
+        if os.name == "posix":
+            directory = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            try:
+                try:
+                    os.fsync(directory)
+                except OSError as error:
+                    if error.errno not in {errno.EINVAL, errno.ENOTSUP}:
+                        raise
+            finally:
+                os.close(directory)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def validate_spec(spec):

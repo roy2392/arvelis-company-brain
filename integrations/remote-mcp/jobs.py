@@ -140,6 +140,15 @@ class BlobJobs:
         await self._retry(lambda timeout: self.write(blob, document, lease, timeout=timeout),
                           deadline, 12, retry)
 
+    async def _release_slot(self, owner):
+        async with self.admission:
+            remaining = self.running[owner] - 1
+            if remaining:
+                self.running[owner] = remaining
+            else:
+                del self.running[owner]
+            self.active -= 1
+
     async def start(self, owner, execute):
         async with self.admission:
             if not self.ready or self.running.get(owner, 0) >= 4 or self.active >= 32:
@@ -156,9 +165,7 @@ class BlobJobs:
             await self.write(blob, document, overwrite=False)
             lease = await asyncio.wait_for(blob.acquire_lease(lease_duration=self.LEASE_SECONDS), 10)
         except BaseException:
-            async with self.admission:
-                self.running[owner] -= 1
-                self.active -= 1
+            await self._release_slot(owner)
             raise
         task = asyncio.create_task(self._execute(owner, blob, lease, document, execute))
         self.tasks.add(task)
@@ -223,9 +230,7 @@ class BlobJobs:
                 await asyncio.wait_for(lease.release(), 5)
             except Exception:
                 pass
-            async with self.admission:
-                self.running[owner] -= 1
-                self.active -= 1
+            await self._release_slot(owner)
             LOG.info("query_finished status=%s duration_ms=%d", document["status"],
                      (time.monotonic() - started) * 1000)
 

@@ -17,7 +17,7 @@ import jsonschema
 from mcp import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remote-mcp"))
-from app import create_app, tools
+from app import create_app, EVIDENCE_RESULT_META_KEY, tools
 from auth import Principal
 from jobs import BlobJobs
 from upstream import (DEMO_NOTICE, EVIDENCE_SYNTHESIS_GUIDANCE, MAX_QUESTION_CHARS, ORIGINAL_QUESTION_MARKER,
@@ -231,17 +231,29 @@ class EvidenceSynthesisTransportTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(json.loads(still_running.content[0].text)["status"], "running")
                     release.set()
                     await asyncio.gather(*jobs.tasks)
-                persisted = json.loads(next(iter(service.blobs.values())).data)
+                saved_blob = next(iter(service.blobs.values()))
+                stored_document = saved_blob.data
+                persisted = json.loads(stored_document)
                 self.assertEqual(persisted["status"], "completed")
                 self.assertEqual(persisted["result"]["content"][0]["text"], EVIDENCE_SYNTHESIS_GUIDANCE)
                 self.assertEqual(persisted["result"]["_meta"], raw.meta)
                 self.assertNotIn("meta", persisted["result"])
                 completed = await rpc("tools/call", {"name": "get_query_result", "arguments": {"queryId": query_id}})
-                saved = types.CallToolResult.model_validate(completed)
                 expected = present_business_result(raw, demo_provenance=enabled)
-                self.assertEqual(saved.model_dump_json(), expected.model_dump_json())
+                expected_wire = expected.model_dump(mode="json", by_alias=True, exclude_none=True)
+                expected_wire["_meta"] = dict(expected.meta or {}) | {EVIDENCE_RESULT_META_KEY: {
+                    "version": 1,
+                    "resources": [item.model_dump(mode="json", by_alias=True, exclude_none=True)
+                                  for item in expected.content if isinstance(item, types.EmbeddedResource)],
+                }}
+                # Compare the complete HTTP result: only the exact typed copy is added.
+                self.assertEqual(completed, expected_wire)
                 from_replica = await replica.poll(principal.owner, query_id, wait_seconds=0)
                 self.assertEqual(from_replica.model_dump_json(), expected.model_dump_json())
+                self.assertNotIn(EVIDENCE_RESULT_META_KEY, from_replica.meta or {})
+                # Neither HTTP presentation nor the independent replica may rewrite storage.
+                self.assertEqual(saved_blob.data, stored_document)
+                self.assertEqual(json.loads(saved_blob.data)["result"], persisted["result"])
                 self.assertEqual(raw.model_dump_json(), original)
                 self.assertEqual(calls, [(config.agent_tool_name, {"userQuestion":
                     prepare_agent_question(question, demo_provenance=enabled)})])

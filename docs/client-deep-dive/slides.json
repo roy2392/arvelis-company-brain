@@ -212,11 +212,11 @@
       "prompt": "Explain how the demonstration Jira issue affects the demonstration customer. Include engineering progress, contract and renewal context, latest customer health, and whether a fix has been released. Cite the underlying evidence.",
       "steps": [
         "Ask once in a fresh Claude chat",
-        "Inspect the combined answer and citations",
+        "Compare literal source fields with the combined answer",
         "Trace the exact joins and source dates",
         "Check refresh verification and deployed service"
       ],
-      "notes": "Use the approved concrete customer and issue from the private operator card, not the neutral placeholders shown here. Follow the runbook's 18-minute sequence: prepared views, one ordinary question, tool invocation, polling, final answer, source checks, deployment and refresh evidence. Do not supply expected values or joins in the user prompt. If the live route fails, label any retained example with its date and execution status. Never present a stored answer as live. Pause business interpretation if a citation, date, synthetic label, or release conclusion is wrong. Do not run a disruptive policy test during this demonstration."
+      "notes": "Use the approved concrete customer and issue from the private operator card, not the neutral placeholders shown here. Follow the runbook's 18-minute sequence: prepared views, one ordinary question, tool invocation, polling, final answer, source checks, deployment and refresh evidence. Do not supply expected values or joins in the user prompt. If the live route fails, label any retained example with its date and execution status. Never present a stored answer as live. Pause business interpretation if a citation, date, synthetic label, or release conclusion is wrong. Do not run a disruptive policy test during this demonstration. The read-only MCP Apps view displays existing owner-bound CSV result fields, with generated explanations separate. It introduces no new source access or actions. The demonstration notice follows the deployment profile; it is not inferred from the returned rows. Claude's accompanying prose still requires independent review. Before presenting, verify this view in the target client and consult current live status."
     },
     {
       "title": "Terraform describes owned resources",

@@ -30,11 +30,29 @@ VERSION = "2.0.0"
 PRINCIPAL = ContextVar("company_brain_principal", default=None)
 EVIDENCE_UI_URI = "ui://company-brain/evidence.html"
 EVIDENCE_UI_MIME = "text/html;profile=mcp-app"
+EVIDENCE_RESULT_META_KEY = "company-brain/evidence-v1"
 EVIDENCE_UI_PATH = Path(__file__).resolve().parent / "ui" / "evidence.html"
 EVIDENCE_UI_META = {"ui": {
     "csp": {"connectDomains": [], "resourceDomains": [], "frameDomains": [], "baseUriDomains": []},
     "permissions": {}, "prefersBorder": True,
 }}
+
+
+def with_evidence_resources(raw: types.CallToolResult) -> types.CallToolResult:
+    """Copy typed attachments for Apps hosts that flatten the content array.
+
+    The response-only envelope keeps exact source blocks, not inferred fields.
+    Original content, metadata, structured data and the stored job stay intact.
+    """
+    if raw.isError or EVIDENCE_RESULT_META_KEY in (raw.meta or {}):
+        return raw
+    resources = [item.model_dump(mode="json", by_alias=True, exclude_none=True)
+                 for item in raw.content if isinstance(item, types.EmbeddedResource)]
+    if not resources:
+        return raw
+    metadata = dict(raw.meta or {})
+    metadata[EVIDENCE_RESULT_META_KEY] = {"version": 1, "resources": resources}
+    return raw.model_copy(update={"meta": metadata})
 
 
 class AuthenticatedMCP:
@@ -157,7 +175,7 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
             return result({"error": "Authentication required"}, True)
         try:
             if name == "get_query_result":
-                return await jobs.poll(principal.owner, arguments["queryId"])
+                return with_evidence_resources(await jobs.poll(principal.owner, arguments["queryId"]))
             if name == "ask_company_brain":
                 route = arguments.get("route", "agent")
                 if route == "agent" and len(arguments["question"]) > agent_question_limit(demo_provenance=settings.demo_provenance):

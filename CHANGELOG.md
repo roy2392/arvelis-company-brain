@@ -10,8 +10,10 @@ A release tag does not establish continuous service availability.
 - A read-only MCP Apps evidence view for exact returned CSV field names and
   values, with original text fallback, deployment-specific demo labeling and
   no external requests or actions. The self-contained, licensed bundle and
-  parser checks are reproducible. Local host checks pass; deployed Claude
-  verification is pending, and generated prose remains a separate review gate.
+  parser checks are reproducible. Revision `0000016` is deployed, but its Claude
+  web rehearsal recovered only plain-text CSV evidence after host Retry; the
+  intended table view remains unverified. Generated prose has a separate review
+  gate. See the [bounded rehearsal record](evidence/2026-11-07/cloud-evidence-view/README.md).
 - A narrowly scoped app-only/absent-`scp` validator with signed delegated positive
   controls before credential loading, bounded in-memory token handling and
   unchanged-configuration checks. Its CLI is offline-only. Live execution is
@@ -19,6 +21,8 @@ A release tag does not establish continuous service availability.
 - One-hour client preparation materials: a component paper, editable document
   and PDF, timed demo runbook, slide source and primary-source map. These retain
   open acceptance gates and are separate from the curated implementation ZIP.
+  The reviewed 19-page document and 15-slide source now explain the read-only
+  evidence view, literal fields, provenance profile and target-client check.
 - An offline-first observer for an operator-controlled native-client denial
   and restoration check, using one genuine token and independent Azure
   readbacks. It never changes policy itself and requires independent recovery.
@@ -66,6 +70,19 @@ A release tag does not establish continuous service availability.
 
 ### Fixed
 
+- Job cleanup now removes an owner counter when its final reservation is released,
+  including setup failure, timeout and cancellation. Saved results and quotas
+  are preserved.
+- Fabric checkpoints now use private temporary files, file synchronization and
+  atomic replacement, with directory synchronization where supported. Interrupted
+  writes preserve a complete checkpoint; resume tests avoid duplicate creation
+  from already journaled resources. Unknown remote-write outcomes still need
+  reconciliation. The combined local suite passes 375 Python and 19 Node tests.
+- The [state-machine map](docs/STATE_MACHINES.md) documents 46 related areas,
+  with the two reproduced defects updated to their tested fixes.
+- A local metadata-fallback correction preserves typed evidence resources for
+  hosts that flatten ordinary content. This work is not deployed yet; no live
+  field-view fix is claimed.
 - Shared MCP instructions, business-tool descriptions and leading result context
   carry evidence rules for uncertainty, field meanings, provenance and currency.
   They distinguish missing fields from absent facts and require evidence for
@@ -98,6 +115,26 @@ A release tag does not establish continuous service availability.
   identity mismatches without logging account identifiers.
 
 ### Cloud delivery in progress
+
+On 7 November, revision `0000016` deployed source `2e26406` and image digest
+`sha256:e1b0f61b55a5941c74bf7059c89dfd7e66a4554b2390f527df98aa9eab66dd9a`.
+The sole healthy revision passed service/storage checks at **15:48:22 UTC**;
+the **15:49:53 UTC** Terraform plan had no changes or drift after synchronizing
+only its computed revision output. The exact-source
+[CI run](https://github.com/roy2392/arvelis-company-brain/actions/runs/42387457071)
+passed both jobs, with 359 Python tests accounted for by the full suite and
+added container-boundary check. The reviewed update preserved access and
+network configuration and both disabled ontology diagnostics.
+
+The fresh Claude web main chat passed bounded semantic review against retained
+records, while its generated artifact still overstates an exclusive recorded
+relationship. Four initial MCP Apps display errors were followed by host-Retry
+recovery to a text-only card; zero source tables were observed. The generated
+artifact recovered through its own Refresh control. These recoveries used no
+corrective prompt or answer edit. A fresh source audit, remaining authorization
+cases, distinct-user validation and delegated ontology success remain open.
+Native Mac access is restored, but fresh native authentication has not yet
+completed. See the [separate surface outcomes](evidence/2026-11-07/cloud-evidence-view/README.md).
 
 The genuine expired-token and disallowed-client checks passed on 7 November.
 The client check used one still-valid token through removal and exact policy

@@ -84,6 +84,13 @@ business conclusions. Returned explanations remain separately labeled generated
 text and require review, as does Claude's accompanying prose. Deterministic
 display of a returned value does not validate its source or interpretation.
 
+At response time, successful polls copy embedded resource blocks into the
+versioned `company-brain/evidence-v1` result metadata key for hosts that flatten
+the content array. Original content, structured data, metadata keys and stored
+jobs remain unchanged. The view prefers original typed blocks, then a valid
+metadata copy; it never reconstructs attachments from plain text. Only exact
+attachment-text duplicates are omitted from the explanation section.
+
 Each CSV previews at most 20 rows and retains a separate literal text view up to
 one MiB per attachment. Malformed or larger inputs produce a fallback notice;
 the original tool response remains unchanged. The display's demo notice is
@@ -94,8 +101,12 @@ The [evidence-view build](../integrations/remote-mcp/ui/README.md) bundles scrip
 styles and dependency license notices. The resource requests no browser
 permissions or external CSP domains, and SDK console logging is removed from
 the generated asset. Local browser checks with a mock host establish the bridge
-and literal rendering only. Rendering in the deployed Claude host is still
-pending; this view does not complete the business-answer or release gates.
+and literal rendering only. The revision 16 Claude pilot recovered display
+after a host Retry following four initial failures, but the view received CSV
+as plain text and displayed no attachment cards. Historical backend output
+contains typed CSV resources; the current job's stored shape could not be
+verified. The metadata fallback requires a new deployed-host check and does
+not complete the business-answer or release gates.
 
 ```mermaid
 sequenceDiagram

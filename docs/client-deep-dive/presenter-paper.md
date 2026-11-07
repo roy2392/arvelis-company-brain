@@ -243,9 +243,9 @@ Finally, inspect the conclusion. A generated commit can demonstrate a join, but 
 
 The verification view should contain only the approved rows and fields needed to inspect the answer. Do not display a credential pane, full environment export, unrestricted table dump, raw authentication log, or Terraform state on the shared screen.
 
-The client should be able to see why an assertion is supported. Use source names, record keys, dates, and the actual returned resources. Do not predict an attachment filename because a prior answer happened to use it. A source identifier is stable evidence only within the recorded source and snapshot context.
+In the read-only MCP Apps evidence view, returned CSV field names and values appear literally under the returned attachment name. Generated explanations remain separately labeled; Claude's accompanying prose still needs source review. The view receives the existing owner-bound result and adds no source queries, permissions, or actions. Its demonstration notice follows the deployment profile; source-specific labels and dates still matter.
 
-The answer is an assessed result, not a pre-recorded script that the model must repeat word for word. Narrative wording may vary. The acceptance criteria concern the facts, joins, provenance, and absence of unsupported claims.
+Before presenting, verify this view in the target client and consult [current live status](../LIVE_STATUS.md). Showing exact fields does not validate the source, joins, or business conclusion. Assess facts and provenance independently, and record a wrong first answer as a failed attempt.
 
 ### Inspect Fabric without confusing authoring and consumption
 

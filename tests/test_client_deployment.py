@@ -1,15 +1,123 @@
 import copy
+from contextlib import contextmanager
 import datetime as dt
+import errno
 import json
+import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
+import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import deploy_fabric_solution as deploy
 from fabric_normalize_engineering import normalized_tables, onelake_root
+
+
+class CheckpointTests(unittest.TestCase):
+    def test_replacement_publishes_complete_private_json_after_file_sync(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "journal.json"
+            path.write_text('{"old": true}\n')
+            path.chmod(0o644)
+            previous = path.read_bytes()
+            value = {"items": {"eventhouse": "fixture"}, "created": ["fixture"]}
+            real_replace, real_fsync = os.replace, os.fsync
+            synced = []
+
+            def sync(descriptor):
+                synced.append(stat.S_ISDIR(os.fstat(descriptor).st_mode))
+                return real_fsync(descriptor)
+
+            def replace(source, destination):
+                self.assertEqual(Path(source).parent, path.parent)
+                self.assertEqual(path.read_bytes(), previous)
+                self.assertEqual(json.loads(Path(source).read_text()), value)
+                self.assertEqual(stat.S_IMODE(Path(source).stat().st_mode), 0o600)
+                self.assertEqual(synced, [False])
+                real_replace(source, destination)
+
+            with patch.object(deploy.os, "fsync", side_effect=sync), patch.object(deploy.os, "replace", side_effect=replace):
+                deploy.safe_write(path, value)
+            self.assertEqual(json.loads(path.read_text()), value)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(synced, [False, True] if os.name == "posix" else [False])
+            self.assertEqual(list(Path(directory).iterdir()), [path])
+
+    def test_partial_temporary_write_preserves_previous_checkpoint_and_cleans_up(self):
+        real_fdopen = os.fdopen
+
+        @contextmanager
+        def partial_writer(*args, **kwargs):
+            with real_fdopen(*args, **kwargs) as stream:
+                class InterruptedWriter:
+                    def write(self, value):
+                        stream.write(value[:7])
+                        stream.flush()
+                        raise OSError("Injected partial temporary write")
+                yield InterruptedWriter()
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "journal.json"
+            deploy.checkpoint(path, {"items": {"eventhouse": "preserved"}})
+            previous = path.read_bytes()
+            with patch.object(deploy.os, "fdopen", side_effect=partial_writer), self.assertRaises(OSError):
+                deploy.checkpoint(path, {"items": {"eventhouse": "replacement"}})
+            self.assertEqual(path.read_bytes(), previous)
+            self.assertEqual(json.loads(path.read_text())["items"]["eventhouse"], "preserved")
+            self.assertEqual(list(Path(directory).iterdir()), [path])
+
+    def test_sync_or_replace_interruption_preserves_previous_checkpoint(self):
+        for operation, failure in (("fsync", OSError("Injected file sync failure")),
+                                   ("replace", KeyboardInterrupt("Injected replace interruption"))):
+            with self.subTest(operation=operation), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "journal.json"
+                deploy.checkpoint(path, {"items": {"eventhouse": "preserved"}})
+                previous = path.read_bytes()
+                with patch.object(deploy.os, operation, side_effect=failure), self.assertRaises(type(failure)):
+                    deploy.checkpoint(path, {"items": {"eventhouse": "replacement"}})
+                self.assertEqual(path.read_bytes(), previous)
+                self.assertEqual(list(Path(directory).iterdir()), [path])
+
+    def test_rejected_content_never_touches_existing_or_new_destination(self):
+        offline_credential = "-".join(("offline", "fixture"))
+        for value, error in (({"password": offline_credential}, ValueError), ({"invalid": object()}, TypeError)):
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
+                existing = Path(directory) / "journal.json"
+                existing.write_text('{"old": true}\n')
+                missing = Path(directory) / "uncreated" / "journal.json"
+                for path in (existing, missing):
+                    with self.assertRaises(error):
+                        deploy.safe_write(path, value)
+                self.assertEqual(existing.read_text(), '{"old": true}\n')
+                self.assertEqual(list(Path(directory).iterdir()), [existing])
+
+    @unittest.skipUnless(os.name == "posix", "Directory fsync is a POSIX durability step")
+    def test_directory_sync_unsupported_is_tolerated_but_io_failure_is_reported(self):
+        real_fsync = os.fsync
+        for failure in (errno.EINVAL, errno.ENOTSUP, errno.EIO):
+            with self.subTest(errno=failure), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "journal.json"
+
+                def sync(descriptor):
+                    if stat.S_ISDIR(os.fstat(descriptor).st_mode):
+                        raise OSError(failure, "Injected directory sync failure")
+                    return real_fsync(descriptor)
+
+                with patch.object(deploy.os, "fsync", side_effect=sync):
+                    if failure == errno.EIO:
+                        with self.assertRaises(OSError):
+                            deploy.safe_write(path, {"complete": True})
+                    else:
+                        deploy.safe_write(path, {"complete": True})
+                # Replacement already happened: a durability error must never
+                # remove the valid new checkpoint or leave a temporary behind.
+                self.assertEqual(json.loads(path.read_text()), {"complete": True})
+                self.assertEqual(list(Path(directory).iterdir()), [path])
 
 
 class DeploymentTests(unittest.TestCase):
@@ -174,6 +282,74 @@ class DeploymentTests(unittest.TestCase):
                 deploy.preserve_publication_bindings(config, journal, bad, found)
         with self.assertRaises(ValueError):
             deploy.preserve_publication_bindings(config, journal, previous, {**found, "agent": {"id": "replacement"}})
+
+    def test_create_resumes_preserved_journal_without_duplicate_cloud_creation(self):
+        spec = {key: self.config[key] for key in (
+            "tenant_id", "workspace_name", "workspace_id", "name_prefix", "data_profile",
+            "jira_connection_id", "snowflake_connection_id", "snowflake_database", "snowflake_schema", "snowflake_warehouse")}
+
+        class FabricAPI:
+            def __init__(self):
+                self.items, self.definitions, self.created = {}, {}, []
+
+            def request(self, method, url, body=None, **kwargs):
+                path = urlsplit(url).path.removeprefix("/v1")
+                workspace = "/workspaces/" + spec["workspace_id"]
+                if method == "GET" and path == workspace:
+                    return 200, {}, {"id": spec["workspace_id"], "displayName": spec["workspace_name"],
+                                     "capacityId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}
+                if method == "GET" and path.startswith("/connections/"):
+                    kind = "RestService" if path.endswith(spec["jira_connection_id"]) else "Snowflake"
+                    return 200, {}, {"id": path.rsplit("/", 1)[1], "connectionDetails": {"type": kind}}
+                if method == "GET" and path == workspace + "/items":
+                    return 200, {}, {"value": list(self.items.values())}
+                if method == "POST" and path == workspace + "/items":
+                    item_id = str(uuid.uuid5(uuid.NAMESPACE_URL, body["displayName"]))
+                    if item_id in self.items:
+                        raise AssertionError("Duplicate remote creation")
+                    item = {"id": item_id, "type": body["type"], "displayName": body["displayName"]}
+                    self.items[item_id] = item
+                    self.definitions[item_id] = {"definition": copy.deepcopy(body.get("definition", {}))}
+                    self.created.append(item_id)
+                    return 201, {}, item
+                item_id = path.split("/")[-2] if path.endswith("/getDefinition") else path.split("/")[-1]
+                if method == "POST" and path.endswith("/getDefinition"):
+                    return 200, {}, self.definitions[item_id]
+                if method == "GET" and "/kqlDatabases/" in path:
+                    return 200, {}, {**self.items[item_id], "properties": {"queryServiceUri": "https://fixture.kusto.fabric.microsoft.com"}}
+                if method == "GET" and "/lakehouses/" in path:
+                    return 200, {}, {**self.items[item_id], "properties": {"sqlEndpointProperties": {
+                        "id": item_id, "connectionString": "fixture.datawarehouse.fabric.microsoft.com", "provisioningStatus": "Success"}}}
+                raise AssertionError("Unexpected fake API request: " + method + " " + path)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(deploy, "ENGINEERING_SNAPSHOT", deploy.ENGINEERING_SNAPSHOT):
+            snapshot, output = Path(directory) / "snapshot", Path(directory) / "deployment"
+            for table in ("customer_accounts", "support_cases"):
+                (snapshot / table / "_delta_log").mkdir(parents=True)
+            spec["engineering_snapshot_path"] = str(snapshot)
+            api = FabricAPI()
+            reviewed = deploy.plan(api, spec)
+            eventhouse = api.request("POST", "https://api.fabric.microsoft.com/v1/workspaces/" + spec["workspace_id"] + "/items",
+                {"type": "Eventhouse", "displayName": deploy.names(spec)["eventhouse"]})[2]
+            path = output / "bootstrap-journal.json"
+            deploy.checkpoint(path, {"specSha256": reviewed["specSha256"], "workspaceId": spec["workspace_id"],
+                                     "items": {"eventhouse": eventhouse["id"]}, "created": [eventhouse["id"]]})
+            previous = path.read_bytes()
+            with patch.object(deploy.os, "replace", side_effect=KeyboardInterrupt("Interrupted checkpoint")), self.assertRaises(KeyboardInterrupt):
+                deploy.create(api, reviewed, output)
+            self.assertEqual(path.read_bytes(), previous)
+            self.assertEqual(list(output.iterdir()), [path])
+            self.assertEqual(api.created, [eventhouse["id"]])
+            result = deploy.create(api, reviewed, output)
+            journal = json.loads(path.read_text())
+            self.assertEqual(result["status"], "data-targets-created")
+            self.assertEqual(result["items"], journal["items"])
+            self.assertEqual(journal["items"]["eventhouse"], eventhouse["id"])
+            self.assertEqual(len(api.created), 9)  # Ontology/agent publication is a later phase.
+            self.assertEqual(len(set(api.created)), 9)
+            created = list(api.created)
+            self.assertEqual(deploy.create(api, reviewed, output)["items"], result["items"])
+            self.assertEqual(api.created, created)
 
     def test_engineering_gate_checks_scope_complete_tables_and_freshness(self):
         report = {"status": "passed", "sourceTargetMatch": True, "physicalSchemasVerified": True,

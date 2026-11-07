@@ -1,4 +1,4 @@
-import { parseCsv, classifyResult } from './evidence-data.mjs';
+import { parseCsv, classifyResult, resourcesForView, textForView } from './evidence-data.mjs';
 
 const MAX_TEXT = 1048576;
 const TABLE_ROWS = 20;
@@ -36,7 +36,7 @@ function showResource(resource, index) {
     card.append(element('p', 'This attachment is available in the original tool response. This view displays text resources only.', 'notice'));
     container.append(card); return;
   }
-  const csv = resource.mimeType?.split(';')[0] === 'text/csv' || /\.csv$/i.test(filename(resource.uri, index));
+  const csv = resource.mimeType?.split(';')[0].trim().toLowerCase() === 'text/csv';
   if (csv) {
     try {
       const { headers, rows } = parseCsv(text);
@@ -89,9 +89,9 @@ export function renderResult(result) {
       : 'Inspect the fields returned for this query. An update timestamp does not establish a closure or release date.';
   if (kind === 'running') return;
   const content = Array.isArray(result?.content) ? result.content : [];
-  const resources = content.filter(item => item?.type === 'resource' && item.resource && typeof item.resource === 'object');
+  const resources = resourcesForView(result);
   resources.forEach((item, index) => showResource(item.resource, index + 1));
-  const textBlocks = content.filter(item => item?.type === 'text' && typeof item.text === 'string' && item.text.trim());
+  const textBlocks = textForView(result, resources);
   if (textBlocks.length) {
     const section = element('details', undefined, 'explanation');
     section.open = kind === 'error' || !resources.length;
@@ -106,5 +106,5 @@ export function renderResult(result) {
   }
   const other = content.filter(item => !['text', 'resource'].includes(item?.type));
   if (other.length) container.append(element('p', `${other.length} additional content item(s) remain available in the original tool response.`, 'notice'));
-  if (!content.length && !result?.structuredContent) container.append(element('p', 'No source records were supplied to this view.', 'notice'));
+  if (!content.length && !resources.length && !result?.structuredContent) container.append(element('p', 'No source records were supplied to this view.', 'notice'));
 }

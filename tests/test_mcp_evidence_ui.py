@@ -13,7 +13,7 @@ from mcp import types
 
 REMOTE = Path(__file__).resolve().parents[1] / "integrations/remote-mcp"
 sys.path.insert(0, str(REMOTE))
-from app import create_app, EVIDENCE_UI_MIME, EVIDENCE_UI_URI
+from app import create_app, EVIDENCE_RESULT_META_KEY, EVIDENCE_UI_MIME, EVIDENCE_UI_URI, with_evidence_resources
 from jobs import result
 from settings import Settings
 
@@ -173,8 +173,13 @@ class EvidenceUIContractTests(unittest.IsolatedAsyncioTestCase):
             structuredContent={"Status": "Open", "UpdatedAt": "2026-10-30T00:00:00Z"},
             _meta={"original": {"mustRemain": True}}, isError=False)
         self.jobs.poll.return_value = original
+        before = original.model_dump(mode="json", by_alias=True, exclude_none=True)
         response = await self.rpc("tools/call", {"name": "get_query_result", "arguments": {"queryId": QUERY}})
-        self.assertEqual(response.json()["result"], original.model_dump(mode="json", by_alias=True, exclude_none=True))
+        wire = response.json()["result"]
+        envelope = wire["_meta"].pop(EVIDENCE_RESULT_META_KEY)
+        self.assertEqual(envelope, {"version": 1, "resources": [before["content"][1]]})
+        self.assertEqual(wire, before)
+        self.assertEqual(original.model_dump(mode="json", by_alias=True, exclude_none=True), before)
         self.jobs.poll.assert_awaited_once_with(self.principal.owner, QUERY)
         self.jobs.start.assert_not_called()
         self.upstream.call.assert_not_called()
@@ -189,6 +194,65 @@ class EvidenceUIContractTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(json.loads(wire_result["content"][0]["text"])["status"], status)
         self.assertEqual(self.jobs.poll.await_count, 3)
         self.jobs.start.assert_not_called()
+
+
+class EvidenceResourceEnvelopeTests(unittest.TestCase):
+    def test_multiple_resources_keep_order_mime_duplicate_headers_and_metadata(self):
+        blocks = [types.EmbeddedResource(type="resource", resource=types.TextResourceContents(
+            uri="resource://offline/source.csv", mimeType=mime, text=text,
+            _meta={"source": {"index": index}}), _meta={"block": index})
+            for index, (mime, text) in enumerate((
+                ("text/csv", "UpdatedAt,UpdatedAt,,Status\n001,002,,Open\n"),
+                ("text/csv; charset=utf-8", "UpdatedAt,UpdatedAt\n003,004\n"),
+                ("text/plain", "Literal non-CSV attachment")))]
+        original = types.CallToolResult(content=[types.TextContent(type="text", text="Original explanation"), *blocks],
+            structuredContent={"original": "structured"}, _meta={"upstream": {"original": True}})
+        before = original.model_dump(mode="json", by_alias=True, exclude_none=True)
+        presented = with_evidence_resources(original)
+        envelope = presented.meta[EVIDENCE_RESULT_META_KEY]
+        self.assertEqual(envelope, {"version": 1, "resources": before["content"][1:]})
+        self.assertEqual(presented.content, original.content)
+        self.assertEqual(presented.structuredContent, original.structuredContent)
+        self.assertEqual(presented.meta["upstream"], original.meta["upstream"])
+        self.assertEqual(original.model_dump(mode="json", by_alias=True, exclude_none=True), before)
+        # The added serializable blocks are copies, not references into persisted content.
+        envelope["resources"][0]["resource"]["text"] = "changed only in response copy"
+        self.assertEqual(original.model_dump(mode="json", by_alias=True, exclude_none=True), before)
+
+    def test_errors_pending_and_resource_links_get_no_envelope(self):
+        resource = types.EmbeddedResource(type="resource", resource=types.TextResourceContents(
+            uri="resource://offline/source.csv", mimeType="text/csv", text="UpdatedAt\n001"))
+        values = [
+            result({"status": "running", "queryId": QUERY, "nextAction": "Call get_query_result"}),
+            types.CallToolResult(content=[resource], isError=True),
+            types.CallToolResult(content=[types.ResourceLink(type="resource_link", name="source.csv",
+                uri="resource://offline/source.csv", mimeType="text/csv")]),
+            types.CallToolResult(content=[], structuredContent={"records": []}),
+        ]
+        for original in values:
+            with self.subTest(original_type=type(original.content[0]).__name__ if original.content else "empty"):
+                self.assertIs(with_evidence_resources(original), original)
+                self.assertNotIn(EVIDENCE_RESULT_META_KEY, original.meta or {})
+
+    def test_reserved_key_collision_never_overwrites_existing_metadata(self):
+        for prior in (None, "upstream value", {"version": 1, "resources": []}):
+            original = types.CallToolResult(content=[types.EmbeddedResource(type="resource",
+                resource=types.TextResourceContents(uri="resource://offline/source.csv", mimeType="text/csv",
+                                                   text="UpdatedAt\n001"))],
+                _meta={EVIDENCE_RESULT_META_KEY: prior, "other": {"unchanged": True}})
+            before = original.model_dump(mode="json", by_alias=True, exclude_none=True)
+            self.assertIs(with_evidence_resources(original), original)
+            self.assertEqual(original.model_dump(mode="json", by_alias=True, exclude_none=True), before)
+
+    def test_missing_metadata_gets_only_typed_resource_envelope(self):
+        original = types.CallToolResult(content=[types.EmbeddedResource(type="resource",
+            resource=types.BlobResourceContents(uri="resource://offline/source.bin",
+                                               mimeType="application/octet-stream", blob="MDAx"))])
+        before = original.model_dump(mode="json", by_alias=True, exclude_none=True)
+        presented = with_evidence_resources(original)
+        self.assertEqual(presented.meta, {EVIDENCE_RESULT_META_KEY: {"version": 1, "resources": before["content"]}})
+        self.assertIsNone(original.meta)
+        self.assertEqual(presented.content, original.content)
 
 
 if __name__ == "__main__":

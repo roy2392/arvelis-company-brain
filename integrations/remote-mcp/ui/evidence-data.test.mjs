@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, classifyResult } from './evidence-data.mjs';
+import { parseCsv, classifyResult, resourcesForView, textForView } from './evidence-data.mjs';
 
 test('quoted commas, LF/CRLF, doubled quotes, and literal newlines survive', () => {
   assert.deepEqual(parseCsv('"field,one",second\r\n"line1\r\nline2","say ""hi"""\nplain,"line3\nline4"\r\n'), {
@@ -116,4 +116,85 @@ test('missing and truly empty content classify as empty', () => {
     { structuredContent: {} }, { structuredContent: [] }]) {
     assert.equal(classifyResult(value), 'empty');
   }
+});
+
+const resource = (value = 'UpdatedAt,UpdatedAt,,Status\n001,002,,Open\n') => ({
+  type: 'resource', resource: { uri: 'resource://offline/exact-source.csv', mimeType: 'text/csv', text: value },
+  _meta: { originalBlock: true },
+});
+const envelope = (resources) => ({ 'company-brain/evidence-v1': { version: 1, resources } });
+
+test('typed metadata restores flattened resource blocks with exact labels and values', () => {
+  const block = resource();
+  const payload = { content: [text('Original explanation'), text(block.resource.text)],
+    _meta: { ...envelope([block]), originalMetadata: { preserved: true } } };
+  const before = JSON.stringify(payload);
+  const selected = resourcesForView(payload);
+  assert.deepEqual(selected, [block]);
+  assert.deepEqual(parseCsv(selected[0].resource.text), {
+    headers: ['UpdatedAt', 'UpdatedAt', '', 'Status'], rows: [['001', '002', '', 'Open']],
+  });
+  assert.equal(selected[0].resource.uri, 'resource://offline/exact-source.csv');
+  assert.equal(selected[0].resource.mimeType, 'text/csv');
+  assert.deepEqual(selected[0]._meta, { originalBlock: true });
+  assert.equal(JSON.stringify(payload), before);
+  selected.pop();
+  assert.equal(payload._meta['company-brain/evidence-v1'].resources.length, 1);
+});
+
+test('original embedded resources take priority without merging metadata copies', () => {
+  const original = resource('Status\nOpen');
+  const fallback = resource('Status\nClosed');
+  const payload = { content: [original], _meta: envelope([fallback]) };
+  assert.deepEqual(resourcesForView(payload), [original]);
+  assert.deepEqual(resourcesForView({ content: [original], _meta: { 'company-brain/evidence-v1': null } }), [original]);
+});
+
+test('invalid metadata is ignored as a whole without guessing resources from text', () => {
+  const valid = resource();
+  const invalid = [null, [], { version: '1', resources: [valid] },
+    { version: 2, resources: [valid] }, { version: 1, resources: {} },
+    { version: 1, resources: [valid, null] },
+    { version: 1, resources: [text(valid.resource.text)] },
+    { version: 1, resources: [{ type: 'resource', resource: [] }] },
+    { version: 1, resources: [{ type: 'resource', resource: { uri: '', text: 'a' } }] },
+    { version: 1, resources: [{ type: 'resource', resource: { uri: 'relative.csv', text: 'a' } }] },
+    { version: 1, resources: [{ type: 'resource', resource: { uri: 'resource://offline/source', text: 1 } }] },
+    { version: 1, resources: [{ type: 'resource', resource: { uri: 'resource://offline/source', text: 'a', mimeType: {} } }] }];
+  for (const value of invalid) {
+    const payload = { content: [text(valid.resource.text)], _meta: { 'company-brain/evidence-v1': value } };
+    const before = JSON.stringify(payload);
+    assert.deepEqual(resourcesForView(payload), []);
+    assert.deepEqual(textForView(payload), payload.content);
+    assert.equal(JSON.stringify(payload), before);
+  }
+  assert.deepEqual(resourcesForView({ content: [text(valid.resource.text)] }), []);
+  assert.deepEqual(resourcesForView({ content: [], _meta: [] }), []);
+});
+
+test('metadata fallback keeps resource order, repeated URIs and binary attachment type', () => {
+  const first = resource('a\n001');
+  const second = resource('a\n002');
+  const binary = { type: 'resource', resource: {
+    uri: 'resource://offline/source.bin', mimeType: 'application/octet-stream', blob: 'MDAx',
+  } };
+  assert.deepEqual(resourcesForView({ _meta: envelope([first, second, binary]) }), [first, second, binary]);
+});
+
+test('only exact resource-text duplicates leave the explanation section', () => {
+  const block = resource();
+  const explanation = [text('Original explanation'), text(block.resource.text + '\n'), text('Source notice')];
+  const payload = { content: [explanation[0], text(block.resource.text), explanation[1], explanation[2]],
+    _meta: envelope([block]) };
+  const before = JSON.stringify(payload);
+  assert.deepEqual(textForView(payload), explanation);
+  assert.equal(JSON.stringify(payload), before);
+});
+
+test('envelope-only evidence classifies without overriding pending or error state', () => {
+  const meta = envelope([resource()]);
+  assert.equal(classifyResult({ content: [], _meta: meta }), 'evidence');
+  assert.equal(classifyResult({ content: [text(pending)], _meta: meta }), 'running');
+  assert.equal(classifyResult({ isError: true, content: [], _meta: meta }), 'error');
+  assert.deepEqual(resourcesForView({ isError: true, content: [], _meta: meta }), []);
 });

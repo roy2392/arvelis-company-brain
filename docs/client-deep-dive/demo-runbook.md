@@ -184,7 +184,7 @@ cloud environment is unchanged.
 | View | Show | What it establishes |
 | --- | --- | --- |
 | Claude | Fresh chat and the intended connected cloud tool | The actual client entry point and tool activity for this question |
-| Scenario evidence | Approved, narrow Jira, generated GitHub, and copied Snowflake projections | The specific facts, dates, identifiers, and labels used to check the answer |
+| Scenario evidence | Approved source projections and, when verified in this client, the read-only returned-CSV view | The exact returned fields and the independent evidence used to check their interpretation |
 | Fabric pipeline history | The intended refresh pipeline and its reviewed terminal run | When ingestion ran; source verification is a separate receipt |
 | Fabric source bindings | Lakehouse tables and the published data-agent selections | Which source tables are available to the agent |
 | Architecture / ontology definition | Component map and the relevant defined relationships | The configured model; a definition view alone does not prove ontology MCP execution |
@@ -252,10 +252,21 @@ attempt's actual outcome.
 
 ### Demo minute 07–11: inspect the answer against its records
 
-Show the final answer beside the narrow, approved source projections. Check the
-fields in section 7 rather than reading the prose aloud. Follow one exact
-identifier across each relationship. Point out the relevant observation date
-and source version before interpreting a health score or commercial amount.
+Show the final answer beside approved source projections. If the deployed view
+has been rehearsed in this client, open a returned CSV record and compare its
+literal field names and values with the independent source. Check the
+attachment name, observation date, source version, and deployment-profile
+notice. Follow the exact identifiers and criteria in section 7. Review the
+returned explanation and Claude's accompanying prose separately.
+
+The preview shows at most 20 records per CSV; inspect the exact returned text
+for the rest, within the view limit. Malformed or oversized content falls back
+to the unchanged original tool result. Blank fields do not establish absence,
+and update timestamps do not establish closure or release. The view invokes no
+tools or source fetches and grants no additional access. Its demonstration
+notice is configured by deployment profile; it does not infer provenance from
+the rows. Before presenting, verify this view in the target client and consult
+[current live status](../LIVE_STATUS.md).
 
 Separate support-case status from Jira status. Explain that a generated commit
 is an example record, and that its existence does not establish a merged PR,

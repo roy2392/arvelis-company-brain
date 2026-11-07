@@ -13,6 +13,17 @@ bridge. The app invokes no tools, fetches no URLs, opens no links and requests n
 permissions. All scripts and styles are bundled inline. The resource declares
 no external CSP domains. Other MCP clients retain the original text response.
 
+Successful result responses also copy their typed embedded-resource blocks into
+`_meta["company-brain/evidence-v1"]` with `version: 1` and a `resources` array.
+This response-only copy preserves filenames, MIME types and source bytes when a
+host flattens the original content array. Existing metadata keys, content,
+structured data and stored jobs are not rewritten; a reserved-key collision is
+left intact. The view prefers original resource blocks, otherwise accepts only
+a valid typed envelope. Plain text is never guessed to be a source attachment.
+Exact attachment-text duplicates are omitted from the explanation section;
+all other returned text stays verbatim. This transport copy does not certify
+the data or its provenance.
+
 The static resource receives only a deployment-level demo-profile boolean.
 Neutral deployments do not assert that their data is simulated. Business
 records and credentials are never embedded in the HTML asset.
@@ -41,9 +52,14 @@ available up to the one-MiB per-attachment view bound. Larger or malformed input
 fallback notice and remain in the unchanged original tool response.
 
 Local browser checks with a mock host cover the SDK handshake, literal field
-display and absence of logged evidence or unexpected host requests. Deployed
-Claude rendering has not yet been verified. Correct evidence display
-does not establish model prose accuracy or complete the separate release gates.
+display and absence of logged evidence or unexpected host requests. In the
+revision 16 Claude pilot, four initial cards failed to display; retrying the
+final card loaded the view but supplied CSV text without typed attachment
+cards. Historical saved backend output contains embedded CSV resources; the
+current job's original shape remains unverified because its read-only blob
+check failed. The metadata fallback still needs a deployed Claude pilot.
+Recovered rendering does not establish first-pass reliability, model prose
+accuracy, or completion of the separate release gates.
 
 References:
 

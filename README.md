@@ -54,18 +54,21 @@ scenarios. See [data and trademark notices](NOTICE.md).
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
 completed ingestion, independent data checks, publication and Terraform adoption.
-A native Claude Desktop three-source answer received a bounded review on
-7 November on revision `0000011`. Later ordinary-question rehearsals on revisions
-`0000013`, `0000014` and `0000015` exposed unsupported conclusions or timestamp
-interpretations, so current answer acceptance remains open. Revision `0000015`
-improves source labels and missing-field handling; its rendered page still
-misstates an update timestamp as closure and implies unsupported inactivity.
-The deployed policy source passed 334 tests and both CI jobs. Both temporary
-ontology diagnostics are off. The query-failure monitor fired and resolved,
-with no notification actions configured. **Delegated ontology initialization
-still fails, and live access acceptance remains incomplete.** Earlier failures
-and guided corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md)
-for the exact checks, environment, and remaining client-delivery requirements.
+On 7 November, revision `0000016` passed service/storage health and a no-change
+Terraform plan. Its exact source passed both CI jobs, with 359 Python tests
+accounted for across the full suite and added container-boundary check. A fresh
+Claude web rehearsal received a bounded pass for the main chat, while the
+generated page still made an unsupported exclusive-relationship claim.
+The new read-only MCP Apps view recovered after host Retry but showed CSVs as
+plain text, with no source table cards; its intended field view has not passed
+live verification. Local cleanup, checkpoint recovery and metadata-fallback corrections pass
+375 Python and 19 Node tests and are not deployed yet. **Delegated ontology, remaining live access
+checks, fresh source verification and overall acceptance remain incomplete.**
+Both temporary ontology diagnostics are off. Earlier failures and guided
+corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md) for
+the exact checks and remaining client-delivery requirements, and the
+[19-page paper, timed runbook and 15-slide source](docs/client-deep-dive/README.md)
+for the prepared one-hour session.
 
 | Capability | Evidence and current scope |
 | --- | --- |
@@ -73,7 +76,7 @@ for the exact checks, environment, and remaining client-delivery requirements.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | [Current answer-policy evidence](evidence/2026-11-07/cloud-answer-policy/README.md): revision `0000015` recovered from an upstream failure through two smaller queries, but final semantic review failed. Delegated ontology initialization still returns HTTP 401 |
+| Remote MCP | [Current evidence-view rehearsal](evidence/2026-11-07/cloud-evidence-view/README.md): revision `0000016` main chat passed bounded review; the generated page needs a relationship-scope correction, and the MCP Apps field view remains incomplete after text-only recovery. Delegated ontology initialization still returns HTTP 401 |
 | Live access checks | [Genuine expiry and client-policy denial/restoration passed](evidence/2026-11-07/cloud-access-boundaries/README.md); revision `0000013` restores the original configuration. Distinct-user and remaining independent token checks are pending |
 | Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
 | Distinct-user access | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |

@@ -313,6 +313,58 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.gather(*self.jobs.tasks)
         self.assertEqual(payload(await other_replica.poll(self.user.owner, started["queryId"]))["answer"], "three-source test")
 
+    async def test_completed_distinct_owners_leave_no_admission_entries(self):
+        async def execute():
+            return result({"answer": "retained after counter cleanup"})
+        for number in range(40):
+            owner = f"{number:064x}"
+            started = payload(await self.jobs.start(owner, execute))
+            await asyncio.gather(*self.jobs.tasks)
+            self.assertEqual(self.jobs.active, 0)
+            self.assertEqual(self.jobs.running, {})
+            # Removing admission bookkeeping must not remove the saved result.
+            self.assertEqual(payload(await self.jobs.poll(owner, started["queryId"]))["answer"],
+                             "retained after counter cleanup")
+
+    async def test_overlapping_owner_jobs_keep_live_count_and_reuse_freed_slots(self):
+        gates, workers = [], []
+        async def add_job():
+            gate = asyncio.Event()
+            async def execute():
+                await gate.wait()
+                return result({"answer": "completed"})
+            before = set(self.jobs.tasks)
+            response = await self.jobs.start(self.user.owner, execute)
+            self.assertFalse(response.isError)
+            gates.append(gate)
+            workers.append((self.jobs.tasks - before).pop())
+        for _ in range(4):
+            await add_job()
+        rejected = AsyncMock()
+        self.assertTrue((await self.jobs.start(self.user.owner, rejected)).isError)
+        rejected.assert_not_called()
+        for gate in gates[:3]:
+            gate.set()
+        await asyncio.gather(*workers[:3])
+        self.assertEqual(self.jobs.running, {self.user.owner: 1})
+        self.assertEqual(self.jobs.active, 1)
+        for _ in range(3):
+            await add_job()
+        self.assertEqual(self.jobs.running, {self.user.owner: 4})
+        self.assertEqual(self.jobs.active, 4)
+        self.assertTrue((await self.jobs.start(self.user.owner, rejected)).isError)
+        for gate in gates:
+            gate.set()
+        await asyncio.gather(*workers)
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
+        await add_job()
+        self.assertEqual(self.jobs.running, {self.user.owner: 1})
+        gates[-1].set()
+        await workers[-1]
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
+
     async def test_planned_shutdown_drains_job_and_stops_admission(self):
         release = asyncio.Event()
         async def execute():
@@ -371,6 +423,8 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(response.isError)
         self.assertNotIn("private-token-secret", response.model_dump_json())
         self.assertNotIn(self.user.token, " ".join(b.data or "" for b in self.service.blobs.values()))
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
 
     async def test_capacity_limit_and_path_traversal_rejected(self):
         async def execute():
@@ -399,7 +453,72 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeError):
             await self.jobs.start(self.user.owner, fail)
         self.assertEqual(self.jobs.active, 0)
-        self.assertEqual(self.jobs.running[self.user.owner], 0)
+        self.assertEqual(self.jobs.running, {})
+
+    async def test_lease_setup_failure_releases_owner_without_starting_operation(self):
+        execute = AsyncMock()
+        with patch.object(MemoryBlob, "acquire_lease", new=AsyncMock(side_effect=http_error(409))):
+            with self.assertRaises(HttpResponseError):
+                await self.jobs.start(self.user.owner, execute)
+        execute.assert_not_called()
+        self.assertEqual(self.service.uploads, ["running"])
+        self.assertEqual(self.jobs.tasks, set())
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
+
+    async def test_setup_cancellation_releases_owner_reservation(self):
+        entered = asyncio.Event()
+        async def blocked_write(*args, **kwargs):
+            entered.set()
+            await asyncio.Event().wait()
+        self.jobs.write = blocked_write
+        execute = AsyncMock()
+        starting = asyncio.create_task(self.jobs.start(self.user.owner, execute))
+        await entered.wait()
+        self.assertEqual(self.jobs.running, {self.user.owner: 1})
+        starting.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await starting
+        execute.assert_not_called()
+        self.assertEqual(self.jobs.tasks, set())
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
+
+    async def test_operation_timeout_cancels_operation_and_releases_owner(self):
+        # Exercise the real asyncio timeout using a short fixture-only deadline.
+        self.jobs.settings = SimpleNamespace(ttl_seconds=self.jobs.settings.ttl_seconds,
+                                             query_timeout=0.01)
+        cancelled = asyncio.Event()
+        async def execute():
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cancelled.set()
+        started = payload(await self.jobs.start(self.user.owner, execute))
+        await asyncio.wait_for(asyncio.gather(*self.jobs.tasks), timeout=1)
+        self.assertTrue(cancelled.is_set())
+        self.assertEqual(self.stored(started["queryId"])["error"]["code"], "query_timeout")
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
+
+    async def test_running_operation_cancellation_releases_owner(self):
+        entered, cancelled = asyncio.Event(), asyncio.Event()
+        async def execute():
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cancelled.set()
+        started = payload(await self.jobs.start(self.user.owner, execute))
+        await entered.wait()
+        workers = list(self.jobs.tasks)
+        for task in workers:
+            task.cancel()
+        await asyncio.gather(*workers)
+        self.assertTrue(cancelled.is_set())
+        self.assertEqual(self.stored(started["queryId"])["error"]["code"], "query_interrupted")
+        self.assertEqual(self.jobs.running, {})
+        self.assertEqual(self.jobs.active, 0)
 
     def stored(self, query_id):
         return json.loads(self.jobs.blob(self.user.owner, query_id).data)
@@ -439,6 +558,7 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload(await self.jobs.poll(self.user.owner, started["queryId"]))["answer"],
                          "persisted after retry")
         self.assertEqual(self.jobs.active, 0)
+        self.assertEqual(self.jobs.running, {})
 
     async def test_permanent_final_write_failure_is_not_retried_or_reported_successful(self):
         self.jobs.RETRY_DELAYS = (0.01, 0.01)
@@ -451,6 +571,7 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.stored(started["queryId"])["status"], "running")
         self.assertFalse(self.jobs.blob(self.user.owner, started["queryId"]).leased)
         self.assertEqual(self.jobs.active, 0)
+        self.assertEqual(self.jobs.running, {})
 
     async def test_cancellation_during_final_write_backoff_is_not_retried(self):
         self.jobs.RETRY_DELAYS = (5, 5)
@@ -469,6 +590,7 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(stored["error"]["code"], "query_interrupted")
         self.assertNotIn("result", stored)
         self.assertEqual(self.jobs.active, 0)
+        self.assertEqual(self.jobs.running, {})
 
     async def test_completion_between_blob_read_and_lease_read_is_not_interruption(self):
         import uuid

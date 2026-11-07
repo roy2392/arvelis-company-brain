@@ -92,6 +92,38 @@ export function parseCsv(text, {
   return { headers, rows };
 }
 
+const EVIDENCE_META_KEY = 'company-brain/evidence-v1';
+const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function embeddedResource(block) {
+  if (!record(block) || block.type !== 'resource' || !record(block.resource)) return false;
+  const resource = block.resource;
+  if (typeof resource.uri !== 'string' || !resource.uri) return false;
+  try { new URL(resource.uri); } catch { return false; }
+  if (resource.mimeType !== undefined && typeof resource.mimeType !== 'string') return false;
+  return typeof resource.text === 'string' || typeof resource.blob === 'string';
+}
+
+/** Prefer original typed blocks; never reconstruct a resource from plain text. */
+export function resourcesForView(payload) {
+  const original = Array.isArray(payload?.content) ? payload.content.filter(embeddedResource) : [];
+  if (original.length) return original;
+  if (payload?.isError === true || !record(payload?._meta)) return [];
+  const envelope = payload._meta[EVIDENCE_META_KEY];
+  if (!record(envelope) || envelope.version !== 1 || !Array.isArray(envelope.resources)
+      || !envelope.resources.every(embeddedResource)) return [];
+  return envelope.resources.slice();
+}
+
+/** Omit only exact attachment-text duplicates; preserve every other text block. */
+export function textForView(payload, resources = resourcesForView(payload)) {
+  const resourceTexts = new Set(resources.map((block) => block.resource.text)
+    .filter((value) => typeof value === 'string'));
+  return (Array.isArray(payload?.content) ? payload.content : []).filter((block) =>
+    block?.type === 'text' && typeof block.text === 'string' && block.text.trim()
+    && !resourceTexts.has(block.text));
+}
+
 /** Classify an MCP CallToolResult without interpreting its business data. */
 export function classifyResult(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return 'empty';
@@ -124,5 +156,7 @@ export function classifyResult(payload) {
   const structured = payload.structuredContent;
   const hasStructured = structured !== null && typeof structured === 'object'
     && Object.keys(structured).length > 0;
-  return hasContent || hasStructured ? 'evidence' : 'empty';
+  const hasEnvelopeContent = resourcesForView(payload).some((block) =>
+    nonempty(block.resource.text) || nonempty(block.resource.blob));
+  return hasContent || hasStructured || hasEnvelopeContent ? 'evidence' : 'empty';
 }
