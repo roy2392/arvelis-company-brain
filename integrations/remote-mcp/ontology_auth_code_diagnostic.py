@@ -6,6 +6,8 @@ the existing app. A restart loses the flow and fails closed. No token, code, PKC
 verifier, or MSAL cache is written, returned to the browser, or logged. Python
 cannot guarantee memory zeroization; cancellation cannot kill an already-running
 MSAL worker, whose HTTP requests have their own timeout.
+The fixed interactive account chooser requests only the existing permissions;
+the operator must stop if Entra presents new consent or administrator approval.
 
 Official contracts:
 https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow
@@ -208,6 +210,7 @@ class OntologyAuthCodeDiagnostic:
                     "form-action 'self';", "form-action 'self' https://login.microsoftonline.com;")}
             response = HTMLResponse('<!doctype html><title>Ontology sign-in control</title>'
                 '<p>Run one read-only sign-in control with the existing operator session.</p>'
+                '<p>Choose the existing operator account. Stop if asked to approve new permissions.</p>'
                 f'<form method="post" action="{START}"><input type="hidden" name="csrf" value="{csrf}">'
                 '<button type="submit">Run sign-in control</button></form>', headers=landing_headers)
             response.set_cookie(COOKIE, csrf, max_age=600, secure=True, httponly=True, samesite="none", path="/")
@@ -226,12 +229,12 @@ class OntologyAuthCodeDiagnostic:
         if time.time() >= self.window.expires_at:
             return self._response("diagnostic_unavailable", 404)
         flow = client.initiate_auth_code_flow(scopes=list(SCOPES), redirect_uri=self.callback_uri,
-                                             prompt="none", response_mode="form_post")
+                                             prompt="select_account", response_mode="form_post")
         parsed = urlsplit(flow.get("auth_uri", ""))
         query = parse_qs(parsed.query)
         expected = f"/{self.settings.tenant_id}/oauth2/v2.0/authorize"
         if (parsed.scheme != "https" or parsed.netloc != "login.microsoftonline.com" or parsed.path != expected
-                or query.get("response_mode") != ["form_post"] or query.get("prompt") != ["none"]
+                or query.get("response_mode") != ["form_post"] or query.get("prompt") != ["select_account"]
                 or query.get("response_type") != ["code"] or query.get("client_id") != [self.settings.client_id]
                 or query.get("redirect_uri") != [self.callback_uri] or query.get("state") != [flow.get("state")]
                 or query.get("code_challenge_method") != ["S256"] or len(query.get("nonce", [])) != 1

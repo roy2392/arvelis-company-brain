@@ -103,7 +103,7 @@ class BrowserFlowTests(unittest.IsolatedAsyncioTestCase):
             flow = {"state": "offline-state", "code_verifier": OFFLINE_MARKER,
                     "nonce": "offline-nonce", "redirect_uri": kwargs["redirect_uri"]}
             query = {"client_id": BACKEND, "response_type": "code", "response_mode": "form_post",
-                "prompt": "none", "redirect_uri": kwargs["redirect_uri"], "state": flow["state"],
+                "prompt": kwargs["prompt"], "redirect_uri": kwargs["redirect_uri"], "state": flow["state"],
                 "scope": " ".join([*diagnostic.SCOPES, "openid", "profile"]), "nonce": flow["nonce"],
                 "code_challenge_method": "S256", "code_challenge": "offline-challenge"}
             flow["auth_uri"] = f"https://login.microsoftonline.com/{TENANT}/oauth2/v2.0/authorize?" + urlencode(query)
@@ -140,7 +140,11 @@ class BrowserFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 303)
         self.assertEqual(response.headers["referrer-policy"], "no-referrer")
         self.assertEqual(response.headers["content-security-policy"], diagnostic.HEADERS["Content-Security-Policy"])
-        return parse_qs(urlsplit(response.headers["location"]).query)["state"][0]
+        query = parse_qs(urlsplit(response.headers["location"]).query)
+        self.assertEqual(query["prompt"], ["select_account"])
+        self.assertEqual(query["client_id"], [BACKEND])
+        self.assertEqual(set(query["scope"][0].split()), set(diagnostic.SCOPES) | {"openid", "profile"})
+        return query["state"][0]
 
     async def callback(self, state, **fields):
         return await self.http.post(diagnostic.CALLBACK,
@@ -206,6 +210,29 @@ class BrowserFlowTests(unittest.IsolatedAsyncioTestCase):
         state = await self.start()
         response = await self.callback(state, error="consent_required", error_description=OFFLINE_MARKER)
         self.assertEqual(response.json(), {"status": "authorization_unavailable", "error_code": "consent_required"})
+        self.client.acquire_token_by_auth_code_flow.assert_not_called()
+        self.probe.assert_not_awaited()
+        self.assertIsNone(self.wrapper._flow)
+        self.assertEqual((await self.http.get(diagnostic.START)).status_code, 409)
+
+    async def test_interaction_required_remains_terminal_without_automatic_retry(self):
+        state = await self.start()
+        response = await self.callback(state, error="interaction_required", error_description=OFFLINE_MARKER)
+        self.assertEqual(response.json(), {"status": "authorization_unavailable", "error_code": "interaction_required"})
+        self.client.acquire_token_by_auth_code_flow.assert_not_called()
+        self.probe.assert_not_awaited()
+        self.assertIsNone(self.wrapper._flow)
+        self.assertEqual((await self.http.get(diagnostic.START)).status_code, 409)
+
+    async def test_provider_cannot_change_account_choice_into_forced_consent(self):
+        begin = self.client.initiate_auth_code_flow.side_effect
+        self.client.initiate_auth_code_flow.side_effect = lambda **kwargs: begin(**{**kwargs, "prompt": "consent"})
+        landing = await self.http.get(diagnostic.START)
+        csrf = re.search(r'name="csrf" value="([^"]+)"', landing.text)[1]
+        response = await self.http.post(diagnostic.START, data={"csrf": csrf}, headers={"Origin": ORIGIN})
+        self.assertEqual(response.json(), {"status": "authorization_configuration_invalid"})
+        self.assertNotIn("location", response.headers)
+        self.assertIsNone(self.wrapper._flow)
         self.client.acquire_token_by_auth_code_flow.assert_not_called()
         self.probe.assert_not_awaited()
 
