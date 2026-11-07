@@ -1,9 +1,43 @@
 # Live integration status
 
-Checked on **6 November 2026**. The cloud deployment and isolated validation
+Updated on **7 November 2026**. The cloud deployment and isolated validation
 environment below are separate from the original **Fabric Team Brain - Roey**
 demonstration. These are dated observations, not continuous availability or
 production-readiness guarantees.
+
+## 7 November follow-up
+
+The [sanitized follow-up record](../evidence/2026-11-07/cloud-followup/README.md)
+retains these observations and private-receipt hashes.
+
+The first native Claude Desktop three-source attempt submitted four cloud-agent
+queries, all of which failed during Fabric initialization with MCP error
+`-32601`. The Azure service and private-storage readiness remained healthy on
+revision `0000007`, and delegated token exchange succeeded. Fabric reported its
+F8 capacity inactive; Azure confirmed it was paused. The activity log showed an
+application caller suspended it at **22:37:04 UTC on 6 November**. That identifies
+the caller type, not whether a schedule or a person initiated the suspension.
+
+The existing capacity was resumed under the approved live-validation scope and
+returned **Active / Succeeded**. Normal capacity billing resumed. The paused
+capacity is the leading explanation for the fast agent failures, but a completed
+post-resume cloud query is still required to establish recovery. Claude Desktop
+then required email sign-in, so native Desktop acceptance remains pending. The
+previously successful Claude web result below is a dated observation, not a
+substitute for this failed attempt.
+
+The approved Claude Code review found no confirmed authentication defect and
+recommended comparing token paths through the same client implementation. At
+**02:44:08 UTC**, the existing operator CLI token initialized the fresh ontology
+using the current `FabricUpstream` class, header and pinned SDK in **2.953 seconds**.
+The harness intercepted the next tool call locally; no data queries ran. This
+weakens a request-code/header explanation, but does not isolate differences in
+cloud runtime, app identity or token. The delegated ontology failure remains
+unresolved. No permission changes or backend credential exports were made.
+
+The [data integration comparison](data-integration-options.md) now distinguishes
+the implemented Copy path from unevaluated mirroring, Iceberg shortcut and
+Project Osmos alternatives. No ingestion migration was performed.
 
 ## Cloud and isolated deployment: acceptance in progress
 

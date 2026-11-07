@@ -77,6 +77,10 @@ sequenceDiagram
 | Fabric IQ ontology | Entity relationships, source bindings, and interpretation rules | Exact-key reconciliation; no fabricated customer or issue links |
 | Fabric data agent | Natural-language access to selected items and published instructions | Data-source selections and publication are explicit deployment steps |
 
+See [data integration choices](data-integration-options.md) for the current Copy
+design, Snowflake mirroring and Iceberg shortcut alternatives, and the distinct
+roles of official Fabric skills and Project Osmos.
+
 Contract ARR is counted once at contract grain. Joining two Jira issues to one
 contract must not double ARR. Support-case status and Jira status remain
 separate: a closed support case does not establish that an open Jira issue is

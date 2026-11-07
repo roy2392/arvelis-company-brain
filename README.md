@@ -52,8 +52,11 @@ scenarios. See [data and trademark notices](NOTICE.md).
 
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
-completed ingestion and independent data checks. **The cloud business-answer
-test and remaining release gates are still pending.** These observations do not
+completed ingestion, independent data checks, publication and Terraform adoption.
+A Claude web combined answer passed bounded review on 6 November. The first
+native Desktop attempt on 7 November failed while Fabric was paused; capacity
+was resumed, and its recovery test awaits Desktop sign-in. **Delegated ontology
+and other release gates remain pending.** These observations do not
 establish a production-ready client handoff. See [the live handoff](docs/LIVE_STATUS.md)
 for the exact checks, environment, and outstanding work.
 
@@ -63,8 +66,12 @@ for the exact checks, environment, and outstanding work.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | Azure health/readiness and anonymous-denial checks passed; Claude OAuth connection lists four tools. Delegated Fabric query and business-answer proof remain pending |
-| Isolated Fabric deployment | Full refresh and independent checks passed for 11 engineering tables and six Snowflake tables. Publication and eleven-item Terraform adoption remain pending |
+| Remote MCP | Claude web's agent-route answer passed on 6 November. Native Desktop recovery after the paused-capacity failure awaits sign-in; delegated ontology initialization remains unresolved |
+| Isolated Fabric deployment | Full refresh, independent checks for 11 engineering and six Snowflake tables, publication, and eleven-item Terraform adoption passed on 6 November |
+
+See [data integration choices](docs/data-integration-options.md) for the current
+Copy pipeline, Snowflake mirroring/shortcut alternatives, and the separate roles
+of official Fabric skills and Project Osmos.
 
 Fabric IQ and data-agent capabilities can include preview dependencies. Each
 client deployment must verify tenant eligibility, region, licensing, identity

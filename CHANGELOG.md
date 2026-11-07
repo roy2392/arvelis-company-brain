@@ -7,6 +7,9 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- An explicit comparison of the implemented Snowflake Copy path, native
+  mirroring, Iceberg shortcuts and the separate role of Project Osmos. The guide
+  is included in curated delivery; no ingestion migration is claimed.
 - MIT license, contribution guidance, security policy, and release criteria.
 - Original Arvelis project branding and architecture documentation using
   attributed Microsoft service icons.
@@ -42,6 +45,13 @@ A release tag does not establish continuous service availability.
 - The curated delivery archive includes portable source-fidelity tests.
 
 ### Cloud delivery in progress
+
+On 7 November, the first native Claude Desktop attempt failed while the shared
+Fabric capacity was paused. The existing capacity was resumed, but Desktop
+required renewed sign-in before the recovery query could be completed. An
+initialize-only operator CLI control passed through the current upstream client;
+this does not establish delegated ontology success. See the dated follow-up in
+`docs/LIVE_STATUS.md`.
 
 The isolated Fabric environment completed refresh, source-fidelity checks,
 ontology/agent publication, and adoption of all 11 authored items. Its inventory

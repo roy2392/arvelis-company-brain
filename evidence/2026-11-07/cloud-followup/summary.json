@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T02:45:55.367957+00:00",
+  "status": "incomplete",
+  "release_ready": false,
+  "runtime_revision": "arvelis-brain-mcp--0000007",
+  "first_native_desktop_attempt": {
+    "query_attempts": 4,
+    "status": "failed",
+    "upstream_stage": "fabric_initialize",
+    "mcp_error_code": -32601,
+    "delegated_token_exchange_succeeded": true,
+    "capacity_state": "Paused",
+    "cloud_health_http_status": 200,
+    "cloud_readiness_http_status": 200
+  },
+  "capacity": {
+    "pause_at_utc": "2026-11-06T22:37:04.6411002Z",
+    "pause_caller_token_type": "application",
+    "pause_scheduling_intent_established": false,
+    "resume_succeeded": true,
+    "resumed_state": "Active",
+    "state_checked_at": "2026-11-07T02:45:06.877472+00:00",
+    "normal_capacity_billing_resumed": true
+  },
+  "post_resume_native_desktop": {
+    "status": "pending_user_sign_in",
+    "recovery_proven": false
+  },
+  "claude_code_review": {
+    "corrected_review_completed": true,
+    "confirmed_code_defect": false,
+    "recommended_check": "Compare token paths using the same client implementation without broadening access."
+  },
+  "cli_initialize_control": {
+    "checked_at": "2026-11-07T02:44:08.173314+00:00",
+    "status": "passed",
+    "initialize_completed": true,
+    "tool_network_calls": 0,
+    "client_class": "FabricUpstream",
+    "source_sha256": "455b2007f042b93fef45bcde71429cd2a52cc24899a536d00fa4c4bfd8757f0c",
+    "sdk_versions": {
+      "mcp": "1.30.0",
+      "httpx": "0.28.1"
+    },
+    "elapsed_seconds": 2.953,
+    "comparison_limit": "CLI local control only; cloud runtime, app identity and token differ from OBO."
+  },
+  "ontology_delegated_route": {
+    "status": "unresolved",
+    "permissions_changed": false,
+    "backend_credential_exported": false
+  },
+  "architecture_clarification": {
+    "implemented_ingestion": "Native Fabric Copy pipeline and typed Lakehouse materialization",
+    "osmos_deployed": false,
+    "snowflake_shortcuts_deployed": false,
+    "snowflake_mirroring_deployed": false,
+    "comparison_record_added": true,
+    "migration_performed": false
+  },
+  "private_receipt_sha256": {
+    "paused_capacity": "3075289d443fb5399b3585a709d27f32dac0aaf0ba732446df96536c04aa4726",
+    "service_health": "2ebda424b90e26a2cbb0f68813b03509a6bd24a22bb3ebddecc8c4eda7e4b26c",
+    "agent_failures": "3148b9e7968b41ee48b39c3b05b92bed1e35130e08cbf184b4c3f7e7c3afd8f9",
+    "pause_caller_type": "c1c009dac998152e96e68ad5a6800dafd028b3970ec46c5174f9940da49b3f7b",
+    "resumed_capacity": "bc0368e8de0f51ad36f26bf1eb304eca8d4f254409b179ea562825731e53de77",
+    "cli_initialize_control": "648d052dcac4cdb05d989a613b11efc701ecce154be75bb4b58c9944e6d35880",
+    "corrected_claude_code_review": "9f43939f4b69b13bb624de2d6a340e223f599792f71e1cad0b8f21d1ddbeed7c"
+  },
+  "sanitization": {
+    "contains_tokens_or_credentials": false,
+    "contains_business_answers": false,
+    "contains_raw_logs_or_request_ids": false,
+    "receipt_hashes_only": true
+  }
+}
