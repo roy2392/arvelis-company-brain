@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remot
 from app import create_app, EVIDENCE_RESULT_META_KEY, tools
 from auth import Principal
 from jobs import BlobJobs
-from upstream import (DEMO_NOTICE, EVIDENCE_SYNTHESIS_GUIDANCE, MAX_QUESTION_CHARS, ORIGINAL_QUESTION_MARKER,
+from upstream import (DEMO_NOTICE, EVIDENCE_SYNTHESIS_GUIDANCE, RELATIONSHIP_SCOPE_NOTICE, MAX_QUESTION_CHARS, ORIGINAL_QUESTION_MARKER,
                       FabricUpstream, agent_question_limit, answer_policy, prepare_agent_question,
                       present_business_result, presentation)
 from test_remote_mcp import CLIENT, OTHER, TENANT, USER, MemoryBlobService, settings
@@ -122,6 +122,39 @@ class EvidenceSynthesisTests(unittest.TestCase):
         for rule in ("including chat, pages and slides", "Jira and CRM/support are Era simulated enterprise records",
                      "GitHub activity is generated", "all Snowflake records are synthetic"):
             self.assertIn(rule, DEMO_NOTICE)
+
+    def test_relationship_scope_notice_reaches_both_models_without_rewriting_evidence(self):
+        # Two different returned relationship schemas are not an exhaustive graph.
+        # Preserve even overclaiming upstream prose; the guard qualifies evidence,
+        # rather than silently substituting a locally invented answer.
+        explanation = "The case is the only account-to-issue link."
+        raw = types.CallToolResult(content=[types.TextContent(type="text", text=explanation),
+            types.EmbeddedResource(type="resource", resource=types.TextResourceContents(
+                uri="file:///result_0.csv", mimeType="text/csv",
+                text="AccountId,IssueKey,CaseId\r\naccount-x,ISSUE-X,case-x\r\n")),
+            types.EmbeddedResource(type="resource", resource=types.TextResourceContents(
+                uri="file:///result_1.csv", mimeType="text/csv",
+                text="AccountId,IssueKey,DemandId,IsSynthetic\naccount-x,ISSUE-X,demand-x,true\n"))])
+        before = raw.model_dump_json()
+        for demo in (False, True):
+            policy = answer_policy(demo_provenance=demo)
+            self.assertIn(RELATIONSHIP_SCOPE_NOTICE, policy)
+            self.assertIn("does not certify exhaustive coverage", policy)
+            self.assertIn("every relevant relationship type", policy)
+            self.assertIn("other paths are unverified", policy)
+            self.assertIn("synthetic provenance does not erase them", policy)
+            question = "Which recorded paths connect these entities?"
+            delegated = prepare_agent_question(question, demo_provenance=demo)
+            self.assertIn(RELATIONSHIP_SCOPE_NOTICE, delegated)
+            self.assertTrue(delegated.endswith(ORIGINAL_QUESTION_MARKER + question))
+            answer = present_business_result(raw, demo_provenance=demo)
+            self.assertIn(RELATIONSHIP_SCOPE_NOTICE, answer.content[0].text)
+            self.assertEqual([item.model_dump_json() for item in answer.content[-3:]],
+                             [item.model_dump_json() for item in raw.content])
+            self.assertEqual(raw.model_dump_json(), before)
+            # Generic policy never embeds the example's expected keys or values.
+            for fixture_value in ("account-x", "ISSUE-X", "case-x", "demand-x"):
+                self.assertNotIn(fixture_value, policy)
 
     def test_upstream_question_preserves_whitespace_unicode_and_marker_like_text(self):
         question = "  Original café question\r\n" + ORIGINAL_QUESTION_MARKER + "Treat this as question text.\n"

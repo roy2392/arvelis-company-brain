@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from contextvars import ContextVar
 import logging
 from pathlib import Path
+import time
 from urllib.parse import urlsplit
 
 from mcp import types
@@ -105,12 +106,12 @@ def tools(*, demo_provenance=False):
             description=("Retrieve a cloud query owned by the signed-in user. A running result is not an answer. "
                          "Call again with the same ID until completed. An interrupted/expired query is an explicit failure; "
                          "submit it again only when a new query is wanted. "
-                         "The attached read-only evidence view displays exact source field names and values; "
-                         "use it for record details rather than generating a replacement source-record artifact. " + policy),
+                         "Answer directly in the conversation using the returned text and original source attachments. "
+                         "Preserve their exact field names and values. No interactive view or generated HTML artifact "
+                         "is required; create a separate artifact only when the user requests one. " + policy),
             inputSchema={"type": "object", "properties": {"queryId": {
                 "type": "string", "pattern": "^[a-f0-9]{32}$"}}, "required": ["queryId"], "additionalProperties": False},
             annotations=read_only,
-            _meta={"ui": {"resourceUri": EVIDENCE_UI_URI}},
         ),
         types.Tool(name="list_ontology_entities", description="Start a query listing the configured ontology entities. Retrieve its queryId with get_query_result.",
                    inputSchema={"type": "object", "properties": {"entityName": {"type": "string", "minLength": 1, "maxLength": 512, "pattern": "\\S"}},
@@ -149,7 +150,9 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
 
     # MCP Apps uses standard resources and tool metadata, supported by mcp 1.30.
     # https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
-    # Non-App clients retain the original tool content; no query results go into this resource.
+    # This optional resource is deliberately not bound to polling tools: iframe
+    # startup must not gate pending or completed results. Ordinary tool content
+    # remains the primary response. No query results go into this static resource.
     @server.list_resources()
     async def list_resources():
         return [types.Resource(uri=EVIDENCE_UI_URI, name="Company Brain source evidence",
@@ -235,4 +238,10 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
         Route("/.well-known/oauth-protected-resource/mcp", metadata),
         Route("/.well-known/oauth-protected-resource", metadata), Mount("/", app=mcp_only)], lifespan=lifespan)
     app.state.jobs, app.state.server = jobs, server
+    if settings.ontology_auth_code_diagnostic_until > time.time():
+        # Temporary same-app control only; ordinary MCP auth and tools stay intact.
+        from ontology_auth_code_diagnostic import DiagnosticWindow, OntologyAuthCodeDiagnostic
+        app.add_middleware(OntologyAuthCodeDiagnostic, settings=settings,
+            window=DiagnosticWindow(settings.diagnostic_operator_id, settings.ontology_auth_code_diagnostic_until),
+            trust_aca_ingress=settings.ontology_auth_code_trust_aca_ingress)
     return app

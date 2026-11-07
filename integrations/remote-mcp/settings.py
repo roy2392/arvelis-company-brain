@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
+import time
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -29,6 +30,8 @@ class Settings:
     ontology_metadata_preflight: bool = False
     ontology_refresh_grant_diagnostic: bool = False
     diagnostic_operator_id: str = field(default="", repr=False)
+    ontology_auth_code_diagnostic_until: int = 0
+    ontology_auth_code_trust_aca_ingress: bool = False
     config: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
@@ -58,6 +61,16 @@ class Settings:
             raise ValueError("Diagnostic operator must be a UUID or empty")
         if self.diagnostic_operator_id and str(UUID(self.diagnostic_operator_id)) != self.diagnostic_operator_id.lower():
             raise ValueError("Diagnostic operator must be a canonical UUID")
+        if (type(self.ontology_auth_code_diagnostic_until) is not int
+                or not 0 <= self.ontology_auth_code_diagnostic_until <= time.time() + 900):
+            raise ValueError("Auth-code diagnostic expiry must be zero or an absolute Unix time within fifteen minutes")
+        if self.ontology_auth_code_diagnostic_until and not self.diagnostic_operator_id:
+            raise ValueError("Auth-code diagnostic requires the established operator")
+        if type(self.ontology_auth_code_trust_aca_ingress) is not bool:
+            raise ValueError("Trusted ACA ingress must be explicitly enabled or disabled")
+        if (self.ontology_auth_code_trust_aca_ingress
+                and not endpoint.hostname.endswith(".azurecontainerapps.io")):
+            raise ValueError("Trusted ACA ingress requires the configured Container Apps hostname")
 
     @property
     def issuer(self):
@@ -104,6 +117,9 @@ class Settings:
         refresh_diagnostic = os.environ.get("MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC", "false").strip().lower()
         if refresh_diagnostic not in {"true", "false"}:
             raise ValueError("MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC must be true or false")
+        auth_code_proxy = os.environ.get("MCP_ONTOLOGY_AUTH_CODE_TRUST_ACA_INGRESS", "false").strip().lower()
+        if auth_code_proxy not in {"true", "false"}:
+            raise ValueError("MCP_ONTOLOGY_AUTH_CODE_TRUST_ACA_INGRESS must be true or false")
         return cls(
             tenant_id=get("FABRIC_TENANT_ID", "tenant_id"),
             client_id=os.environ["ENTRA_CLIENT_ID"], client_secret=os.environ["ENTRA_CLIENT_SECRET"],
@@ -121,4 +137,6 @@ class Settings:
             ontology_metadata_preflight=preflight == "true",
             ontology_refresh_grant_diagnostic=refresh_diagnostic == "true",
             diagnostic_operator_id=os.environ.get("MCP_DIAGNOSTIC_OPERATOR_ID", ""),
+            ontology_auth_code_diagnostic_until=int(os.environ.get("MCP_ONTOLOGY_AUTH_CODE_DIAGNOSTIC_UNTIL", "0")),
+            ontology_auth_code_trust_aca_ingress=auth_code_proxy == "true",
         )

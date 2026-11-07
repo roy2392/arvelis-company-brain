@@ -90,16 +90,17 @@ class EvidenceUIContractTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200)
         return response.json()["result"]["contents"][0]
 
-    async def test_four_tools_and_only_result_tool_has_correct_wire_metadata(self):
+    async def test_four_tools_do_not_automatically_require_an_interactive_view(self):
         discovered = (await self.rpc("tools/list")).json()["result"]["tools"]
         self.assertEqual({tool["name"] for tool in discovered}, {
             "ask_company_brain", "get_query_result", "list_ontology_entities", "list_ontology_rules"})
         for tool in discovered:
             self.assertNotIn("meta", tool)
-            if tool["name"] == "get_query_result":
-                self.assertEqual(tool["_meta"], {"ui": {"resourceUri": EVIDENCE_UI_URI}})
-            else:
-                self.assertNotIn("_meta", tool)
+            self.assertNotIn("_meta", tool)
+        poll = next(tool for tool in discovered if tool["name"] == "get_query_result")
+        self.assertIn("Answer directly in the conversation", poll["description"])
+        self.assertIn("create a separate artifact only when the user requests one", poll["description"])
+        self.asset_reader.read_text.assert_not_called()
 
     async def test_initialization_advertises_resources_with_and_without_app_support(self):
         for capabilities in ({}, {"extensions": {"io.modelcontextprotocol/ui": {
@@ -183,6 +184,34 @@ class EvidenceUIContractTests(unittest.IsolatedAsyncioTestCase):
         self.jobs.poll.assert_awaited_once_with(self.principal.owner, QUERY)
         self.jobs.start.assert_not_called()
         self.upstream.call.assert_not_called()
+
+    async def test_plain_polling_survives_unavailable_optional_ui_asset(self):
+        # A missing HTML asset must not break either the polling state or source evidence.
+        self.asset.unlink()
+        completed = types.CallToolResult(content=[
+            types.TextContent(type="text", text="Returned explanation; relationship coverage unverified."),
+            types.EmbeddedResource(type="resource", resource=types.TextResourceContents(
+                uri="file:///result_0.csv", mimeType="text/csv",
+                text='UpdatedAt,UpdatedAt,,Label\r\n001,002,,"<script>literal</script>"\r\n'))],
+            structuredContent={"status": "Closed", "UpdatedAt": "001"},
+            _meta={"source": "retained"})
+        for original in (result({"status": "running", "queryId": QUERY,
+                                 "nextAction": "Call get_query_result"}), completed,
+                         result({"error": "query_timeout"}, True)):
+            with self.subTest(is_error=original.isError):
+                before = original.model_dump(mode="json", by_alias=True, exclude_none=True)
+                self.jobs.poll.return_value = original
+                response = await self.rpc("tools/call", {
+                    "name": "get_query_result", "arguments": {"queryId": QUERY}})
+                wire = response.json()["result"]
+                self.assertEqual(wire["content"], before["content"])
+                self.assertEqual(wire.get("structuredContent"), before.get("structuredContent"))
+                self.assertEqual(wire["isError"], before["isError"])
+                self.assertNotIn("ui", wire.get("_meta", {}))
+                self.assertEqual(original.model_dump(mode="json", by_alias=True, exclude_none=True), before)
+        self.asset_reader.read_text.assert_not_called()
+        self.upstream.call.assert_not_called()
+        self.jobs.start.assert_not_called()
 
     async def test_pending_and_failed_results_keep_meaningful_text_fallback(self):
         for status, error in (("pending", False), ("running", False), ("failed", True)):

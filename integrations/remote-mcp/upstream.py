@@ -212,6 +212,16 @@ _spec = importlib.util.spec_from_file_location("company_brain_presentation", _pa
 presentation = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(presentation)
 
+RELATIONSHIP_SCOPE_NOTICE = (
+    "Relationship coverage: This result does not certify exhaustive coverage of relationship types. "
+    "A returned support/case path is one observed path, not proof it is the only account-to-issue link. "
+    "Use 'only', 'sole', 'exclusive' or an overall relationship count only when returned evidence explicitly "
+    "establishes complete coverage of every relevant relationship type for the same entities and time scope. "
+    "Otherwise state the observed relationship type and that other paths are unverified. "
+    "Keep synthetic feature-demand or planning links as separate recorded relationship types; "
+    "their synthetic provenance does not erase them or turn them into real customer demand."
+)
+
 EVIDENCE_SYNTHESIS_GUIDANCE = (
     "Evidence interpretation: Keep dates, field meanings, exact statuses, identifiers, ISO currency codes "
     "and source-specific provenance in every output. Missing fields or unreturned values mean unavailable "
@@ -224,7 +234,7 @@ EVIDENCE_SYNTHESIS_GUIDANCE = (
     "and criterion; 'main', 'top' or 'highest' risk needs comparative evidence. Synthetic activity does "
     "not establish real engineering work or deployment. Preserve recorded links, qualify counts by relationship "
     "type, and distinguish synthetic planning links. Date/symptom conflicts are caveats, not proof a "
-    "link is wrong. Scope each scenario label to its source."
+    "link is wrong. Scope each scenario label to its source. " + RELATIONSHIP_SCOPE_NOTICE
 )
 
 DEMO_NOTICE = (
