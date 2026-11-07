@@ -56,10 +56,18 @@ display and absence of logged evidence or unexpected host requests. In the
 revision 16 Claude pilot, four initial cards failed to display; retrying the
 final card loaded the view but supplied CSV text without typed attachment
 cards. Historical saved backend output contains embedded CSV resources; the
-current job's original shape remains unverified because its read-only blob
-check failed. The metadata fallback still needs a deployed Claude pilot.
-Recovered rendering does not establish first-pass reliability, model prose
-accuracy, or completion of the separate release gates.
+revision-16 job's original shape remains unverified because its read-only blob
+check failed. That historical result is unchanged.
+
+Revision 17's fresh native Claude Desktop rehearsal displayed a completed view
+with two CSV attachments and 40 exact visible preview/header labels. Checked
+values matched fresh landed source projections, including 11 contract fields
+and nine account attributes. No native host Retry, artifact Refresh or corrective
+prompt was used. Capture clipped text nodes at 500 characters, so this does not
+establish every CSV cell's fidelity. A separate Edge readback of the saved chat
+still showed two host errors after one Retry, with no new query. The native pass
+does not establish universal host support, model accuracy or release readiness.
+See the [bounded E2E record](../../../evidence/2026-11-07/cleanup-recovery-e2e/README.md).
 
 References:
 

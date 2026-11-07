@@ -104,9 +104,17 @@ the generated asset. Local browser checks with a mock host establish the bridge
 and literal rendering only. The revision 16 Claude pilot recovered display
 after a host Retry following four initial failures, but the view received CSV
 as plain text and displayed no attachment cards. Historical backend output
-contains typed CSV resources; the current job's stored shape could not be
-verified. The metadata fallback requires a new deployed-host check and does
-not complete the business-answer or release gates.
+contains typed CSV resources; the revision-16 job's stored shape could not be
+verified. That failure remains historical evidence.
+
+Revision 17's native Claude Desktop rehearsal displayed two CSV cards, with
+40 visible field labels and selected source values independently checked.
+No native Retry, Refresh or corrective prompt was used. The accessibility
+capture clipped text nodes at 500 characters, leaving full CSV-cell fidelity
+unverified. A separate Edge readback of that saved chat retained two host
+display errors after one Retry. The [bounded E2E record](../evidence/2026-11-07/cleanup-recovery-e2e/README.md)
+separates native display, generated-answer review and this cross-client limit;
+it does not establish universal host support or release readiness.
 
 ```mermaid
 sequenceDiagram

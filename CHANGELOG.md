@@ -10,10 +10,10 @@ A release tag does not establish continuous service availability.
 - A read-only MCP Apps evidence view for exact returned CSV field names and
   values, with original text fallback, deployment-specific demo labeling and
   no external requests or actions. The self-contained, licensed bundle and
-  parser checks are reproducible. Revision `0000016` is deployed, but its Claude
-  web rehearsal recovered only plain-text CSV evidence after host Retry; the
-  intended table view remains unverified. Generated prose has a separate review
-  gate. See the [bounded rehearsal record](evidence/2026-11-07/cloud-evidence-view/README.md).
+  parser checks are reproducible. Revision `0000017` displayed two CSV cards and
+  checked literal previews in native Claude; complete CSV-cell fidelity and
+  browser-host reliability remain unverified. Generated prose has a separate
+  review gate. See the [bounded E2E record](evidence/2026-11-07/cleanup-recovery-e2e/README.md).
 - A narrowly scoped app-only/absent-`scp` validator with signed delegated positive
   controls before credential loading, bounded in-memory token handling and
   unchanged-configuration checks. Its CLI is offline-only. Live execution is
@@ -80,9 +80,10 @@ A release tag does not establish continuous service availability.
   reconciliation. The combined local suite passes 375 Python and 19 Node tests.
 - The [state-machine map](docs/STATE_MACHINES.md) documents 46 related areas,
   with the two reproduced defects updated to their tested fixes.
-- A local metadata-fallback correction preserves typed evidence resources for
-  hosts that flatten ordinary content. This work is not deployed yet; no live
-  field-view fix is claimed.
+- A metadata-fallback correction preserves typed evidence resources for hosts
+  that flatten ordinary content. Deployed in revision `0000017`, it passed the
+  native completed-card and checked-preview review; a separate Edge readback
+  still failed. No universal host-support or complete CSV-cell claim is made.
 - Shared MCP instructions, business-tool descriptions and leading result context
   carry evidence rules for uncertainty, field meanings, provenance and currency.
   They distinguish missing fields from absent facts and require evidence for
@@ -115,6 +116,30 @@ A release tag does not establish continuous service availability.
   identity mismatches without logging account identifiers.
 
 ### Cloud delivery in progress
+
+On 7 November, revision `0000017` deployed source `180535d` and image digest
+`sha256:732780adde35554e2cccf97cc5bbf6ca4eba065903c4ff655212eb6dc99a6751`.
+The image-only update preserved access, network and scaling configuration.
+Service/storage health passed at **16:43:20 UTC**; the **16:44:28 UTC** plan had
+zero resource/output changes and drift after computed-revision-output-only
+synchronization. Both exact-source [CI jobs passed](https://github.com/roy2392/arvelis-company-brain/actions/runs/42391829982),
+with 375 Python and 19 Node tests. The 182-file review package passed closure
+checks and 70 extracted Python plus 19 Node tests; it was not released.
+
+A fresh native Claude question and generated artifact passed bounded review:
+62 comparisons matched fresh projections from 13 landed OneLake tables, with
+one minor unavailable-versus-empty assignee wording caveat and no material
+discrepancy. Five polls produced two CSV cards and 40 checked visible labels,
+without corrective prompts, Retry or Refresh. Accessibility clipping limits
+full CSV-cell verification. A later Edge readback retained two display errors
+after one Retry; no new query was submitted. The runtime completion was 79.667
+seconds, correlated by revision/time window only. Recovery tests used injected
+local failures and a fake Fabric API, not a live cloud crash. Direct upstream
+Snowflake equality, ontology authorization, remaining token/multiuser checks
+and overall release acceptance are not established by this case. See the
+[sanitized E2E record](evidence/2026-11-07/cleanup-recovery-e2e/README.md).
+
+The following revision-16 observations remain historical:
 
 On 7 November, revision `0000016` deployed source `2e26406` and image digest
 `sha256:e1b0f61b55a5941c74bf7059c89dfd7e66a4554b2390f527df98aa9eab66dd9a`.

@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T17:02:24.604723+00:00",
+  "observation_date": "2026-11-07",
+  "status": "incomplete",
+  "requested_e2e_status": "passed_with_native_client_and_snapshot_bounds",
+  "release_ready": false,
+  "source_commit": "180535dfeae8c2e7315f531723aaede0c710b010",
+  "image_digest": "sha256:732780adde35554e2cccf97cc5bbf6ca4eba065903c4ff655212eb6dc99a6751",
+  "deployment": {
+    "ready_revision": "0000017",
+    "checked_at": "2026-11-07T16:43:20.873786+00:00",
+    "sole_healthy_serving_revision": true,
+    "old_revisions_inactive_zero_replicas": true,
+    "current_replicas": 1,
+    "health": "ok",
+    "storage_readiness": "ok",
+    "unauthenticated_mcp_status": 401,
+    "oauth_metadata_verified": true,
+    "image_only_resource_change": true,
+    "identity_access_secret_references_network_and_scaling_preserved": true,
+    "ontology_diagnostics_enabled": false,
+    "final_terraform_checked_at": "2026-11-07T16:44:28.434374+00:00",
+    "final_terraform_resource_changes": 0,
+    "final_terraform_output_changes": 0,
+    "final_terraform_resource_drift": 0,
+    "computed_revision_output_only_sync_performed": true
+  },
+  "source_validation": {
+    "python_tests_passed": 375,
+    "node_tests_passed": 19,
+    "ui_bundle_check": "passed",
+    "python_compilation": "passed",
+    "ci_run_url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42391829982",
+    "ci_successful_jobs": 2,
+    "ci_status_source": "GitHub connector exact-source job and step readback",
+    "live_model_behavior_guaranteed": false
+  },
+  "fixes": {
+    "owner_admission_cleanup": "Final reservation removes the owner counter; saved results and quota behavior are preserved.",
+    "fabric_checkpoint_recovery": "Validated JSON is written through a private same-directory temporary file, synchronized and atomically replaced; directory synchronization is used where supported.",
+    "tested_recovery_scope": "Offline partial-write, synchronization and replacement interruption; fake-API resume of already-journaled resources without duplicate creation.",
+    "live_cloud_crash_induced": false,
+    "remote_creation_before_first_checkpoint_ambiguity_resolved": false,
+    "metadata_transport": "Successful result metadata carries typed evidence resources for hosts that flatten ordinary content."
+  },
+  "fresh_source_comparison": {
+    "status": "passed_fresh_onelake_projection",
+    "completed_at": "2026-11-07T16:35:42.609473+00:00",
+    "successful_table_reads": 13,
+    "scope": "Selected account/issue projections and same-account relationship context from active landed OneLake Delta snapshots.",
+    "local_snapshot_fallback": false,
+    "new_signin": false,
+    "cloud_mutations": false,
+    "direct_snowflake_reread": false,
+    "full_17_table_ingestion_audit": false,
+    "cross_service_transactional_snapshot": false
+  },
+  "rehearsal": {
+    "primary_client": "Claude Desktop",
+    "independently_reviewed_at": "2026-11-07T16:58:23.102483+00:00",
+    "question_count": 1,
+    "poll_count": 5,
+    "pending_cards": 4,
+    "terminal_cards": 1,
+    "corrective_prompt_count": 0,
+    "native_host_retry_count": 0,
+    "native_artifact_refresh_count": 0,
+    "native_initial_host_display_errors_observed": 0,
+    "comparisons": {
+      "checked": 62,
+      "matched_after_documented_display_normalization": 62,
+      "material_discrepancies": 0,
+      "minor_wording_caveats": 1
+    },
+    "main_chat": {
+      "status": "passed_bounded_semantics_with_minor_precision_caveat",
+      "caveat": "Unavailable assignee information is described as empty; no unassigned claim is made."
+    },
+    "generated_artifact": {
+      "status": "passed_within_frozen_source_snapshot_scope",
+      "prior_relationship_and_timestamp_issues_observed_in_this_answer": false
+    },
+    "native_evidence_view": {
+      "status": "passed_completed_render_and_checked_visible_previews",
+      "source_attachment_cards": 2,
+      "visible_field_labels_checked": 40,
+      "visible_field_labels_exact_match": true,
+      "contract_source_fields_checked": 11,
+      "account_source_attributes_checked": 9,
+      "checked_source_values_match": true,
+      "demo_profile_notice_visible": true,
+      "offscreen_cards_mounted_after_scroll": true,
+      "accessibility_text_node_clip_characters": 500,
+      "complete_csv_cell_fidelity_verified": false
+    },
+    "secondary_browser_readback": {
+      "client": "Edge / Claude web",
+      "saved_chat_only": true,
+      "new_question_submitted": false,
+      "display_errors_remaining": 2,
+      "host_retry_count": 1,
+      "completed_evidence_card_recovered": false,
+      "root_cause_verified": false
+    },
+    "general_answer_accuracy_established": false,
+    "universal_host_support_established": false
+  },
+  "runtime_observation": {
+    "checked_at": "2026-11-07T16:47:44.244569+00:00",
+    "successful_agent_result_observed": true,
+    "completed_job_observed": true,
+    "duration_seconds": 79.667,
+    "correlation": "Revision and bounded time window only; runtime logs have no query identifiers.",
+    "answer_accuracy_established_by_logs": false
+  },
+  "curated_review_package": {
+    "source_commit": "180535dfeae8c2e7315f531723aaede0c710b010",
+    "archive_file_name": "arvelis-company-brain-180535d-review.zip",
+    "archive_sha256": "5893f4d23cf39b9212bddc0ddeb1acd6bb63fb3e0eeb42a7560e970e09e1e2c5",
+    "manifest_sha256": "aad7c5acec4b895a205a63cfde1ac9e25ebedfd1fa3fb13c1a1c56f6fa28acbc",
+    "payload_files": 182,
+    "zip_entries_including_manifest": 183,
+    "exact_source_manifest_and_hash_closure": true,
+    "relative_markdown_links_checked": 48,
+    "ui_files_included": 12,
+    "license_versions_match_lock": true,
+    "extracted_python_tests_passed": 70,
+    "extracted_node_tests_passed": 19,
+    "project_imports_confined_to_extraction": true,
+    "network_blocked_during_extracted_checks": true,
+    "presenter_materials_included": false,
+    "release_published": false
+  },
+  "remaining_gates_and_limits": [
+    "delegated_ontology_initialization_unresolved_http_401",
+    "distinct_user_validation_pending_second_user",
+    "remaining_independent_token_boundary_checks",
+    "secondary_browser_host_rendering",
+    "complete_csv_cell_fidelity_unverified",
+    "current_upstream_snowflake_equality_not_rechecked",
+    "overall_release_and_client_delivery_acceptance"
+  ],
+  "private_receipt_sha256": {
+    "runtime_build": "ba01c1626c007c574000370cf327b669268608b476bb71e7a01741776317ea77",
+    "independent_image_plan_review": "307226254594a36a96fc90005343f53992c01745d0f8e5579b68d5d003c6dc69",
+    "ready_revision_readback": "9f520bbfec4bc9d94f82379b25ae822c2acb61aecb3bfc9d53955946a3d1b5fc",
+    "final_no_change_plan": "afe682edc0d02a586031b0a658c4149ef5a237826b51a2a5aafcaec0af6d1c14",
+    "exact_source_ci": "59827e6ee180ffdc4d737df074a9b31fcb7b5cb0dc9686ed5c29460e91644ff4",
+    "fresh_landed_source_projection": "650b3658c44de28bb2bd489aacc59bd27c053ad98ce32776618883ef65a4ec5d",
+    "native_and_secondary_host_observations": "4b0a72abad3c3d25e67e398ca1a292669aa44e9846e6da72e102b19ba414e8e0",
+    "independent_semantic_and_preview_review": "72812d90a53dc882a85a3d9517ec226f2d16abf94ae3c5dc7626c7af8430a810",
+    "runtime_completion_window": "193ae019da27f739d56541bb8f6253575a82e474ab29041ec94ba8e66781efdc",
+    "curated_package_review": "d5d83b73054b2c9520312c0445848cb4a066a47e15fa2f709c073abccc2ee740"
+  },
+  "data_minimization": {
+    "business_records_or_identifiers_included": false,
+    "raw_answers_questions_or_tool_payloads_included": false,
+    "credentials_included": false,
+    "private_paths_or_application_urls_included": false,
+    "screenshots_included": false
+  },
+  "limits": [
+    "One native-client case and selected landed snapshots do not establish general model accuracy, continuous availability or production truth.",
+    "Native zero-Retry execution and later failed Edge readback are separate observations.",
+    "Visible preview checks do not establish every returned CSV cell or universal host compatibility.",
+    "Fault-injection recovery tests do not establish recovery from an actual cloud crash or ambiguous unjournaled remote creation.",
+    "The deployment and package source commit is recorded; no future documentation commit or release is predeclared.",
+    "Historical revision-13 through revision-16 evidence remains unchanged."
+  ]
+}

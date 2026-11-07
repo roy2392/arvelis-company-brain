@@ -7,6 +7,61 @@ production-readiness guarantees.
 
 ## 7 November current cloud status
 
+At **16:43:20 UTC**, revision `0000017` was the sole healthy serving revision,
+with one replica and earlier revisions inactive at zero replicas. It uses source
+`180535dfeae8c2e7315f531723aaede0c710b010` and image digest
+`sha256:732780adde35554e2cccf97cc5bbf6ca4eba065903c4ff655212eb6dc99a6751`.
+The independently reviewed update changed only the image. Identity, client
+policy, audience/scopes, secret references, network, scaling and both disabled
+ontology diagnostics were preserved. Service/storage checks passed; anonymous
+MCP returned 401 and OAuth metadata matched. The **16:44:28 UTC** Terraform plan
+had zero resource changes, output changes and drift after synchronizing only
+the computed revision output from 16 to 17.
+
+The exact-source [CI run](https://github.com/roy2392/arvelis-company-brain/actions/runs/42391829982)
+passed both jobs. The source passes **375 Python and 19 Node tests**, including
+owner-counter cleanup and atomic Fabric checkpoint recovery. Fault injection
+and fake-API resume tests cover already journaled resources; no live cloud
+crash was induced, and unknown remote-write outcomes still need reconciliation.
+The 182-file curated implementation payload passed source/hash/license/link
+checks and **70 extracted Python plus 19 Node tests**. It remains a review
+artifact, separate from the presenter materials and any release.
+
+Fresh read-only projections from **13 landed OneLake tables** completed at
+**16:35:42 UTC**, without a refresh, new sign-in or local-data fallback. These
+recorded Delta snapshots supplied the comparison facts. They do not constitute
+a fresh direct Snowflake comparison, a complete 17-table ingestion audit or a
+cross-service transactional snapshot.
+
+A fresh **native Claude Desktop** question used five result polls: four pending
+cards and one completed evidence view. No corrective prompt, host Retry or
+artifact Refresh was used, and no native host-display error was observed.
+Independent review matched **62 fact, schema, context and status comparisons**
+after documented display-format normalization, with no material discrepancy.
+The chat and generated artifact passed within that snapshot scope. The chat
+called unavailable assignee information “empty”; the artifact correctly treated
+it as unavailable, and neither claimed the issue was unassigned.
+
+The completed native view showed **two CSV cards and 40 exact visible field
+labels**. Checked values included 11 contract fields and nine account attributes.
+This is visible-preview fidelity, not a check of every CSV cell: accessibility
+capture clipped individual text nodes at 500 characters. A separate Edge readback
+of the saved chat showed two host errors that remained after one host Retry;
+it submitted no new question. Cross-client reliability is not established.
+Runtime logs show a successful agent result and a completed job in **79.667
+seconds**; attribution uses the revision/time window, not a logged query ID.
+
+**This E2E case passed within the stated native-client and source-snapshot
+bounds; release acceptance remains incomplete.** Delegated ontology still has
+its unresolved 401 outcome, a second user has not been supplied, and remaining
+independent token-boundary checks are open. Full CSV-cell verification and
+browser-host rendering remain separate limitations. See the
+[sanitized cleanup/recovery record](../evidence/2026-11-07/cleanup-recovery-e2e/README.md).
+Earlier failures, guided corrections and source-read failures remain dated
+history below; the new pass does not erase them or guarantee future answers.
+
+## Earlier 7 November revision 16 rehearsal
+
 At **15:48:22 UTC**, revision `arvelis-brain-mcp--0000016` was the sole healthy
 serving revision. It uses source
 `2e26406775850c676eba0e2ee0e62edaff69c613` and image digest

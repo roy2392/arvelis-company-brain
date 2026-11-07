@@ -54,16 +54,18 @@ scenarios. See [data and trademark notices](NOTICE.md).
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
 completed ingestion, independent data checks, publication and Terraform adoption.
-On 7 November, revision `0000016` passed service/storage health and a no-change
-Terraform plan. Its exact source passed both CI jobs, with 359 Python tests
-accounted for across the full suite and added container-boundary check. A fresh
-Claude web rehearsal received a bounded pass for the main chat, while the
-generated page still made an unsupported exclusive-relationship claim.
-The new read-only MCP Apps view recovered after host Retry but showed CSVs as
-plain text, with no source table cards; its intended field view has not passed
-live verification. Local cleanup, checkpoint recovery and metadata-fallback corrections pass
-375 Python and 19 Node tests and are not deployed yet. **Delegated ontology, remaining live access
-checks, fresh source verification and overall acceptance remain incomplete.**
+On 7 November, revision `0000017` deployed the cleanup, checkpoint and evidence
+transport fixes, passed service/storage health and reached a no-change Terraform
+plan. Source `180535d` passed both CI jobs, with 375 Python and 19 Node tests.
+A fresh native Claude Desktop question passed bounded chat and generated-page
+review against fresh projections from 13 landed OneLake tables. The evidence
+view displayed two CSV cards and 40 checked field labels, without a corrective
+prompt, host Retry or artifact Refresh. The review retains one minor wording
+caveat about unavailable assignee information. Complete CSV-cell fidelity was
+not verified, and a separate Edge readback still failed to display the cards.
+These observations do not establish current upstream Snowflake equality or
+general answer accuracy. **Delegated ontology, remaining live access checks,
+cross-client rendering and overall release acceptance remain incomplete.**
 Both temporary ontology diagnostics are off. Earlier failures and guided
 corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md) for
 the exact checks and remaining client-delivery requirements, and the
@@ -76,7 +78,7 @@ for the prepared one-hour session.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | [Current evidence-view rehearsal](evidence/2026-11-07/cloud-evidence-view/README.md): revision `0000016` main chat passed bounded review; the generated page needs a relationship-scope correction, and the MCP Apps field view remains incomplete after text-only recovery. Delegated ontology initialization still returns HTTP 401 |
+| Remote MCP | [Cleanup and recovery E2E](evidence/2026-11-07/cleanup-recovery-e2e/README.md): revision `0000017` native chat, generated page and visible evidence previews passed bounded review. Full CSV-cell and cross-client rendering acceptance remain open; delegated ontology initialization still returns HTTP 401 |
 | Live access checks | [Genuine expiry and client-policy denial/restoration passed](evidence/2026-11-07/cloud-access-boundaries/README.md); revision `0000013` restores the original configuration. Distinct-user and remaining independent token checks are pending |
 | Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
 | Distinct-user access | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
