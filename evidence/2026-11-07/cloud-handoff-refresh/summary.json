@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "assembled_at": "2026-11-07T08:23:26.900938+00:00",
+  "assembled_at": "2026-11-07T09:09:31.398884+00:00",
   "status": "incomplete",
   "release_ready": false,
   "source_commit": "bfa12998b1934263d57c501b80b467b500833217",
@@ -148,13 +148,13 @@
   "pending_checks": {
     "final_terraform_plan": "passed",
     "fresh_final_revision_combined_answer": "passed_with_bounded_observations",
-    "genuine_token_expiry": "in_progress",
+    "genuine_token_expiry": "passed",
     "second_user_provided": false,
     "distinct_user_live_execution_performed": false
   },
   "remaining_acceptance_limits": [
     "Delegated ontology initialization remains unsuccessful.",
-    "Genuine expiry, distinct-user owner isolation, downstream denial and remaining independent token cases are not declared complete.",
+    "Distinct-user owner isolation, downstream denial and remaining independent token cases are not declared complete.",
     "Offline package/rotation checks are not a live customer deployment or credential rotation.",
     "Alert resolution does not prove notification delivery or zero-replica incident behavior.",
     "The unchanged release gates still apply; no tag or release is claimed."
@@ -170,7 +170,10 @@
     "existing_signin_audit_unavailable": "0e2c39dfa83defc0e6dbe02c9cedd330cf76cf9cb2cfc1b5d5f82f6a18d894c0",
     "final_answer_independent_review": "377e550ff97b1c22f7e2178f58fe8bf5567db43f1137f71831dfd8949a9e3d70",
     "final_agent_events": "f20ec5578b6783ff32cf8050827fb1b9db0a84104477a94c8c686568dccd0fa1",
-    "final_claude_ui": "67e59c7213f373d2b6e88d50ec2bfd1a3b5eac9dbfc7cba9d245b4f0fa188918"
+    "final_claude_ui": "67e59c7213f373d2b6e88d50ec2bfd1a3b5eac9dbfc7cba9d245b4f0fa188918",
+    "explicit_graph_token_audit": "6a82d94d3c62877b18ded990d8a37b87ae65ef827c8985f7ff6cb56e2def09ad",
+    "corrected_noninteractive_signin_audit": "89537b020b1514680ec4df4a06a5731e0a3c2e86b12d0c6d1d93409e6eb4d9e7",
+    "genuine_token_expiry": "4ab2f7adcbb82195d4aaea6a6af88eb3a26e59741478185a36c47b6a7e086642"
   },
   "sanitization": {
     "private_evidence_included_as_hashes_only": true,
@@ -185,5 +188,41 @@
     "records_available": false,
     "new_grants_or_signin": false,
     "policy_cause_established": false
+  },
+  "corrected_signin_audit_control": {
+    "checked_at": "2026-11-07T08:36:59.682261+00:00",
+    "api_version": "beta",
+    "explicit_graph_target_token": true,
+    "http_status": 200,
+    "record_count": 2,
+    "same_backend_user_and_bounded_test_window": true,
+    "records": [
+      {
+        "created_at": "2026-11-07T07:58:39Z",
+        "error_code": 0,
+        "conditional_access_status": "success"
+      },
+      {
+        "created_at": "2026-11-07T07:58:38Z",
+        "error_code": 0,
+        "conditional_access_status": "success"
+      }
+    ],
+    "resource_identity_or_token_correlation_selected": false,
+    "ontology_execution_acceptance_proven": false,
+    "permissions_or_signin_changes": false,
+    "interpretation": "Successful matching backend sign-in events and Conditional Access evaluation in the acquisition window; selected fields do not prove exact Fabric-token correlation or identify the ontology endpoint policy."
+  },
+  "genuine_token_expiry": {
+    "status": "passed",
+    "started_at": "2026-11-07T07:35:20.532252+00:00",
+    "receipt_saved_at": "2026-11-07T09:07:07.668556+00:00",
+    "planned_wait_seconds": 5405.8,
+    "valid_token_initialized": true,
+    "same_original_token_expired_and_denied": true,
+    "expired_token_http_status": 401,
+    "fresh_same_user_initialized": true,
+    "token_material_saved": false,
+    "identity_or_permission_changes": false
   }
 }

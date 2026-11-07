@@ -23,8 +23,15 @@ The refresh diagnostic used an isolated in-memory context for the same user,
 backend application and existing scopes. It sent no business query with the
 refreshed token, added no permissions and did not fix ontology initialization.
 The refreshed token retains OBO lineage; this is not an independent
-authorization-code comparison. An existing-credential read of sign-in audit
-records returned 401 and supplied no policy records; it did not identify a cause.
+authorization-code comparison. The first sign-in-audit read returned 401.
+An explicit Graph token then reached request validation, exposing an invalid
+version/property combination. A corrected read using the
+[documented non-interactive beta query](https://learn.microsoft.com/entra/identity/monitoring-health/howto-analyze-activity-logs-with-microsoft-graph#access-reports-using-microsoft-graph-explorer)
+returned two events for the exact backend, user and bounded test window, at
+07:58:38 and 07:58:39 UTC. Both had error code zero and Conditional Access
+success. Resource identity and token/request correlation were not selected,
+so this does not prove they are the exact Fabric-bound tokens or establish
+ontology execution authorization. No new grants or sign-in were performed.
 
 The final combined answer was reviewed against retained verified source
 baselines and targeted local row rereads. Its additional current GitHub
@@ -37,8 +44,12 @@ support-case dates, simulated planning estimates and unknown release status.
 Earlier runs remain in the
 [monitoring/diagnostic record](../cloud-monitoring-diagnostics/README.md).
 
-The genuine-token expiry check is still running. A second user has not yet been
-provided, and distinct-user access validation has not run. Delegated ontology,
+The genuine-token expiry check passed, with the receipt saved at **09:07:07
+UTC**. It first initialized MCP with a genuine valid token, waited for that
+exact token to expire plus the clock margin, received HTTP 401, and initialized
+MCP again after a fresh sign-in by the same user. Token material stayed only in
+memory. This does not establish the other independent token boundaries. A
+second user has not yet been provided, and distinct-user validation has not run. Delegated ontology,
 live access boundaries and the unchanged [release requirements](../../../docs/RELEASING.md)
 remain open. Receipt hashes are retained here; raw answers, source rows,
 authentication material, account/query/request identifiers, screenshots and

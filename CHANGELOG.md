@@ -7,6 +7,9 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- An offline-first observer for an operator-controlled native-client denial
+  and restoration check, using one genuine token and independent Azure
+  readbacks. It never changes policy itself and requires independent recovery.
 - A default-off ontology refresh-grant diagnostic that uses the same app and
   existing scopes in a request-local memory cache, probes initialization only,
   and preserves the original failure. It is not a production fallback.
@@ -83,7 +86,9 @@ mock tests: **12 Azure and two Snowflake**.
 
 The same-app refresh diagnostic returned the same ontology 401 with equal
 scopes and preserved the original failure. It is not a fix or an independent
-authorization-code comparison. The genuine-token expiry check is running;
+authorization-code comparison. The genuine-token expiry check passed on
+7 November: the unchanged expired token was denied, and fresh sign-in by the
+same user initialized MCP successfully;
 a second user has not been supplied, so distinct-user validation remains open.
 No tag or release was published. See the
 [sanitized current record](evidence/2026-11-07/cloud-handoff-refresh/README.md).

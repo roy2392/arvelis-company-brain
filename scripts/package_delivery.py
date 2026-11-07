@@ -32,6 +32,7 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_snowflake_fabric.py",
     "tests/test_validate_remote_mcp.py",
     "tests/test_validate_remote_mcp_access.py",
+    "tests/test_validate_mcp_client_policy.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_ontology_refresh_diagnostic.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
@@ -59,7 +60,7 @@ SOURCE_FILES = tuple(sorted({
         "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
         "requirements.txt", "Dockerfile")],
     *["scripts/" + name + ".py" for name in (
-        "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "deploy_fabric_solution",
+        "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "deploy_fabric_solution",
         "fabric_api", "ontology_api", "extend_snowflake_ontology",
         "snowflake_fabric", "fabric_normalize_engineering", "github_setup")],
     *["infra/" + module + "/" + name + ".tf"

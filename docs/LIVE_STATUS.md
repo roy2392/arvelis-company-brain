@@ -37,8 +37,12 @@ scope set succeeded in obtaining a token, but initialization with that token
 also returned **401**. No business call used the refreshed token and the
 original failure was preserved. Refresh retains the OBO authorization lineage;
 this does not isolate the endpoint's underlying authorization policy or
-establish that OBO is unsupported. An existing-credential sign-in-audit read
-also returned 401 and supplied no policy records. No permissions were added.
+establish that OBO is unsupported. A corrected, read-only sign-in-audit query
+subsequently returned two successful non-interactive events for the same backend,
+user and test window, both with Conditional Access success. The earlier failed
+reads remain recorded. Selected fields omit resource and token correlation;
+these events do not establish Fabric ontology execution authorization or its
+policy failure's cause. No permissions or sign-in changes were made.
 The earlier same-token metadata GET 200 / MCP 401 comparison is retained in
 [the earlier record](../evidence/2026-11-07/cloud-monitoring-diagnostics/README.md).
 
@@ -58,7 +62,11 @@ Azure provider namespaces were registered in this subscription. The manual
 credential-rotation procedure was tested only with fake local input; no live
 rotation or new customer deployment is claimed.
 
-The genuine-token expiry check is still running. A suitable second user has
+The genuine-token expiry check passed; its private receipt was saved at
+**09:07:07 UTC**. The same original token first initialized MCP, then received
+401 after its real expiry plus the clock margin. A fresh sign-in by the same
+user initialized MCP successfully. Tokens remained only in memory. This
+check does not establish the other independent token boundaries. A suitable second user has
 **not yet been provided**, so distinct-user ownership and downstream denial
 checks have **not run**. Delegated ontology, remaining independent token cases,
 and the unchanged release gates remain open. Operator ownership, protected
