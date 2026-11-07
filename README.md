@@ -69,8 +69,9 @@ for the exact checks, environment, and remaining client-delivery requirements.
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
 | Remote MCP | [Fresh native Desktop review](evidence/2026-11-07/cloud-handoff-refresh/README.md) passed on revision `0000011`: one query, four polls, 60.14 seconds; delegated ontology initialization still returns HTTP 401 |
+| Live access checks | [Genuine expiry and client-policy denial/restoration passed](evidence/2026-11-07/cloud-access-boundaries/README.md); revision `0000013` restores the original configuration. Distinct-user and remaining independent token checks are pending |
 | Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
-| Live access checks | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
+| Distinct-user access | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
 | Isolated Fabric deployment | Full refresh, independent checks for 11 engineering and six Snowflake tables, publication, and eleven-item Terraform adoption passed on 6 November |
 
 See [data integration choices](docs/data-integration-options.md) for the current

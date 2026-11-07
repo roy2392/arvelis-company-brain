@@ -7,17 +7,29 @@ production-readiness guarantees.
 
 ## 7 November current cloud status
 
-Ready revision `arvelis-brain-mcp--0000011` uses source
+Ready revision `arvelis-brain-mcp--0000013` uses source
 `bfa12998b1934263d57c501b80b467b500833217` and image digest
 `sha256:b32998e117547d1e9a33f13bd8994566b978950dbe3f46be7fba9051a8e4bd33`.
-At **08:04:57 UTC**, service/storage health passed, unauthenticated MCP returned
+At **09:20:22 UTC**, service/storage health passed, unauthenticated MCP returned
 401, and both temporary ontology diagnostics were off. The final Terraform
-plan at **08:09:52 UTC** had no resource changes, output changes or drift.
+plan at **09:20:56 UTC** had no resource changes, output changes or drift.
 Only the computed latest-revision output was synchronized before that final
 check; the synchronization changed no cloud resource.
 
+A genuine-token client-policy check passed at approximately **09:18:49 UTC**.
+Authenticated discovery worked on revision `0000011`. After Terraform removed
+only the existing native validator, the same still-valid token received 401
+on revision `0000012`. Restoring the exact original client list produced
+revision `0000013`, where that same token completed discovery again. Claude
+remained allowed and all other configuration was preserved. This test added
+no identity, consent, scope or credential. Validator source `b14753f` passed
+309 tests and both CI jobs; its 165-file curated review payload passed hash,
+exclusion, link and extracted offline-command checks. See the
+[access-boundary record](../evidence/2026-11-07/cloud-access-boundaries/README.md)
+for exact evidence and remaining limitations.
+
 A fresh **native Claude Desktop** chat completed one combined agent query on
-this revision at **08:06:48.563 UTC**, in **60.143 seconds**, with one ask and
+revision `0000011` at **08:06:48.563 UTC**, in **60.143 seconds**, with one ask and
 four result polls. Independent review matched the requested Jira/GitHub/Snowflake
 fields, source identifiers and dated observations against retained baselines
 and targeted local row rereads. A subsequent fresh live read at **08:21:51 UTC**

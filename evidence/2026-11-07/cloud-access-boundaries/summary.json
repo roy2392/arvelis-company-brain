@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T09:22:30.695924+00:00",
+  "acceptance_status": "incomplete",
+  "release_ready": false,
+  "validation_source_commit": "b14753f223b420f3566213e880b998e794562f77",
+  "runtime_source_commit": "bfa12998b1934263d57c501b80b467b500833217",
+  "runtime_image_digest": "sha256:b32998e117547d1e9a33f13bd8994566b978950dbe3f46be7fba9051a8e4bd33",
+  "source_validation": {
+    "python_tests": 309,
+    "focused_client_policy_tests": 20,
+    "independent_projection_and_casing_review": "passed",
+    "exact_commit_ci_url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42358725443",
+    "ci_jobs": {
+      "offline-validation": "success",
+      "terraform-validation": "success"
+    }
+  },
+  "genuine_token_expiry": {
+    "status": "passed",
+    "started_at": "2026-11-07T07:35:20.532252+00:00",
+    "receipt_saved_at": "2026-11-07T09:07:07.668556+00:00",
+    "original_valid_token_initialized": true,
+    "same_original_token_expired_and_denied_http_401": true,
+    "fresh_same_user_initialized": true,
+    "token_material_saved": false
+  },
+  "genuine_disallowed_client": {
+    "status": "passed",
+    "started_at": "2026-11-07T09:12:41.971587+00:00",
+    "receipt_saved_at": "2026-11-07T09:18:49.029011+00:00",
+    "same_genuine_token_throughout": true,
+    "fresh_http_sessions": true,
+    "phases": {
+      "baseline": {
+        "passed": true,
+        "token_preconditions_valid": true,
+        "sole_ready_revision": true,
+        "read_only_discovery": true
+      },
+      "deny": {
+        "passed": true,
+        "token_preconditions_valid": true,
+        "policy_removal_exact": true,
+        "configuration_unchanged": true,
+        "http_401": true,
+        "assertion_failed": false,
+        "elapsed_seconds": 138.032
+      },
+      "restore": {
+        "policy_and_configuration_restored": true,
+        "passed": true,
+        "same_token_discovery": true,
+        "token_preconditions_valid": true,
+        "elapsed_seconds": 194.866
+      }
+    },
+    "operator_changed_runtime_client_policy": true,
+    "runner_changed_cloud_policy": false,
+    "only_existing_native_validator_temporarily_removed": true,
+    "claude_client_preserved": true,
+    "identity_consent_scope_or_credential_changes": false,
+    "original_client_list_restored": true,
+    "all_other_app_configuration_unchanged": true,
+    "baseline_revision_suffix": "0000011",
+    "denial_revision_suffix": "0000012",
+    "restored_revision_suffix": "0000013",
+    "sole_ready_serving_revision_verified_per_phase": true,
+    "transition_readiness_wait_observed": true,
+    "automatic_recovery_guaranteed": false
+  },
+  "restored_runtime_health": {
+    "checked_at": "2026-11-07T09:20:22.804907+00:00",
+    "health_passed": true,
+    "storage_readiness_passed": true,
+    "unauthenticated_http_status": 401,
+    "same_origin_resource_metadata_passed": true,
+    "revision": "arvelis-brain-mcp--0000013"
+  },
+  "final_terraform_plan": {
+    "checked_at": "2026-11-07T09:20:56.407361+00:00",
+    "resource_changes": 0,
+    "output_changes": 0,
+    "drift_count": 0,
+    "computed_revision_output_sync": true,
+    "resource_changes_during_sync": 0,
+    "canonical_inputs_restored": true
+  },
+  "curated_review_bundle": {
+    "source_commit": "b14753f223b420f3566213e880b998e794562f77",
+    "filename": "arvelis-company-brain-v0.1.0-rc.1-b14753f-review.zip",
+    "sha256": "f63c7c0a89256a36b411a4b52cd050a71dfe3be5c21e03e15505bf7f8bd07615",
+    "payload_files": 165,
+    "manifest_files": 1,
+    "manifest_allowlist_and_hash_closure_passed": true,
+    "relative_links_verified": 44,
+    "extracted_validator_offline_plan_passed": true,
+    "network_signin_process_guards_triggered": false,
+    "runtime_azure_snowflake_trees_match_prior_review": true,
+    "broad_mock_tests_repeated": false,
+    "published": false
+  },
+  "remaining_checks": [
+    "Delegated ontology initialization still returns HTTP401.",
+    "A suitable second user has not been provided; distinct-user ownership and downstream Fabric denial have not run.",
+    "Independent genuine-token wrong-audience, wrong-tenant and missing-scope cases remain pending.",
+    "The unchanged release acceptance criteria still apply."
+  ],
+  "private_receipt_sha256": {
+    "genuine_token_expiry": "4ab2f7adcbb82195d4aaea6a6af88eb3a26e59741478185a36c47b6a7e086642",
+    "client_policy_test": "7ebdd69cfb522842df12497da5d7ec0de7855e4f9e147fd5da32b5070ac47f9c",
+    "denial_plan_review": "95f01605ac93185e527546449e2d2542d22d1c47e4396cd85d04f9d0dfaaedcd",
+    "restoration_plan_review": "39cf3d9da62048ea0e83acc652c6d4dfb5de35b0de06e7ffaff1eaaaf1dca3e9",
+    "denial_state_review": "fd697ecdc040478378c5e1362eee8bf1c6a9079a32442bdb209210509222edd8",
+    "restoration_state_review": "ca9fbeced29c41fdd59a193a42cf0d62b46f2a0e56f6d84e714472f45b4ddfd5",
+    "restored_health": "e5883c2a1c80b1500f544b3476e9c79ce04fd999bdb911404e6c6ab4f2e0e6a9",
+    "restored_nochange_plan_review": "0e1b54c2760034a2c2e1946e2e6a00c39344d79195b7de5cc5b0bde7bf161e8e",
+    "curated_package_review": "2e923a5d4f35fe93374aa379fbd1034fc5527f76aca64a6f548b8ead21f36e45"
+  },
+  "sanitization": {
+    "tokens_credentials_state_raw_answers_source_rows_screenshots_included": false,
+    "private_receipts_retained_as_hashes_only": true
+  },
+  "tag_created": false,
+  "release_published": false
+}

@@ -70,6 +70,13 @@ A release tag does not establish continuous service availability.
 
 ### Cloud delivery in progress
 
+The genuine expired-token and disallowed-client checks passed on 7 November.
+The client check used one still-valid token through removal and exact policy
+restoration, preserving Claude. Restored revision `0000013` passed health and
+the 09:20:56 UTC no-change Terraform plan. Validator source `b14753f` passed
+309 tests and both CI jobs; its 165-file curated review payload passed bounded
+package checks. See the [access record](evidence/2026-11-07/cloud-access-boundaries/README.md).
+
 On 7 November, source `bfa1299` passed **289 offline tests** and both CI jobs.
 A fresh native Claude Desktop combined answer and page passed bounded
 field/provenance review on final revision `0000011`: one query and four polls,
