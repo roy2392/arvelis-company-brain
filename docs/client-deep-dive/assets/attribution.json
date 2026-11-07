@@ -1,0 +1,105 @@
+{
+  "retrieved_utc": "2026-11-07",
+  "official_documentation": "https://learn.microsoft.com/en-us/fabric/fundamentals/icons",
+  "official_archive_page": "https://github.com/microsoft/fabric-samples/blob/main/docs-samples/Icons.zip",
+  "download_url": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+  "package_version": "6.1.0",
+  "archive_sha256": "fc22e71b0545ed15e22c53f16bf4fb06ffe72daabd3c90a947a6e481c9675e6b",
+  "package_license_file": "MICROSOFT-ICONS-LICENSE.txt",
+  "use": "Architecture diagrams and technical training slides identifying actual Microsoft products/items. Product artwork is unchanged and retains its original aspect ratio.",
+  "restrictions": [
+    "Microsoft Learn permits icon distribution/display for architecture diagrams, training materials, and documentation.",
+    "Do not crop, flip, rotate, distort, recolor, or change icon shapes.",
+    "Do not use Microsoft product icons to represent our own product or imply Microsoft endorsement.",
+    "The package includes an MIT software license; Microsoft product trademarks and the published icon usage restrictions still apply."
+  ],
+  "visual_references": [
+    {
+      "url": "https://download.microsoft.com/download/5e6dd8f6-02c3-451c-b186-e21dffe9f40b/CAAC_20251114_MicrosoftFabricOverview.pdf",
+      "use": "Visual reference only: ample whitespace, large type, authentic product artwork. No slide images or background artwork copied."
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/microsoft-fabric",
+      "use": "Visual reference only: Segoe typography, Fabric green/aqua, editorial product presentation. No page screenshots or marketing claims copied."
+    }
+  ],
+  "assets": [
+    {
+      "key": "fabric",
+      "path": "fabric.svg",
+      "archive_member": "v6.1.0/package/dist/svg/fabric_48_color.svg",
+      "sha256": "ef80d2edbfc1b045241d2e9550b7930b648d8018e0274116a3df6d6ccf3adbf9",
+      "modified": false
+    },
+    {
+      "key": "data-factory",
+      "path": "data-factory.svg",
+      "archive_member": "v6.1.0/package/dist/svg/data_factory_48_color.svg",
+      "sha256": "40d52c473c9d79d5e3e7d3219660b64704661f673cec805cf17d1d2d9cb503d4",
+      "modified": false
+    },
+    {
+      "key": "eventhouse",
+      "path": "eventhouse.svg",
+      "archive_member": "v6.1.0/package/dist/svg/event_house_64_item.svg",
+      "sha256": "9d3805a744770579728552eee9ea28bf73afc47bb469b00b1671a0e66cee96c6",
+      "modified": false
+    },
+    {
+      "key": "kql-database",
+      "path": "kql-database.svg",
+      "archive_member": "v6.1.0/package/dist/svg/kql_database_64_item.svg",
+      "sha256": "88a805c2a4f0af04ce1652fcc7cf2e9bf89282fd963200b6883f351d5fb02c62",
+      "modified": false
+    },
+    {
+      "key": "lakehouse",
+      "path": "lakehouse.svg",
+      "archive_member": "v6.1.0/package/dist/svg/lakehouse_64_item.svg",
+      "sha256": "fbf6da87a91ac447b251d283a9a01b9e8987d53cf1acf6aa64692155ac6508ca",
+      "modified": false
+    },
+    {
+      "key": "pipeline",
+      "path": "pipeline.svg",
+      "archive_member": "v6.1.0/package/dist/svg/pipeline_64_item.svg",
+      "sha256": "7c928f8dfd6a31fff48920d3729ff752dc7b3457236c70e75e08ef2c75b372e9",
+      "modified": false
+    },
+    {
+      "key": "notebook",
+      "path": "notebook.svg",
+      "archive_member": "v6.1.0/package/dist/svg/notebook_64_item.svg",
+      "sha256": "169c2230621a597b778b757d5788dc54d58ce6a2eacebbf1590e9e89bd11c9d0",
+      "modified": false
+    },
+    {
+      "key": "onelake",
+      "path": "onelake.svg",
+      "archive_member": "v6.1.0/package/dist/svg/one_lake_48_color.svg",
+      "sha256": "23fe33bcc61e703f655ac98753512a780bc2ff71d157d6c25682841ed9b6a825",
+      "modified": false
+    },
+    {
+      "key": "data-agent",
+      "path": "data-agent.svg",
+      "archive_member": "v6.1.0/package/dist/svg/data_agent_64_item.svg",
+      "sha256": "3659be62903c53c665bc0b152084466289fefa0c89ff0c282eb98f6a2e0dcf4e",
+      "modified": false
+    },
+    {
+      "key": "mirrored-database",
+      "path": "mirrored-database.svg",
+      "archive_member": "v6.1.0/package/dist/svg/mirrored_generic_database_64_item.svg",
+      "sha256": "7316b6067ef2c21f5acd7a267424d6f59f3e82bbfdf47f0fdcd08ed03cd6d21c",
+      "modified": false
+    },
+    {
+      "key": "graph-model",
+      "path": "graph-model.svg",
+      "archive_member": "v6.1.0/package/dist/svg/graph_model_instance_64_item.svg",
+      "sha256": "3b15922777f6e43034062c89cbb29234fc11d7cc1f3a7257b55e1ead6fdec1ac",
+      "modified": false
+    }
+  ]
+}

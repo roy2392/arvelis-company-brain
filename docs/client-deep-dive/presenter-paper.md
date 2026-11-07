@@ -20,6 +20,9 @@ platform capabilities. Consult [current live status](../LIVE_STATUS.md) before
 presenting; a working example does not establish production readiness or every
 client's permissions and product eligibility.
 
+The companion slides use Segoe UI and unchanged official Microsoft Fabric icons.
+The artwork identifies Microsoft services; it does not imply Microsoft endorsement.
+
 ## The sixty-minute agenda
 
 | Slide | Time | Engineering subject |
@@ -69,8 +72,10 @@ Show the workspace as an inventory of responsibilities rather than a list of
 product names. The bootstrap authors an Eventhouse and KQL database, two
 lakehouses, Jira/GitHub/Snowflake ingestion pipelines, a combined refresh
 pipeline, a normalization notebook, a Generation 2 ontology and a data agent.
-Fabric also creates dependent items such as SQL analytics endpoints; those are
-not extra hand-authored deployment steps.
+These are eleven authored items. The observed workspace contains seventeen items,
+including six additional backing items and SQL endpoints. These include an
+Eventhouse, KQL databases and a Graph Model. The Graph Model
+origin is unverified; its presence does not prove materialization or query readiness.
 
 | Item | Responsibility | Output used by the next stage |
 | --- | --- | --- |
@@ -310,10 +315,10 @@ eligible entity and relationship data into a graph and has its own source
 requirements, selected subset and refresh schedule. Current documentation
 requires keys and eligible Delta-backed lakehouse or mirrored-database data,
 with one backing table per projected entity. Those are graph-projection
-constraints, not universal ontology-binding limits. The bootstrap here does
-not demonstrate a materialized
-graph or its refresh lifecycle. Do not point at a semantic relationship diagram
-and claim that graph data has been built or queried. See
+constraints, not universal ontology-binding limits. A backing Graph Model is
+observed in the workspace, with creation origin unverified. This workflow does not explicitly
+configure or validate graph materialization, graph queries or graph refresh.
+An item or semantic relationship diagram alone does not establish those outcomes. See
 [ontology graph materialization](https://learn.microsoft.com/fabric/iq/ontology/how-to-use-ontology-graph).
 
 The remote service also exposes a separate ontology MCP route. Its current

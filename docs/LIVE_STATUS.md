@@ -5,6 +5,13 @@ environment below are separate from the original **Fabric Team Brain - Roey**
 demonstration. These are dated observations, not continuous availability or
 production-readiness guarantees.
 
+**7 November 2026 investigation:** [Ontology MCP authorization findings](../evidence/2026-11-07/ontology-route-investigation/README.md)
+record current consent/endpoint checks, historical controls and fresh 17:42 UTC
+failures; no fix or permission expansion was established. The separate
+[technical rehearsal](../evidence/2026-11-07/fabric-technical-rehearsal/README.md)
+did not pass overall; its combined-agent execution, answer review and browser
+display outcomes remain distinct from the ontology failure.
+
 ## 7 November current cloud status
 
 At **16:43:20 UTC**, revision `0000017` was the sole healthy serving revision,

@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T17:46:22Z",
+  "observation_date": "2026-11-07",
+  "status": "unresolved",
+  "draft": false,
+  "root_cause_established": false,
+  "fix_established": false,
+  "release_ready": false,
+  "initial_read_only_investigation": {
+    "scope": "Read-only current registration/consent, unauthenticated public endpoint contract, retained configuration comparison and primary-document review.",
+    "authenticated_ontology_initialization_repeated": false,
+    "new_obo_token_acquired": false,
+    "runtime_changes": 0,
+    "cloud_configuration_changes": 0,
+    "permission_or_consent_changes": 0,
+    "credential_reads": 0,
+    "tokens_written_or_printed": false,
+    "external_support_message_sent": false
+  },
+  "fresh_authenticated_rehearsal": {
+    "client": "Claude web",
+    "observation_time_approximate": "2026-11-07T17:42:00Z",
+    "user_prompts": 1,
+    "automatic_client_attempts_observed": 2,
+    "captured_terminal_error": "upstream_failed",
+    "ui_contains_requested_query_identifier": true,
+    "runtime_read_count": 1,
+    "runtime_window_start": "2026-11-07T17:41:00Z",
+    "runtime_revision_number": "0000017",
+    "runtime_exact_query_identifier_matches": 0,
+    "ontology_initialize_http_401_events": 2,
+    "failure_stage": "fabric_initialize",
+    "controlled_auth_error": "invalid_request",
+    "failed_job_durations_ms": [348, 202],
+    "failed_event_times": ["2026-11-07T17:42:20.6528836Z", "2026-11-07T17:42:30.6023427Z"],
+    "token_diagnostics": {
+      "fabric_audience": true,
+      "delegated_v1": true,
+      "item_execute_scope_flag": true,
+      "item_read_scope_flag": true,
+      "data_agent_execute_scope_flag": true,
+      "independent_signature_verification_by_diagnostic_decoder": false
+    },
+    "scope_text_mention_proves_missing_permission": false,
+    "exact_query_to_runtime_correlation_established": false,
+    "runtime_correlation": "Serving revision and bounded time window only; the UI capture separately contains the supplied query identifier and terminal failure.",
+    "combined_agent_request_is_separate": true,
+    "root_cause_established": false,
+    "fix_established": false
+  },
+  "historical_controls": {
+    "delegated_ontology_initialize_http_status": 401,
+    "failure_precedes_tool_execution": true,
+    "same_token_metadata_get_http_status": 200,
+    "metadata_read_success_proves_execute_access": false,
+    "both_existing_scope_resource_aliases_failed": true,
+    "forced_refresh_derived_token_also_failed": true,
+    "refresh_is_independent_authentication_flow": false,
+    "cli_initialize_control": {
+      "checked_at": "2026-11-07T02:44:08.173314+00:00",
+      "initialize_completed": true,
+      "same_transport_and_skill_header": true,
+      "tool_network_calls": 0,
+      "scope_name": "user_impersonation",
+      "equivalent_client_and_scope_control": false,
+      "mcp_version": "1.30.0",
+      "httpx_version": "0.28.1"
+    },
+    "cli_granular_scope_control": {
+      "checked_at": "2026-11-07T07:03:22.131352+00:00",
+      "token_acquisition_succeeded": false,
+      "controlled_auth_code": "AADSTS65002",
+      "initialize_attempted": false,
+      "new_consent_attempted": false,
+      "downstream_rejection_established": false
+    },
+    "response_classification_limit": "Earlier scope-topic and Item.Execute.All text mentions did not establish a missing scope or exact resource-side cause."
+  },
+  "current_registration_and_consent": {
+    "recorded_at": "2026-11-07T17:36:02.777912+00:00",
+    "exact_graph_request_timestamp_recorded": false,
+    "expected_existing_operator_context_verified": true,
+    "backend_single_tenant": true,
+    "backend_service_principal_enabled": true,
+    "assignment_required": false,
+    "planned_permissions_and_known_clients_match": true,
+    "scope_identifiers_resolve_to_expected_names": true,
+    "relevant_principal_grant_count": 1,
+    "grant_scope_names": ["Item.Execute.All", "Item.Read.All", "DataAgent.Execute.All"],
+    "relevant_tenant_wide_grant_count": 0,
+    "relevant_other_user_grant_count": 0,
+    "web_public_client_and_spa_redirect_lists_empty": true,
+    "current_drift_found": false,
+    "historical_configuration_reconstructed": false
+  },
+  "public_endpoint_contract": {
+    "checked_at": "2026-11-07T17:32:52.640348+00:00",
+    "unauthenticated_http_status": 401,
+    "challenge_error": "invalid_request",
+    "challenge_parameter_names": ["error", "resource_metadata"],
+    "metadata_http_status": 200,
+    "metadata_field_names": ["authorization_servers", "issuer", "resource", "scopes_supported"],
+    "resource_is_fabric_api": true,
+    "supported_scope_names": ["https://api.fabric.microsoft.com/.default"],
+    "organizations_v2_authority_advertised": true,
+    "client_or_grant_flow_policy_exposed": false,
+    "fresh_authenticated_failure_reproduction": false
+  },
+  "configured_target_comparison": {
+    "canonical_and_generated_configuration_agree": true,
+    "retained_revision_17_environment_matches": true,
+    "intended_isolated_target_matches": true,
+    "fresh_arm_inventory_performed": false,
+    "identifiers_included": false
+  },
+  "protocol_review": {
+    "endpoint_template_matches_documentation": true,
+    "authorization_header_overwrite_found": false,
+    "transport_or_request_defect_established": false,
+    "all_custom_obo_flows_documented_as_unsupported": false
+  },
+  "rest_fallback": {
+    "implemented": false,
+    "definition_requires_readwrite_scope_and_item_write": true,
+    "approved_scope_set_is_sufficient_for_definition": false,
+    "metadata_get_replaces_entity_or_rule_definition": false,
+    "cached_or_administrator_substitution_used": false,
+    "business_question_rerouted_to_agent": false
+  },
+  "unresolved": [
+    "Exact resource-side reason for authenticated ontology initialization HTTP 401.",
+    "Whether a client, authentication-flow or service eligibility predicate explains the rejection.",
+    "Independent same-application non-OBO control is not available under the existing redirect configuration.",
+    "Native ontology execution remains separate from the demonstrated table-backed data-agent path."
+  ],
+  "official_sources_checked_on": "2026-11-07",
+  "official_sources": {
+    "ontology_mcp": "https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-mcp-server",
+    "foundry_fabric_iq": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq",
+    "ontology_troubleshooting": "https://learn.microsoft.com/en-us/fabric/iq/ontology/resources-troubleshooting",
+    "get_ontology_definition": "https://learn.microsoft.com/en-us/rest/api/fabric/ontology/items/get-ontology-definition",
+    "get_item_definition": "https://learn.microsoft.com/en-us/rest/api/fabric/core/items/get-item-definition",
+    "get_ontology_metadata": "https://learn.microsoft.com/en-us/rest/api/fabric/ontology/items/get-ontology",
+    "separate_fabric_iq_connector": "https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp"
+  },
+  "private_receipt_sha256": {
+    "fresh_ontology_rehearsal": "d25bb9ba6a82df5a41d80bea84daf7698b4ec62743badb8164ec5d32ae311d66",
+    "fresh_ontology_ui_capture": "5e6a72ae9e2ff88147205f03450c6ae6e43e295ed7d4a0b33ab1b40c9f4f4240",
+    "fresh_ontology_runtime_projection": "dc34454d5113c6dd6cad0700ca9320ad57a1e14b4ede024a1d97093bbf396077",
+    "current_registration_consent_and_public_contract": "fbd58c4722db5be58cc444e6736b6121e4bb97bb7bd6e3a3906021b971e7eb3f",
+    "cli_initialize_control": "648d052dcac4cdb05d989a613b11efc701ecce154be75bb4b58c9944e6d35880",
+    "cli_granular_scope_control": "b89059d1a0ef0f9d6a25c9e2608c08c2286acdead584da173dfd129318c140ea",
+    "same_token_metadata_and_ontology_control": "797c40baa852636efd978438e7310d5d373d356251be766a047ec46c53417d09",
+    "refresh_diagnostic_events": "dd4dc6a3db4fbe12dff6d677a4491501b11567c3ed5bfabe3aac5bc0301f0b4e",
+    "refresh_response_diagnostics": "3f0256fcf4be27b37d2d024b690ce17e01aa55d1ae34eb21a001f289b7165b9c",
+    "earlier_scope_mentions": "afb26acb1646ea935af2e05e5bb37c217de86697943115fcc772a4cdf2fdfef8",
+    "retained_revision_17_readback": "d679bb2a218e2f7c87a89afe4dd4e2dc69460d1d221603c757b6e68488c61f98"
+  },
+  "data_minimization": {
+    "deployment_user_item_or_query_identifiers_included": false,
+    "request_or_correlation_identifiers_included": false,
+    "tokens_credentials_or_raw_response_bodies_included": false,
+    "business_values_or_answers_included": false,
+    "private_paths_or_access_bearing_urls_included": false
+  }
+}

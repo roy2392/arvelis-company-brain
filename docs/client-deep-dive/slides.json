@@ -1,451 +1,143 @@
 {
   "title": "Fabric engineering and ontology",
   "durationMinutes": 60,
-  "font": "Aptos",
+  "font": "Segoe UI",
   "slides": [
     {
       "kind": "cover",
       "title": "Fabric engineering\nand ontology",
-      "time": "00\u201302",
-      "subtitle": "What deploys, how data moves, and how the model connects it",
-      "caption": "60-minute technical deep dive",
-      "notes": "Open with the engineering architecture and deployment outcome. The customer accepts that the demonstration contains data. Spend the hour on ingestion, physical storage, semantic modeling, publication and operations. Use one short query to show consumption, without interpreting commercial facts. This is a project reference implementation using demonstration inputs, not an official Microsoft reference architecture."
+      "time": "00–02",
+      "subtitle": "A reference implementation",
+      "caption": "Ingestion, semantic modeling and deployment",
+      "notes": "Open with the engineering architecture and deployment outcome. The customer accepts that the demonstration contains data. Spend the hour on ingestion, physical storage, semantic modeling, publication and operations. Use one short query to show consumption, without interpreting commercial facts. This is a project reference implementation using demonstration inputs, not an official Microsoft reference architecture. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "The Fabric deployment footprint",
-      "time": "02\u201304",
-      "columns": [
-        "Fabric items",
-        "Responsibility"
-      ],
-      "widths": [
-        385,
-        751
-      ],
-      "rows": [
-        [
-          "Eventhouse + KQL database",
-          "Operational staging for engineering events"
-        ],
-        [
-          "Two lakehouses",
-          "Engineering Delta tables and Snowflake landing tables"
-        ],
-        [
-          "Four pipelines + one notebook",
-          "Ingestion, coordinated refresh and normalization"
-        ],
-        [
-          "Ontology + data agent",
-          "Entity definitions, relationships and published query access"
-        ]
-      ],
-      "footer": "Eleven Fabric items. Capacity and source connections are prerequisites.",
-      "notes": "Count the authored items, excluding the workspace and automatic SQL endpoints. Nine ingestion/materialization items are created initially. Ontology and DataAgent arrive during publication. The four pipelines are JiraIngestion, GitHubDemoGeneration, SnowflakeIngestion and RefreshCompanyBrain. The combined pipeline embeds activities rather than invoking the standalone pipelines. Source: scripts/deploy_fabric_solution.py ITEMS and create; docs/client-deployment.md."
+      "kind": "inventory",
+      "title": "The Fabric deployment",
+      "time": "02–04",
+      "footer": "11 authored items. The observed workspace has 17 including additional backing items and SQL endpoints.",
+      "notes": "Count the authored items, excluding the workspace and automatic SQL endpoints. Nine ingestion/materialization items are created initially. Ontology and DataAgent arrive during publication. The four pipelines are JiraIngestion, GitHubDemoGeneration, SnowflakeIngestion and RefreshCompanyBrain. The combined pipeline embeds activities rather than invoking the standalone pipelines. Source: scripts/deploy_fabric_solution.py ITEMS and create; docs/client-deployment.md. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture. Live isolated-workspace inventory observed on 2026-11-07 contains seventeen items: eleven authored items plus six additional backing items and SQL endpoints, including Eventhouse, KQL database and Graph Model items. The fresh inventory does not establish the Graph Model creation origin. This total is a workspace observation, not a universal count for every deployment. Capacity and source connections remain customer prerequisites."
     },
     {
       "kind": "topology",
-      "title": "Fabric data and consumption paths",
-      "time": "04\u201307",
-      "footer": "Refresh prepares the tables. A question reads the prepared data.",
-      "notes": "Trace two flows. Data Factory ingests sources, Eventhouse stages engineering events, and a Spark notebook normalizes engineering data. Snowflake Copy materializes six tables in a separate lakehouse. Both lakehouses feed the ontology bindings and selected data-agent sources. Azure hosts the remote MCP access service and transient query state. A question does not start ingestion. No materialized Graph Model is provisioned. Sources: scripts/deploy_fabric_solution.py refresh_pipeline, normalization_notebook, agent_seed and publish; docs/architecture.md."
+      "title": "The data path",
+      "time": "04–07",
+      "footer": "Refresh materializes data. A question reads the prepared tables.",
+      "notes": "Trace two flows. Data Factory ingests sources, Eventhouse stages engineering events, and a Spark notebook normalizes engineering data. Snowflake Copy materializes six tables in a separate lakehouse. Both lakehouses feed the ontology bindings and selected data-agent sources. Azure hosts the remote MCP access service and transient query state. A question does not start ingestion. The workflow does not explicitly configure or validate graph materialization. Additional backing items, including a Graph Model, exist in the observed workspace. The Graph Model creation origin is unverified. Sources: scripts/deploy_fabric_solution.py refresh_pipeline, normalization_notebook, agent_seed and publish; docs/architecture.md. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
       "kind": "orchestration",
-      "title": "Refresh orchestration in Data Factory",
-      "time": "07\u201310",
-      "footer": "One coordinated pipeline run with concurrency set to one",
-      "notes": "The combined refresh contains eleven activities: one Jira Copy, three sequential generated GitHub Copy activities, six Snowflake Copy activities, and one notebook. Jira precedes generated GitHub activity. Snowflake runs independently of that branch. Normalization waits for GitHub generation and all six Snowflake copies. The activities are inlined rather than invoked through the standalone pipeline items. Fabric executes the work after submission. Repeating the CLI start command returns the saved job instead of submitting another. Sources: scripts/deploy_fabric_solution.py refresh_pipeline and start_refresh; scripts/snowflake_fabric.py build_pipeline."
+      "title": "One coordinated refresh",
+      "time": "07–10",
+      "footer": "11 inlined activities. One run at a time.",
+      "notes": "The combined refresh contains eleven activities: one Jira Copy, three sequential generated GitHub Copy activities, six Snowflake Copy activities, and one notebook. Jira precedes generated GitHub activity. Snowflake runs independently of that branch. Normalization waits for GitHub generation and all six Snowflake copies. The activities are inlined rather than invoked through the standalone pipeline items. Fabric executes the work after submission. Repeating the CLI start command returns the saved job instead of submitting another. Sources: scripts/deploy_fabric_solution.py refresh_pipeline and start_refresh; scripts/snowflake_fabric.py build_pipeline. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Lakehouse normalization and contracts",
-      "time": "10\u201313",
-      "columns": [
-        "Engineering step",
-        "Result in the lakehouse"
-      ],
-      "widths": [
-        370,
-        766
-      ],
-      "rows": [
-        [
-          "Read Eventhouse",
-          "Select the latest Jira row for each issue key"
-        ],
-        [
-          "Normalize with Spark",
-          "Apply explicit fields, types and stable identifiers"
-        ],
-        [
-          "Resolve relationships",
-          "Build bridge rows using exact source identifiers"
-        ],
-        [
-          "Write managed Delta tables",
-          "Materialize eleven engineering tables"
-        ]
-      ],
-      "footer": "Six Snowflake tables land separately through Copy activities.",
-      "notes": "NotebookUtils supplies the KQL credential. The notebook validates a deployment marker, incorporates approved CRM snapshots, derives entities and bridges, and overwrites eleven declared Delta tables under Tables/dbo. This is a snapshot workflow. It does not implement CDC or Jira deletion reconciliation. Generated GitHub records use stable-ID anti-joins and are not updated when existing Jira records change. Each table write has its own Delta transaction. There is no transaction across all seventeen tables. Sources: scripts/fabric_normalize_engineering.py; scripts/github_setup.py; config/contracts/engineering-schema.json."
+      "kind": "normalization",
+      "title": "The lakehouse contract",
+      "time": "10–13",
+      "footer": "11 engineering tables. Each table has its own Delta transaction.",
+      "notes": "NotebookUtils supplies the KQL credential. The notebook validates a deployment marker, incorporates approved CRM snapshots, derives entities and bridges, and overwrites eleven declared Delta tables under Tables/dbo. This is a snapshot workflow. It does not implement CDC or Jira deletion reconciliation. Generated GitHub records use stable-ID anti-joins and are not updated when existing Jira records change. Each table write has its own Delta transaction. There is no transaction across all seventeen tables. Sources: scripts/fabric_normalize_engineering.py; scripts/github_setup.py; config/contracts/engineering-schema.json. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "steps",
-      "title": "Refresh completion and data readiness",
-      "time": "13\u201316",
-      "steps": [
-        [
-          "Pipeline completes",
-          "Execution state confirms the activities finished."
-        ],
-        [
-          "Tables pass checks",
-          "Compare schemas, identifiers, relationships and source values."
-        ],
-        [
-          "SQL metadata synchronizes",
-          "Confirm expected tables and columns are visible."
-        ],
-        [
-          "Definitions publish",
-          "Bind ontology and agent to the verified target items."
-        ]
-      ],
-      "footer": "The reference ships no recurring refresh schedule or cross-table atomic snapshot.",
-      "notes": "A green pipeline is the execution check. Engineering verification reads active OneLake Delta data and compares it with current Eventhouse and the approved snapshot contract. Snowflake verification independently reads its source. Publication requires fresh, complete reports scoped to the target workspace and lakehouses. SQL endpoint metadata is refreshed with recreateTables false before schema selection. Production adaptation must define incremental loading, deletion handling, cadence and freshness boundaries. Sources: scripts/deploy_fabric_solution.py verify_engineering, refresh_sql_metadata and publish; scripts/snowflake_fabric.py verification functions."
+      "kind": "readiness",
+      "title": "Four stages of readiness",
+      "time": "13–16",
+      "footer": "Source time, data refresh and context publication remain separate clocks.",
+      "notes": "A green pipeline is the execution check. Engineering verification reads active OneLake Delta data and compares it with current Eventhouse and the approved snapshot contract. Snowflake verification independently reads its source. Publication requires fresh, complete reports scoped to the target workspace and lakehouses. SQL endpoint metadata is refreshed with recreateTables false before schema selection. Production adaptation must define incremental loading, deletion handling, cadence and freshness boundaries. Sources: scripts/deploy_fabric_solution.py verify_engineering, refresh_sql_metadata and publish; scripts/snowflake_fabric.py verification functions. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Snowflake ingestion choices",
-      "time": "16\u201319",
-      "columns": [
-        "Pattern",
-        "Engineering implications"
-      ],
-      "widths": [
-        360,
-        776
-      ],
-      "rows": [
-        [
-          "Copy activity\nImplemented here",
-          "Materialized Fabric copy. The team controls refresh and verification."
-        ],
-        [
-          "Snowflake mirroring\nAlternative",
-          "Managed replication for supported source objects. Assess source and security limits."
-        ],
-        [
-          "OneLake shortcut\nAlternative",
-          "Compatible external Delta or Iceberg files. Requires storage and metadata access."
-        ]
-      ],
-      "footer": "A shortcut is not a SQL connection to an ordinary Snowflake table.",
-      "notes": "The project copies six ordinary Snowflake tables using typed mappings and table overwrite. Mirroring and shortcuts are alternatives, not deployed components. Explain source format, ownership of table files, freshness, network and permissions before comparing costs. OneLake shortcut support for compatible Iceberg files does not imply direct shortcut access to every Snowflake SQL table. Sources: https://learn.microsoft.com/en-us/fabric/data-factory/connector-snowflake-copy-activity ; https://learn.microsoft.com/en-us/fabric/mirroring/snowflake ; https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables ."
+      "kind": "snowflake",
+      "title": "Snowflake access patterns",
+      "time": "16–19",
+      "footer": "A shortcut references compatible files or mirrored tables, not arbitrary Snowflake SQL tables.",
+      "notes": "The project copies six ordinary Snowflake tables using typed mappings and table overwrite. Mirroring and shortcuts are alternatives, not deployed components. Explain source format, ownership of table files, freshness, network and permissions before comparing costs. OneLake shortcut support for compatible Iceberg files does not imply direct shortcut access to every Snowflake SQL table. Sources: https://learn.microsoft.com/en-us/fabric/data-factory/connector-snowflake-copy-activity ; https://learn.microsoft.com/en-us/fabric/mirroring/snowflake ; https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture. A lakehouse shortcut to a mirrored table still follows a replication step. Direct compatible Iceberg access requires separate storage/metadata access. No migration is implemented here."
     },
     {
       "kind": "ontology",
-      "title": "Ontology adds entities and relationships",
-      "time": "19\u201322",
-      "footer": "Ontology is in preview. Keys identify objects and relationships connect them.",
-      "notes": "Ontology adds a shared semantic and context layer over data. Entity definitions provide names, descriptions, typed properties, keys, synonyms and relationships. The physical tables remain the storage. Use CustomerAccount, SupportCase and JiraIssue only as a schema example. Direct key mappings or bridge tables represent relationships; ontology does not enforce source PK/FK constraints or repair broken joins. This Generation 2 template has fifteen entities and nineteen semantic relationships over seventeen tables. Sources: fabric/templates/CompanyBrainOntology/model.tmdl and entityRelationships.tmdl; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-entity-types ; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-relationship-types ."
+      "title": "A semantic model over the data",
+      "time": "19–22",
+      "footer": "Generation 2 ontology. Preview capabilities and environment prerequisites apply.",
+      "notes": "Ontology adds a shared semantic and context layer over data. Entity definitions provide names, descriptions, typed properties, keys, synonyms and relationships. The physical tables remain the storage. Use CustomerAccount, SupportCase and JiraIssue only as a schema example. Direct key mappings or bridge tables represent relationships; ontology does not enforce source PK/FK constraints or repair broken joins. This Generation 2 template has fifteen entities and nineteen semantic relationships over seventeen tables. Sources: fabric/templates/CompanyBrainOntology/model.tmdl and entityRelationships.tmdl; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-entity-types ; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-relationship-types . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "An ontology binding in this project",
-      "time": "22\u201325",
-      "columns": [
-        "Physical contract",
-        "Ontology definition",
-        "Consumer meaning"
-      ],
-      "widths": [
-        380,
-        365,
-        391
-      ],
-      "rows": [
-        [
-          "customer_accounts",
-          "CustomerAccount",
-          "Named entity type"
-        ],
-        [
-          "AccountId column",
-          "Key property",
-          "Stable entity identity"
-        ],
-        [
-          "AccountName column",
-          "AccountName property",
-          "Typed, named attribute"
-        ],
-        [
-          "case_issues bridge",
-          "CaseEscalatesToIssue",
-          "Explicit relationship"
-        ]
-      ],
-      "footer": "The deployer replaces workspace, lakehouse and endpoint references.",
-      "notes": "Walk a backing table into an entity, key and property. Show a bridge relationship separately. rebind_ontology changes two Direct Lake source expressions and ONT annotations for the new workspace and lakehouses. The model has eleven engineering and six Snowflake table bindings. This reference uses managed lakehouse data. Current Fabric ontology supports broader sources and multiple bindings, while graph projection has narrower requirements. Do not present old-experience restrictions as universal. Sources: scripts/deploy_fabric_solution.py rebind_ontology; fabric/templates/CompanyBrainOntology/entities/CustomerAccount.tmdl, expressions.tmdl and entityRelationships.tmdl; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data ."
+      "kind": "binding",
+      "title": "An entity bound to real columns",
+      "time": "22–25",
+      "footer": "Deployment replaces workspace, lakehouse and endpoint references.",
+      "notes": "Walk a backing table into an entity, key and property. Show a bridge relationship separately. rebind_ontology changes two Direct Lake source expressions and ONT annotations for the new workspace and lakehouses. The model has eleven engineering and six Snowflake table bindings. This reference uses managed lakehouse data. Current Fabric ontology supports broader sources and multiple bindings, while graph projection has narrower requirements. Do not present old-experience restrictions as universal. Sources: scripts/deploy_fabric_solution.py rebind_ontology; fabric/templates/CompanyBrainOntology/entities/CustomerAccount.tmdl, expressions.tmdl and entityRelationships.tmdl; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "columns",
-      "title": "Ontology definition and graph lifecycle",
-      "time": "25\u201328",
-      "columns": [
-        {
-          "title": "Definition lifecycle",
-          "body": [
-            "Define entity types and keys",
-            "Bind properties and relationships",
-            "Validate source references",
-            "Update the versioned definition"
-          ]
-        },
-        {
-          "title": "Optional graph in preview",
-          "body": [
-            "Choose an eligible projection",
-            "Materialize nodes and edges",
-            "Refresh graph data separately",
-            "Check graph access and limits"
-          ]
-        }
-      ],
-      "footer": "This deployment binds an ontology. It does not provision a materialized Graph Model.",
-      "notes": "Separate semantic authoring from graph projection. Current graph projection requires eligible bound keyed entities and supported Delta tables, with one backing table per projected entity or relationship. Semantic-model bindings and multi-table entity bindings have separate limitations. Graph creation and refresh are explicit lifecycle operations. Upstream row changes require graph refresh rather than an assumed automatic update. Ontology context refresh is another clock. This deployment workflow does not provision a Graph Model. Source: https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph ."
+      "kind": "lifecycle",
+      "title": "Definitions and graph data",
+      "time": "25–28",
+      "footer": "Backing items can exist. This workflow does not validate graph materialization.",
+      "notes": "Separate semantic authoring from graph projection. Current graph projection requires eligible bound keyed entities and supported Delta tables, with one backing table per projected entity or relationship. Semantic-model bindings and multi-table entity bindings have separate limitations. Graph creation and refresh are explicit lifecycle operations. Upstream row changes require graph refresh rather than an assumed automatic update. Ontology context refresh is another clock. This workflow does not explicitly provision/configure a Graph Model or validate materialization, graph queries, or graph refresh. The observed workspace contains an additional backing Graph Model whose creation origin is unverified. Its presence alone does not establish that materialization or graph execution has been validated. Source: https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
       "kind": "querypaths",
-      "title": "Data-agent queries and ontology context",
-      "time": "28\u201331",
-      "footer": "Ontology guides interpretation. The underlying source executes the query.",
-      "notes": "The published reference agent selects two lakehouse sources plus ontology context. It can query sources independently and reconcile exact identifiers. It does not require one federated SQL query or mandatory graph traversal. Current data-agent ontology integration uses entities, relationships, synonyms and bindings as read-only context and generates SQL/KQL/DAX for supported source types under user permissions. Our lakehouse source path is SQL. Current preview documentation refreshes ontology context every ten minutes or manually; that is not a source-data or graph refresh. Current preview selection behavior can differ from this reviewed Generation 2 artifact. Sources: scripts/deploy_fabric_solution.py agent_seed/select_tables/publish; https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources ; https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent ."
+      "title": "How the agent queries",
+      "time": "28–31",
+      "footer": "Underlying sources execute SQL, KQL or DAX under the requesting user’s permissions.",
+      "notes": "The published reference agent selects two lakehouse sources plus ontology context. It can query sources independently and reconcile exact identifiers. It does not require one federated SQL query or mandatory graph traversal. Current data-agent ontology integration uses entities, relationships, synonyms and bindings as read-only context and generates SQL/KQL/DAX for supported source types under user permissions. Our lakehouse source path is SQL. Current preview documentation refreshes ontology context every ten minutes or manually; that is not a source-data or graph refresh. Current preview selection behavior can differ from this reviewed Generation 2 artifact. Sources: scripts/deploy_fabric_solution.py agent_seed/select_tables/publish; https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources ; https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Inputs before the customer deploys",
-      "time": "31\u201334",
-      "columns": [
-        "Customer provides",
-        "Deployment uses it for"
-      ],
-      "widths": [
-        390,
-        746
-      ],
-      "rows": [
-        [
-          "Capacity and tenant settings",
-          "Run the selected Fabric workloads in the intended region"
-        ],
-        [
-          "Deployment and query identities",
-          "Create items, use connections and read allowed data"
-        ],
-        [
-          "Source connections",
-          "Reach Jira and Snowflake without embedded credentials"
-        ],
-        [
-          "Approved schemas and input bundle",
-          "Resolve exact keys, transformations and bindings"
-        ]
-      ],
-      "footer": "The supplied profile is a reference contract. New source schemas require adaptation.",
-      "notes": "The bootstrap requires an existing supported capacity, enabled workloads and source permissions. It does not create capacity, manufacture credentials or adapt arbitrary source schemas. The bundled-demo profile requires reviewed CRM inputs and has no live GitHub/CRM connector. The customer must adapt these for production. Skills can help an assistant author Fabric resources, and Project Osmos is a separate engineering-agent option; neither makes this installation autonomous and Osmos is not deployed here. Sources: docs/client-deployment.md; config/client-deployment.example.json; https://learn.microsoft.com/en-us/fabric/iq/ontology/overview-tenant-settings ; https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent ."
+      "kind": "prerequisites",
+      "title": "Customer prerequisites",
+      "time": "31–34",
+      "footer": "The source profile requires adaptation for a different customer schema.",
+      "notes": "The bootstrap requires an existing supported capacity, enabled workloads and source permissions. It does not create capacity, manufacture credentials or adapt arbitrary source schemas. The bundled-demo profile requires reviewed CRM inputs and has no live GitHub/CRM connector. The customer must adapt these for production. Skills can help an assistant author Fabric resources, and Project Osmos is a separate engineering-agent option; neither makes this installation autonomous and Osmos is not deployed here. Sources: docs/client-deployment.md; config/client-deployment.example.json; https://learn.microsoft.com/en-us/fabric/iq/ontology/overview-tenant-settings ; https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
       "kind": "deploy",
-      "title": "What happens during deployment",
-      "time": "34\u201338",
-      "footer": "Recorded completed items support resume. Unknown remote outcomes require reconciliation.",
-      "notes": "Plan validates target inputs and hashes, inventories existing names, and lists eleven actions with no deletes. Create establishes or resolves the workspace and nine bootstrap items. Stage the approved CRM files with create-only checks, then initialize the four KQL tables. Start-refresh submits one coordinated job and saves its handle. Independently verify engineering and Snowflake tables. Publish then creates/rebinds ontology and the data agent. Adopt all eleven IDs into environment-specific Terraform state and bind the MCP service to the generated agent configuration. Local atomic checkpoints preserve prior journal contents during interrupted writes; they cannot prove a remote creation completed before its first checkpoint. Sources: scripts/deploy_fabric_solution.py; docs/client-deployment.md."
+      "title": "Deployment in six phases",
+      "time": "34–38",
+      "footer": "The journal supports resume. An unknown remote outcome still needs reconciliation.",
+      "notes": "Plan validates target inputs and hashes, inventories existing names, and lists eleven actions with no deletes. Create establishes or resolves the workspace and nine bootstrap items. Stage the approved CRM files with create-only checks, then initialize the four KQL tables. Start-refresh submits one coordinated job and saves its handle. Independently verify engineering and Snowflake tables. Publish then creates/rebinds ontology and the data agent. Adopt all eleven IDs into environment-specific Terraform state and bind the MCP service to the generated agent configuration. Local atomic checkpoints preserve prior journal contents during interrupted writes; they cannot prove a remote creation completed before its first checkpoint. Sources: scripts/deploy_fabric_solution.py; docs/client-deployment.md. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Publication and Terraform ownership",
-      "time": "38\u201341",
-      "columns": [
-        "Owner",
-        "Responsibility"
-      ],
-      "widths": [
-        370,
-        766
-      ],
-      "rows": [
-        [
-          "Fabric deployment workflow",
-          "Create dependencies, bind definitions, discover schema IDs and publish"
-        ],
-        [
-          "Fabric Terraform",
-          "Adopt eleven items and manage supported configuration"
-        ],
-        [
-          "REST definition workflow",
-          "Own ontology and agent Generation 2 definitions and publication"
-        ],
-        [
-          "Separate infrastructure roots",
-          "Manage scoped Snowflake objects and the Azure MCP service"
-        ]
-      ],
-      "footer": "Workspace and capacity stay external to the Fabric Terraform root.",
-      "notes": "The pinned provider cannot represent every Generation 2 definition path. Fabric Terraform adopts ontology/agent metadata with definition updates disabled, while the REST workflow owns their definitions and publication. It manages the four pipeline and notebook definitions. Review adoption plans for replacements/deletes and establish a no-change result. prevent_destroy protects configured Terraform operations, not portal deletion. Data rows, source credentials, source connections and user consent remain separate. The agent discovers fresh table/column IDs in its own environment. Sources: infra/fabric/main.tf and bootstrap.tf; infra/snowflake/main.tf; infra/azure/main.tf; scripts/deploy_fabric_solution.py select_tables and publish."
+      "kind": "ownership",
+      "title": "Publication and ownership",
+      "time": "38–41",
+      "footer": "Workspace and capacity remain external to the Fabric Terraform root.",
+      "notes": "The pinned provider cannot represent every Generation 2 definition path. Fabric Terraform adopts ontology/agent metadata with definition updates disabled, while the REST workflow owns their definitions and publication. It manages the four pipeline and notebook definitions. Review adoption plans for replacements/deletes and establish a no-change result. prevent_destroy protects configured Terraform operations, not portal deletion. Data rows, source credentials, source connections and user consent remain separate. The agent discovers fresh table/column IDs in its own environment. Sources: infra/fabric/main.tf and bootstrap.tf; infra/snowflake/main.tf; infra/azure/main.tf; scripts/deploy_fabric_solution.py select_tables and publish. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Access at each boundary",
-      "time": "41\u201343",
-      "columns": [
-        "Identity",
-        "Boundary"
-      ],
-      "widths": [
-        370,
-        766
-      ],
-      "rows": [
-        [
-          "Source connection identity",
-          "Reads during refresh, including scoped Snowflake SELECT"
-        ],
-        [
-          "Deployment identity",
-          "Creates items and controls definition publication"
-        ],
-        [
-          "Querying user",
-          "Needs Fabric item and underlying data access"
-        ],
-        [
-          "Azure managed identity",
-          "Accesses the MCP service dependencies"
-        ]
-      ],
-      "footer": "Publishing an agent does not grant a user permission to its data.",
-      "notes": "Keep ingestion, deployment, query and Azure infrastructure authority distinct. The remote MCP validates the client token and delegates to Fabric using on-behalf-of exchange. Managed identity serves Azure dependencies. It does not replace user permissions for Fabric. The separate ontology MCP route still has an authorization failure in this reference, and distinct-user acceptance remains open. Show those as deployment checks, not a reason to assume wider permissions solve the issue. Sources: integrations/remote-mcp/auth.py; docs/access-validation.md; https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow ."
+      "kind": "access",
+      "title": "Authority follows the operation",
+      "time": "41–43",
+      "footer": "Publishing an agent does not grant permission to its data.",
+      "notes": "Keep ingestion, deployment, query and Azure infrastructure authority distinct. The remote MCP validates the client token and delegates to Fabric using on-behalf-of exchange. Managed identity serves Azure dependencies. It does not replace user permissions for Fabric. The separate ontology MCP route still has an authorization failure in this reference, and distinct-user acceptance remains open. Show those as deployment checks, not a reason to assume wider permissions solve the issue. Sources: integrations/remote-mcp/auth.py; docs/access-validation.md; https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow . Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "demo",
-      "title": "Live engineering walkthrough",
-      "time": "43\u201349",
-      "steps": [
-        [
-          "Workspace inventory",
-          "Locate the eleven items and their roles."
-        ],
-        [
-          "Refresh pipeline",
-          "Inspect dependencies and one completed run."
-        ],
-        [
-          "Normalization notebook",
-          "Show schema enforcement and target writes."
-        ],
-        [
-          "Lakehouse and SQL endpoint",
-          "Inspect Delta schemas, keys and SQL visibility."
-        ]
-      ],
-      "footer": "A few rows establish that data landed. The walkthrough follows the engineering path.",
-      "notes": "Six minutes: one for inventory, two for pipeline dependencies and a dated completed run, two for notebook and lakehouse schema, one for SQL visibility. A live refresh is not required to explain the dependencies. If a separately authorized fresh run is used, submit it before the session and show its actual status. Do not label a recording as live. Avoid credentials and large business previews. Follow demo-runbook.md."
+      "kind": "demo-engineering",
+      "title": "Inside the data path",
+      "time": "43–49",
+      "footer": "Inspect the current environment and a dated completed run.",
+      "notes": "At 43:00 submit the existing rehearsed question once in the approved native client, then switch to Fabric while execution runs. Inspect workspace inventory, combined pipeline dependencies and a dated completed run, Eventhouse staging/latest-key projection, notebook schema/key/write/readback logic, and both lakehouse schemas. No live refresh or deployment mutation. Keep source values incidental to the engineering path. Follow demo-runbook.md. Official icon attribution: assets/attribution.json."
     },
     {
-      "kind": "demo",
-      "title": "Live ontology and deployment walkthrough",
-      "time": "49\u201354",
-      "steps": [
-        [
-          "Ontology definition",
-          "Inspect one entity, key and relationship binding."
-        ],
-        [
-          "Published data agent",
-          "Show selected sources and ontology context."
-        ],
-        [
-          "One ordinary question",
-          "Confirm query execution and returned evidence."
-        ],
-        [
-          "Deployment output",
-          "Explain generated IDs, the journal and Terraform adoption."
-        ]
-      ],
+      "kind": "demo-model",
+      "title": "Inside the model",
+      "time": "49–54",
       "footer": "The separate ontology MCP route remains unresolved in this reference.",
-      "notes": "Five minutes. Submit the short approved technical question early enough to overlap asynchronous execution with the explanation. Focus on source selection, query steps and returned columns, not business interpretation. Show a sanitized plan and adoption record rather than running apply during the talk. If ontology UI is unavailable, use the versioned definitions and label that view. Do not imply that a materialized graph or the separate ontology MCP route passed. Follow demo-runbook.md."
+      "notes": "At 49:00 inspect an entity key, typed property and backing column, then a relationship mapping. Show the published agent’s selected sources and context, followed by sanitized deployment specification and Terraform ownership. Return to the original native query near 52:30 to inspect returned evidence. No second question, corrective prompt, live apply or materialized-graph claim. The separate ontology MCP route remains unresolved. Follow demo-runbook.md. Official icon attribution: assets/attribution.json."
     },
     {
-      "kind": "table",
-      "title": "Operating the environment after deployment",
-      "time": "54\u201357",
-      "columns": [
-        "Change or failure",
-        "Engineering response"
-      ],
-      "widths": [
-        380,
-        756
-      ],
-      "rows": [
-        [
-          "Source schema changes",
-          "Update contracts, transformations, bindings and validation"
-        ],
-        [
-          "Refresh fails partway",
-          "Inspect activity and table state before replay"
-        ],
-        [
-          "Deployment stops",
-          "Resume recorded work and reconcile unknown outcomes"
-        ],
-        [
-          "New users or larger workload",
-          "Recheck access, freshness, capacity and monitoring"
-        ]
-      ],
-      "footer": "The reference ships no recurring schedule, CDC design or production operating SLA.",
-      "notes": "Assign ownership for refresh scheduling, source changes, credentials, capacity and monitoring. Table overwrites can leave mixed freshness after a partial failure. Inspect source and target state before replaying. Atomic checkpoint writes preserve complete old/new journals but do not make remote creation and local state one transaction. Process-lost query execution becomes interrupted instead of silently resuming. Production work must define incremental updates/deletions, alert recipients, recovery objectives and load targets. Sources: docs/cloud-operations.md; scripts/deploy_fabric_solution.py safe_write; integrations/remote-mcp/jobs.py."
+      "kind": "operations",
+      "title": "Day 2 operations",
+      "time": "54–57",
+      "footer": "A production handoff needs a schedule, named owners and recovery targets.",
+      "notes": "Assign ownership for refresh scheduling, source changes, credentials, capacity and monitoring. Table overwrites can leave mixed freshness after a partial failure. Inspect source and target state before replaying. Atomic checkpoint writes preserve complete old/new journals but do not make remote creation and local state one transaction. Process-lost query execution becomes interrupted instead of silently resuming. Production work must define incremental updates/deletions, alert recipients, recovery objectives and load targets. Sources: docs/cloud-operations.md; scripts/deploy_fabric_solution.py safe_write; integrations/remote-mcp/jobs.py. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     },
     {
-      "kind": "table",
-      "title": "Customer deployment decisions",
-      "time": "57\u201360",
-      "columns": [
-        "Decision",
-        "Required outcome"
-      ],
-      "widths": [
-        370,
-        766
-      ],
-      "rows": [
-        [
-          "Source and refresh strategy",
-          "A supported access pattern with a freshness target"
-        ],
-        [
-          "Entity model and ownership",
-          "Stable keys, relationship rules and schema-change owners"
-        ],
-        [
-          "Access and environment",
-          "Approved identities, tenant settings and capacity"
-        ],
-        [
-          "Production handoff",
-          "Operating owner, monitoring and recovery targets"
-        ]
-      ],
-      "footer": "The deliverable includes the Fabric workflow, ontology definitions and operating responsibilities.",
-      "notes": "Three minutes for customer-specific questions. Ask how their sources differ, which entity identifiers are authoritative, how fresh the data must be, and who operates each stage. Use the paper for deeper detail. Keep the conversation about the engineering deployment rather than demonstration business values. Production adaptation and acceptance remain customer-project work."
+      "kind": "decisions",
+      "title": "The customer deployment",
+      "time": "57–60",
+      "footer": "Independent reference implementation. Microsoft product icons identify the underlying services.",
+      "notes": "Three minutes for customer-specific questions. Ask how their sources differ, which entity identifiers are authoritative, how fresh the data must be, and who operates each stage. Use the paper for deeper detail. Keep the conversation about the engineering deployment rather than demonstration business values. Production adaptation and acceptance remain customer-project work. Visual assets: official Microsoft Fabric icon archive, https://learn.microsoft.com/en-us/fabric/fundamentals/icons . Attribution and unchanged SVG hashes are in assets/attribution.json. This is independently authored training material, not a Microsoft-authored architecture."
     }
-  ]
+  ],
+  "visualStyle": "Microsoft Fabric product architecture, independent reference implementation",
+  "assetManifest": "assets/attribution.json"
 }

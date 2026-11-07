@@ -219,7 +219,7 @@ unrehearsed browser, renewing credentials or changing policy.
 | Native evidence card does not render | Do not infer missing source data. Show a dated saved native example and label it as a fallback; no universal host claim |
 | Fabric authoring screen is unavailable | Use the matching source-controlled definition; distinguish source explanation from a live portal observation |
 | Source schema/binding differs from the prepared baseline | Stop claiming that the shown consumer matches the baseline; explain the contract boundary and use the dated prepared view |
-| Ontology MCP route fails | Do not retry a separate route to rescue the table-backed agent demo. State its separate authorization limitation |
+| Ontology MCP route fails | State that native ontology initialization remains unresolved; its exact authorization cause is unconfirmed. Preserve the failure and use only the separately rehearsed table-backed agent path, without calling it native ontology/graph execution. No new grants or silent fallback; see the [dated investigation](../../evidence/2026-11-07/ontology-route-investigation/README.md) |
 | Credential or source permission fails | Stop the affected live step. No ad hoc grants, secret display or administrative bypass |
 
 A fallback is useful technical explanation, not a successful fresh execution.

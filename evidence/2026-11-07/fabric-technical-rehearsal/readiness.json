@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-07T17:42:17.096607+00:00",
+  "completed_at": "2026-11-07T17:42:31.305083+00:00",
+  "status": "fresh_control_plane_and_binding_checks_passed_with_explicit_scope_limits",
+  "collection": {
+    "existing_operator_context_verified": true,
+    "new_signins": 0,
+    "data_refreshes_submitted": 0,
+    "cloud_mutations": 0,
+    "business_rows_read": 0,
+    "credentials_read": 0,
+    "tokens_written_or_printed": false,
+    "fabric_skill_header_sent": true
+  },
+  "capacity": {
+    "fabric_sku": "F8",
+    "fabric_state": "Active",
+    "arm_sku": "F8",
+    "arm_state": "Active",
+    "arm_provisioning_state": "Succeeded",
+    "configured_capacity_matches_workspace": true,
+    "fabric_capacity_list_complete": true
+  },
+  "isolated_workspace": {
+    "configured_id_and_name_match": true,
+    "total_items": 17,
+    "managed_items_expected": 11,
+    "managed_items_found": 11,
+    "all_managed_names_match": true,
+    "all_managed_types_match": true,
+    "inventory_complete": true,
+    "item_type_counts": {
+      "SQLEndpoint": 2,
+      "Eventhouse": 2,
+      "KQLDatabase": 3,
+      "Lakehouse": 2,
+      "DataPipeline": 4,
+      "Notebook": 1,
+      "Ontology": 1,
+      "GraphModel": 1,
+      "DataAgent": 1
+    },
+    "graph_model_count_outside_managed_journal": 1,
+    "graph_origin_materialization_freshness_or_query_readiness_established": false
+  },
+  "latest_combined_refresh": {
+    "status": "fresh_read_of_execution_history",
+    "listed_job_count": 2,
+    "pagination_present": false,
+    "terminal": true,
+    "execution_status": "Completed",
+    "started_at": "2026-11-06T19:24:02.7005339",
+    "ended_at": "2026-11-06T19:29:40.8733333",
+    "new_run_submitted": false,
+    "timestamp_basis": "Fabric startTimeUtc and endTimeUtc fields"
+  },
+  "source_metadata": {
+    "fresh_lakehouse_metadata_reads": 2,
+    "both_configured_lakehouse_and_workspace_bindings_match": true,
+    "sql_endpoints_present": 2,
+    "sql_endpoint_provisioning_statuses": [
+      "Success",
+      "Success"
+    ],
+    "fresh_row_or_physical_schema_verification_performed": false
+  },
+  "published_agent": {
+    "published_lakehouse_sources": 2,
+    "selected_tables_per_source": [
+      6,
+      11
+    ],
+    "selected_tables_total": 17,
+    "all_selected_table_and_column_contracts_match": true,
+    "ontology_contexts": 1,
+    "ontology_context_and_entity_selection_match": true,
+    "selected_ontology_entities": 15,
+    "published_and_draft_definitions_equal": true,
+    "read_using_existing_operator_authority_not_obo": true
+  },
+  "ontology_metadata": {
+    "generation": 2,
+    "configured_item_matches": true,
+    "read_using_existing_operator_authority": true,
+    "direct_delegated_ontology_mcp_success_established": false
+  },
+  "cloud_service": {
+    "revision_number": "0000017",
+    "provisioning_state": "Succeeded",
+    "running_status": "Running",
+    "latest_revision_equals_latest_ready": true,
+    "health_http_status": 200,
+    "readiness_http_status": 200,
+    "storage_dependency_readiness": "ready"
+  },
+  "historical_source_fidelity_foundation": {
+    "reused_not_rerun": true,
+    "engineering_verified_at": "2026-11-06T19:43:44.574987+00:00",
+    "engineering_tables": 11,
+    "engineering_status": "passed",
+    "engineering_source_target_match": true,
+    "engineering_physical_schemas_verified": true,
+    "snowflake_verified_at": "2026-11-06T19:37:33.185817+00:00",
+    "snowflake_tables": 6,
+    "snowflake_status": "passed",
+    "snowflake_source_target_match": true,
+    "snowflake_physical_schemas_verified": true,
+    "total_previously_verified_tables": 17,
+    "fresh_source_content_verification_tables": 0,
+    "does_not_prove_current_source_equality": true
+  },
+  "bounded_query_runtime_observation": {
+    "checked_at": "2026-11-07T17:42:21.325970+00:00",
+    "window_start": "2026-11-07T17:35:00Z",
+    "window_end": "2026-11-07T17:42:21.325970+00:00",
+    "observed_rows": 3,
+    "events_may_be_truncated": false,
+    "successful_agent_upstream_observed": true,
+    "completed_event_observed": true,
+    "failed_event_observed": true,
+    "events": [
+      {
+        "timestamp": "2026-11-07T17:39:11.7098186Z",
+        "revision_matches": true,
+        "event_kind": "upstream_result",
+        "route": "agent",
+        "is_error": false
+      },
+      {
+        "timestamp": "2026-11-07T17:39:14.6968238Z",
+        "revision_matches": true,
+        "event_kind": "query_finished",
+        "status": "completed",
+        "duration_ms": 73901
+      },
+      {
+        "timestamp": "2026-11-07T17:42:20.6528836Z",
+        "revision_matches": true,
+        "event_kind": "query_finished",
+        "status": "failed",
+        "duration_ms": 348
+      }
+    ],
+    "correlation": "Serving revision and bounded time window only. The later failed event is not attributed to a route or question by this projection. Logs do not establish answer correctness."
+  },
+  "limits": [
+    "These fresh control-plane reads do not establish direct ontology MCP/OBO execution.",
+    "A freshly read historical refresh job is not a new refresh.",
+    "Published definition and source metadata checks do not establish source-row freshness or successful browser authoring-page rendering.",
+    "The wider workspace contains a GraphModel outside the eleven managed item IDs; its origin, materialization state, data freshness and query readiness were not established."
+  ],
+  "private_receipt_sha256": {
+    "technical_readiness": "653cbfd75968f68b77c7036b2699e4b106fbfba5c2c14daade9d7c77d88a6025",
+    "bounded_runtime": "bd0a9d8b0f1a68713c22be641dfc458b19c5f5f9b5a1b2fbe2830e5c29c061e8",
+    "historical_engineering_verification": "fca1fb13fab162dc11b4ccb8e0358a0f3d6cecd0ebd5345d06724b93966ce291",
+    "historical_snowflake_verification": "5c39f8a28a6025de87ed21d17ca599c35a51efa9cc9bb5ed8e7aa7ebb8acbbf3"
+  },
+  "data_minimization": {
+    "deployment_user_item_query_or_correlation_identifiers_included": false,
+    "business_rows_or_answers_included": false,
+    "credential_values_or_access_bearing_urls_included": false,
+    "private_paths_included": false
+  }
+}
