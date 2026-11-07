@@ -7,6 +7,12 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- A default-off ontology refresh-grant diagnostic that uses the same app and
+  existing scopes in a request-local memory cache, probes initialization only,
+  and preserves the original failure. It is not a production fallback.
+- A read-only Azure prerequisite checker for the active tenant/subscription and
+  all eight required provider namespaces, plus a manual credential-rotation
+  procedure and secure ARM template. Rotation has not been exercised live.
 - Optional Terraform monitoring for query failures and zero replicas, with a
   dedicated workspace-scoped log-reader identity and no default notification
   actions. Live portal-only observations remain separate from outage testing.
@@ -42,6 +48,9 @@ A release tag does not establish continuous service availability.
 
 ### Fixed
 
+- New-client deployment carries the exact published Fabric agent tool name
+  together with its item IDs, with no demonstration-name fallback. The offline
+  binding command atomically refuses to overwrite existing files or symlinks.
 - Fabric runtime pipeline parameters use the supported execution-data contract
   without persisting the Jira bearer credential as a pipeline default.
 - Normalization accepts the service's HTTPS OneLake endpoint and carries the

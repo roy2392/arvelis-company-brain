@@ -1,4 +1,5 @@
 import contextlib
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import os
@@ -7,6 +8,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -33,12 +35,142 @@ class RemoteDeploymentTests(unittest.TestCase):
     def test_service_requires_pinned_image_and_explicit_ids(self):
         service = {**self.config, "enable_service": True,
                    **{key: self.config["tenant_id"] for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id")},
-                   "allowed_client_ids": [self.config["tenant_id"]]}
+                   "allowed_client_ids": [self.config["tenant_id"]],
+                   "fabric_agent_tool_name": "DataAgent_ClientEngineeringAgent"}
         with self.assertRaises(ValueError):
             deploy.validate_config({**service, "image": "example.azurecr.io/mcp:latest"})
         deploy.validate_config({**service, "image": "example.azurecr.io/mcp@sha256:" + "a" * 64})
         with self.assertRaises(ValueError):
             deploy.validate_config({**service, "image": "example.azurecr.io/mcp@sha256:" + "a" * 64, "allowed_client_ids": []})
+        for name in ("", None, "ArvelisEngineeringAgent", "DataAgent_unsafe name"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                deploy.validate_config({**service, "image": "example.azurecr.io/mcp@sha256:" + "a" * 64,
+                                        "fabric_agent_tool_name": name})
+
+    def fabric_runtime(self):
+        return {"tenant_id": self.config["tenant_id"],
+                "workspace_id": "00000000-0000-0000-0000-000000000011",
+                "ontology_id": "00000000-0000-0000-0000-000000000012",
+                "agent_id": "00000000-0000-0000-0000-000000000013",
+                "snowflake_landing_lakehouse_id": "00000000-0000-0000-0000-000000000014",
+                "agent_tool_name": "DataAgent_ClientDemoEngineeringAgent"}
+
+    def test_bind_fabric_carries_custom_agent_name_and_all_ids_without_runtime_extras(self):
+        runtime = {**self.fabric_runtime(), "source_connection": {"credential": "test-only-marker"}}
+        original = {**self.config, "fabric_agent_tool_name": "DataAgent_ArvelisEngineeringAgent",
+                    "fabric_agent_id": self.config["operator_object_id"], "demo_provenance_enabled": False,
+                    "max_replicas": 2}
+        bound = deploy.fabric_bound_config(original, runtime)
+        self.assertEqual(bound["fabric_agent_tool_name"], "DataAgent_ClientDemoEngineeringAgent")
+        self.assertEqual(bound["fabric_agent_id"], runtime["agent_id"])
+        for target, source in deploy.FABRIC_RUNTIME_FIELDS.items():
+            self.assertEqual(bound[target], runtime[source])
+        self.assertEqual(set(bound), set(original) | set(deploy.FABRIC_RUNTIME_FIELDS))
+        self.assertFalse(bound["demo_provenance_enabled"])
+        self.assertEqual(bound["max_replicas"], 2)
+        self.assertEqual(original["fabric_agent_tool_name"], "DataAgent_ArvelisEngineeringAgent")
+        self.assertNotIn("test-only-marker", json.dumps(bound))
+
+    def test_bind_fabric_rejects_cross_tenant_missing_and_invalid_runtime_bindings(self):
+        for change in ({"tenant_id": self.config["subscription_id"]}, {"agent_id": "not-a-guid"},
+                       {"agent_tool_name": ""}, {"agent_tool_name": None}, {"workspace_id": None}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                deploy.fabric_bound_config(self.config, {**self.fabric_runtime(), **change})
+        for missing in ("tenant_id", *deploy.FABRIC_RUNTIME_FIELDS.values()):
+            runtime = self.fabric_runtime()
+            del runtime[missing]
+            with self.subTest(missing=missing), self.assertRaises(ValueError):
+                deploy.fabric_bound_config(self.config, runtime)
+
+    def test_bind_fabric_cli_is_offline_private_and_does_not_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory)
+            inputs, runtime = private / "inputs.json", private / "runtime-config.json"
+            inputs.write_text(json.dumps(self.config))
+            runtime.write_text(json.dumps(self.fabric_runtime()))
+            arguments = ["deploy_remote_mcp.py", "--workdir", directory, "bind-fabric",
+                         "--config", str(inputs), "--fabric-runtime-config", str(runtime)]
+            with patch.object(sys, "argv", arguments), patch.object(deploy, "az") as az, \
+                 patch.object(deploy, "run") as run, contextlib.redirect_stdout(io.StringIO()) as output:
+                deploy.main()
+            az.assert_not_called()
+            run.assert_not_called()
+            receipt = json.loads(output.getvalue())
+            self.assertEqual(receipt["cloud_calls"], 0)
+            destination = private / "foundation.tfvars.json"
+            self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
+            self.assertEqual(json.loads(destination.read_text())["fabric_agent_tool_name"], self.fabric_runtime()["agent_tool_name"])
+            original = destination.read_bytes()
+            with self.assertRaises(ValueError):
+                deploy.bind_fabric(private, self.config, runtime)
+            self.assertEqual(destination.read_bytes(), original)
+
+    def test_concurrent_bind_fabric_publishes_exactly_one_complete_private_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory)
+            runtimes = [private / "first-runtime.json", private / "second-runtime.json"]
+            names = ["DataAgent_FirstClient", "DataAgent_SecondClient"]
+            for runtime, name in zip(runtimes, names):
+                runtime.write_text(json.dumps({**self.fabric_runtime(), "agent_tool_name": name}))
+            barrier = threading.Barrier(2)
+            create = deploy.private_create
+
+            def simultaneous_create(path, value):
+                barrier.wait(timeout=5)
+                create(path, value)
+
+            with patch.object(deploy, "private_create", side_effect=simultaneous_create), \
+                 patch.object(deploy, "az") as az, patch.object(deploy, "run") as run, \
+                 ThreadPoolExecutor(max_workers=2) as executor:
+                futures = [executor.submit(deploy.bind_fabric, private, self.config, runtime) for runtime in runtimes]
+                succeeded, rejected = [], []
+                for index, future in enumerate(futures):
+                    try:
+                        future.result(timeout=10)
+                        succeeded.append(index)
+                    except ValueError as error:
+                        self.assertIn("Foundation configuration already exists", str(error))
+                        rejected.append(index)
+            self.assertEqual(len(succeeded), 1)
+            self.assertEqual(len(rejected), 1)
+            destination = private / "foundation.tfvars.json"
+            self.assertEqual(json.loads(destination.read_text())["fabric_agent_tool_name"], names[succeeded[0]])
+            self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o600)
+            self.assertEqual(list(private.glob(".mcp-*")), [])
+            az.assert_not_called()
+            run.assert_not_called()
+
+    def test_bind_fabric_preserves_existing_and_dangling_destination_symlinks(self):
+        for target_exists in (True, False):
+            with self.subTest(target_exists=target_exists), tempfile.TemporaryDirectory() as directory:
+                private = Path(directory)
+                runtime = private / "runtime.json"
+                runtime.write_text(json.dumps(self.fabric_runtime()))
+                target = private / "reviewed-original.json"
+                if target_exists:
+                    target.write_text("reviewed original bytes")
+                destination = private / "foundation.tfvars.json"
+                destination.symlink_to(target.name)
+                with self.assertRaisesRegex(ValueError, "Foundation configuration already exists"):
+                    deploy.bind_fabric(private, self.config, runtime)
+                self.assertTrue(destination.is_symlink())
+                self.assertEqual(os.readlink(destination), target.name)
+                self.assertEqual(target.exists(), target_exists)
+                if target_exists:
+                    self.assertEqual(target.read_text(), "reviewed original bytes")
+                self.assertEqual(list(private.glob(".mcp-*")), [])
+
+    def test_private_create_cleans_temporary_file_when_publication_is_unsupported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            private = Path(directory)
+            destination = private / "foundation.tfvars.json"
+            with patch.object(deploy.os, "link", side_effect=OSError("unsupported")), \
+                 patch.object(deploy.os, "replace") as replace:
+                with self.assertRaises(OSError):
+                    deploy.private_create(destination, {"reviewed": "inputs"})
+            self.assertFalse(destination.exists())
+            self.assertEqual(list(private.glob(".mcp-*")), [])
+            replace.assert_not_called()
 
     def test_current_account_must_match_both_subscription_and_tenant(self):
         with patch.object(deploy, "az", return_value={"subscription": self.config["subscription_id"], "tenant": "wrong"}):
@@ -61,6 +193,7 @@ class RemoteDeploymentTests(unittest.TestCase):
 
     def test_diagnostics_and_monitoring_reject_ambiguous_flags_or_notification_urls(self):
         for addition in ({"ontology_metadata_preflight_enabled": "false"},
+                         {"ontology_refresh_grant_diagnostic_enabled": "false"},
                          {"enable_monitoring": 1}, {"monitoring_action_group_ids": "group"},
                          {"monitoring_action_group_ids": ["https://example.com/webhook"]},
                          {"monitoring_action_group_ids": [None]},
@@ -69,6 +202,7 @@ class RemoteDeploymentTests(unittest.TestCase):
             with self.subTest(addition=addition), self.assertRaises(ValueError):
                 deploy.validate_config({**self.config, **addition})
         deploy.validate_config({**self.config, "ontology_metadata_preflight_enabled": False,
+                                "ontology_refresh_grant_diagnostic_enabled": False,
                                 "enable_monitoring": True, "monitoring_action_group_ids": []})
         group = ("/subscriptions/" + self.config["subscription_id"] +
                  "/resourceGroups/client-ops/providers/Microsoft.Insights/actionGroups/brain-ops")
@@ -147,6 +281,7 @@ class RemoteDeploymentTests(unittest.TestCase):
             parent = Path(directory)
             os.chmod(parent, 0o750)
             path = parent / "secret.txt"
+            path.write_text("previous value")
             deploy.private_write(path, "sensitive", json_value=False)
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(parent.stat().st_mode), 0o750)

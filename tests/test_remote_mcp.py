@@ -155,10 +155,13 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 settings(**values)
         self.assertFalse(settings().ontology_metadata_preflight)
+        self.assertFalse(settings().ontology_refresh_grant_diagnostic)
         self.assertEqual(settings().diagnostic_operator_id, "")
         self.assertNotIn(USER, repr(settings(diagnostic_operator_id=USER)))
         with self.assertRaises(ValueError):
             settings(ontology_metadata_preflight="false")
+        with self.assertRaises(ValueError):
+            settings(ontology_refresh_grant_diagnostic="false")
         for operator in ("PRIVATE INVALID ID", USER.replace("-", ""), None):
             with self.subTest(operator=operator), self.assertRaises(ValueError):
                 settings(diagnostic_operator_id=operator)
@@ -202,6 +205,14 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(value.demo_provenance)
         self.assertEqual(value.query_timeout, 480)
         self.assertFalse(value.ontology_metadata_preflight)
+        self.assertFalse(value.ontology_refresh_grant_diagnostic)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC": "true"}, clear=True):
+            self.assertTrue(Settings.from_env().ontology_refresh_grant_diagnostic)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC": "false"}, clear=True):
+            self.assertFalse(Settings.from_env().ontology_refresh_grant_diagnostic)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC": "maybe"}, clear=True):
+            with self.assertRaises(ValueError):
+                Settings.from_env()
         with patch.dict("os.environ", env | {"MCP_ONTOLOGY_METADATA_PREFLIGHT": "true",
                                               "MCP_DIAGNOSTIC_OPERATOR_ID": USER}, clear=True):
             enabled = Settings.from_env()

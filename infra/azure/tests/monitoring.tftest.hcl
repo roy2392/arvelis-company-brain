@@ -10,6 +10,7 @@ variables {
   fabric_workspace_id         = "00000000-0000-0000-0000-000000000006"
   fabric_ontology_id          = "00000000-0000-0000-0000-000000000007"
   fabric_agent_id             = "00000000-0000-0000-0000-000000000008"
+  fabric_agent_tool_name      = "DataAgent_ClientEngineeringAgent"
   fabric_landing_lakehouse_id = "00000000-0000-0000-0000-000000000009"
 }
 

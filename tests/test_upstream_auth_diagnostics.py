@@ -163,7 +163,7 @@ class OntologyMetadataPreflightTests(unittest.IsolatedAsyncioTestCase):
         settings = SimpleNamespace(workspace_id=workspace, ontology_id=ontology,
             agent_id="33333333-3333-4333-8333-333333333333", agent_tool_name="agent_tool",
             query_timeout=30, ontology_metadata_preflight=enabled, diagnostic_operator_id=operator,
-            demo_provenance=False)
+            ontology_refresh_grant_diagnostic=False, demo_provenance=False)
         delegation = SimpleNamespace(token=AsyncMock(return_value="PRIVATE DELEGATED TOKEN"))
         instance = FabricUpstream(settings, delegation)
         events, requests, clients = [], [], []

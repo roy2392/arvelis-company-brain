@@ -74,11 +74,14 @@ The optional GitHub deployment identity remains disabled unless deliberately
 enabled through the protected-environment workflow.
 
 Backend and Claude OAuth credentials initially expire after 180 days. Record
-actual expiration dates privately and rotate before expiry through the reviewed
-ARM secret-bootstrap path. Validate delegated Fabric access, update Claude's
-credential, and then retire the old credential. Delete temporary credential
-handoffs after transfer. Never place credential values in commands, logs,
-Terraform inputs, Git, or release attachments.
+actual expiration dates privately and use the [manual rotation procedure](credential-rotation.md)
+before expiry. Bootstrap registration deliberately preserves stored credentials;
+rerunning it is not rotation. Stage a new vault version, establish consumer
+adoption and delegated access, then retire only the recorded old Entra key.
+Claude's saved credential needs a separate operator update. Delete temporary
+parameter/handoff files after recovery closure. Never place values in commands,
+logs, Terraform inputs, Git, or release attachments. This rotation procedure has
+not been exercised live for the current deployment.
 
 The Snowflake reader has a separate bounded lifetime. Routine Terraform applies
 preserve its expiry; they do not renew access. Review any renewal separately.

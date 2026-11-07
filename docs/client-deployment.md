@@ -96,7 +96,16 @@ python scripts/deploy_fabric_solution.py verify --output work/client \
 
 Both verification reports must be fresh, complete and scoped to the new workspace/lakehouses. Snowflake verification independently authenticates the source, checks all 287 demo rows, exact keys, references, synthetic flags, physical schemas and content hashes. Publication cannot bypass these gates. The ontology is rebound to the new lakehouses. The agent discovers table/column IDs from the service, selects all required elements, publishes, then checks definition and binding readback. No schema IDs from the original agent are reused.
 
-Finally configure the remote MCP deployment with this environment's generated `runtime-config.json`, grant the querying user the required Fabric access, and run the cross-source smoke prompts through an authenticated MCP client. `published-bindings-verified` alone is not a successful business-answer test. Preserve the successful job, verification and MCP evidence with the release; sanitize it before committing.
+Finally bind the remote MCP deployment to this environment's generated
+`runtime-config.json` using the offline `bind-fabric` step in the
+[Azure deployment guide](../infra/azure/README.md#deploy-in-reviewable-stages).
+That step copies the exact generated agent tool name together with the four
+Fabric item/workspace IDs and rejects a different tenant. Do not retain a tool
+name from another deployment just because the new IDs are correct. Then ensure
+the querying user has the required Fabric access and run the cross-source smoke
+prompts through an authenticated MCP client. `published-bindings-verified` alone
+is not a successful business-answer test. Preserve the successful job,
+verification and MCP evidence with the release; sanitize it before committing.
 
 Complete the [cloud operator handoff](cloud-operations.md) before delivery,
 including named ownership, credential rotation, source freshness, monitoring,

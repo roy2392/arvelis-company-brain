@@ -27,6 +27,7 @@ class Settings:
     # Uvicorn drain (10s) + job drain (query_timeout + 30s) must fit the 600s ACA grace.
     query_timeout: int = 480
     ontology_metadata_preflight: bool = False
+    ontology_refresh_grant_diagnostic: bool = False
     diagnostic_operator_id: str = field(default="", repr=False)
     config: dict = field(default_factory=dict, repr=False)
 
@@ -51,6 +52,8 @@ class Settings:
             raise ValueError("Query timeout must be bounded")
         if type(self.ontology_metadata_preflight) is not bool:
             raise ValueError("Ontology metadata preflight must be explicitly enabled or disabled")
+        if type(self.ontology_refresh_grant_diagnostic) is not bool:
+            raise ValueError("Ontology refresh diagnostic must be explicitly enabled or disabled")
         if not isinstance(self.diagnostic_operator_id, str):
             raise ValueError("Diagnostic operator must be a UUID or empty")
         if self.diagnostic_operator_id and str(UUID(self.diagnostic_operator_id)) != self.diagnostic_operator_id.lower():
@@ -98,6 +101,9 @@ class Settings:
         preflight = os.environ.get("MCP_ONTOLOGY_METADATA_PREFLIGHT", "false").strip().lower()
         if preflight not in {"true", "false"}:
             raise ValueError("MCP_ONTOLOGY_METADATA_PREFLIGHT must be true or false")
+        refresh_diagnostic = os.environ.get("MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC", "false").strip().lower()
+        if refresh_diagnostic not in {"true", "false"}:
+            raise ValueError("MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC must be true or false")
         return cls(
             tenant_id=get("FABRIC_TENANT_ID", "tenant_id"),
             client_id=os.environ["ENTRA_CLIENT_ID"], client_secret=os.environ["ENTRA_CLIENT_SECRET"],
@@ -113,5 +119,6 @@ class Settings:
             ttl_seconds=int(os.environ.get("MCP_QUERY_TTL_SECONDS", "3600")),
             query_timeout=int(os.environ.get("MCP_QUERY_TIMEOUT_SECONDS", "480")), config=config,
             ontology_metadata_preflight=preflight == "true",
+            ontology_refresh_grant_diagnostic=refresh_diagnostic == "true",
             diagnostic_operator_id=os.environ.get("MCP_DIAGNOSTIC_OPERATOR_ID", ""),
         )

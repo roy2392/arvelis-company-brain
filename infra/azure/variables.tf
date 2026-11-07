@@ -74,8 +74,13 @@ variable "ontology_metadata_preflight_enabled" {
   description = "Temporary read-only diagnostic: compare ontology metadata access with MCP initialization using the same delegated token. No additional permissions are requested."
 }
 variable "fabric_agent_tool_name" {
-  type    = string
-  default = "DataAgent_ArvelisEngineeringAgent"
+  type        = string
+  default     = ""
+  description = "Exact agent_tool_name from the Fabric bootstrap runtime configuration; no demo-name fallback. Required for the service phase."
+  validation {
+    condition     = (!var.enable_service && var.fabric_agent_tool_name == "") || can(regex("^DataAgent_[A-Za-z0-9_.-]{1,160}$", var.fabric_agent_tool_name))
+    error_message = "Supply the exact generated DataAgent tool name before enabling the service."
+  }
 }
 variable "min_replicas" {
   type    = number

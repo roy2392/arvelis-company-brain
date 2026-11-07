@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -98,6 +99,30 @@ class DeliveryTests(unittest.TestCase):
             public_key = (module / fixture).read_text()
             self.assertTrue(public_key.startswith("-----BEGIN PUBLIC KEY-----"))
             self.assertNotIn("PRIVATE KEY", public_key)
+        # Run the delivered offline bootstrap-to-Azure handoff with no CLI tools
+        # on PATH: a clean package must carry the custom published tool name.
+        operator = self.root / "operator"
+        operator.mkdir()
+        inputs = operator / "azure-inputs.json"
+        inputs.write_bytes((extracted / "infra/azure/terraform.tfvars.json.example").read_bytes())
+        runtime = operator / "runtime-config.json"
+        runtime.write_text(json.dumps({
+            "tenant_id": json.loads(inputs.read_text())["tenant_id"],
+            "workspace_id": "00000000-0000-0000-0000-000000000011",
+            "ontology_id": "00000000-0000-0000-0000-000000000012",
+            "agent_id": "00000000-0000-0000-0000-000000000013",
+            "snowflake_landing_lakehouse_id": "00000000-0000-0000-0000-000000000014",
+            "agent_tool_name": "DataAgent_CustomerEngineeringAgent",
+        }))
+        process = subprocess.run([sys.executable, str(extracted / "scripts/deploy_remote_mcp.py"),
+            "--workdir", str(operator), "bind-fabric", "--config", str(inputs),
+            "--fabric-runtime-config", str(runtime)], capture_output=True, text=True,
+            env={**os.environ, "PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}, timeout=10)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(json.loads(process.stdout)["cloud_calls"], 0)
+        bound = json.loads((operator / "foundation.tfvars.json").read_text())
+        self.assertEqual(bound["fabric_agent_tool_name"], "DataAgent_CustomerEngineeringAgent")
+        self.assertEqual(bound["fabric_agent_id"], "00000000-0000-0000-0000-000000000013")
 
     def test_secrets_in_allowed_files_fail_before_archive_creation(self):
         specimens = [

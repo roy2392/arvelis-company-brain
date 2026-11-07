@@ -52,7 +52,7 @@ The 600-second Container Apps termination grace period leaves time for the HTTP 
 - An Azure subscription, the intended Entra tenant, and permission to create resources and role assignments in the new resource group.
 - Permission to create Entra app registrations and service principals; tenant policy must allow the delegated consent described below, or an administrator must review the narrowly scoped consent request.
 - Published Fabric ontology and data agent, and a user with access to their workspace/data. Provision these with the separate Fabric deployment workflow.
-- Resource providers `Microsoft.App`, `Microsoft.ContainerRegistry`, `Microsoft.ManagedIdentity`, `Microsoft.KeyVault`, `Microsoft.Storage` and `Microsoft.OperationalInsights` registered in the subscription. This Terraform root does not register providers automatically.
+- Resource providers `Microsoft.App`, `Microsoft.ContainerRegistry`, `Microsoft.Insights`, `Microsoft.KeyVault`, `Microsoft.ManagedIdentity`, `Microsoft.Network`, `Microsoft.OperationalInsights` and `Microsoft.Storage` registered in the subscription. This includes the perimeter and monitoring namespaces. This Terraform root does not register providers automatically.
 
 Use an isolated resource group. Local state and deployment journals belong under ignored `.local/azure/` or a private directory outside the repository. Never store them in source control. This example uses a local Terraform backend for a single operator; a team should migrate the state to a separate, access-controlled Azure Blob backend with locking and Entra authentication before concurrent deployments.
 
@@ -60,9 +60,38 @@ Terraform state is sensitive even when application secrets are supplied through 
 
 ## Deploy in reviewable stages
 
-From the repository root, copy `infra/azure/terraform.tfvars.json.example` to `.local/azure/foundation.tfvars.json`. Replace every example identifier. `operator_object_id` is the object ID of the deployment operator, not an application client ID. The operator receives `Key Vault Secrets Officer` only on the new vault.
+From the repository root, create a private `.local/azure/` directory and copy
+`infra/azure/terraform.tfvars.json.example` to `.local/azure/azure-inputs.tfvars.json`.
+Replace the example Azure subscription, tenant and operator identifiers and
+review the resource names/options. `operator_object_id` is the object ID of the
+deployment operator, not an application client ID. The operator receives
+`Key Vault Secrets Officer` only on the new vault.
 
-Supply the actual Fabric workspace, ontology, agent and Snowflake landing lakehouse IDs. Terraform builds `ARVELIS_CONFIG_JSON` from these typed inputs, so customer deployments cannot inherit the repository's bundled demo identity. `demo_provenance_enabled` defaults to `false`. Enable it only when deploying the explicitly synthetic Arvelis reference dataset; the generated notice profile is bound to the current tenant/workspace/agent/landing IDs. This flag describes data provenance, not operational readiness.
+After the Fabric bootstrap has published and verified its agent, map its
+generated bindings into a new foundation configuration:
+
+```sh
+python3 scripts/deploy_remote_mcp.py --workdir .local/azure bind-fabric \
+  --config .local/azure/azure-inputs.tfvars.json \
+  --fabric-runtime-config work/client/runtime-config.json
+```
+
+This command is offline: it validates the matching tenant and copies only the
+workspace, ontology, agent, landing-lakehouse IDs and exact `agent_tool_name`.
+It writes owner-only `.local/azure/foundation.tfvars.json` and refuses to
+overwrite an existing file. Review the resulting mapping before continuing.
+It does not verify live access or discover tools. For an independently managed
+Fabric deployment, supply those same reviewed fields explicitly, including the
+exact published tool name; the service phase rejects a missing name. There is
+no fallback to the original demonstration agent. A renamed agent needs a new
+reviewed binding and business-query validation.
+
+Terraform builds `ARVELIS_CONFIG_JSON` from these typed inputs.
+`demo_provenance_enabled` remains an explicit Azure input and defaults to
+`false`; binding does not change it. Enable it for the explicitly synthetic
+Arvelis `bundled-demo` profile. The notice profile is bound to the current
+tenant/workspace/agent/landing IDs. This flag describes data provenance, not
+operational readiness.
 
 `ontology_metadata_preflight_enabled` defaults to `false`. Enable it temporarily
 to compare a read-only ontology metadata request with MCP initialization using
@@ -70,6 +99,14 @@ the exact same delegated token. The service discards metadata content and logs
 only bounded status categories. This requires the existing `Item.Read.All`
 permission, adds no consent, and does not replace or bypass the MCP call. Turn
 it off after collecting the diagnostic comparison.
+
+`ontology_refresh_grant_diagnostic_enabled` also defaults to `false`. After an
+ontology initialization authorization failure, this temporary diagnostic can
+compare initialization using a memory-only refresh grant for the same backend
+app and existing scopes. It adds no consent and preserves the original failure;
+it is not an alternate production authentication route or a demonstrated fix.
+The refreshed token retains its OBO lineage. Disable the flag after the
+controlled comparison.
 
 `enable_monitoring` is an explicit service-phase option. It adds failed-query
 and zero-replica alert rules to the existing Azure resources. With the default
@@ -79,6 +116,17 @@ to enable notification routing; this module does not create recipients. See
 the [operator guide](../../docs/cloud-operations.md) for coverage and limits.
 
 First select the intended Azure subscription and sign in with the deployment account. The helper checks the active tenant and subscription before every deployment operation; it never changes them automatically.
+
+Check the namespace prerequisites with the separate read-only helper:
+
+```sh
+python3 scripts/azure_prerequisites.py --config .local/azure/foundation.tfvars.json
+```
+
+It reads only the active account context and the eight required provider states.
+It never registers a provider or starts sign-in. Resolve a missing, transitional
+or unreadable state with the subscription operator before deployment; this
+check does not establish regional feature support or successful provisioning.
 
 ```sh
 python3 scripts/deploy_remote_mcp.py --workdir .local/azure plan \
@@ -124,9 +172,12 @@ the required control-plane deployment permissions; this does not require a
 Key Vault data-plane IP exception. Microsoft documents ARM secret deployment as
 a [control-plane operation outside the Key Vault firewall](https://learn.microsoft.com/en-us/azure/key-vault/general/network-security#restrictions-and-limitations).
 A failed write retains a private pending file so retry can preserve the same
-credential. Initial credentials expire after 180 days. Rotate through the same
-reviewed ARM path, validate OBO, then retire the old credential. Update Claude's
-credential during rotation too. Never put values in Terraform inputs, command
+credential. Initial credentials expire after 180 days. `register-auth` resumes
+bootstrap and does **not** rotate already stored credentials. Use the separate
+[manual credential-rotation procedure](../../docs/credential-rotation.md), which
+stages a new vault secret version through ARM, verifies its consumer, and only
+then retires the old Entra key. This procedure has not been exercised as a live
+rotation drill. Never put values in Terraform inputs, command
 arguments, logs or release assets. The temporary files and local handoff are
 owner-only; live bootstrap verification remains required.
 

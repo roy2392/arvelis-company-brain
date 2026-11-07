@@ -43,10 +43,19 @@ TF_KEYS = {
     "fabric_landing_lakehouse_id", "demo_provenance_enabled", "query_timeout_seconds",
     "enable_github_deployment", "github_repository", "github_environment",
     "ontology_metadata_preflight_enabled", "enable_monitoring", "monitoring_action_group_ids",
+    "ontology_refresh_grant_diagnostic_enabled",
 }
 GUID_KEYS = {"subscription_id", "tenant_id", "operator_object_id", "entra_client_id",
              "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id"}
 SECRET_KEYS = re.compile(r"(?i)(secret(?!_name$)|password|token|credential|private.?key|connection.?string)")
+AGENT_TOOL_NAME = re.compile(r"DataAgent_[A-Za-z0-9_.-]{1,160}")
+FABRIC_RUNTIME_FIELDS = {
+    "fabric_workspace_id": "workspace_id",
+    "fabric_ontology_id": "ontology_id",
+    "fabric_agent_id": "agent_id",
+    "fabric_landing_lakehouse_id": "snowflake_landing_lakehouse_id",
+    "fabric_agent_tool_name": "agent_tool_name",
+}
 
 
 def private_directory(path: Path) -> Path:
@@ -66,6 +75,24 @@ def private_write(path: Path, value, *, json_value=True):
             handle.write(json.dumps(value, indent=2) + "\n" if json_value else value)
         os.chmod(temp_name, 0o600)
         os.replace(temp_name, path)
+    finally:
+        Path(temp_name).unlink(missing_ok=True)
+
+
+def private_create(path: Path, value):
+    """Publish complete owner-only JSON only if no destination entry exists."""
+    parent = path.parent.expanduser().resolve()
+    parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".mcp-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(value, indent=2) + "\n")
+        os.chmod(temp_name, 0o600)
+        # A same-directory hard link publishes the complete file atomically.
+        # Unlike replace(), it refuses every existing entry, including a
+        # dangling symlink or a file created by a concurrent binding command.
+        # Filesystems without hard-link support fail closed; never overwrite.
+        os.link(temp_name, parent / path.name)
     finally:
         Path(temp_name).unlink(missing_ok=True)
 
@@ -128,7 +155,7 @@ def validate_config(config):
     for value in config.get("allowed_client_ids", []):
         uuid.UUID(value)
     for key in ("enable_service", "demo_provenance_enabled", "enable_github_deployment",
-                "ontology_metadata_preflight_enabled", "enable_monitoring"):
+                "ontology_metadata_preflight_enabled", "ontology_refresh_grant_diagnostic_enabled", "enable_monitoring"):
         if key in config and type(config[key]) is not bool:
             raise ValueError("Use an explicit JSON boolean for " + key)
     action_groups = config.get("monitoring_action_group_ids", [])
@@ -150,6 +177,9 @@ def validate_config(config):
     for key in ("resource_group_name", "container_app_name", "name_prefix", "location", "obo_secret_name"):
         if key in config and not re.fullmatch(r"[A-Za-z0-9_.-]{1,90}", config[key]):
             raise ValueError("Invalid Azure resource name: " + key)
+    tool_name = config.get("fabric_agent_tool_name", "")
+    if not isinstance(tool_name, str) or (tool_name and not AGENT_TOOL_NAME.fullmatch(tool_name)):
+        raise ValueError("Use the exact Fabric-generated DataAgent tool name")
     if config.get("enable_service"):
         if not re.fullmatch(r"[a-z0-9.-]+\.azurecr\.io/[a-z0-9/_.-]+@sha256:[a-f0-9]{64}", config.get("image", "")):
             raise ValueError("Service image must be an immutable Azure Container Registry digest")
@@ -158,7 +188,43 @@ def validate_config(config):
                 raise ValueError("Service deployment requires " + key)
         if not config.get("allowed_client_ids"):
             raise ValueError("Service deployment requires explicitly allowed OAuth clients")
+        if not tool_name:
+            raise ValueError("Service deployment requires fabric_agent_tool_name from the generated Fabric runtime configuration")
     return config
+
+
+def fabric_bound_config(config, runtime):
+    """Map only typed Fabric bindings; never copy arbitrary runtime input fields."""
+    validate_config(config)
+    if config.get("enable_service"):
+        raise ValueError("Bind Fabric to new foundation inputs; do not rewrite a deployed service configuration")
+    if not isinstance(runtime, dict):
+        raise ValueError("Fabric runtime configuration must be an object")
+    try:
+        tenant = str(uuid.UUID(runtime["tenant_id"]))
+        if tenant != str(uuid.UUID(config["tenant_id"])):
+            raise ValueError("Fabric runtime tenant differs from the intended Azure tenant")
+        bound = {target: runtime[source] for target, source in FABRIC_RUNTIME_FIELDS.items()}
+        for key in FABRIC_RUNTIME_FIELDS.keys() - {"fabric_agent_tool_name"}:
+            bound[key] = str(uuid.UUID(bound[key]))
+        if not isinstance(bound["fabric_agent_tool_name"], str) or not AGENT_TOOL_NAME.fullmatch(bound["fabric_agent_tool_name"]):
+            raise ValueError("Fabric runtime requires an explicit generated agent tool name")
+    except (KeyError, TypeError, AttributeError):
+        raise ValueError("Fabric runtime is missing valid published item bindings") from None
+    return validate_config({**config, "tenant_id": tenant, **bound})
+
+
+def bind_fabric(workdir, config, runtime_path):
+    """Offline preparation only; refuse to overwrite an earlier reviewed binding."""
+    destination = workdir / "foundation.tfvars.json"
+    bound = fabric_bound_config(config, json.loads(runtime_path.read_text()))
+    try:
+        private_create(destination, bound)
+    except FileExistsError:
+        raise ValueError("Foundation configuration already exists; use a new private workdir to review a new binding") from None
+    return {"mode": "offline-configuration-binding", "cloud_calls": 0,
+            "configuration": str(destination), "mapped_fields": sorted(FABRIC_RUNTIME_FIELDS),
+            "tenant_matches": True, "live_item_or_tool_discovery_performed": False}
 
 
 def assert_account(config):
@@ -562,6 +628,9 @@ def main():
             child.add_argument("--phase", choices=("foundation", "service"), required=True)
         if command == "auth-plan":
             child.add_argument("--without-validation-client", action="store_true")
+    child = sub.add_parser("bind-fabric", help="Offline: map generated Fabric runtime bindings into new Azure foundation inputs")
+    child.add_argument("--config", type=Path, required=True)
+    child.add_argument("--fabric-runtime-config", type=Path, required=True)
     child = sub.add_parser("apply")
     child.add_argument("--phase", choices=("foundation", "service"), required=True)
     sub.add_parser("outputs")
@@ -573,7 +642,9 @@ def main():
     if workdir.is_relative_to(ROOT) and not workdir.is_relative_to(ROOT / ".local"):
         raise ValueError("Use ignored .local/azure or a directory outside the repository for state")
     config = validate_config(json.loads(args.config.read_text())) if hasattr(args, "config") else None
-    if args.command == "plan":
+    if args.command == "bind-fabric":
+        result = bind_fabric(workdir, config, args.fabric_runtime_config)
+    elif args.command == "plan":
         result = plan(workdir, config, args.phase)
     elif args.command == "apply":
         result = apply(workdir, args.phase)

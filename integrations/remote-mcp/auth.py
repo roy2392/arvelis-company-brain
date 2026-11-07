@@ -19,6 +19,47 @@ OBO_SCOPES = {
     "ontology": ("https://api.fabric.microsoft.com/Item.Execute.All",
                  "https://api.fabric.microsoft.com/Item.Read.All"),
 }
+REFRESH_DIAGNOSTIC_HTTP_SECONDS = 5
+_REFRESH_ERROR_CODES = frozenset({"interaction_required", "invalid_grant", "invalid_client",
+                                "invalid_scope", "temporarily_unavailable", "server_error"})
+_FABRIC_EXISTING_SCOPES = frozenset({"Item.Execute.All", "Item.Read.All", "DataAgent.Execute.All"})
+
+
+def _same_uuid(value, expected):
+    try:
+        return isinstance(value, str) and UUID(value) == UUID(expected)
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def _diagnostic_claims(token, settings, principal):
+    """Sanity checks for a probe only; these never authorize a business call."""
+    if not isinstance(token, str) or len(token) > 16384:
+        return None
+    try:
+        claims = jwt.decode(token, options={"verify_signature": False})
+        scope = claims.get("scp")
+        scopes = set(scope.split()) if isinstance(scope, str) else set()
+        client = claims.get("appid") if claims.get("ver") == "1.0" else claims.get("azp")
+        valid = (claims.get("ver") in {"1.0", "2.0"}
+                 and claims.get("aud") == "https://api.fabric.microsoft.com"
+                 and _same_uuid(principal.tenant_id, settings.tenant_id)
+                 and _same_uuid(claims.get("tid"), principal.tenant_id)
+                 and _same_uuid(claims.get("oid"), principal.object_id)
+                 and _same_uuid(client, settings.client_id)
+                 and {"Item.Execute.All", "Item.Read.All"} <= scopes <= _FABRIC_EXISTING_SCOPES
+                 and type(claims.get("exp")) in {int, float} and claims["exp"] > time.time())
+        return claims if valid else None
+    except (jwt.PyJWTError, ValueError, TypeError):
+        return None
+
+
+@dataclass(frozen=True)
+class RefreshDiagnosticResult:
+    reason: str
+    token: str | None = field(default=None, repr=False)
+    scope_set_matches_original: bool = False
+    error_code: str = "none"
 
 
 def safe_token_metadata(token, tenant_id, principal_object_id=None):
@@ -100,7 +141,9 @@ class DelegationError(RuntimeError):
 
 
 class FabricDelegation:
-    def __init__(self, settings, client=None):
+    def __init__(self, settings, client=None, *, diagnostic_cache=None):
+        self._settings = settings
+        self._diagnostic_cache = diagnostic_cache
         self.tenant_id = settings.tenant_id
         self.client = client or msal.ConfidentialClientApplication(
             client_id=settings.client_id, client_credential=settings.client_secret,
@@ -108,6 +151,60 @@ class FabricDelegation:
             enable_pii_log=False, timeout=10,
         )
         self.lock = asyncio.Lock()
+
+    async def isolated_ontology_diagnostic(self):
+        """Create one caller's memory-only context, without changing grants."""
+        if not self._settings.ontology_refresh_grant_diagnostic:
+            raise ValueError("Ontology refresh diagnostic is disabled")
+        cache = msal.TokenCache()
+        client = await asyncio.to_thread(msal.ConfidentialClientApplication,
+            client_id=self._settings.client_id, client_credential=self._settings.client_secret,
+            authority=f"https://login.microsoftonline.com/{self.tenant_id}",
+            token_cache=cache, http_cache={}, enable_pii_log=False,
+            timeout=REFRESH_DIAGNOSTIC_HTTP_SECONDS)
+        return FabricDelegation(self._settings, client, diagnostic_cache=cache)
+
+    async def refresh_ontology_diagnostic(self, principal, original_token):
+        """One refresh-grant probe. It retains OBO lineage, not auth-code independence.
+
+        The caller supplies the whole-control deadline. Cancellation can abandon
+        the bounded MSAL worker safely because its cache belongs to this request.
+        No interactive method, refresh-token export or persistent cache is used.
+        """
+        if not self._settings.ontology_refresh_grant_diagnostic or self._diagnostic_cache is None:
+            return RefreshDiagnosticResult("context_unavailable")
+        original = _diagnostic_claims(original_token, self._settings, principal)
+        if original is None:
+            return RefreshDiagnosticResult("original_token_precondition_failed")
+
+        def refresh():
+            accounts = self.client.get_accounts()
+            if (len(accounts) != 1 or not _same_uuid(accounts[0].get("local_account_id"), principal.object_id)
+                    or not _same_uuid(accounts[0].get("realm"), principal.tenant_id)):
+                return RefreshDiagnosticResult("account_unavailable")
+            account = accounts[0]
+            if not account.get("home_account_id") or not account.get("environment"):
+                return RefreshDiagnosticResult("account_unavailable")
+            refreshes = self._diagnostic_cache.search(msal.TokenCache.CredentialType.REFRESH_TOKEN,
+                query={"client_id": self._settings.client_id, "home_account_id": account["home_account_id"],
+                       "environment": account["environment"]})
+            if not any(isinstance(entry.get("secret"), str) and entry["secret"] for entry in refreshes):
+                return RefreshDiagnosticResult("refresh_unavailable")
+            value = self.client.acquire_token_silent_with_error(
+                scopes=list(OBO_SCOPES["ontology"]), account=account, force_refresh=True)
+            if not isinstance(value, dict) or "access_token" not in value:
+                code = value.get("error") if isinstance(value, dict) else None
+                return RefreshDiagnosticResult("refresh_unavailable",
+                    error_code=code if isinstance(code, str) and code in _REFRESH_ERROR_CODES else "other")
+            token = value["access_token"]
+            claims = _diagnostic_claims(token, self._settings, principal)
+            original_scopes = set(original["scp"].split())
+            if claims is None or not set(claims["scp"].split()) <= original_scopes:
+                return RefreshDiagnosticResult("refreshed_token_precondition_failed")
+            return RefreshDiagnosticResult("ready", token,
+                scope_set_matches_original=set(claims["scp"].split()) == original_scopes)
+
+        return await asyncio.to_thread(refresh)
 
     async def token(self, principal, route="agent"):
         if route not in OBO_SCOPES:

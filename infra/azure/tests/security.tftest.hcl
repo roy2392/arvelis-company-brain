@@ -1,9 +1,26 @@
 mock_provider "azurerm" {}
 
 variables {
-  subscription_id    = "00000000-0000-0000-0000-000000000001"
-  tenant_id          = "00000000-0000-0000-0000-000000000002"
-  operator_object_id = "00000000-0000-0000-0000-000000000003"
+  subscription_id        = "00000000-0000-0000-0000-000000000001"
+  tenant_id              = "00000000-0000-0000-0000-000000000002"
+  operator_object_id     = "00000000-0000-0000-0000-000000000003"
+  fabric_agent_tool_name = "DataAgent_ClientEngineeringAgent"
+}
+
+run "service_requires_explicit_agent_tool_binding" {
+  command = plan
+  variables {
+    enable_service              = true
+    fabric_agent_tool_name      = ""
+    image                       = "example.azurecr.io/brain@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    entra_client_id             = "00000000-0000-0000-0000-000000000004"
+    allowed_client_ids          = ["00000000-0000-0000-0000-000000000005"]
+    fabric_workspace_id         = "00000000-0000-0000-0000-000000000006"
+    fabric_ontology_id          = "00000000-0000-0000-0000-000000000007"
+    fabric_agent_id             = "00000000-0000-0000-0000-000000000008"
+    fabric_landing_lakehouse_id = "00000000-0000-0000-0000-000000000009"
+  }
+  expect_failures = [var.fabric_agent_tool_name]
 }
 
 run "foundation_has_no_app_or_credential_values" {

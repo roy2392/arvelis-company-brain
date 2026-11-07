@@ -20,6 +20,7 @@ from auth import DelegationError
 LOG = logging.getLogger("company_brain.upstream")
 AUTH_DIAGNOSTIC_BYTES = 8192
 ONTOLOGY_METADATA_PREFLIGHT_SECONDS = 5
+ONTOLOGY_REFRESH_DIAGNOSTIC_SECONDS = 20
 _METADATA_PREFLIGHT_EXTENSION = "company_brain_ontology_metadata_preflight"
 AUTH_SERVICE_ERROR_CODES = frozenset({"TokenExpired", "InsufficientScopes", "InsufficientPrivileges",
                                     "invalid_request", "invalid_token", "insufficient_scope"})
@@ -231,14 +232,40 @@ class FabricUpstream:
             f"https://api.fabric.microsoft.com/v1/workspaces/{settings.workspace_id}/ontologies/{settings.ontology_id}"
         )
 
+    async def _refresh_initialize_diagnostic(self, principal, delegation, original_token):
+        """Observe one refreshed-token initialize; never return it as an answer."""
+        try:
+            async with asyncio.timeout(ONTOLOGY_REFRESH_DIAGNOSTIC_SECONDS):
+                probe = await delegation.refresh_ontology_diagnostic(principal, original_token)
+                LOG.info("ontology_refresh_grant reason=%s scopes_equal=%s error_code=%s",
+                         probe.reason, probe.scope_set_matches_original, probe.error_code)
+                if probe.token is None:
+                    return
+                async with httpx.AsyncClient(
+                    headers={"Authorization": "Bearer " + probe.token,
+                             "x-ms-fabric-skill": "fabriciq-ontology-cli"},
+                    timeout=httpx.Timeout(5), follow_redirects=False,
+                ) as client:
+                    async with streamable_http_client(self.endpoints["ontology"], http_client=client) as (read, write, _):
+                        async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=10)) as session:
+                            await session.initialize()
+                LOG.info("ontology_refresh_initialize status=completed")
+        except Exception as error:
+            details = safe_failure_details(error)
+            LOG.info("ontology_refresh_initialize status=unavailable categories=%s http_statuses=%s auth_errors=%s",
+                     details["categories"], details["http_statuses"], details["auth_errors"])
+
     async def call(self, principal, route, name, arguments):
         allowed = {"ontology": {"ask_ontology", "list_ontology_entities", "list_ontology_rules"},
                    "agent": {self.settings.agent_tool_name}}
         if route not in allowed or name not in allowed[route]:
             raise ValueError("Operation outside configured read-only scope")
         stage = "delegation"
+        diagnostic_delegation = None
         try:
-            delegated = await self.delegation.token(principal, route=route)
+            if route == "ontology" and self.settings.ontology_refresh_grant_diagnostic:
+                diagnostic_delegation = await self.delegation.isolated_ontology_diagnostic()
+            delegated = await (diagnostic_delegation or self.delegation).token(principal, route=route)
             LOG.info("upstream_delegation route=%s status=completed", route)
             stage = "fabric_connect"
             async def inspect_response(response):
@@ -274,4 +301,8 @@ class FabricUpstream:
             details = safe_failure_details(error)
             LOG.warning("upstream_failed route=%s stage=%s categories=%s http_statuses=%s mcp_error_codes=%s auth_errors=%s",
                         route, stage, details["categories"], details["http_statuses"], details["mcp_error_codes"], details["auth_errors"])
+            if (diagnostic_delegation is not None and stage == "fabric_initialize"
+                    and details["categories"] == ["http_status"] and details["http_statuses"]
+                    and set(details["http_statuses"]) <= {401, 403}):
+                await self._refresh_initialize_diagnostic(principal, diagnostic_delegation, delegated)
             raise
