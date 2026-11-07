@@ -1,14 +1,18 @@
 """Bounded authentication-error diagnostics must never become a data log."""
 import asyncio
+from contextlib import asynccontextmanager
 import json
 from pathlib import Path
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/remote-mcp"))
-from upstream import AUTH_DIAGNOSTIC_BYTES, inspect_auth_response, safe_auth_response_details
+from upstream import AUTH_DIAGNOSTIC_BYTES, FabricUpstream, inspect_auth_response, safe_auth_response_details
+from mcp import types
 
 
 def empty_details():
@@ -149,6 +153,130 @@ class AuthResponseHookTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("http_status=401", rendered)
         self.assertIn("body_read_state=unavailable", rendered)
         self.assertNotIn("PRIVATE", rendered)
+
+
+class OntologyMetadataPreflightTests(unittest.IsolatedAsyncioTestCase):
+    async def run_control(self, *, enabled=True, route="ontology", status=200, failure=None, delay=0,
+                          operator="", principal=None):
+        workspace = "11111111-1111-4111-8111-111111111111"
+        ontology = "22222222-2222-4222-8222-222222222222"
+        settings = SimpleNamespace(workspace_id=workspace, ontology_id=ontology,
+            agent_id="33333333-3333-4333-8333-333333333333", agent_tool_name="agent_tool",
+            query_timeout=30, ontology_metadata_preflight=enabled, diagnostic_operator_id=operator,
+            demo_provenance=False)
+        delegation = SimpleNamespace(token=AsyncMock(return_value="PRIVATE DELEGATED TOKEN"))
+        instance = FabricUpstream(settings, delegation)
+        events, requests, clients = [], [], []
+
+        class UnreadBody(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                raise AssertionError("PRIVATE BODY must never be read")
+                yield b""
+
+        async def handler(request):
+            events.append("metadata")
+            requests.append(request)
+            if delay:
+                await asyncio.sleep(delay)
+            if failure:
+                raise failure
+            return httpx.Response(status, request=request, stream=UnreadBody(), headers={
+                "content-type": "application/json", "location": "https://PRIVATE.example/redirect",
+                "www-authenticate": 'Bearer error="invalid_request", claims="PRIVATE CLAIMS"',
+            })
+
+        original_client = httpx.AsyncClient
+        def client_factory(*args, **kwargs):
+            client = original_client(*args, transport=httpx.MockTransport(handler), **kwargs)
+            clients.append(client)
+            return client
+
+        @asynccontextmanager
+        async def stream(url, *, http_client):
+            self.assertIs(http_client, clients[0])
+            self.assertEqual(http_client.headers["Authorization"], "Bearer PRIVATE DELEGATED TOKEN")
+            self.assertEqual(url, instance.endpoints[route])
+            yield None, None, None
+
+        class Session:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_): pass
+            async def initialize(self): events.append("initialize")
+            async def call_tool(self, *_):
+                events.append("tool")
+                return types.CallToolResult(content=[], isError=False)
+
+        name = "list_ontology_entities" if route == "ontology" else "agent_tool"
+        with patch("upstream.httpx.AsyncClient", client_factory), \
+                patch("upstream.streamable_http_client", stream), \
+                patch("upstream.ClientSession", return_value=Session()):
+            with self.assertLogs("company_brain.upstream", level="INFO") as logs:
+                answer = await instance.call(principal, route, name, {"url": "https://PRIVATE.example/override"})
+        delegation.token.assert_awaited_once_with(principal, route=route)
+        self.assertFalse(answer.isError)
+        if requests:
+            self.assertEqual(len(requests), 1)
+            request = requests[0]
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(str(request.url),
+                f"https://api.fabric.microsoft.com/v1/workspaces/{workspace}/ontologies/{ontology}")
+            self.assertEqual(request.headers["Authorization"], "Bearer PRIVATE DELEGATED TOKEN")
+        rendered = "\n".join(logs.output)
+        self.assertNotIn("PRIVATE", rendered)
+        self.assertNotIn(workspace, rendered)
+        self.assertNotIn(ontology, rendered)
+        if operator:
+            self.assertNotIn(operator, rendered)
+        self.assertNotIn("upstream_auth_response", rendered)
+        return events, rendered
+
+    async def test_reuses_client_and_token_fixed_url_and_never_reads_success_body(self):
+        events, logs = await self.run_control()
+        self.assertEqual(events, ["metadata", "initialize", "tool"])
+        self.assertIn("ontology_metadata_preflight http_status=200 categories=[]", logs)
+
+    async def test_default_off_and_agent_route_make_no_metadata_request(self):
+        for options in ({"enabled": False}, {"route": "agent"}):
+            with self.subTest(options=options):
+                events, logs = await self.run_control(**options)
+                self.assertEqual(events, ["initialize", "tool"])
+                self.assertNotIn("ontology_metadata_preflight", logs)
+                self.assertNotIn("ontology_metadata_identity", logs)
+
+    async def test_operator_comparison_logs_only_booleans_and_does_not_gate_mcp(self):
+        operator = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        for actual, expected in ((operator, True), (operator.upper(), True), ("55555555-5555-4555-8555-555555555555", False), (None, False)):
+            principal = SimpleNamespace(object_id=actual) if actual else None
+            events, logs = await self.run_control(operator=operator, principal=principal)
+            self.assertEqual(events, ["metadata", "initialize", "tool"])
+            self.assertIn(f"configured_operator_present=True caller_matches_configured_operator={expected}", logs)
+            if actual:
+                self.assertNotIn(actual, logs)
+        _, logs = await self.run_control(principal=SimpleNamespace(object_id=operator))
+        self.assertIn("configured_operator_present=False caller_matches_configured_operator=False", logs)
+        _, logs = await self.run_control(operator=operator.upper(), principal=SimpleNamespace(object_id=operator))
+        self.assertIn("configured_operator_present=True caller_matches_configured_operator=True", logs)
+
+    async def test_http_failures_and_redirects_never_gate_mcp_or_read_body(self):
+        for status in (401, 403, 500, 302):
+            with self.subTest(status=status):
+                events, logs = await self.run_control(status=status)
+                self.assertEqual(events, ["metadata", "initialize", "tool"])
+                self.assertIn(f"http_status={status} categories=['http_status']", logs)
+
+    async def test_transport_and_unexpected_failures_never_gate_mcp(self):
+        for error, category in ((httpx.ConnectError("PRIVATE ERROR"), "transport"),
+                                (RuntimeError("PRIVATE ERROR"), "other")):
+            with self.subTest(category=category):
+                events, logs = await self.run_control(failure=error)
+                self.assertEqual(events, ["metadata", "initialize", "tool"])
+                self.assertIn(f"http_status=None categories=['{category}']", logs)
+
+    async def test_whole_preflight_is_time_bounded_and_mcp_still_runs(self):
+        with patch("upstream.ONTOLOGY_METADATA_PREFLIGHT_SECONDS", 0.001):
+            events, logs = await asyncio.wait_for(self.run_control(delay=1), timeout=0.5)
+        self.assertEqual(events, ["metadata", "initialize", "tool"])
+        self.assertIn("http_status=None categories=['timeout']", logs)
 
 
 if __name__ == "__main__":

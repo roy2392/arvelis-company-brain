@@ -21,10 +21,11 @@ OBO_SCOPES = {
 }
 
 
-def safe_token_metadata(token, tenant_id):
+def safe_token_metadata(token, tenant_id, principal_object_id=None):
     """Unverified, allowlisted diagnostics only; never an authorization decision."""
     labels = {"audience": "invalid", "version": "other", "tenant_matches": False,
-              "delegated": False, "item_execute": False, "item_read": False, "data_agent_execute": False}
+              "delegated": False, "principal_oid_matches": False,
+              "item_execute": False, "item_read": False, "data_agent_execute": False}
     if not isinstance(token, str) or len(token) > 16384:
         return labels
     try:
@@ -39,6 +40,9 @@ def safe_token_metadata(token, tenant_id):
         scopes = set(scope.split()) if isinstance(scope, str) else set()
         labels.update(tenant_matches=claims.get("tid") == tenant_id,
                       delegated=bool(scopes) and isinstance(claims.get("oid"), str),
+                      principal_oid_matches=(isinstance(principal_object_id, str)
+                                             and bool(principal_object_id)
+                                             and claims.get("oid") == principal_object_id),
                       item_execute="Item.Execute.All" in scopes, item_read="Item.Read.All" in scopes,
                       data_agent_execute="DataAgent.Execute.All" in scopes)
     except (jwt.PyJWTError, ValueError, TypeError):
@@ -125,8 +129,9 @@ class FabricDelegation:
         if "access_token" not in result:
             # error_description can carry user identifiers or claims. Do not return it.
             raise DelegationError("Fabric delegated sign-in or consent is required. Reconnect this connector.")
-        metadata = safe_token_metadata(result["access_token"], self.tenant_id)
-        LOG.info("obo_token route=%s audience=%s version=%s tenant_matches=%s delegated=%s item_execute=%s item_read=%s data_agent_execute=%s",
+        metadata = safe_token_metadata(result["access_token"], self.tenant_id, principal.object_id)
+        LOG.info("obo_token route=%s audience=%s version=%s tenant_matches=%s delegated=%s principal_oid_matches=%s item_execute=%s item_read=%s data_agent_execute=%s",
                  route, metadata["audience"], metadata["version"], metadata["tenant_matches"],
-                 metadata["delegated"], metadata["item_execute"], metadata["item_read"], metadata["data_agent_execute"])
+                 metadata["delegated"], metadata["principal_oid_matches"],
+                 metadata["item_execute"], metadata["item_read"], metadata["data_agent_execute"])
         return result["access_token"]

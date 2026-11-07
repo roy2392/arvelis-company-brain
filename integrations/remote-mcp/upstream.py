@@ -19,6 +19,8 @@ from auth import DelegationError
 
 LOG = logging.getLogger("company_brain.upstream")
 AUTH_DIAGNOSTIC_BYTES = 8192
+ONTOLOGY_METADATA_PREFLIGHT_SECONDS = 5
+_METADATA_PREFLIGHT_EXTENSION = "company_brain_ontology_metadata_preflight"
 AUTH_SERVICE_ERROR_CODES = frozenset({"TokenExpired", "InsufficientScopes", "InsufficientPrivileges",
                                     "invalid_request", "invalid_token", "insufficient_scope"})
 AUTH_KNOWN_SCOPES = ("Item.Execute.All", "Item.Read.All", "DataAgent.Execute.All", "user_impersonation")
@@ -185,6 +187,25 @@ def safe_failure_details(error):
     return {"categories": sorted(categories), "http_statuses": sorted(statuses),
             "mcp_error_codes": sorted(rpc_codes), "auth_errors": sorted(auth_errors)}
 
+
+async def inspect_ontology_metadata(client, url):
+    """Same-token read control; discard all response bodies and never gate MCP."""
+    status = None
+    details = {"categories": [], "auth_errors": []}
+    try:
+        async with asyncio.timeout(ONTOLOGY_METADATA_PREFLIGHT_SECONDS):
+            async with client.stream(
+                "GET", url, follow_redirects=False,
+                timeout=httpx.Timeout(ONTOLOGY_METADATA_PREFLIGHT_SECONDS),
+                extensions={_METADATA_PREFLIGHT_EXTENSION: True},
+            ) as response:
+                status = response.status_code
+                response.raise_for_status()
+    except Exception as error:
+        details = safe_failure_details(error)
+    LOG.info("ontology_metadata_preflight http_status=%s categories=%s auth_errors=%s",
+             status, details["categories"], details["auth_errors"])
+
 _path = Path(__file__).resolve().parents[1] / "claude-fabric-mcp/presentation.py"
 _spec = importlib.util.spec_from_file_location("company_brain_presentation", _path)
 presentation = importlib.util.module_from_spec(_spec)
@@ -206,6 +227,9 @@ class FabricUpstream:
             "ontology": f"https://api.fabric.microsoft.com/v1/mcp/dataPlane/workspaces/{settings.workspace_id}/items/{settings.ontology_id}/ontologyEndpoint",
             "agent": f"https://api.fabric.microsoft.com/v1/mcp/workspaces/{settings.workspace_id}/dataagents/{settings.agent_id}/agent",
         }
+        self.ontology_metadata_url = (
+            f"https://api.fabric.microsoft.com/v1/workspaces/{settings.workspace_id}/ontologies/{settings.ontology_id}"
+        )
 
     async def call(self, principal, route, name, arguments):
         allowed = {"ontology": {"ask_ontology", "list_ontology_entities", "list_ontology_rules"},
@@ -218,13 +242,20 @@ class FabricUpstream:
             LOG.info("upstream_delegation route=%s status=completed", route)
             stage = "fabric_connect"
             async def inspect_response(response):
-                await inspect_auth_response(response, route)
+                if not response.request.extensions.get(_METADATA_PREFLIGHT_EXTENSION):
+                    await inspect_auth_response(response, route)
             async with httpx.AsyncClient(
                 headers={"Authorization": "Bearer " + delegated,
                          "x-ms-fabric-skill": "fabriciq-ontology-cli"},
                 timeout=httpx.Timeout(self.settings.query_timeout, connect=20), follow_redirects=False,
                 event_hooks={"response": [inspect_response]},
             ) as client:
+                if route == "ontology" and self.settings.ontology_metadata_preflight:
+                    operator = self.settings.diagnostic_operator_id
+                    LOG.info("ontology_metadata_identity configured_operator_present=%s caller_matches_configured_operator=%s",
+                             bool(operator), bool(operator) and principal is not None
+                             and principal.object_id.lower() == operator.lower())
+                    await inspect_ontology_metadata(client, self.ontology_metadata_url)
                 async with streamable_http_client(self.endpoints[route], http_client=client) as (read, write, _):
                     async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=self.settings.query_timeout)) as session:
                         stage = "fabric_initialize"

@@ -12,12 +12,56 @@ backup, record an escalation route, and assign responsibility for source
 refresh, Fabric capacity, credentials, cost review, and incidents. Keep the
 environment inventory and evidence locations in an approved private store.
 
-No automated alert rules, notification action groups, cost budget, or recurring
-source refresh are deployed by this reference. Configure and exercise approved
-alerts before relying on unattended operation. Review authentication failures,
-readiness failures, query interruption, source freshness, and Azure/Fabric costs.
-Log Analytics has 30-day retention and a daily ingestion quota; that quota is
-not a total-service spending cap.
+Monitoring is optional and disabled during bootstrap. Enabling the Terraform
+`enable_monitoring` flag after the service exists creates the two rules below.
+Check the deployment receipt and Azure alert-rule read-back before claiming they
+are deployed. This module creates no notification recipients, cost budget, or
+recurring source refresh. Log Analytics has 30-day retention and a daily
+ingestion quota; that quota is not a total-service spending cap.
+
+## Enable and exercise operational alerts
+
+The query-failure rule checks the existing Log Analytics workspace every five
+minutes. It fires when at least one terminal failed query or upstream tool-error
+event appears in that five-minute window. Its result contains only an event
+timestamp and a fixed failure category; raw logs, questions, answers, tokens and
+query identifiers are not included. A dedicated managed identity receives
+**Log Analytics Reader on this workspace only**, keeping evaluation independent
+of the last human editor without adding log access to the application runtime.
+
+The zero-replica rule checks the app's documented `Replicas` metric every minute
+and fires when its maximum is below one over five minutes. It aggregates across
+revisions so a previously deactivated revision cannot create a separate alert.
+This detects reported zero replicas; absent metrics, external reachability,
+unhealthy-but-running replicas, and an idle Fabric capacity require separate
+checks. Neither rule establishes end-to-end availability or an SLA.
+
+`monitoring_action_group_ids` defaults to an empty set. In that configuration,
+alerts are visible in Azure Monitor but **no one is paged or notified**. Operators
+must inspect the portal. To enable notifications, supply only existing action
+group resource IDs after separately reviewing their recipients and actions.
+This deployment neither creates destinations nor authorizes external messages.
+
+Before relying on the rules, review the plan for only the dedicated monitoring
+identity, its workspace-scoped reader role, and the two alert rules. Preserve
+the existing runtime, identity, network and Fabric access boundaries. Execute
+the exact failure query against retained failure/success windows and confirm
+the returned columns are bounded. Read back the deployed metric criterion and
+current platform metric. Exercise alert firing and resolution in an approved
+isolated validation window; a successful query preview or mocked Terraform test
+does not prove a live alert transition. Do not stop the service or pause shared
+capacity solely to manufacture a production alarm.
+
+For a fired query alert, inspect safe upstream stage/status diagnostics, current
+Fabric capacity state, source availability and credential expiry. A paused
+capacity can leave `/healthz` and storage `/readyz` healthy while business queries
+fail. Check the capacity's activity log and pause owner before resuming it;
+resumption restores billing and must respect the approved operating schedule.
+Maintain explicit ownership of source freshness, cost review and incident
+response even when these alert rules are enabled.
+
+References: [Azure Monitor log alerts](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
+and [Container Apps metric definitions](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-app-containerapps-metrics).
 
 ## Protect state and credentials
 

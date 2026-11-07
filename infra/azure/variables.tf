@@ -68,6 +68,11 @@ variable "demo_provenance_enabled" {
   default     = false
   description = "Explicitly label the configured deployment as the Arvelis synthetic reference profile. Leave false for customer data; never inherit the bundled demo identity."
 }
+variable "ontology_metadata_preflight_enabled" {
+  type        = bool
+  default     = false
+  description = "Temporary read-only diagnostic: compare ontology metadata access with MCP initialization using the same delegated token. No additional permissions are requested."
+}
 variable "fabric_agent_tool_name" {
   type    = string
   default = "DataAgent_ArvelisEngineeringAgent"

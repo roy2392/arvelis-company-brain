@@ -64,6 +64,20 @@ From the repository root, copy `infra/azure/terraform.tfvars.json.example` to `.
 
 Supply the actual Fabric workspace, ontology, agent and Snowflake landing lakehouse IDs. Terraform builds `ARVELIS_CONFIG_JSON` from these typed inputs, so customer deployments cannot inherit the repository's bundled demo identity. `demo_provenance_enabled` defaults to `false`. Enable it only when deploying the explicitly synthetic Arvelis reference dataset; the generated notice profile is bound to the current tenant/workspace/agent/landing IDs. This flag describes data provenance, not operational readiness.
 
+`ontology_metadata_preflight_enabled` defaults to `false`. Enable it temporarily
+to compare a read-only ontology metadata request with MCP initialization using
+the exact same delegated token. The service discards metadata content and logs
+only bounded status categories. This requires the existing `Item.Read.All`
+permission, adds no consent, and does not replace or bypass the MCP call. Turn
+it off after collecting the diagnostic comparison.
+
+`enable_monitoring` is an explicit service-phase option. It adds failed-query
+and zero-replica alert rules to the existing Azure resources. With the default
+empty `monitoring_action_group_ids`, fired alerts appear in Azure Monitor but
+do not notify an operator. Supply reviewed existing action-group resource IDs
+to enable notification routing; this module does not create recipients. See
+the [operator guide](../../docs/cloud-operations.md) for coverage and limits.
+
 First select the intended Azure subscription and sign in with the deployment account. The helper checks the active tenant and subscription before every deployment operation; it never changes them automatically.
 
 ```sh

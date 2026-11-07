@@ -26,6 +26,12 @@ to `init` below. Before multi-user use, configure an encrypted, access-controlle
 remote backend with locking. Do not commit state,
 plan files, credentials, private keys, or populated local variable files.
 
+The curated bundle supplies generated placeholder examples for both roots.
+Replace every placeholder with reviewed values; the copied files are not ready
+to apply. For a new Fabric bootstrap, use its generated `fabric.auto.tfvars.json`
+as described above instead of the manual-adoption example. The development
+repository's original examples retain demonstration values.
+
 1. Authenticate a Snowflake **administrator/deployment identity**, using
    `SNOWFLAKE_PROFILE` or the documented provider `SNOWFLAKE_*` environment
    variables. Do not use the read-only Fabric reader for Terraform administration.
@@ -220,6 +226,7 @@ parent access, 30-day initial expiry, preservation of that expiry on later plans
 disabled secondary roles and synthetic columns. All apply operations in these
 tests use a mocked provider; they never contact Snowflake.
 The committed test fixture is a public key only; it is never used to authenticate.
+The curated bundle includes both mock test runs and this public-key fixture.
 The table resource currently retains the provider's deprecated informational
 primary-key block to match the existing tables without replacing constraints.
 

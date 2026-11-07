@@ -59,6 +59,21 @@ class RemoteDeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             deploy.validate_config({**self.config, "enable_github_deployment": True})
 
+    def test_diagnostics_and_monitoring_reject_ambiguous_flags_or_notification_urls(self):
+        for addition in ({"ontology_metadata_preflight_enabled": "false"},
+                         {"enable_monitoring": 1}, {"monitoring_action_group_ids": "group"},
+                         {"monitoring_action_group_ids": ["https://example.com/webhook"]},
+                         {"monitoring_action_group_ids": [None]},
+                         {"monitoring_action_group_ids": ["/subscriptions/" + "-" * 36 +
+                             "/resourceGroups/test/providers/Microsoft.Insights/actionGroups/test"]}):
+            with self.subTest(addition=addition), self.assertRaises(ValueError):
+                deploy.validate_config({**self.config, **addition})
+        deploy.validate_config({**self.config, "ontology_metadata_preflight_enabled": False,
+                                "enable_monitoring": True, "monitoring_action_group_ids": []})
+        group = ("/subscriptions/" + self.config["subscription_id"] +
+                 "/resourceGroups/client-ops/providers/Microsoft.Insights/actionGroups/brain-ops")
+        deploy.validate_config({**self.config, "monitoring_action_group_ids": [group]})
+
     def test_enabled_oidc_requires_private_repository_reviewers_and_branch_restrictions(self):
         enabled = {**self.config, "enable_github_deployment": True}
         private = {"private": True, "full_name": "roy2392/arvelis-company-brain"}

@@ -26,6 +26,8 @@ class Settings:
     ttl_seconds: int = 3600
     # Uvicorn drain (10s) + job drain (query_timeout + 30s) must fit the 600s ACA grace.
     query_timeout: int = 480
+    ontology_metadata_preflight: bool = False
+    diagnostic_operator_id: str = field(default="", repr=False)
     config: dict = field(default_factory=dict, repr=False)
 
     def __post_init__(self):
@@ -47,6 +49,12 @@ class Settings:
             raise ValueError("Invalid scope or result retention")
         if not 30 <= self.query_timeout <= 500:
             raise ValueError("Query timeout must be bounded")
+        if type(self.ontology_metadata_preflight) is not bool:
+            raise ValueError("Ontology metadata preflight must be explicitly enabled or disabled")
+        if not isinstance(self.diagnostic_operator_id, str):
+            raise ValueError("Diagnostic operator must be a UUID or empty")
+        if self.diagnostic_operator_id and str(UUID(self.diagnostic_operator_id)) != self.diagnostic_operator_id.lower():
+            raise ValueError("Diagnostic operator must be a canonical UUID")
 
     @property
     def issuer(self):
@@ -87,6 +95,9 @@ class Settings:
             raise ValueError("The runtime configuration must be a JSON object")
         def get(name, key):
             return os.environ.get(name) or config[key]
+        preflight = os.environ.get("MCP_ONTOLOGY_METADATA_PREFLIGHT", "false").strip().lower()
+        if preflight not in {"true", "false"}:
+            raise ValueError("MCP_ONTOLOGY_METADATA_PREFLIGHT must be true or false")
         return cls(
             tenant_id=get("FABRIC_TENANT_ID", "tenant_id"),
             client_id=os.environ["ENTRA_CLIENT_ID"], client_secret=os.environ["ENTRA_CLIENT_SECRET"],
@@ -101,4 +112,6 @@ class Settings:
             required_scope=os.environ.get("MCP_REQUIRED_SCOPE", "tool.execute"),
             ttl_seconds=int(os.environ.get("MCP_QUERY_TTL_SECONDS", "3600")),
             query_timeout=int(os.environ.get("MCP_QUERY_TIMEOUT_SECONDS", "480")), config=config,
+            ontology_metadata_preflight=preflight == "true",
+            diagnostic_operator_id=os.environ.get("MCP_DIAGNOSTIC_OPERATOR_ID", ""),
         )

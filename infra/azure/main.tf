@@ -19,21 +19,23 @@ locals {
     }
   } : {})
   environment = {
-    FABRIC_TENANT_ID          = var.tenant_id
-    FABRIC_WORKSPACE_ID       = var.fabric_workspace_id
-    FABRIC_ONTOLOGY_ID        = var.fabric_ontology_id
-    FABRIC_AGENT_ID           = var.fabric_agent_id
-    FABRIC_AGENT_TOOL_NAME    = var.fabric_agent_tool_name
-    ENTRA_CLIENT_ID           = var.entra_client_id
-    MCP_PUBLIC_URL            = local.mcp_url
-    MCP_REQUIRED_SCOPE        = "tool.execute"
-    MCP_ALLOWED_CLIENT_IDS    = join(",", var.allowed_client_ids)
-    AZURE_CLIENT_ID           = azurerm_user_assigned_identity.runtime.client_id
-    MCP_STORAGE_ACCOUNT_URL   = azurerm_storage_account.jobs.primary_blob_endpoint
-    MCP_STORAGE_CONTAINER     = azurerm_storage_container.jobs.name
-    MCP_QUERY_TTL_SECONDS     = tostring(var.query_ttl_seconds)
-    MCP_QUERY_TIMEOUT_SECONDS = tostring(var.query_timeout_seconds)
-    ARVELIS_CONFIG_JSON       = jsonencode(local.runtime_config)
+    FABRIC_TENANT_ID                = var.tenant_id
+    FABRIC_WORKSPACE_ID             = var.fabric_workspace_id
+    FABRIC_ONTOLOGY_ID              = var.fabric_ontology_id
+    FABRIC_AGENT_ID                 = var.fabric_agent_id
+    FABRIC_AGENT_TOOL_NAME          = var.fabric_agent_tool_name
+    ENTRA_CLIENT_ID                 = var.entra_client_id
+    MCP_PUBLIC_URL                  = local.mcp_url
+    MCP_REQUIRED_SCOPE              = "tool.execute"
+    MCP_ALLOWED_CLIENT_IDS          = join(",", var.allowed_client_ids)
+    AZURE_CLIENT_ID                 = azurerm_user_assigned_identity.runtime.client_id
+    MCP_STORAGE_ACCOUNT_URL         = azurerm_storage_account.jobs.primary_blob_endpoint
+    MCP_STORAGE_CONTAINER           = azurerm_storage_container.jobs.name
+    MCP_QUERY_TTL_SECONDS           = tostring(var.query_ttl_seconds)
+    MCP_QUERY_TIMEOUT_SECONDS       = tostring(var.query_timeout_seconds)
+    MCP_ONTOLOGY_METADATA_PREFLIGHT = tostring(var.ontology_metadata_preflight_enabled)
+    MCP_DIAGNOSTIC_OPERATOR_ID      = var.ontology_metadata_preflight_enabled ? var.operator_object_id : ""
+    ARVELIS_CONFIG_JSON             = jsonencode(local.runtime_config)
   }
 }
 

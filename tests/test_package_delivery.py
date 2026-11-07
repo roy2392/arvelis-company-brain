@@ -5,6 +5,8 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,6 +65,39 @@ class DeliveryTests(unittest.TestCase):
                 data = archive.read(entry["path"])
                 self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
                 self.assertEqual(entry["bytes"], len(data))
+
+    def test_extracted_real_bundle_supports_documented_setup_and_mock_fixture(self):
+        # Exercise the delivered files and runbook, not only an allowlist assertion.
+        source_root = Path(__file__).resolve().parents[1]
+        files, _ = package.read_sources(source_root, preview=True)
+        result = package.write_bundle(files, "v0.1.0-preview", None,
+                                      self.root / "handoff.zip", preview=True)
+        extracted = self.root / "extracted"
+        with zipfile.ZipFile(result["archive"]) as archive:
+            archive.extractall(extracted)
+        runbook = (extracted / "infra/README.md").read_text()
+        copies = re.findall(r"Copy `(infra/[^`]+\.tfvars\.example)` to\s+`(infra/[^`]+\.tfvars)`", runbook)
+        self.assertEqual(len(copies), 2)
+        for source, destination in copies:
+            shutil.copyfile(extracted / source, extracted / destination)
+            self.assertEqual((extracted / destination).read_bytes(), (extracted / source).read_bytes())
+        fabric = (extracted / "infra/fabric/terraform.tfvars").read_text()
+        identifiers = re.findall(r'(?m)^\w*id\s*=\s*"([^"]+)"', fabric)
+        self.assertEqual(len(identifiers), 7)
+        self.assertTrue(all(value.startswith("00000000-0000-0000-0000-") for value in identifiers))
+        snowflake = (extracted / "infra/snowflake/terraform.tfvars").read_text()
+        self.assertIn('organization_name          = "YOUR_ORGANIZATION"', snowflake)
+        self.assertIn('account_name               = "YOUR_ACCOUNT"', snowflake)
+        module = extracted / "infra/snowflake"
+        policy = (module / "tests/least_privilege.tftest.hcl").read_text()
+        self.assertIn('mock_provider "snowflake"', policy)
+        self.assertEqual(len(re.findall(r'(?m)^run "', policy)), 2)
+        fixtures = re.findall(r'abspath\("([^\"]+)"\)', policy)
+        self.assertTrue(fixtures)
+        for fixture in fixtures:
+            public_key = (module / fixture).read_text()
+            self.assertTrue(public_key.startswith("-----BEGIN PUBLIC KEY-----"))
+            self.assertNotIn("PRIVATE KEY", public_key)
 
     def test_secrets_in_allowed_files_fail_before_archive_creation(self):
         specimens = [

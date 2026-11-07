@@ -42,6 +42,7 @@ TF_KEYS = {
     "fabric_agent_tool_name", "min_replicas", "max_replicas", "query_ttl_seconds", "tags",
     "fabric_landing_lakehouse_id", "demo_provenance_enabled", "query_timeout_seconds",
     "enable_github_deployment", "github_repository", "github_environment",
+    "ontology_metadata_preflight_enabled", "enable_monitoring", "monitoring_action_group_ids",
 }
 GUID_KEYS = {"subscription_id", "tenant_id", "operator_object_id", "entra_client_id",
              "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id"}
@@ -126,9 +127,17 @@ def validate_config(config):
                 raise ValueError("Use a canonical GUID for " + key)
     for value in config.get("allowed_client_ids", []):
         uuid.UUID(value)
-    for key in ("enable_service", "demo_provenance_enabled", "enable_github_deployment"):
+    for key in ("enable_service", "demo_provenance_enabled", "enable_github_deployment",
+                "ontology_metadata_preflight_enabled", "enable_monitoring"):
         if key in config and type(config[key]) is not bool:
             raise ValueError("Use an explicit JSON boolean for " + key)
+    action_groups = config.get("monitoring_action_group_ids", [])
+    if (not isinstance(action_groups, list) or any(not isinstance(value, str) or not re.fullmatch(
+            r"/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[A-Za-z0-9_.()-]{1,90}/providers/Microsoft.Insights/actionGroups/[A-Za-z0-9_.()-]{1,260}",
+            value, re.I) for value in action_groups)):
+        raise ValueError("Monitoring action groups must be explicit existing Azure action-group resource IDs")
+    for value in action_groups:
+        uuid.UUID(value.split("/")[2])
     timeout = config.get("query_timeout_seconds", 480)
     if type(timeout) is not int or not 30 <= timeout <= 500:
         raise ValueError("Query timeout must be 30–500 seconds to fit the service shutdown window")

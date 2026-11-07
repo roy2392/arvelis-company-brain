@@ -31,10 +31,11 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_package_delivery.py",
     "tests/test_snowflake_fabric.py",
     "tests/test_validate_remote_mcp.py",
+    "tests/test_validate_remote_mcp_access.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",
-    "docs/cloud-operations.md", "docs/data-integration-options.md",
+    "docs/cloud-operations.md", "docs/data-integration-options.md", "docs/access-validation.md",
     "docs/assets/arvelis-mark.svg", "docs/assets/architecture.svg",
     "docs/assets/architecture.builder.json", "docs/assets/render_architecture.py",
     "docs/assets/icons/NOTICE.md", "docs/assets/icons/sources.json",
@@ -42,14 +43,18 @@ SOURCE_FILES = tuple(sorted({
     "infra/azure/terraform.tfvars.json.example",
     "infra/azure/github_oidc.tf",
     "infra/azure/network.tf",
+    "infra/azure/monitoring.tf",
     "infra/azure/tests/security.tftest.hcl",
+    "infra/azure/tests/monitoring.tftest.hcl",
     "infra/snowflake/tables.json", "infra/snowflake/observed-columns.json",
+    "infra/snowflake/tests/least_privilege.tftest.hcl",
+    "infra/snowflake/tests/fixtures/reader.pub",
     "integrations/claude-fabric-mcp/presentation.py",
     *["integrations/remote-mcp/" + name for name in (
         "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
         "requirements.txt", "Dockerfile")],
     *["scripts/" + name + ".py" for name in (
-        "package_delivery", "deploy_remote_mcp", "validate_remote_mcp", "deploy_fabric_solution",
+        "package_delivery", "deploy_remote_mcp", "validate_remote_mcp", "validate_remote_mcp_access", "deploy_fabric_solution",
         "fabric_api", "ontology_api", "extend_snowflake_ontology",
         "snowflake_fabric", "fabric_normalize_engineering", "github_setup")],
     *["infra/" + module + "/" + name + ".tf"
@@ -87,7 +92,9 @@ SOURCE_FILES = tuple(sorted({
         "fabric-lakehouse", "fabric-eventhouse", "fabric-pipeline", "onelake",
         "browser", "external-data", "container-registry")],
 }))
-GENERATED_FILES = {"README.md", "config/demo.json"}
+GENERATED_FILES = {"README.md", "config/demo.json",
+                   "infra/fabric/terraform.tfvars.example",
+                   "infra/snowflake/terraform.tfvars.example"}
 FORBIDDEN_PARTS = {"data", "evidence", "history", "deployed", ".git", ".terraform",
                    ".azure", ".snowflake", "work", "outputs", "secrets", "credentials"}
 SECRET_PATTERNS = (
@@ -218,6 +225,7 @@ archives or the full development repository.
 - [Azure remote MCP deployment](infra/azure/README.md).
 - [Fabric provisioning workflow](docs/client-deployment.md).
 - [Cloud operator handoff](docs/cloud-operations.md).
+- [Live access validation](docs/access-validation.md).
 - [Terraform modules](infra/README.md) and [release gates](docs/RELEASING.md).
 
 The included `config/demo.json` is generated with placeholder IDs and has no demo
@@ -273,7 +281,39 @@ that license. See [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and
     config = {key: f"00000000-0000-0000-0000-{index:012d}"
               for index, key in enumerate(("tenant_id", "workspace_id", "ontology_id", "agent_id"), 1)}
     config["agent_tool_name"] = "DataAgent_CompanyBrain"
-    return {"README.md": readme.encode(), "config/demo.json": (json.dumps(config, indent=2) + "\n").encode()}
+    fabric_example = """# Manual adoption only: replace every placeholder with reviewed target values.
+# For bootstrap-created items, use work/client/fabric.auto.tfvars.json instead.
+tenant_id                         = "00000000-0000-0000-0000-000000000001"
+workspace_id                      = "00000000-0000-0000-0000-000000000002"
+existing_engineering_lakehouse_id = "00000000-0000-0000-0000-000000000003"
+existing_landing_lakehouse_id     = "00000000-0000-0000-0000-000000000004"
+existing_ontology_id              = "00000000-0000-0000-0000-000000000005"
+existing_data_agent_id            = "00000000-0000-0000-0000-000000000006"
+existing_snowflake_pipeline_id    = "00000000-0000-0000-0000-000000000007"
+engineering_lakehouse_name        = "CompanyBrainEngineeringData"
+landing_lakehouse_name            = "CompanyBrainSnowflakeLanding"
+ontology_name                     = "CompanyBrainEngineeringOntology"
+data_agent_name                   = "CompanyBrainEngineeringAgent"
+snowflake_pipeline_name           = "CompanyBrainSnowflakeIngestion"
+manage_snowflake_pipeline          = true
+snowflake_pipeline_definition_path = "/absolute/path/to/work/client/snowflake-pipeline.json"
+"""
+    snowflake_example = """# Authentication stays in the approved environment/profile, never this file.
+# Replace identifiers with the existing source and scoped reader being adopted.
+organization_name          = "YOUR_ORGANIZATION"
+account_name               = "YOUR_ACCOUNT"
+database_name              = "YOUR_DATABASE"
+schema_name                = "YOUR_SCHEMA"
+warehouse_name             = "YOUR_EXISTING_WAREHOUSE"
+reader_role_name           = "YOUR_READER_ROLE"
+reader_user_name           = "YOUR_READER_USER"
+reader_rsa_public_key_file = "/absolute/path/to/reader-public-key.pub"
+adopt_existing_data        = true
+adopt_existing_reader      = true
+"""
+    return {"README.md": readme.encode(), "config/demo.json": (json.dumps(config, indent=2) + "\n").encode(),
+            "infra/fabric/terraform.tfvars.example": fabric_example.encode(),
+            "infra/snowflake/terraform.tfvars.example": snowflake_example.encode()}
 
 
 def adapt_documentation(payload):

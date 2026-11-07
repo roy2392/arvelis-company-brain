@@ -113,7 +113,8 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
                              "ver": "PRIVATE VERSION"})
         metadata = safe_token_metadata(token, TENANT)
         self.assertEqual(metadata, {"audience": "other", "version": "other", "tenant_matches": True,
-            "delegated": True, "item_execute": False, "item_read": True, "data_agent_execute": False})
+            "delegated": True, "principal_oid_matches": False,
+            "item_execute": False, "item_read": True, "data_agent_execute": False})
         self.assertNotIn("PRIVATE", json.dumps(metadata))
         self.assertNotIn(USER, json.dumps(metadata))
         for audience, label in (("https://api.fabric.microsoft.com", "fabric_api"),
@@ -121,6 +122,15 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
                                 ("00000009-0000-0000-c000-000000000000", "fabric_resource_id")):
             self.assertEqual(safe_token_metadata(self.encode({"aud": audience}), TENANT)["audience"], label)
         self.assertEqual(safe_token_metadata("PRIVATE MALFORMED TOKEN", TENANT)["audience"], "invalid")
+
+    def test_principal_diagnostic_is_exact_and_never_exports_identifiers(self):
+        for expected, actual, matches in ((USER, USER, True), (USER, OTHER, False),
+                                          (None, USER, False), ("", "", False), (USER, None, False)):
+            metadata = safe_token_metadata(self.encode({"oid": actual}), TENANT, expected)
+            self.assertIs(metadata["principal_oid_matches"], matches)
+            for identifier in (USER, OTHER, TENANT):
+                self.assertNotIn(identifier, json.dumps(metadata))
+        self.assertFalse(safe_token_metadata("PRIVATE MALFORMED TOKEN", TENANT, USER)["principal_oid_matches"])
 
     async def test_obo_token_log_never_contains_token_or_identity(self):
         client = Mock()
@@ -133,6 +143,7 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         rendered = "\n".join(logs.output)
         self.assertIn("route=ontology audience=fabric_api", rendered)
         self.assertIn("item_execute=True item_read=True", rendered)
+        self.assertIn("principal_oid_matches=True", rendered)
         for private_value in ("PRIVATE", token, USER, TENANT):
             self.assertNotIn(private_value, rendered)
 
@@ -143,6 +154,14 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
                        {"allowed_client_ids": frozenset()}]:
             with self.subTest(values=values), self.assertRaises(ValueError):
                 settings(**values)
+        self.assertFalse(settings().ontology_metadata_preflight)
+        self.assertEqual(settings().diagnostic_operator_id, "")
+        self.assertNotIn(USER, repr(settings(diagnostic_operator_id=USER)))
+        with self.assertRaises(ValueError):
+            settings(ontology_metadata_preflight="false")
+        for operator in ("PRIVATE INVALID ID", USER.replace("-", ""), None):
+            with self.subTest(operator=operator), self.assertRaises(ValueError):
+                settings(diagnostic_operator_id=operator)
 
     def test_query_timeout_bounds_fit_container_shutdown_grace(self):
         self.assertEqual(settings().query_timeout, 480)
@@ -182,6 +201,17 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(value.agent_tool_name, "DataAgent_Client")
         self.assertFalse(value.demo_provenance)
         self.assertEqual(value.query_timeout, 480)
+        self.assertFalse(value.ontology_metadata_preflight)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_METADATA_PREFLIGHT": "true",
+                                              "MCP_DIAGNOSTIC_OPERATOR_ID": USER}, clear=True):
+            enabled = Settings.from_env()
+            self.assertTrue(enabled.ontology_metadata_preflight)
+            self.assertEqual(enabled.diagnostic_operator_id, USER)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_METADATA_PREFLIGHT": "false"}, clear=True):
+            self.assertFalse(Settings.from_env().ontology_metadata_preflight)
+        with patch.dict("os.environ", env | {"MCP_ONTOLOGY_METADATA_PREFLIGHT": "maybe"}, clear=True):
+            with self.assertRaises(ValueError):
+                Settings.from_env()
 
 
 def http_error(status):
