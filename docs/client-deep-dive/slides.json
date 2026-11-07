@@ -1,0 +1,296 @@
+{
+  "title": "Company Brain Architecture and live walkthrough",
+  "durationMinutes": 60,
+  "font": "Arial",
+  "slides": [
+    {
+      "kind": "cover",
+      "title": "Company Brain\nArchitecture and live walkthrough",
+      "subtitle": "A one-hour technical deep dive",
+      "time": "00–02",
+      "notes": "Open with the business problem: an engineering issue, development activity, and commercial context live in different systems. We will trace one question from those records to a cited answer. This is an Arvelis reference implementation, not an official Microsoft architecture or endorsement. Disclose dated snapshots and generated scenario data before the demo. The companion presenter paper explains each component; the runbook controls the live sequence."
+    },
+    {
+      "title": "What the hour covers",
+      "time": "02–05",
+      "rows": [
+        [
+          "05–15",
+          "Data flow and joins"
+        ],
+        [
+          "15–25",
+          "Identity and the cloud request"
+        ],
+        [
+          "25–43",
+          "Live question and evidence inspection"
+        ],
+        [
+          "43–52",
+          "Terraform and operations"
+        ],
+        [
+          "52–60",
+          "Technical discussion"
+        ]
+      ],
+      "footer": "The 18-minute demonstration is included in the hour.",
+      "notes": "First five minutes include the introduction and this agenda. Ask the room to keep detailed questions for the final eight minutes. The goal is to understand how an answer is produced and what its evidence can establish. A successful query demonstrates one execution, not universal answer correctness or production acceptance."
+    },
+    {
+      "title": "The data has different origins",
+      "time": "05–08",
+      "rows": [
+        [
+          "Jira",
+          "Dated snapshots of simulated Jira records"
+        ],
+        [
+          "GitHub",
+          "Generated PR and commit scenarios linked to Jira"
+        ],
+        [
+          "Snowflake",
+          "Six synthetic commercial and demand tables"
+        ],
+        [
+          "Customer context",
+          "Dated simulated account and case inputs"
+        ]
+      ],
+      "footer": "Generated activity and health scores do not establish real work or customer risk.",
+      "notes": "Name the three headline families and explain the additional account and case context. Jira uses simulated enterprise records. GitHub activity is generated from Jira and is not a live GitHub connector. Snowflake values are synthetic scenario facts. The answer reads prepared Fabric data, not fresh upstream systems at question time. Retain source-specific scenario labels and dates; do not apply the Snowflake scenario identifier to GitHub rows. See presenter-paper.md, Establish the demonstration provenance."
+    },
+    {
+      "title": "Refresh prepares the evidence",
+      "time": "08–11",
+      "kind": "flow",
+      "nodes": [
+        "Jira\nEventhouse staging",
+        "Engineering\nnotebook and tables",
+        "Verification\nValues types and keys"
+      ],
+      "secondFlow": [
+        "Snowflake\nscoped reader",
+        "Copy activities\nlanding lakehouse",
+        "Verification\ncounts types and keys"
+      ],
+      "footer": "Verified tables feed the published agent. Refresh runs separately.",
+      "notes": "Trace the data refresh. Jira is ingested through the configured Fabric REST connection. A notebook normalizes engineering and demonstration customer records. Six Snowflake Copy activities materialize commercial tables into a separate lakehouse. The verifier compares source and target values, physical types, keys, and references. A green pipeline alone is insufficient. Publication follows verification. The live runbook shows actual item status; the diagram describes component responsibilities. Source: https://learn.microsoft.com/en-us/fabric/data-factory/connector-snowflake-copy-activity"
+    },
+    {
+      "title": "A useful join preserves meaning",
+      "time": "11–13",
+      "kind": "flow",
+      "nodes": [
+        "Account key",
+        "Support case\nand exact issue link",
+        "Jira issue\nPR and commits"
+      ],
+      "bullets": [
+        "Keep account and issue keys together when linking customer demand.",
+        "A closed case does not change an open Jira status.",
+        "A linked PR does not establish deployment or a released fix."
+      ],
+      "notes": "Use a neutral account and issue example. Resolve the customer by exact account identity before joining records. An issue-only join can attach a different customer's support ticket. A synthetic demand link and an observed support link represent different evidence. Dates can expose contradictory source relationships. State the contradiction instead of smoothing it into a confident business story. Missing release evidence means release status is unknown."
+    },
+    {
+      "title": "Copy mirroring and shortcuts",
+      "time": "13–15",
+      "rows": [
+        [
+          "Implemented here",
+          "Explicit Snowflake copy and verification"
+        ],
+        [
+          "Native mirroring",
+          "Candidate for ordinary Snowflake tables"
+        ],
+        [
+          "Iceberg shortcuts",
+          "Require compatible Iceberg data and storage"
+        ],
+        [
+          "Project Osmos",
+          "Preview option to evaluate separately"
+        ]
+      ],
+      "footer": "No mirroring shortcut or Osmos deployment is claimed in this reference.",
+      "notes": "Answer the natural architecture question directly. The current six tables are ordinary managed Snowflake tables, and the implemented path uses Copy. Native mirroring is a candidate for ongoing replication after checking current eligibility and permissions. A shortcut is not a generic live SQL pointer to any Snowflake table. An Iceberg shortcut requires the supported table and storage arrangement. Microsoft skills guided portions of the work; custom Terraform, deployment, verification, and MCP code implement the solution. Sources: docs/data-integration-options.md and source-map.md. This is a tradeoff discussion, not a migration commitment.\nPrimary sources checked 7 November 2026: https://learn.microsoft.com/en-us/fabric/mirroring/snowflake ; https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables ; https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-agent-overview ; https://github.com/microsoft/skills-for-fabric ."
+    },
+    {
+      "title": "One question crosses two services",
+      "time": "15–18",
+      "kind": "flow",
+      "nodes": [
+        "Claude\nMCP client",
+        "Azure Container Apps\nCompany Brain MCP",
+        "Fabric\npublished data agent"
+      ],
+      "bullets": [
+        "The client discovers tools and submits an ordinary question.",
+        "The service returns a query identifier for longer work.",
+        "The client polls the same query until the result is complete."
+      ],
+      "notes": "Explain MCP as the interface by which the client discovers and invokes tools. It does not itself ingest the data or confer permissions. The cloud bridge manages transport, token checks, delegation, durable query state, and result presentation. The published Fabric data agent queries its selected tables with domain instructions. A separate ontology tool route exists, but its delegated authorization failure remains unresolved; do not imply that the combined business answer proves that route. Source: project docs/architecture.md and runtime implementation.\nPrimary platform context: https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent ; https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-mcp-server . Core data agent GA and ontology MCP preview have separate availability boundaries."
+    },
+    {
+      "title": "The user identity reaches Fabric",
+      "time": "18–21",
+      "kind": "flow",
+      "nodes": [
+        "User signs in\nMicrosoft Entra",
+        "MCP validates\ntoken and client",
+        "Fabric access\nUser permissions"
+      ],
+      "bullets": [
+        "Validate audience, issuer, tenant, expiry, client, and scope.",
+        "Exchange the user token through the approved delegation flow.",
+        "Keep service identity and user data permissions distinct."
+      ],
+      "notes": "Describe two authorization boundaries. The MCP service validates its incoming token, including required claims and the permitted client. It then uses the on-behalf-of flow to obtain delegated access to Fabric for the same user. Managed identity handles supporting Azure resources; it does not automatically inherit the user's Fabric data permissions. A health check cannot prove delegation. The private acceptance matrix distinguishes real live checks from offline tests and pending independent contexts. Source: https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow"
+    },
+    {
+      "title": "Each Azure component has one job",
+      "time": "21–23",
+      "rows": [
+        [
+          "Container Apps",
+          "Host the authenticated remote MCP runtime"
+        ],
+        [
+          "Container Registry",
+          "Retain the immutable service image"
+        ],
+        [
+          "Key Vault and managed identity",
+          "Resolve approved credentials without publishing them"
+        ],
+        [
+          "Blob Storage",
+          "Persist owner-scoped asynchronous query state"
+        ],
+        [
+          "Log Analytics and alerts",
+          "Observe availability failures and execution"
+        ]
+      ],
+      "notes": "Distinguish runtime identity, delegated user identity, and deployment operator. Secrets remain outside Git and client handoff files. Do not imply that Terraform state is universally secret-free; protect state and use the intended secret references. The result store is operational query state, not OneLake and not long-term model memory. Monitoring is configured, but notification actions are not currently attached. The operating team still needs an incident recipient and escalation process."
+    },
+    {
+      "title": "Evidence determines the claim",
+      "time": "23–25",
+      "rows": [
+        [
+          "Retrieved row",
+          "Supports the cited value at its recorded date"
+        ],
+        [
+          "Exact relationship",
+          "Supports a link with its source meaning"
+        ],
+        [
+          "Synthetic record",
+          "Demonstrates a scenario only"
+        ],
+        [
+          "No release record",
+          "Leaves release status unknown"
+        ],
+        [
+          "Successful demo",
+          "Verifies that particular execution"
+        ]
+      ],
+      "notes": "Prepare the audience to inspect the result critically. A coherent answer can still overstate the sources. Check the opening and final recommendation, not only caveats buried in the answer. Dated support data does not prove the customer's current impact, and a seeded health score does not prove current risk. The demo must pass these checks before it is used as a client-ready reference. See the field-by-field checks in demo-runbook.md."
+    },
+    {
+      "title": "Live demonstration",
+      "time": "25–43",
+      "kind": "demo",
+      "prompt": "Explain how the demonstration Jira issue affects the demonstration customer. Include engineering progress, contract and renewal context, latest customer health, and whether a fix has been released. Cite the underlying evidence.",
+      "steps": [
+        "Ask once in a fresh Claude chat",
+        "Inspect the combined answer and citations",
+        "Trace the exact joins and source dates",
+        "Check refresh verification and deployed service"
+      ],
+      "notes": "Use the approved concrete customer and issue from the private operator card, not the neutral placeholders shown here. Follow the runbook's 18-minute sequence: prepared views, one ordinary question, tool invocation, polling, final answer, source checks, deployment and refresh evidence. Do not supply expected values or joins in the user prompt. If the live route fails, label any retained example with its date and execution status. Never present a stored answer as live. Pause business interpretation if a citation, date, synthetic label, or release conclusion is wrong. Do not run a disruptive policy test during this demonstration."
+    },
+    {
+      "title": "Terraform describes owned resources",
+      "time": "43–46",
+      "kind": "flow",
+      "nodes": [
+        "Configuration\nExternal inputs",
+        "Import and plan\nReview the changes",
+        "Apply and verify\nCheck for drift"
+      ],
+      "bullets": [
+        "Azure and Snowflake ownership are explicit.",
+        "Existing resources are adopted before Terraform manages them.",
+        "Fabric deployment and verification have their own recorded steps."
+      ],
+      "notes": "Explain adoption without implying a recreate. Import associates existing resource identifiers with configuration, then a reviewed plan reconciles intended settings. A second no-change plan is useful evidence of idempotence at that time. The Fabric deployer creates or resolves dependent items and records readback. Some prerequisites are external: tenant configuration, source access, capacity, connection credentials, and user consent. Do not claim the ZIP alone can produce a client production environment without those prerequisites. Sources: repository Terraform modules and deployment guide."
+    },
+    {
+      "title": "Operating the service",
+      "time": "46–49",
+      "rows": [
+        [
+          "Before the demonstration",
+          "Check capacity, runtime, sign-in, and a fresh combined question"
+        ],
+        [
+          "After a change",
+          "Review the plan, deploy the image, and verify behavior and drift"
+        ],
+        [
+          "During a failure",
+          "Bound retries, inspect correlation, and restore known configuration"
+        ],
+        [
+          "Before handoff",
+          "Assign monitoring, recovery, and acceptance ownership"
+        ]
+      ],
+      "notes": "Use the actual operating guide rather than inventing an SLA. The shared Fabric capacity remains running under the existing instruction. Do not suspend shared capacity as demo cleanup. Keep saved plans, state, tokens, and raw business answers out of the portable package. Restore exact policy after controlled validation. Resource health, data correctness, delegated authorization, and answer quality are separate checks. Sources: docs/cloud-operations.md and docs/access-validation.md."
+    },
+    {
+      "title": "Cost follows the workload",
+      "time": "49–52",
+      "rows": [
+        [
+          "Fabric",
+          "Capacity size, running time, and competing workloads"
+        ],
+        [
+          "Snowflake",
+          "Warehouse work for refresh and source operations"
+        ],
+        [
+          "Azure MCP",
+          "Runtime compute, storage, registry, logs, and network use"
+        ],
+        [
+          "Operations",
+          "Refresh cadence, retention, monitoring, and support"
+        ]
+      ],
+      "footer": "Measure the client's workload before quoting a production cost.",
+      "notes": "Discuss cost drivers rather than asserting an unsupported fixed price. A small demonstration says little about sustained concurrency, large refreshes, or a production retention policy. Establish expected query volume, refresh cadence, regions, data residency, latency, and operating hours. Confirm current vendor pricing with the client's agreement and region before proposing a budget. The shared capacity cannot be treated as a dedicated free resource. No production quote is supplied by this deck.\nPrimary billing methodology: https://learn.microsoft.com/en-us/azure/container-apps/billing . No numeric production estimate is supplied."
+    },
+    {
+      "title": "Technical discussion",
+      "time": "52–60",
+      "bullets": [
+        "Which source is authoritative for each customer and issue relationship?",
+        "How fresh must each answer be and how will that be shown?",
+        "Which users may access which tables and results?",
+        "What evidence and operating ownership are required for acceptance?"
+      ],
+      "notes": "Reserve eight minutes. Use the component reference and FAQ in the presenter paper for detail on joins, copying versus mirroring, delegated identity, state, recovery, and Terraform boundaries. Be explicit about open acceptance work: the separate ontology delegation route, a genuine distinct-user access context, and remaining independent authentication cases. These are not proven by the successful data-agent demonstration. Agree on evidence and accountable owners without inventing commitments or treating this discussion as production approval."
+    }
+  ]
+}
