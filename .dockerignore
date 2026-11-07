@@ -4,6 +4,7 @@
 !integrations/remote-mcp/jobs.py
 !integrations/remote-mcp/settings.py
 !integrations/remote-mcp/upstream.py
+!integrations/remote-mcp/ontology_auth_code_diagnostic.py
 !integrations/remote-mcp/requirements.txt
 !integrations/remote-mcp/Dockerfile
 !integrations/remote-mcp/ui/evidence.html

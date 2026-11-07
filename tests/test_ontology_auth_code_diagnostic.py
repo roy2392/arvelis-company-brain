@@ -52,6 +52,14 @@ def identity_token(nonce="offline-nonce", **changes):
 
 
 class ClaimsTests(unittest.TestCase):
+    def test_diagnostic_runtime_module_is_in_explicit_image_context(self):
+        root = Path(__file__).resolve().parents[1]
+        ignore_lines = (root / ".dockerignore").read_text().splitlines()
+        self.assertIn("**", ignore_lines)
+        self.assertIn("!integrations/remote-mcp/ontology_auth_code_diagnostic.py", ignore_lines)
+        self.assertIn("COPY integrations/remote-mcp/ /app/integrations/remote-mcp/",
+                      (root / "integrations/remote-mcp/Dockerfile").read_text())
+
     def test_resource_token_exact_identity_client_scopes_and_time(self):
         self.assertTrue(diagnostic._resource_token_matches(resource_token(), settings(), OPERATOR))
         for changes in ({"oid": OTHER}, {"tid": OTHER}, {"appid": OTHER}, {"aud": BACKEND},
