@@ -1,47 +1,51 @@
-# Company Brain presenter materials
+# Fabric engineering and ontology presenter materials
 
-Use these materials for a 60-minute technical session. The 18-minute live
-demonstration is included in that hour.
+Use this 19-slide deck for a 60-minute customer technical session. It explains
+what the deployment creates, how Fabric ingests and prepares data, how ontology
+binds that data, and what the customer operates after deployment. The technical
+walkthrough occupies minutes 43–54. Business values are only demonstration inputs.
 
-- [Presenter paper](presenter-paper.md), with component explanations, speaking
-  cues, deployment boundaries, and technical questions.
+- [Slide content and speaker notes](slides.json), with a continuous 60-minute agenda.
+- [Editable slide builder](build-slides.mjs), used for the live Artifact Session presentation.
+- [Presenter paper](presenter-paper.md), explaining each slide and deployment stage.
 - [Formatted PDF](outputs/company-brain-presenter-paper.pdf) and
-  [editable Word document](outputs/company-brain-presenter-paper.docx), 19 pages.
-- [Demo runbook](demo-runbook.md), with preparation, exact screen order,
-  evidence checks, recovery, and a rehearsal sign-off.
-- [Source map](source-map.md), separating platform documentation,
-  implementation, and dated observations.
-- [Slide content and notes](slides.json) and [editable slide builder](build-slides.mjs),
-  used for the 15-slide live presentation.
+  [editable Word paper](outputs/company-brain-presenter-paper.docx).
+- [Technical demo runbook](demo-runbook.md), with screen order, timing and fallback cues.
+- [Source map](source-map.md), linking platform documentation and owning implementation.
 
-The paper and runbook use neutral customer and issue placeholders. The
-presenter substitutes only the approved demonstration scenario in the private
-operator copy. Generated GitHub activity, synthetic Snowflake scenarios, and
-simulated Jira/customer snapshots remain clearly identified.
+The narrative covers the eleven Fabric items, inlined refresh activities,
+Eventhouse staging, Spark normalization, managed Delta tables, SQL metadata
+readiness, ontology entity/property/relationship bindings, publication and
+Terraform adoption. Copy, mirroring and Iceberg shortcuts have separate roles.
 
-## Use with the repository
+The current reference queries selected lakehouse tables with ontology context.
+The installer does not provision a materialized Graph Model. The separate
+ontology MCP route retains an unresolved authorization issue. Current platform
+ontology capabilities and the project's Generation 2 artifacts have different
+version boundaries, explained in the speaker notes and paper.
 
-These are presenter materials for this development checkout. Their local
-references resolve to other repository files. Copying only this directory or
-the PDF into a standalone client archive does not preserve those references.
-The curated implementation archive has a separate exact allowlist and excludes
-development evidence, raw data, and binary outputs.
+## Using and rebuilding the materials
 
-The live presentation is authored with Artifact Tool. Its reproducible source
-is the JSON content and JavaScript builder above. Call `buildSlides` with a
-presentation model and the parsed JSON inside an Artifact Session transaction.
-It replaces that presentation's slides, so use a dedicated presentation.
+The live deck uses editable Artifact Tool shapes and tables. Its reproducible
+source is the JSON and JavaScript above. Call `buildSlides` inside an Artifact
+Session transaction with a dedicated presentation. The builder replaces that
+presentation's slides. The previous live version is retained privately for
+recovery, and Git retains the earlier source.
 
-The document builder is [build_client_paper.py](../../scripts/build_client_paper.py).
-The builder requires `python-docx` and Pillow. Use the bundled document
-authoring runtime in Codex, then render and visually inspect every page after editing. Word reflow can change the
-pagination. The retained 19-page PDFs and Word files have been reviewed.
+The paper builder is [build_client_paper.py](../../scripts/build_client_paper.py).
+Use the bundled document runtime, render the Word output, and inspect every
+page before publishing the PDF. The paper and runbook share the slide timings.
 
-## Presentation readiness
+These materials belong to the development checkout. Relative source links
+resolve inside the repository. Copying the paper alone does not include those
+source files. The curated implementation archive has a separate allowlist.
 
-Prepared and reviewed materials do not establish full system acceptance.
-Use the current [live status](../LIVE_STATUS.md) and the runbook's sign-off
-before presenting the demonstration as ready. The paper retains the unresolved
-ontology authorization and remaining access-test limits. A failed live answer
-must not be replaced by a recorded answer without clearly identifying the
-recording and its date.
+## Demonstration scope
+
+Use only the approved private demonstration scenario when showing source rows.
+Keep its simulation labels visible. Show a completed refresh with its real date,
+and distinguish that from a newly submitted run. The talk does not run a new
+infrastructure deployment or imply a recurring refresh schedule exists.
+
+Consult [live status](../LIVE_STATUS.md) before the session. The revised deck is
+presentation material; it does not close the remaining access and release gates.

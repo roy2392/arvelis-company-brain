@@ -26,7 +26,7 @@ BLACK = "000000"
 
 def clean_heading(text: str) -> str:
     """Keep timing information while using plain Word heading punctuation."""
-    text = re.sub(r"(\d{2}):00[–-](\d{2}):00\s*[—-]\s*", lambda m: f"Minutes {int(m[1])} to {int(m[2])} ", text)
+    text = re.sub(r"(\d{2})(?::00)?[–-](\d{2})(?::00)?\s*[—-]\s*", lambda m: f"Minutes {int(m[1])} to {int(m[2])} ", text)
     text = text.replace("one-hour", "one hour").replace("sixty-minute", "sixty minute")
     text = re.sub(r"[‘’“”\"?:—–,:]", "", text)
     text = text.replace("'", "").replace("-", " ")
@@ -144,6 +144,8 @@ def table(doc, rows, source, output, *, landscape=False):
         4: [1.05, 0.75, 1.80, 3.17],
         3: [1.23, 2.77, 2.77],
     }.get(columns, [6.77/columns]*columns)
+    if rows[0] == ["Slide", "Time", "Engineering subject"]:
+        widths = [0.55, 0.85, 5.37]
     if rows[0][0] == "Demo-relative time":
         widths = [1.18, 2.0, 3.59]
     grid = doc.add_table(rows=1, cols=columns)
@@ -188,7 +190,7 @@ def build(source, output, work):
     output.parent.mkdir(parents=True, exist_ok=True)
     doc = Document()
     set_section(doc.sections[0])
-    doc.core_properties.title = "Arvelis Company Brain technical deep dive"
+    doc.core_properties.title = "Building and operating a Fabric company brain"
     doc.core_properties.subject = "Presenter handbook for a sixty minute client session"
     doc.core_properties.author = "Arvelis"
     doc.core_properties.last_modified_by = "Arvelis"
@@ -255,7 +257,7 @@ def build(source, output, work):
             depth, content = len(heading[1]), heading[2]
             if depth == 1:
                 doc.add_paragraph(clean_heading(content), "Title")
-            elif content == "A one-hour technical deep dive":
+            elif content in ("A one-hour technical deep dive", "A sixty-minute engineering deep dive"):
                 doc.add_paragraph(clean_heading(content), "Subtitle")
             else:
                 if content == "Component reference for follow-up questions":
@@ -265,7 +267,7 @@ def build(source, output, work):
                     set_section(doc.add_section(WD_SECTION_START.NEW_PAGE), landscape=False)
                     landscape = False
                 paragraph = doc.add_paragraph(clean_heading(content), "Heading 1" if depth == 2 else "Heading 2")
-                if depth == 2 and not landscape and content not in ("The sixty-minute agenda", "Reading and supporting material", "The acceptance conversation to finish before handoff"):
+                if depth == 2 and not landscape and content not in ("Reading and supporting material", "The acceptance conversation to finish before handoff"):
                     paragraph.paragraph_format.page_break_before = True
                 if content in ("Step 6: distinguish infrastructure identity from user access", "Explain cost as a set of drivers"):
                     paragraph.paragraph_format.page_break_before = True

@@ -1,447 +1,527 @@
-# Arvelis Company Brain
+# Building and operating a Fabric company brain
 
-## A one-hour technical deep dive
+## A sixty-minute engineering deep dive
 
-**Presenter edition · 7 November 2026 · 60 minutes**
+**Audience:** Fabric engineers, data-platform leads and solution architects.
+**Session:** 60 minutes, including an 11-minute technical walkthrough.
+**Prepared:** 7 November 2026. Companion material: [slides](slides.json),
+[operator runbook](demo-runbook.md) and [source map](source-map.md).
 
-**Audience:** solution architects, data engineers, application engineers, security reviewers, and business owners assessing a client deployment.
+The hour explains how a set of Fabric items becomes a deployed, queryable data
+product. Follow the implementation from connections and pipelines through
+Eventhouse, Delta tables, notebook transformations, ontology bindings and a
+published data agent. Then explain deployment ownership and routine operations.
+The demonstration data is simulated or synthetic; it exists to exercise these
+platform paths. Customer-impact analysis is not the subject of this session.
 
-**Purpose:** explain how a business question becomes a source-grounded answer, show the working demonstration, and make the deployment and operating boundaries understandable.
-
-**Readiness statement:** this paper describes the implemented reference architecture and dated verification. It is not a declaration of production acceptance. The combined data-agent route has produced a reviewed answer through the Azure-hosted MCP service. The separate delegated ontology route still has an unresolved authorization failure. Distinct-user and some independent authentication checks remain unfinished. The presenter must use the current acceptance record before describing the complete solution as ready for a client handoff.
-
-This is an Arvelis project reference architecture built with Microsoft services. It is not an official Microsoft architecture or endorsement. Microsoft documentation is cited for platform behavior; project evidence supports implementation claims. [The source map](source-map.md) identifies both.
-
-## How to use this paper
-
-The timed sections provide the story to tell in the room. Read them beforehand and use their speaking cues during the session. The component reference and questions near the end supply depth when a client asks how a particular step works. Do not attempt to read the entire paper aloud.
-
-Use the companion [demo runbook](demo-runbook.md) for exact screen order, preflight, prompts, and recovery. Replace its neutral customer and issue placeholders only in an approved presenter copy. This client-facing paper contains no customer records, financial values, credentials, tenant identifiers, or live environment addresses.
-
-Keep three kinds of statement distinct throughout the session:
-
-- **Implemented:** the repository and deployed definitions show that a component exists and how it is configured.
-- **Observed:** a dated test exercised a behavior and retained evidence of its result.
-- **Required before acceptance:** a check, decision, or external dependency is still open.
-
-A diagram is evidence of a design. A successful query is evidence of one execution. Neither by itself proves the whole system, every question, or every user's access boundary.
+This is an independent reference implementation, not an official Microsoft
+reference architecture. Describe implemented behavior separately from optional
+platform capabilities. Consult [current live status](../LIVE_STATUS.md) before
+presenting; a working example does not establish production readiness or every
+client's permissions and product eligibility.
 
 ## The sixty-minute agenda
 
-| Time | Duration | Segment | What the audience should understand |
-| --- | ---: | --- | --- |
-| 00:00–05:00 | 5 min | Business outcome and data honesty | The decision being supported and what the demonstration data represents |
-| 05:00–15:00 | 10 min | Data flow, ingestion, and joins | How source records become usable Fabric tables without losing their meaning |
-| 15:00–25:00 | 10 min | Request, identity, and runtime architecture | How a signed-in user reaches Fabric through the cloud MCP service |
-| 25:00–43:00 | 18 min | Live demonstration and evidence inspection | One ordinary question, its result, and the source and deployment facts behind it |
-| 43:00–52:00 | 9 min | Terraform, deployment, and operations | What can be reproduced, what remains external, and who operates it |
-| 52:00–60:00 | 8 min | Technical discussion and next steps | The client's constraints, remaining acceptance work, and evidence needed for a pilot |
-| **Total** | **60 min** | | |
-
-The eighteen-minute demonstration is already included in the hour. Do not add another demonstration after the agenda. If discussion runs long, move a detailed question to the final eight minutes rather than skipping source verification.
-
-## 00:00–05:00 — Start with the decision
-
-### Opening narrative
-
-“A customer conversation usually crosses several systems. Jira describes an engineering issue. GitHub describes development activity. Commercial tables describe the account's contract and dated health observations. Each system can be internally correct while the combined business conclusion is wrong.
-
-“Company Brain helps a person ask one question across those records. It brings back evidence and its limits so the person can decide what to investigate or discuss next. We will follow one question from the source records, through Fabric and the cloud service, to the answer in the client.”
-
-Use a neutral example: preparing for a renewal conversation with a demonstration customer. The useful question is which unresolved work matters, what related engineering activity actually shows, and what the commercial context adds. Do not begin by promising churn prediction, automatic prioritization, a release commitment, or an autonomous business action. Those conclusions require evidence and decision rights that this reference does not establish.
-
-### Explain what “brain” means here
-
-The name describes connected organizational context. It does not mean that a model has memorized the company, that all source systems are live at question time, or that a new foundation model was trained on the records. In this implementation, structured data is prepared in Fabric. A published data agent queries selected sources with business instructions. The cloud MCP service connects an authenticated client to that governed capability.
-
-The model's fluent language is the presentation layer. The useful engineering work is preserving identities, dates, business grain, access boundaries, and source evidence through that presentation.
-
-### Establish the demonstration's provenance
-
-The demonstration uses three headline source families, with customer and support context alongside them:
-
-| Source family | What is present in this reference | What the presenter must disclose |
+| Slide | Time | Engineering subject |
 | --- | --- | --- |
-| Jira | Engineering records retrieved through the configured integration and materialized into Fabric | The reference uses simulated enterprise records. A working integration does not make the records production facts. The answer uses an ingested snapshot. |
-| GitHub | Deterministically generated repository, pull-request, and commit records tied to Jira keys | These are synthetic development records, not observed activity from a live GitHub connector. |
-| Snowflake | Six ordinary managed tables containing synthetic commercial and product-demand scenarios | These are generated scenario facts. They are copied into Fabric and are not a fresh Snowflake query for every user question. |
-| Customer and support context | Dated account and support-case snapshots in the engineering contract | These are supplied demonstration inputs. The reference does not include a live CRM connector. |
-
-Say this before showing the result. A synthetic health score cannot establish a real customer's condition. A generated merged pull request cannot prove a deployed fix. A closed support case cannot silently replace the recorded Jira status.
-
-**Transition:** “Now that the question and the evidence boundaries are clear, we can explain how these records are connected.”
-
-## 05:00–15:00 — Follow the data into Fabric
-
-### The two flows to keep separate
-
-There is a **refresh flow** that obtains or generates source records, prepares tables, and publishes usable context. There is also a **question flow** that reads those prepared sources. They run at different times and use different identities. A business question does not automatically start a new ingestion pipeline.
-
-![Arvelis Company Brain reference architecture](../assets/architecture.svg)
-
-Walk across the source and Fabric portion of the diagram first. Leave the Azure hosting details for the next segment. The diagram's line between two components shows an intended interaction; the run receipt and readback prove that a particular interaction succeeded.
-
-### Step 1: define the source contract
-
-Before copying anything, establish which records the question requires, their keys, their physical types, and their meaning. The reference's engineering contract describes customers, cases, Jira work, and generated development activity. The Snowflake contract describes contracts, account health, retention scenarios, product features, issue-feature links, and customer feature demand.
-
-This is where a client implementation must resolve apparently simple questions. Is an account key stable across systems? Can a customer have several contracts? Does a support case link to several issues? What distinguishes a missing value from zero? Which timestamp represents an observation rather than an ingestion event?
-
-The bundled demonstration profile expects compatible identifiers and schemas. Pointing it at arbitrary production Jira and Snowflake data is not a supported migration. The production mapping, permissions, provenance labels, and verification contract require deliberate adaptation.
-
-### Step 2: ingest Jira into Eventhouse
-
-The Jira pipeline uses an existing Fabric REST connection and the expected search and pagination contract. The reference can use connection-managed authentication or an explicitly supported runtime bearer parameter. The refresh workflow keeps the bearer value out of a saved pipeline default.
-
-Eventhouse and its KQL database provide the engineering staging surface. This retains the Jira-oriented records and supports the subsequent generation and normalization work. It is not the user's long-term conversation history or the cloud query-result store.
-
-Eventhouse is part of the current blueprint. Do not claim that every Company Brain must use it, or that this one streams every upstream change in real time. The implemented refresh is an explicit pipeline run with recorded status.
-
-### Step 3: generate the GitHub demonstration activity
-
-After Jira ingestion, the generation path creates deterministic development records associated with Jira identifiers. That makes a repeatable scenario possible without implying access to a client's real repositories. Synthetic flags and generation timestamps belong with those rows and with any business answer that uses them.
-
-This step is valuable for demonstrating relationships, but it is not a GitHub ingestion product. A production implementation would need an authorized connector, its own change-handling and rate-limit design, and independent source-to-target verification. It must not simply remove the synthetic label from the generated rows.
-
-### Step 4: copy the Snowflake tables
-
-The existing implementation uses six Fabric Copy activities to read ordinary Snowflake tables into a separate landing lakehouse. The reader has a deliberately narrow data-access role. Explicit type conversion and workspace staging support the materialized copy. Microsoft's Snowflake connector documents staged copy and its workspace-staging option; the exact configuration used here is versioned in the project. [Snowflake Copy documentation](https://learn.microsoft.com/en-us/fabric/data-factory/connector-snowflake-copy-activity).
-
-The landing lakehouse separates imported commercial scenarios from the normalized engineering tables. That separation makes origin and verification clearer. It does not automatically create a distributed SQL join or make every copied column available to an agent.
-
-The copy's completion status is one operational fact. It does not prove that values, types, keys, or row multiplicities are correct. For this reason, publication depends on an independent source-to-target verification step.
-
-### Step 5: normalize engineering records in a Fabric notebook
-
-The combined refresh pipeline waits for its required upstream activities, then runs a Fabric notebook. The notebook materializes the engineering tables using the declared contract and staged demonstration CRM inputs. The work runs in Fabric after submission; a presenter's laptop is not the processing engine that must stay awake.
-
-Normalization turns different source representations into consistent queryable tables. It should preserve source identifiers and provenance rather than manufacture links. If a source key is absent or ambiguous, the correct downstream state may be “unknown.” Making an answer look complete is not a valid reason to invent a relationship.
-
-### Step 6: verify the actual target data
-
-The engineering verifier reads live target Delta data and its physical schema, comparing it with the intended source and snapshot contract. The Snowflake verifier separately reads the source and the active target tables. It checks counts, full-content comparisons, physical types, unique keys, and references between entities. Verification uses a logical table view where deletion vectors are relevant; counting every historical physical file could include rows that are no longer active.
-
-These checks answer different questions. Matching counts do not prove matching values. Matching values do not by themselves prove the declared type is appropriate. A valid key does not prove its business interpretation. The reference therefore retains several complementary assertions, rather than a single green “pipeline succeeded” indicator.
-
-### Explain the joins with a small conceptual example
-
-Use placeholders on a whiteboard, not actual customer rows. Resolve `<DEMO_CUSTOMER>` to an exact account key. An observed support path follows account, case, issue-link, and Jira issue. A separate synthetic-demand path explicitly connects an account, an issue, and a feature. These are different kinds of evidence.
-
-When attaching a support case to a customer demand, retain both the account key and the issue key. Joining only by issue can attach another customer's case to the current customer. A feature-to-issue link alone also does not prove that a particular customer requested that feature.
-
-Commercial amounts stay at contract grain. If one contract is related to several issues, its value can appear beside several rows for context, but it is counted once in a contract total. First choose the latest health observation per account, using its defined ordering, and then combine it with issue and contract facts. Return the observation date so “latest” has a visible meaning.
-
-This is the core lesson of the data segment: a language model cannot repair an undefined business grain. Exact keys and documented evidence paths make the answer assessable.
-
-### Why Copy today, and what about shortcuts?
-
-The present path is a verified Copy design. A recorded comparison with mirroring and shortcuts was missing when that path was selected. Do not retrofit a claim that Copy was proved cheaper, faster, or the only available choice.
-
-For the existing ordinary Snowflake tables, native mirroring is a relevant next evaluation. Microsoft documents continuous replication of managed Snowflake table data into OneLake. A lakehouse shortcut to mirrored data can then expose that OneLake data to a downstream design. Such a shortcut does not remove the preceding Snowflake-to-OneLake replication. Source permissions, supported types, freshness, update and delete behavior, and downstream bindings still need validation. [Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake).
-
-A direct Iceberg shortcut addresses a different storage contract. It references compatible Iceberg table files in supported storage, where OneLake can virtualize table metadata. It requires access to those files and their metadata. Ordinary Snowflake tables in this reference do not become externally accessible Iceberg files merely because a shortcut feature exists. [Iceberg tables with OneLake](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables).
-
-Neither alternative is deployed or validated here. The correct client discussion is a measured comparison against the current baseline, not an untested migration during the demonstration.
-
-**Transition:** “The records are now available with explicit meaning. The next question is how a user reaches them safely.”
-
-## 15:00–25:00 — Follow a question through the cloud
-
-### Begin with the roles, not a list of product names
-
-The AI client is the place where the person asks and reads the answer. The remote MCP service offers a small, authenticated tool interface. Microsoft Entra identifies the caller and issues access tokens. Fabric supplies the selected data-agent and ontology capabilities. Azure Storage keeps temporary job state and answers. The application's managed identity accesses that Azure infrastructure.
-
-A published **Fabric data agent** translates business questions into source queries over its configured data and instructions. An **ontology** describes business entities, relationships, and rules. The **cloud MCP service** connects clients to those capabilities and manages authentication and query jobs. Those roles should not be described as interchangeable agents.
-
-Microsoft currently documents the core Fabric data-agent feature as generally available. Ontology MCP remains a preview capability. Availability of a core product does not automatically establish availability or support terms for every connected source or integration. Confirm the relevant features, capacity, tenant settings, and regions for the customer's environment. [Data-agent concepts](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent), [ontology MCP](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-mcp-server).
-
-### Step 1: the user signs in for the Company Brain API
-
-The client connects to the configured HTTPS MCP endpoint and uses Microsoft Entra sign-in. The token is intended for the Company Brain resource. The service verifies its signature and required claims, including issuer, intended audience, expiry, tenant, approved client application, and delegated permission.
-
-An accepted client application and an accepted tenant are distinct controls. A person also needs the required Fabric data access later in the flow. Tool discovery means the front door is available; it does not prove that a user can query every configured data source.
-
-The public metadata endpoint helps the client discover how to authenticate. It is not an anonymous business-data endpoint. The application accepts bearer credentials in the request header, not in a query string or a caller-supplied identity field.
-
-### Step 2: the API obtains a downstream delegated token
-
-The incoming token belongs to the Company Brain API. The API uses Entra's on-behalf-of flow to obtain a token for Fabric in the user's delegated context. It does not forward the original API token as if Fabric were the same audience. Microsoft's OBO design carries user delegation through a middle-tier API; application infrastructure identity is a separate concern. [Microsoft identity platform OBO flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow).
-
-There are three facts to explain carefully. The user supplies the authority being delegated. The backend authenticates itself when requesting the exchange. Fabric still evaluates the request against its own permissions and policies. Successful token issuance does not prove that a particular Fabric execution endpoint will accept the resulting request.
-
-That last distinction matters in the current reference. The data-agent route has worked through the cloud service. The separate ontology MCP initialization has returned HTTP 401 despite successful token exchange and documented scope checks. Treat that as an unresolved resource-side authorization investigation, not as proof that all OBO is unsupported or that wider consent is the correct fix.
-
-### Step 3: the request becomes a bounded job
-
-The client calls `ask_company_brain` with an ordinary business question. The default route is the configured data agent. Long-running work produces a query identifier promptly, then the client calls `get_query_result` until it reaches a terminal state.
-
-The early query identifier is a receipt for submitted work. It is not an answer. A client must not invent a response while the job is pending or turn a failed operation into a confident business conclusion.
-
-Short polling requests keep a lengthy Fabric call from depending on one desktop connection remaining open. They also allow progress and explicit failure states to be represented. This is an application-level background-task design inside the hosted service, not a claim that every query is an Azure Container Apps Jobs resource or a durable workflow engine.
-
-### Step 4: Fabric queries selected sources and reconciles evidence
-
-The data agent has published selections and instructions. The engineering source supplies exact customer, issue, case, and development references. The Snowflake landing source supplies contract, dated health, and explicit demand evidence. Agent-level instructions require one reconciled business answer with the declared keys and evidence limits.
-
-The agent can query the mounted sources separately and reconcile their returned rows. A correct answer does not require one cross-lakehouse SQL statement or automatic traversal of every ontology relationship. Conversely, an ontology diagram alone does not prove that the data agent selected the necessary tables and columns.
-
-Microsoft describes Fabric data agents as a read-only conversational query capability over configured sources. In this project, the cloud service also exposes only the reviewed read-only tool surface; it exposes no shell, arbitrary target URL, credential argument, or general-purpose database-write tool. These controls complement source permissions; a descriptive MCP read-only hint is not itself a security boundary. [Data-agent source configuration](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources).
-
-### Step 5: the answer is stored temporarily and returned to its owner
-
-Job state and results reside in private Azure Blob storage. The application derives job ownership from the authenticated user's tenant and object identity. Retrieval checks ownership as well as the result's existence and expiry. The default application result lifetime is one hour; later storage lifecycle cleanup is a separate mechanism.
-
-Blob leases help distinguish a live worker from abandoned work across replicas. The application renews a lease while it executes a query. If it cannot safely continue after interruption, retrieval reports an explicit failed or interrupted state. Transient retries cover bounded, idempotent storage operations; they do not silently replay the business query.
-
-The result returns to the AI client with source evidence and provenance. At that point, the client is also a recipient of the business answer. A client's security review must therefore cover both the Fabric/Azure deployment and the chosen AI client's data handling. “The data is in Fabric” does not mean that no answer leaves Fabric.
-
-### Step 6: distinguish infrastructure identity from user access
-
-The container's user-assigned managed identity accesses its Azure dependencies. Resource-scoped permissions authorize operations such as private job storage and credential resolution. It does not become a universal Fabric reader for all users. Managed-identity tokens represent an application accessing a resource, not the human asking the question. [Container Apps managed identity](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity).
-
-The backend credential needed for delegated exchange is referenced from Key Vault. It is not embedded in the container image or supplied as a business tool argument. Terraform receives references and public-key material where appropriate. However, provider-generated Terraform state can still contain sensitive storage details. “Credential values are bootstrapped outside Terraform” is not the same claim as “Terraform state is harmless.”
-
-### Why Azure Container Apps was selected
-
-The service is a small containerized HTTP API with a bounded asynchronous query pattern. Container Apps provides managed hosting, HTTPS ingress, managed-identity integration, revision-based deployment, and scaling controls without requiring this project to operate a Kubernetes control plane. Those capabilities fit the reference's needs and reduce the hosting work a client must take on. [Container Apps overview](https://learn.microsoft.com/en-us/azure/container-apps/overview).
-
-This is a workload-specific choice. The reference does not contain a benchmark proving that this platform is best for every MCP workload. A client with different network, tenancy, latency, long-running workflow, or platform-standard constraints may make a different choice. The contract that matters is an authenticated remote service with reproducible deployment and verified behavior.
-
-**Transition:** “We can now inspect the whole chain through one ordinary question, then check the evidence rather than judging only the wording.”
-
-## 25:00–43:00 — Demonstrate the answer and its evidence
-
-### Keep the live sequence to eighteen minutes
-
-| Demo-relative time | On screen | Explain or verify |
+| 1 | 00–02 | The system we will build and operate |
+| 2 | 02–04 | Deployed Fabric item inventory |
+| 3 | 04–07 | Data refresh and query topology |
+| 4 | 07–10 | Ingestion and connection contracts |
+| 5 | 10–13 | Notebook normalization |
+| 6 | 13–16 | Verification and refresh boundaries |
+| 7 | 16–19 | Snowflake Copy, mirroring and shortcuts |
+| 8 | 19–22 | Ontology concepts |
+| 9 | 22–25 | Binding the model to actual data |
+| 10 | 25–28 | Ontology lifecycle and change management |
+| 11 | 28–31 | Data agent, ontology context and optional graph |
+| 12 | 31–34 | Prerequisites and ownership |
+| 13 | 34–38 | Deployment phases |
+| 14 | 38–41 | Publish and adopt |
+| 15 | 41–43 | User access and query serving |
+| 16 | 43–49 | Engineering walkthrough |
+| 17 | 49–54 | Ontology, publication and deployment walkthrough |
+| 18 | 54–57 | Day-two operations and recovery |
+| 19 | 57–60 | Client decisions and questions |
+
+## 00–02 — The system we will build and operate
+
+Open with a concrete engineering objective:
+
+> We will trace how source data becomes typed Fabric tables, how a model binds
+> to those tables, and how a published agent queries them. You will see what
+> we deploy, what the customer must supply, and how the system is operated.
+
+Keep one architecture diagram visible throughout the explanation. The essential
+sequence is connection, ingestion, materialization, verification, binding,
+publication and consumption. Each step has an input, an output and an owner.
+The model and agent do not replace the ingestion or data-quality work.
+
+The example contains engineering and Snowflake records so that the paths are
+real and inspectable. Spend only a sentence on their demonstration provenance.
+Use the remaining time to establish what the audience will be able to explain
+at the end: which component to change, how that change reaches a published
+consumer, and where to look when a stage fails.
+
+## 02–04 — Read the deployed Fabric inventory
+
+Show the workspace as an inventory of responsibilities rather than a list of
+product names. The bootstrap authors an Eventhouse and KQL database, two
+lakehouses, Jira/GitHub/Snowflake ingestion pipelines, a combined refresh
+pipeline, a normalization notebook, a Generation 2 ontology and a data agent.
+Fabric also creates dependent items such as SQL analytics endpoints; those are
+not extra hand-authored deployment steps.
+
+| Item | Responsibility | Output used by the next stage |
 | --- | --- | --- |
-| 00:00–02:00 | Scenario and provenance notice | The chosen customer and issue are approved demonstration records; identify generated data |
-| 02:00–04:00 | Preflight result and configured client connection | The intended cloud service and Fabric target are ready for this rehearsal |
-| 04:00–07:00 | Fresh client conversation | Ask one ordinary combined question and follow its query to completion |
-| 07:00–11:00 | Answer beside approved source evidence | Check identity, dates, statuses, engineering activity, commercial grain, and uncertainty |
-| 11:00–14:00 | Fabric items and published selections | Show the two lakehouses, meaningful relationships, instructions, and publication boundary |
-| 14:00–16:00 | Sanitized cloud diagnostics | Show request/job completion, readiness, and the distinction between service health and Fabric access |
-| 16:00–18:00 | Acceptance summary | State what this run proved, what it did not prove, and the next delivery requirements |
+| Eventhouse / KQL database | Hold queryable engineering staging records | KQL projections for normalization |
+| Engineering lakehouse | Hold normalized engineering and staged customer context | Typed Delta tables |
+| Snowflake landing lakehouse | Hold explicitly materialized Snowflake data | Typed Delta tables in a separate source boundary |
+| Ingestion and refresh pipelines | Execute copies and order dependent work | Completed activities and updated source datasets |
+| Normalization notebook | Apply explicit transformations and schemas | Engineering tables and a completion report |
+| Ontology | Describe entity identities, properties, relationships and bindings | Reusable semantic context |
+| Published data agent | Select authorized sources and answer requests | Source queries and returned evidence |
 
-Start a fresh client conversation for the ordinary-question proof. A previous conversation can contain corrective guidance or cached context. Do not paste an expected answer, numeric values, a hidden join recipe, or a target table into the question. The service's published instructions should carry the integration rules.
+Use the configured item names in the live workspace, not original demonstration
+IDs copied from another environment. The bootstrap discovers the actual IDs and
+carries them into its generated configuration.
 
-The runbook contains the canonical prompt. The presenter fills the approved customer and issue placeholders outside this portable paper:
+## 04–07 — Separate refresh from query execution
 
-> How does Jira issue [ISSUE KEY] affect [CUSTOMER NAME]? Combine its recorded Jira status, related GitHub pull request and commits, and Snowflake ARR, renewal date, and latest dated health score in one answer. Does the available evidence establish that a fix was released? Cite the source record identifiers and clearly distinguish simulated data.
+Draw two paths. The refresh path reads source systems, stages data, runs the
+notebook and materializes tables. The query path starts with an authenticated
+request and reads the sources selected by the published agent. Asking another
+question does not refresh Jira or copy Snowflake again.
 
-The question names the business evidence to examine. It supplies no expected values, join recipe, or corrective feedback. A broader renewal-planning question can be a later discussion extension; do not count an unrehearsed extension as part of the verified primary demonstration.
+Jira arrives through a REST Copy activity into Eventhouse. The example's GitHub
+records are generated there from Jira; this is not a deployed GitHub connector.
+The engineering notebook reads those staging tables and the approved staged
+CRM inputs. Snowflake Copy activities write a separate landing lakehouse.
+The normalization activity waits for the required ingestion dependencies.
+The combined refresh embeds these activity definitions; it does not invoke
+the separately authored ingestion pipelines as child jobs.
 
-### Read the response as an analyst
+OneLake is the storage layer for the lakehouse tables. Delta table metadata
+identifies the active files and schema for a snapshot. The SQL analytics endpoint
+is another access surface over supported lakehouse tables; it is not a separate
+copy job in this design. Eventhouse/KQL is the staging and query workload used
+here; do not describe it as a folder inside the engineering lakehouse.
 
-First, confirm that the response used the intended customer identity. A similar display name is insufficient if the account keys disagree. Then check the issue and case anchors, source dates, exact Jira status, and any referenced engineering activity.
+End on the consumer path: published source selections and ontology context lead
+to a data-agent query. The Azure MCP service handles client transport, delegated
+identity and temporary result jobs. It does not transform the Fabric datasets.
 
-Next, inspect the commercial context. Does the answer identify the relevant contract grain and currency? Does it use the latest defined health observation and show its date? Does it accidentally multiply one contract's value across multiple issues or cases? The answer must remain truthful when a relationship is missing or a support case is older than the current engineering record.
+## 07–10 — Explain ingestion as a contract
 
-Finally, inspect the conclusion. A generated commit can demonstrate a join, but not a real production deployment. An open Jira issue and a merged pull request can coexist. A dated health score and a renewal date can guide investigation, but do not establish churn probability. If release evidence is absent, “release status unknown” can be the most useful answer.
+Start with the inputs to a Copy activity: an approved connection, an explicit
+source query or table, a destination, type mapping and failure policy. A
+connection ID identifies an existing authorized connection; it is not a secret
+and does not establish that the current caller can use it.
 
-### Show source evidence, not a wall of raw data
+For Jira, show the REST source and pagination rule. The configured activity
+advances through pages and writes source records into the KQL staging table.
+The normalization query selects the latest source update per issue key, so raw
+staging row counts and distinct entity counts have different meanings.
 
-The verification view should contain only the approved rows and fields needed to inspect the answer. Do not display a credential pane, full environment export, unrestricted table dump, raw authentication log, or Terraform state on the shared screen.
+For generated GitHub activity, explain the dependency order and stable IDs.
+Anti-joins skip already ingested generated IDs. This makes repeated generation
+append-only for those identities; it is not an update mechanism that rewrites
+old generated PR states when Jira later changes.
 
-In the read-only MCP Apps evidence view, returned CSV field names and values appear literally under the returned attachment name. Generated explanations remain separately labeled; Claude's accompanying prose still needs source review. The view receives the existing owner-bound result and adds no source queries, permissions, or actions. Its demonstration notice follows the deployment profile; source-specific labels and dates still matter.
+For Snowflake, show one representative activity rather than reading every
+column. Its explicit mappings and destination schema are part of the deployed
+contract. The pipeline uses the approved reader connection. Administrator
+credentials used for infrastructure adoption are separate from the runtime
+reader. Runtime source credentials are supplied through the approved connection
+or ephemeral input mechanism, never pasted into the presentation or a stored
+pipeline default.
 
-Before presenting, verify this view in the target client and consult [current live status](../LIVE_STATUS.md). Showing exact fields does not validate the source, joins, or business conclusion. Assess facts and provenance independently, and record a wrong first answer as a failed attempt.
+## 10–13 — Walk through the normalization notebook
 
-### Inspect Fabric without confusing authoring and consumption
+The notebook is source-controlled Python rendered into a Fabric notebook with
+non-secret deployment configuration. Fabric supplies the Spark session and
+runtime credentials. Execution does not depend on a developer's Mac, local
+checkout or local Azure CLI process.
 
-Show the engineering and Snowflake landing lakehouses as separate source surfaces. Show that the published agent selected the required tables and columns. Then show a small entity and relationship example in the ontology definition or UI.
+Explain four code regions in order. First, it checks the current workspace and
+deployment marker so a configuration error cannot silently target another
+lakehouse. Second, it reads KQL projections and staged CRM Delta inputs. Third,
+it normalizes stable identities, derives explicit relationship tables and
+preserves source fields. Duplicate or conflicting identities fail validation;
+unmatched references remain unmatched rather than being invented.
 
-Explain that creating an item, saving a draft, publishing it, and querying the published item are distinct operations. A draft can look correct while the published agent still uses an older configuration. The deployment workflow therefore reads back definitions and selections instead of treating a successful write response as sufficient.
+Fourth, the notebook creates each Spark DataFrame using the declared schema,
+writes the table with Delta overwrite, and rereads its count and schema. The
+schema contract includes field names and types, not just a table name. A source
+field called `UpdatedAt` keeps that meaning; a transformation must not rename
+it into a different business event without source evidence.
 
-The current direct ontology MCP authorization problem must remain visible in the acceptance summary. An ontology definition that exists and is bound correctly does not prove that the cloud caller can initialize that separate endpoint. The working combined data-agent route must not be presented as proof of that unresolved route.
+The writes are atomic at each Delta table, not one transaction across all
+engineering tables. A failure can leave an incomplete refresh across tables.
+The final notebook report appears after the loop completes; the wider workflow
+still requires independent verification before publication. The current
+reference uses full-table materialization and in-memory preparation of its
+bounded inputs. A production-scale change needs a deliberate incremental or
+distributed design rather than assuming this notebook is already that design.
 
-### Explain the cloud view in two minutes
+## 13–16 — Make refresh and verification separate stages
 
-Use one completed query's sanitized operational events. Show that the request reached the remote service, delegated upstream work completed, and the result was retrieved. Keep the business question and answer outside general logs.
+Open the refresh graph. Jira success allows generated engineering activities to
+continue. Snowflake copies have their own activity states. The notebook depends
+on the required preceding activities. A pipeline run can finish in a terminal
+state without establishing that its output is fit for the model.
 
-Then explain the two health checks. Liveness shows that the service process can respond. Readiness includes a bounded private-storage check. Neither substitutes for a real Fabric query. The reference has already encountered a paused Fabric capacity while the Azure API and storage checks stayed healthy; that is why the preflight and incident runbook include the downstream capacity and data path.
+The independent engineering check compares active Delta rows and physical
+schemas with Eventhouse projections and the approved staged CRM contract.
+The Snowflake check separately authenticates the source and compares its rows,
+keys, references and column types with the landing tables. These are data
+contracts, not model-answer tests. A row count alone misses changed values,
+wrong types and broken relationships.
 
-### Handle an unexpected failure honestly
+The publisher accepts verification only when it is complete, fresh and bound
+to the intended workspace and lakehouses. An upstream change during comparison
+can invalidate the result; the remedy is a deliberate refresh and new check,
+not relaxing the contract.
 
-Follow the runbook's bounded recovery. Retain a concrete query identifier and poll its terminal result before submitting another question. An observation delay does not establish that the server stopped. Do not refresh credentials, change grants, or restart shared capacity live in front of the client to make the demonstration appear successful.
+Describe freshness using three clocks: source event time, completed refresh
+and verification time, and agent/context publication or refresh time. They are
+not interchangeable. This reference does not ship a credential-bearing refresh
+schedule. The client chooses an approved connection-authenticated schedule or
+scheduler, an acceptable freshness target and an owner for failures.
 
-If the live demonstration cannot complete, explicitly identify a recorded walkthrough as recorded. State its date and the scope of its evidence. A recorded fallback is useful for explaining architecture; it does not convert the failed live attempt into a passing acceptance result. The original failed outcome remains part of the rehearsal record.
+## 16–19 — Choose the Snowflake access path deliberately
 
-**Transition:** “We have seen the behavior. Now we need to explain how a client recreates and owns the system.”
+The implemented path copies ordinary Snowflake tables into Delta tables in the
+landing lakehouse. It gives this reference explicit materialization, type
+mapping and source/target comparison boundaries. It is not evidence that Copy
+is cheapest or the best long-term path for every client.
 
-## 43:00–52:00 — Explain deployment and operating ownership
-
-### Separate three deployment concerns
-
-The reference has Azure, Fabric, and Snowflake infrastructure boundaries. Treat their ownership and state separately. Terraform, REST publication, ingestion, and testing have different jobs; describing all of them as one Terraform apply would hide important dependencies.
-
-| Boundary | What this project controls | What remains external or separately controlled |
+| Path | What happens | Engineering question |
 | --- | --- | --- |
-| Azure runtime | Container hosting, registry, managed identity, job storage, vault references, network/logging configuration, and optional monitoring | Tenant prerequisites, approved app consent and credentials, protected state, chosen notification recipients, and the user's Fabric rights |
-| Fabric items | The bootstrap creates the reference topology; Terraform adopts the authored item inventory and supported definitions/metadata | Existing capacity, workspace/capacity policy, source connections, credentials, source records, and definition surfaces owned by the REST workflow |
-| Snowflake | Database/schema and table schemas, dedicated reader role/user, and exact reader grants | Existing account and warehouse, administrator authentication, private key, seeded rows, credential renewal, and source operating policy |
+| Implemented Copy | A scheduled or manual operation materializes a refreshed copy | What refresh window, mapping and recovery process do we need? |
+| Native Snowflake mirroring | Ordinary tables replicate into a Fabric mirrored database | Are source eligibility, permissions, types and update/delete behavior suitable? |
+| Shortcut to mirrored tables | A lakehouse references data already replicated into OneLake | Which consumer needs the lakehouse access surface and how will it bind? |
+| Direct Iceberg shortcut | Fabric accesses compatible table files and metadata in supported storage | Are the table format, storage access and features supported? |
 
-### The staged deployment story
+A shortcut does not make arbitrary Snowflake SQL tables a zero-copy file
+source. Native mirroring plus a shortcut still includes the replication step.
+For this project's current ordinary tables, evaluate mirroring as the first
+alternative; validate it in an isolated target with the same data contracts.
+The existing reader's grants do not automatically authorize a new mirroring
+configuration. No mirroring, Iceberg migration or Project Osmos execution is
+implemented by this reference. See [the integration comparison](../data-integration-options.md)
+and the current [Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake)
+and [OneLake Iceberg](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables)
+documentation.
 
-First, the operator checks prerequisites and supplies a reviewed, non-secret specification. The capacity, source connections, and private input bundle must already be suitable. The bootstrap fails before cloud mutation if required inputs are missing.
+## 19–22 — Explain ontology concepts without starting with a graph
 
-Second, a plan identifies the intended Fabric target and item actions. Creation records the real service-returned identifiers in a journal. Repeating a command uses those recorded identities and refuses unexpected name collisions. It does not silently adopt an unrelated item because the display name happens to match.
+An entity type gives a stable semantic identity to a class of records. Its key
+identifies an instance; properties describe that instance. A relationship type
+states how instances relate. A data binding connects that model to concrete
+source fields. These concepts are useful before choosing a graph execution
+surface or drawing a large network visualization.
 
-Third, the workflow stages approved customer/support inputs, initializes expected Eventhouse schemas, submits one combined refresh, and follows its actual job handle. After it finishes, engineering and Snowflake verifiers inspect the live targets. Publication rebinds the ontology, discovers table/column identifiers, saves the agent configuration, publishes it, and verifies the readback.
+Use one entity from the deployed model. Show its name, key property, one typed
+property and backing column. Then show one relationship with its source and
+target keys. The audience should be able to follow the model back to an actual
+table column rather than treating the ontology as generated prose.
 
-Fourth, generated runtime bindings carry the actual workspace and item identifiers together with the exact published agent tool name into the Azure configuration. Correct item identifiers paired with a tool name from another deployment can still fail. The offline binding step checks the tenant and refuses to overwrite an existing destination.
+The repository authors a Generation 2 TMDL ontology. Its definitions separate
+logical entities and relationships from physical table and source expressions.
+The rules and descriptions carry domain meaning, but the model does not ingest
+source rows, fix bad keys or confer new data permissions. Missing source
+relationships remain a data-quality decision.
 
-Fifth, Terraform adopts the created Fabric items into a separate state. A reviewed plan must show the intended imports and no unexpected replacements or deletions. A subsequent full plan checks for remaining resource and output changes. The final step is an authenticated business query with independent answer review. Provisioning, publication, and a no-change plan are important milestones, not substitutes for that end-to-end result.
+Keep the platform and this reference distinct. This model uses explicit keys;
+current ontology modeling also permits keyless entities, while graph projection
+requires keys. Ontology/context and graph capabilities discussed here have
+preview boundaries that the client must check for its environment.
 
-### Explain why some definitions use REST
+## 22–25 — Bind the model to actual data
 
-The pinned Fabric module deliberately manages ontology and data-agent item metadata while their Generation 2 definition and publication workflow remains in versioned REST automation. This is an explicit ownership boundary in this repository. It avoids pretending that the selected provider configuration reproduces definition paths it does not manage.
+A portable ontology template contains logical structure. Deployment must rebind
+its physical source locations to the target environment. This reference uses
+engineering and Snowflake landing lakehouses, actual workspace/item identities
+and their reviewed schemas. A friendly item name by itself is not sufficient.
 
-The resulting deployment can still be repeatable: use versioned templates, readback, hashes, journals, guarded retries, and a known owner for each surface. Do not let Terraform and a REST publisher both overwrite the same definition without a deliberate coordination design. Revisit the boundary when changing provider versions or platform contracts.
+The publisher waits for required table metadata, checks SQL metadata discovery,
+and reads the service's source descriptions. Table and column identifiers come
+from that discovery; identifiers from the original demonstration are not copied
+into a new agent. Property backing columns and relationship keys must remain
+consistent with the transformed data.
 
-### Explain Snowflake administration separately from reading
+Distinguish three views during the demonstration: the ontology's semantic
+entity/property mapping, the physical table schema, and the data agent's
+selected source/table/column context. A graph drawing alone does not establish
+that all three match. Conversely, a source table existing in OneLake does not
+mean a draft or published agent has selected it.
 
-The deployment identity needs administrative authority to manage the adopted objects and grants. The Fabric application reader has a different role: usage on the required parents and read access to the six selected tables. It does not receive account-wide ownership, future-table access, or permission to grant its privileges onward.
+For a new client, begin with a small explicit binding and read it back. Expand
+after keys, types and references are understood. Treat schema drift as a model
+change requiring an updated transformation contract, binding review and
+published-consumer check. The current binding paths are implementation choices;
+consult the current platform binding documentation before selecting a different
+source type. The current [binding documentation](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)
+lists Eventhouse, KQL database, lakehouse, mirrored database, semantic model,
+SQL database and Warehouse sources. Semantic-model binding requires Read and
+Build permission. Those platform options do not mean this deployment has
+implemented each one; its model is bound to the two reviewed lakehouses.
 
-Terraform receives the reader's public key. The private key stays with the approved Fabric connection workflow and protected operator storage. The reader's initially bounded lifetime is preserved by routine applies; an apply is not an implicit access renewal. Expiry and rotation need an operator and a deliberate action.
+## 25–28 — Give the ontology an explicit lifecycle
 
-### Explain the network boundary accurately
+Describe the lifecycle as model definition, physical binding, metadata discovery,
+validation, publication and consumer verification. These stages need their own
+state because a saved draft can differ from the version a consumer uses.
 
-The reference keeps Key Vault and Storage public network access disabled with their Network Security Perimeter associations enforced. The configured perimeter admits managed-identity traffic from the selected subscription, while resource-scoped RBAC determines what a particular identity can do. The subscription admission rule is broader than a single-identity network allowlist.
+The bootstrap records owned item IDs and refuses ambiguous collisions. During
+publication, the REST workflow rebinds definitions, verifies their readback,
+discovers real source elements, selects required tables and columns, publishes
+the agent, and checks the published bindings. A completed create call is only
+an item-creation result; it is not successful publication or query execution.
 
-Log Analytics is associated in Transition/Learning mode. It is not perimeter-enforced. This design uses the supported service endpoints under the perimeter configuration; it is not a private-endpoint/VNet deployment. Microsoft's documentation distinguishes enforced rules from transition behavior, so the presenter must not collapse them into a claim that every component is private-network-only. [Network Security Perimeter access modes](https://learn.microsoft.com/en-us/azure/private-link/network-security-perimeter-transition).
+Plan changes by their impact. A new descriptive property may need an ontology
+and context update. A changed key can affect relationships, transformation
+contracts and downstream query behavior. A source move requires new bindings.
+Changing the serving image is a separate lifecycle from all of these.
 
-### Explain cost as a set of drivers
+Keep the reviewed definition and the target configuration together. Use
+controlled updates and readback rather than portal edits that silently diverge
+from source. Recovery means resuming a known stage or restoring compatible
+configuration; it does not mean blindly recreating an item after a timeout.
 
-The cost conversation includes Fabric capacity and workload consumption, Snowflake warehouse work during refresh or replication, OneLake and Azure storage, Container Apps resources and requests, registry use, and operational logging. AI-client licensing and data-governance requirements may add separate commercial considerations.
+## 28–31 — Distinguish agent context from graph materialization
 
-Container Apps billing depends on the chosen plan and running resources. Its official billing guidance distinguishes compute and request charges and notes additional services. Do not use a platform free grant or the possibility of scale-to-zero as a promise that this deployed solution is free. The reference maintains a running service and depends on separate Fabric and Snowflake resources. [Container Apps billing](https://learn.microsoft.com/en-us/azure/container-apps/billing).
+The implemented data-agent path is table-backed and includes ontology context.
+The ontology supplies semantic meaning; the data agent selects an underlying
+data source and generates the relevant query. Microsoft documents SQL, KQL and
+DAX execution against underlying sources under the requesting user's permissions.
+It does not describe ontology context as a separate ontology query execution
+endpoint. See [ontology sources for data agents](https://learn.microsoft.com/fabric/data-science/data-agent-ontology-sources).
 
-For a client estimate, record the region, currency, capacity choice, operating hours, refresh frequency, query volume and duration, storage retention, and log volume. Price the resulting quantities using the client's current offers and rates. Measure a representative workload before claiming cost per answered question or a performance advantage. The repository is not a current price quotation or a proof of savings from mirroring.
+Platform context refresh, source-data refresh and this project's definition
+publication are separate operations. A table change, a model change and an
+agent-context update need not become visible at the same instant. The documented
+context refresh can be automatic or manual; it does not run this project's
+source-ingestion pipeline.
 
-### Make operating ownership concrete
+Optional ontology graph materialization is another path. It explicitly projects
+eligible entity and relationship data into a graph and has its own source
+requirements, selected subset and refresh schedule. Current documentation
+requires keys and eligible Delta-backed lakehouse or mirrored-database data,
+with one backing table per projected entity. Those are graph-projection
+constraints, not universal ontology-binding limits. The bootstrap here does
+not demonstrate a materialized
+graph or its refresh lifecycle. Do not point at a semantic relationship diagram
+and claim that graph data has been built or queried. See
+[ontology graph materialization](https://learn.microsoft.com/fabric/iq/ontology/how-to-use-ontology-graph).
 
-Assign responsibility for source freshness, Fabric capacity availability, credentials, monitoring, incidents, cost review, and recovery. The current reference has manual refresh and operator ownership. Its enabled monitoring can report query failures and zero replicas, but with no notification actions configured, no one is paged automatically.
+The remote service also exposes a separate ontology MCP route. Its current
+unresolved delegated authorization outcome is distinct from the working
+published data-agent route. Use the latter for the live request; show ontology
+model and bindings in Fabric without pretending a failed execution route works.
 
-Protect state, backups, plans, and credential handoffs. The reference's protected local state supports a single operator. A shared deployment requires a separately secured backend with locking and appropriate recovery. The application credential and the Snowflake reader have different expiration and rotation paths.
+## 31–34 — Assign prerequisites and ownership
 
-Roll back a tested immutable application image with compatible configuration. That restores application code; it does not reverse source writes, grants, or a data-schema migration. During a failure, preserve the existing job and its terminal result. Avoid automatic replay of a potentially expensive or ambiguous business operation.
+Start from a customer-owned environment, not an empty subscription. The operator
+needs an eligible active Fabric capacity, an intended tenant/workspace boundary,
+approved source connections and data, and the permissions required to create
+and administer the selected items. The application user separately needs access
+to the sources it queries. Administrative access is not a substitute for a
+proper consumer authorization design.
 
-**Transition:** “A client can now evaluate the system as an operating product, with evidence and explicit responsibilities.”
-
-## 52:00–60:00 — Use the discussion to qualify the pilot
-
-Begin with one question: “Which decision should the pilot improve, and what evidence would make its answer trustworthy?” Then connect the client's answer to source mapping, freshness, access, and evaluation. Capture a small acceptance set rather than agreeing that the system should answer everything the company knows.
-
-Use the following responses as concise starting points. Expand only the topics the client needs.
-
-### “Does this query Jira, GitHub, and Snowflake live?”
-
-The demonstrated question reads the prepared Fabric sources. The Jira integration runs during refresh, the reference GitHub activity is generated, and the Snowflake tables are copied into OneLake. Source and observation dates must remain visible. A requirement for fresher data changes ingestion and operations; it is not solved by describing a snapshot as live.
-
-### “Are we locked into Claude?”
-
-The service exposes an authenticated remote MCP interface. Claude is the verified client in the recorded demonstration. Other compatible clients require their own approved OAuth configuration and end-to-end validation; protocol compatibility alone is not evidence that a particular client handles this authentication and polling contract correctly.
-
-### “Can it change Jira or fix an issue?”
-
-This reference exposes read-only tools and answers questions. It does not create tickets, merge code, update commercial records, or deploy fixes. Adding actions would require a separate authorization, confirmation, idempotency, audit, and recovery design. A read-only query architecture should not be advertised as an action system.
-
-### “Is the ontology essential to every answer?”
-
-The ontology expresses entities, relationships, and interpretation rules, and the agent uses published context and selected data sources. The agent can reconcile source queries using declared keys. The separate ontology MCP route is a distinct integration and currently has an unresolved authorization issue. Do not infer the success of that route from a successful combined agent answer.
-
-### “Are official Fabric skills and Osmos doing all the work?”
-
-Official Fabric skills guide an assistant's authoring workflow. They are instructions used during development, not a deployed runtime that automatically owns every component. This project also contains custom deployment, verification, Terraform, and MCP code. [Microsoft Fabric Skills](https://github.com/microsoft/skills-for-fabric).
-
-Project Osmos is a separate Fabric data-engineering agent capability and is not deployed or invoked by this workflow. Microsoft documents persistent tasks that can create and test Spark notebooks, transform data, and validate results under the reviewed access context. It remains preview. It could be evaluated for a deliberate engineering task; it does not replace choosing an ingestion path or verifying the resulting data. [Project Osmos overview](https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-agent-overview).
-
-### “Why not use Snowflake shortcuts?”
-
-The existing source tables are ordinary Snowflake tables, and the implemented path is Copy. Native mirroring is relevant to evaluate for those tables; it replicates data into OneLake. A shortcut can reference that mirrored data. Direct Iceberg shortcuts require compatible underlying table files and storage access. Neither alternative has been validated for this deployment, and the initial comparison should have happened before selecting Copy.
-
-### “Does sign-in mean everyone can see the same answers?”
-
-No shared all-data identity is intended for business queries. The API validates the calling user and client, Fabric evaluates delegated data access, and result retrieval checks the job owner. However, intention and offline tests are not enough: the live distinct-user ownership and downstream-denial checks still need completion. State that evidence boundary plainly.
-
-### “What happens when a user's token expires?”
-
-A genuine token was observed to work, then receive rejection after its real expiry, followed by a successful fresh sign-in by the same user. That is a bounded live check. Long-running work remains subject to the application's deadlines and downstream authentication behavior; the service does not persist bearer tokens in job storage as a shortcut around expiry.
-
-### “What happens if Fabric is unavailable while Azure looks healthy?”
-
-The query can fail even while the API and storage readiness checks pass. Operators need a downstream query signal and a capacity/source check, not only a process health badge. The runbook preserves the failed operation and directs diagnosis by stage. The customer should nominate the owner of that dependency and its operating schedule.
-
-### “Can we deploy from the repository into our environment?”
-
-The project includes a parameterized reference bootstrap, Terraform ownership, and a curated implementation package. The receiving environment must supply compatible authorized source connections, capacity, credentials, and private input data. Production schemas and identifiers require mapping and validation. A clean reference deployment and a repeatable second run are useful evidence, not a promise of a one-click migration of arbitrary enterprise data.
-
-### “Can we share the entire repository with another customer?”
-
-The development repository contains historical data and evidence whose redistribution rights need separate review. The client package is a curated implementation archive that excludes those trees, secrets, state, and screenshots. GitHub's automatically generated source archives still represent the full tracked repository. An MIT license on implementation code does not grant rights to every embedded dataset, logo, or third-party artifact.
-
-### “What would make this production ready for us?”
-
-Start with the client's specific sources, users, availability expectations, and governance rules. Complete the unchanged deployment, source-fidelity, authentication, authorization, query-quality, resilience, and operational handoff checks in that target. Resolve the ontology integration if it remains in scope, and retain evidence for the exact release revision. Record preview dependencies and their support implications rather than replacing them with a generic production-ready label.
-
-## Component reference for follow-up questions
-
-Use this table when a client points at the architecture and asks, “Why is that box here?”
-
-| Component | Responsibility in this reference | Input and output | What to inspect | Common misunderstanding to prevent |
-| --- | --- | --- | --- | --- |
-| Source connections | Authenticate the refresh to approved sources | Connection reference and source request become retrieved records | Intended source, connection test, scope, expiry | A connection identifier is not a credential or proof of data correctness |
-| Jira pipeline | Obtain engineering records with the expected REST contract | Source responses become staging records | Pagination, job result, timestamps, schema | A green run does not prove every business record is present |
-| GitHub generation pipeline | Build repeatable synthetic development context | Jira references become generated repositories, PRs, and commits | Exact links, synthetic flags, generation time | Generated activity is not a real repository integration |
-| Eventhouse and KQL database | Stage and query engineering-oriented records | Ingested/generated records become queryable staging data | Database parent, table schema, current query results | Eventhouse does not make a manually refreshed source real-time |
-| Normalization notebook | Materialize the engineering contract in Fabric | Staged data and approved CRM inputs become typed Delta tables | Notebook definition, target lakehouse, schema/content verification | Normalization must not guess missing relationships |
-| Engineering lakehouse | Hold normalized engineering and customer/support tables | Typed source records become selected queryable tables | Keys, dates, physical types, active table view | Its presence does not prove publication or access |
-| Snowflake source schema | Hold the six synthetic scenario datasets | Seeded scenario rows become scoped reader queries | Table contract, uniqueness, grants, bounded lifetime | Informational source keys do not replace data validation |
-| Snowflake Copy pipeline | Materialize source tables in OneLake | Authorized reads become typed landing tables | Staging, conversions, run result, independent comparison | Copy is distinct from mirroring and direct Iceberg shortcuts |
-| Snowflake landing lakehouse | Preserve a separate commercial source surface | Copied tables become selected queryable data | Complete values, types, references, provenance | A copied table is not a per-question live Snowflake query |
-| Combined refresh pipeline | Coordinate dependent Fabric activities | One submitted job becomes a recorded terminal refresh | Real job handle, dependencies, notebook completion | A local process need not remain connected after submission |
-| Fabric ontology | Model entities, relationships, and interpretation rules | Bound source properties become business context | Exact keys, relationships, rule text, definition readback | A model diagram is not a successful direct MCP authorization test |
-| Published data agent | Query selected sources using business instructions | Ordinary question becomes source queries and a reconciled answer | Published selections, instructions, returned evidence | A draft save is not publication or answer-quality proof |
-| AI client | Ask questions, invoke tools, and present evidence | User question becomes tool calls and a displayed answer | Correct connection, terminal query status, faithful paraphrase | Fluent wording is not evidence of a correct join |
-| Remote MCP application | Validate calls, restrict tools, and manage query jobs | Authenticated request becomes bounded delegated work | Audience/client/scope checks, tool allowlist, target bindings | It does not expose a general shell or arbitrary URL proxy |
-| Microsoft Entra ID | Authenticate clients/users and issue delegated tokens | Sign-in and token exchange become audience-specific tokens | Intended tenant/app/permissions, safe error categories | Token issuance alone does not establish Fabric execution access |
-| Container Apps | Host the remote HTTP service and its revisions | Immutable image and configuration become serving replicas | Image digest, actual ready revision, traffic, health | The presenter's Mac is not the cloud server |
-| Managed identity | Access the service's approved Azure infrastructure | Application identity becomes scoped resource access | Resource RBAC and intended identity selection | It is not the signed-in user's Fabric authority |
-| Key Vault | Hold backend credential material referenced by the service | Protected credential versions become runtime references | Consumer adoption, expiry, rotation procedure | A vault reference does not mean every other artifact is secret-free |
-| Private Blob job store | Persist owner-bound state and temporary results | Job execution becomes running/completed/failed records | Ownership, leases, retention, explicit interruption | Persistent jobs do not imply persisted bearer tokens or automatic query replay |
-| Container Registry | Hold the deployable image | Reviewed source build becomes an immutable image digest | Exact digest and build source | A mutable tag alone is not a release identity |
-| Log Analytics and alerts | Support bounded operational diagnosis | Safe events and metrics become observable conditions | Failure stage, timestamps, enabled rules, notification actions | Portal-visible alerts do not mean somebody receives a page |
-| Terraform and REST publisher | Reproduce and own distinct deployment surfaces | Reviewed configuration becomes infrastructure and published definitions | Plan, state, journal, readback, post-apply result | One tool does not own every row, credential, and definition |
-
-## The acceptance conversation to finish before handoff
-
-The presenter should be able to point to authoritative evidence for each line below. Do not turn an unchecked line into a slide badge.
-
-| Requirement | Evidence that can establish it | Boundary of the present reference |
+| Surface | What this implementation creates or manages | What remains customer/operator-owned |
 | --- | --- | --- |
-| Repeatable deployment | Clean-target inventory, publication/readback, and an idempotent second run | Demonstrated for the reference inputs; a customer's different contract still needs adaptation |
-| Source fidelity | Independent values, schemas, counts, keys, and reference comparisons | Keep the source snapshot and comparison time with the result |
-| Combined answer | Fresh ordinary question and independent factual/provenance review | A passing bounded case is not a general answer-accuracy guarantee |
-| Remote execution | Authenticated calls through deployed HTTPS without a local stdio bridge | The combined agent route is observed; the separate ontology route remains unresolved |
-| Authentication | Live negative checks using appropriate real credentials, plus exact positive controls | Anonymous, real expiry, and controlled client denial/restoration have evidence; other independent cases remain unfinished |
-| User authorization | A valid second user cannot retrieve another user's result or query inaccessible Fabric data | Requires a suitable existing consenting test user and effective-rights review |
-| Network and infrastructure access | Readback plus allowed/denied data-plane evidence | Preserve the enforced Key Vault/Storage and distinct Log Analytics modes |
-| Recovery | Bounded restart/revision/rollback evidence with retained results | Does not prove every outage, data migration, or credential-rotation scenario |
-| Operations | Named owners, source schedule, credential handling, escalation, cost review, and monitoring behavior | Manual ownership and portal-only notifications must be explicit |
-| Distribution | Exact revision, CI, curated archive, hashes, license/notice review, and release verification | No final client release is established while required gates remain open |
+| Fabric workspace / capacity | Resolves the reviewed workspace or creates a separately named workspace when configured | Capacity provisioning, eligibility, sizing and lifecycle; authorization of the target workspace |
+| Fabric items | Eventhouse/KQL database, two lakehouses, ingestion/refresh pipelines, normalization notebook, ontology and agent | Approved input data, connection credentials, refresh policy and source contracts |
+| Snowflake | Configured database/schema/table definitions and scoped reader role/user/grants through its Terraform root | Existing account and warehouse, administrative authentication, approved row loading and credential renewal |
+| Azure runtime | Container Apps, registry, identity, vault/storage references, logging/network and optional monitoring resources | Subscription policy, deployment permissions, operational owners and cost decisions |
+| Entra registration | Separate reviewed registration workflow supplies application identities and configured consent relationships | Administrator authorization, user consent/access, credential custody and rotation |
+| Published definitions | REST workflow owns Generation 2 ontology and data-agent publication | Model-change review and independent consumer acceptance |
 
-Close with the agreed pilot outcome, the owner of each unresolved dependency, and the evidence that will authorize the next stage. The useful outcome of the deep dive is a shared understanding of the system's behavior and delivery boundary, supported by a demonstration that can be inspected and repeated.
+Source rows, tokens, private keys and Terraform state are not portable
+presentation artifacts. The curated code package needs separately authorized
+inputs. Official Fabric skills can assist authoring and operations; they are not
+all of this runtime. Project Osmos is a separate optional engineering capability,
+not a deployed component of this workflow.
 
-## Reading and supporting material
+## 34–38 — Deploy in reviewable phases
 
-- [Architecture and diagrams](../architecture.md)
-- [Client deployment procedure](../client-deployment.md)
-- [Data integration choices](../data-integration-options.md)
-- [Join and evidence contract](../COMPANY_BRAIN_JOINS.md)
-- [Live access validation](../access-validation.md)
-- [Cloud operator handoff](../cloud-operations.md)
-- [Release acceptance and distribution rules](../RELEASING.md)
-- [Source map for this paper](source-map.md)
+Walk through the [client deployment guide](../client-deployment.md) as a sequence
+of changing system states. Avoid presenting a wall of shell commands.
 
-Platform documentation and implementation status should be refreshed before a client session. Keep the presenter paper, demo runbook, architecture, source revision, and rehearsal receipt together so the explanation and the demonstration refer to the same system.
+1. **Supply and validate inputs.** Choose target names, tenant/workspace or
+   capacity, source connections, schemas and approved staged CRM inputs. Check
+   prerequisites before asking a provisioning command to create anything.
+2. **Inventory and plan.** Resolve the target workspace and items, distinguish
+   known IDs from new resources, and freeze the reviewed specification and
+   definition versions. A matching name is not permission to adopt an unknown item.
+3. **Create the data path.** Create or verify staging, lakehouses, pipelines and
+   notebook. Record actual item IDs. Wait for dependent endpoints and verify
+   saved definitions. This phase does not publish the ontology/agent.
+4. **Seed and initialize.** Stage the approved immutable CRM inputs and their
+   deployment marker; initialize the required Eventhouse schemas. Publishing
+   Delta logs follows their referenced data files.
+5. **Run the Fabric refresh.** Submit once, retain the job handle and inspect
+   its terminal state. The work runs in Fabric after submission; the operator's
+   shell does not need to remain the execution engine.
+6. **Verify the outputs.** Compare live engineering and Snowflake source/target
+   contracts. Stop on stale, incomplete or differently scoped verification.
+7. **Publish, adopt and bind the consumer.** Publish the model/agent, adopt
+   infrastructure into its intended Terraform state, and bind the Azure runtime
+   to the exact generated Fabric IDs and agent tool name.
+
+The Azure side is staged as well: reviewed foundation, authorized application
+registration and credential references, committed image build, reviewed service
+plan, apply, then authenticated verification. The customer can understand and
+approve a concrete change at each boundary. No deployment shortcut should
+silently grant wider access or replace an unexpected existing resource.
+
+## 38–41 — Publish definitions and adopt infrastructure
+
+Terraform and the REST publisher have complementary responsibilities in this
+repository. Terraform manages the infrastructure resources represented by the
+pinned providers. The Generation 2 ontology/data-agent definition paths are
+owned by the versioned REST publication workflow; the current Fabric Terraform
+module adopts their metadata without attempting to overwrite those definitions.
+
+The Fabric adoption inputs include the created item IDs and definition paths.
+Import associates existing resources with the intended state; it does not mean
+creating another copy. Pipeline and notebook definitions are represented where
+the module supports them. KQL database adoption checks its actual parent
+Eventhouse and database type while respecting the provider's create-only
+configuration behavior.
+
+Keep Azure, Fabric and Snowflake state boundaries explicit. Review a plan
+before apply and confirm the next plan is unchanged. This protects the
+infrastructure workflow; it does not prove fresh data, selected source columns
+or correct generated answers. `prevent_destroy` is a Terraform configuration
+guard, not a universal Fabric portal deletion lock.
+
+The final handoff copies the generated workspace/item IDs and exact published
+agent tool name into the Azure configuration. Correct IDs with an old tool
+name still produce a broken integration. A fresh authenticated request confirms
+that the deployed runtime reaches the intended published consumer.
+
+## 41–43 — Preserve user access through the query path
+
+The remote MCP service validates the caller's token and approved client, then
+uses delegated access to reach Fabric as that user. Managed identity accesses
+Azure dependencies such as the job store and vault; it is not the user's
+Fabric data authority. The caller still needs the relevant downstream rights.
+
+A long-running question becomes a bounded owner-scoped job. The client receives
+a handle and polls that handle, rather than submitting another copy of the
+question. Temporary results are stored with an expiry. Worker leases support
+interruption detection, and cleanup releases admission slots. The service does
+not persist the user's token for later replay.
+
+The MCP Apps view renders the existing returned evidence without issuing new
+source queries. The model's explanation and the literal source fields are
+different outputs. For this session, use the rehearsed native Claude client;
+a separate browser-host rendering limitation remains open. Keep access testing,
+policy changes and credential work outside the demonstration window.
+
+## 43–49 — Show the engineering path
+
+Launch the approved ordinary question in native Claude at the beginning of the
+walkthrough, then let it run while explaining Fabric. The question is only the
+consumer trigger; do not spend the session analyzing its commercial conclusion.
+
+Move through the preloaded workspace inventory, refresh pipeline designer,
+Eventhouse query, normalization notebook and lakehouse table schema. For each
+screen answer three questions: what is its input, what work happens here, and
+what does the next component consume? Show existing definitions and a completed
+run; do not launch a refresh or edit source data in this short window.
+
+In Eventhouse, use a narrow, prepared read-only query to contrast staging rows
+with the latest entity projection. In the notebook, show the workspace guard,
+exact-key transformation, explicit schema and Delta write/readback. In the
+lakehouses, show the resulting fields and types, plus recorded snapshot/version
+context. Avoid a grid of every source row. The deployed source binding and
+schema are the point of the demonstration.
+
+The [operator runbook](demo-runbook.md) assigns exact screen times and fallback
+rules. A prepared screenshot or completed run can explain a stage, but must not
+be described as a newly executed refresh.
+
+## 49–54 — Show ontology, publication and deployment
+
+In the ontology authoring view, select one entity, its key, one backing property
+and one relationship. Locate the corresponding lakehouse column. Then open the
+published data agent's source selection and distinguish it from a saved draft.
+This connects the logical model to the actual query surface.
+
+Use a sanitized repository view for the deployment boundary: the specification
+shape, the create/verify/publish stages, and the Terraform ownership map. Do not
+open populated runtime variables or Terraform state. Explain how generated IDs
+and the exact agent tool name cross the handoff. No apply or publication action
+is required to demonstrate an already deployed system.
+
+Return to the native client's completed result. Show the one question's tool
+submission/polling sequence and the evidence card's literal field labels. State
+that the agent used the published sources; it did not refresh the upstream
+systems at question time. Keep generated prose separate from the returned
+fields. If the result is not complete at the scheduled return, follow the
+bounded fallback rather than adding a second query or a corrective answer prompt.
+
+## 54–57 — Operate the data product on day two
+
+Organize operations by failing layer. A healthy MCP endpoint with a paused
+Fabric capacity is an upstream-dependency problem. A failed Copy activity is
+an ingestion problem. A schema mismatch is a contract problem. An unpublished
+source selection is a consumer-binding problem. An expired connection credential
+is an identity problem. Diagnose the layer before retrying or changing access.
+
+Assign an owner to refresh cadence and freshness, model/publication changes,
+query-serving health, credentials, capacity and cost. The current monitoring
+rules are portal-only, with no notification recipients configured. Local
+Terraform state needs protected backups; collaborative operation needs a
+secured backend with locking. Credential rotation is an explicit operating
+procedure, not a side effect of rerunning bootstrap.
+
+For a source refresh, inspect the existing job before resubmission. For an
+interrupted query, retrieve its terminal state rather than silently replaying
+it. For a service rollout, retain the prior compatible image/configuration,
+review the exact plan, verify serving health and run the intended query. An
+image rollback does not undo source writes or reverse a schema migration.
+Atomic local checkpoints protect a complete previous journal; an uncertain
+remote create before its first checkpoint still requires reconciliation.
+
+Use [cloud operations](../cloud-operations.md) for the procedures and
+[credential rotation](../credential-rotation.md) for the separate identity work.
+Keep receipt inventories and test counts in operator material, not on the
+customer's main architecture slides.
+
+## 57–60 — Make the client's next decisions concrete
+
+Close with the decisions that change the architecture: which source systems
+and approved connections will supply data; Copy versus replication/shortcut
+requirements; acceptable refresh latency; model/key/schema ownership; consumer
+users and data permissions; and who operates capacity, credentials and recovery.
+
+Use questions to locate the next engineering task. Does a source require an
+incremental model? Does the client need an entity graph, table-backed querying,
+or both? Which transformations are shared data products rather than agent-only
+preparation? Which definitions can the chosen provider own, and which require
+a versioned API workflow? The answers shape a deployment plan; they are not an
+implicit agreement to create new access or a production service.
+
+The demonstrated reference has a working bounded native data-agent path.
+Optional graph materialization, the separate ontology MCP authorization route,
+remaining independent access cases and complete client release acceptance are
+separate matters. Keep those boundaries in the handoff while making the
+implemented Fabric engineering path clear and useful.
+
+## References for the presenter
+
+Use the [source map](source-map.md) for implementation pointers and current
+platform documentation. The main technical references are the
+[architecture](../architecture.md), [deployment sequence](../client-deployment.md),
+[Fabric/Snowflake ownership](../../infra/README.md), [Azure deployment](../../infra/azure/README.md),
+[normalization source](../../scripts/fabric_normalize_engineering.py),
+[ontology template](../../fabric/templates/CompanyBrainOntology), and
+[operating guide](../cloud-operations.md). The current live result and unresolved
+limits belong in [live status](../LIVE_STATUS.md), not in a timeless claim that
+all routes or clients work. The client paper contains no private environment
+configuration, credentials or source-record values.
