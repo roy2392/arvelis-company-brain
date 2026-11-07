@@ -68,6 +68,38 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
                 self.assertEqual(entry["bytes"], len(data))
 
+    def test_docker_context_allows_only_required_files_not_parent_subtrees(self):
+        # Docker directory exceptions also match descendants. Restrict this
+        # policy to default-deny plus ordinary exact files, so adding a sibling
+        # credential, dependency or build file cannot expand the image context.
+        source_root = Path(__file__).resolve().parents[1]
+        rules = [line.strip() for line in (source_root / ".dockerignore").read_text().splitlines()
+                 if line.strip() and not line.lstrip().startswith("#")]
+        self.assertEqual(rules[0], "**")
+        allowed = set()
+        for rule in rules[1:]:
+            self.assertTrue(rule.startswith("!"), rule)
+            path = rule[1:]
+            self.assertNotRegex(path, r"[!*?\[\]\\\\]")
+            self.assertNotIn("..", Path(path).parts)
+            self.assertFalse(Path(path).is_absolute())
+            self.assertFalse(path.endswith("/"), path)
+            self.assertTrue((source_root / path).is_file(), path)
+            self.assertFalse((source_root / path).is_symlink(), path)
+            allowed.add(path)
+        self.assertEqual(len(allowed), len(rules) - 1)
+        remote = "integrations/remote-mcp/"
+        required = {remote + name for name in (
+            "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
+            "requirements.txt", "Dockerfile", "ui/evidence.html", "ui/third-party-licenses.txt")}
+        required |= {"integrations/claude-fabric-mcp/presentation.py", "config/demo.json"}
+        self.assertEqual(allowed, required)
+        for probe in ("integrations/remote-mcp/ui/node_modules/library/index.js",
+                      "integrations/remote-mcp/ui/.env", "integrations/remote-mcp/debug.py",
+                      "integrations/remote-mcp/__pycache__/app.pyc", "config/operator-private.json",
+                      ".local/azure/service.tfvars.json"):
+            self.assertNotIn(probe, allowed)
+
     def test_extracted_real_bundle_supports_documented_setup_and_mock_fixture(self):
         # Exercise the delivered files and runbook, not only an allowlist assertion.
         source_root = Path(__file__).resolve().parents[1]
