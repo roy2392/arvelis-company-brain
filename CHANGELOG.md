@@ -10,6 +10,9 @@ A release tag does not establish continuous service availability.
 - An offline-first observer for an operator-controlled native-client denial
   and restoration check, using one genuine token and independent Azure
   readbacks. It never changes policy itself and requires independent recovery.
+- The same observer supports a controlled expected-audience restriction using
+  the existing validation identity, exact restoration, and bounded failure
+  diagnostics. Live audience validation is not yet established.
 - A default-off ontology refresh-grant diagnostic that uses the same app and
   existing scopes in a request-local memory cache, probes initialization only,
   and preserves the original failure. It is not a production fallback.
@@ -51,6 +54,11 @@ A release tag does not establish continuous service availability.
 
 ### Fixed
 
+- Shared MCP instructions and leading result context preserve uncertainty,
+  source provenance, field meanings, and currency through client synthesis.
+  This guides the client; it does not guarantee answer correctness.
+- Saved asynchronous results preserve MCP metadata aliases through polling and
+  a second service instance. Existing saved results remain readable.
 - New-client deployment carries the exact published Fabric agent tool name
   together with its item IDs, with no demonstration-name fallback. The offline
   binding command atomically refuses to overwrite existing files or symlinks.

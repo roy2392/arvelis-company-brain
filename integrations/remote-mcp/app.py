@@ -22,7 +22,7 @@ from starlette.routing import Route, Mount
 from auth import EntraVerifier, FabricDelegation
 from jobs import BlobJobs, result
 from settings import Settings
-from upstream import FabricUpstream, safe_failure_details
+from upstream import EVIDENCE_SYNTHESIS_GUIDANCE, FabricUpstream, safe_failure_details
 
 VERSION = "2.0.0"
 PRINCIPAL = ContextVar("company_brain_principal", default=None)
@@ -61,7 +61,7 @@ def tools():
                          "Uses the signed-in user's Fabric access. Starts a cloud query and returns queryId quickly. "
                          "Call get_query_result until completed; never fabricate an answer from a pending or failed query. "
                          "Use route agent for cross-source business questions, ontology for relationship exploration. "
-                         "Preserve source dates, evidence keys, synthetic notices, and exact Jira status wording."),
+                         + EVIDENCE_SYNTHESIS_GUIDANCE),
             inputSchema={"type": "object", "properties": {
                 "question": {"type": "string", "minLength": 3, "maxLength": 10000},
                 "route": {"type": "string", "enum": ["agent", "ontology"], "default": "agent"},
@@ -71,7 +71,7 @@ def tools():
             name="get_query_result",
             description=("Retrieve a cloud query owned by the signed-in user. A running result is not an answer. "
                          "Call again with the same ID until completed. An interrupted/expired query is an explicit failure; "
-                         "submit it again only when a new query is wanted."),
+                         "submit it again only when a new query is wanted. " + EVIDENCE_SYNTHESIS_GUIDANCE),
             inputSchema={"type": "object", "properties": {"queryId": {
                 "type": "string", "pattern": "^[a-f0-9]{32}$"}}, "required": ["queryId"], "additionalProperties": False},
             annotations=read_only,
@@ -104,9 +104,7 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
     upstream = upstream or FabricUpstream(settings, FabricDelegation(settings))
     server = Server("Company Brain", version=VERSION,
                     instructions=("Read-only access to configured Fabric business data. Long queries run as cloud jobs. "
-                                  "Always retrieve query results before answering. Honor source provenance and snapshot dates. "
-                                  "Synthetic activity never proves real engineering progress or deployment. "
-                                  "Do not change a recorded Jira status based on PR activity. No release evidence means unknown."))
+                                  "Always retrieve query results before answering. " + EVIDENCE_SYNTHESIS_GUIDANCE))
 
     @server.list_tools()
     async def list_tools():

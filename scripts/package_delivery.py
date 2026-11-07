@@ -33,6 +33,7 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_validate_remote_mcp.py",
     "tests/test_validate_remote_mcp_access.py",
     "tests/test_validate_mcp_client_policy.py",
+    "tests/test_evidence_synthesis.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_ontology_refresh_diagnostic.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",

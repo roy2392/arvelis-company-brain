@@ -212,6 +212,19 @@ _spec = importlib.util.spec_from_file_location("company_brain_presentation", _pa
 presentation = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(presentation)
 
+EVIDENCE_SYNTHESIS_GUIDANCE = (
+    "Evidence interpretation: Keep evidence dates, exact statuses, identifiers, ISO currency codes and "
+    "source-specific provenance in the answer. Keep timestamp field meanings: CreatedAt and UpdatedAt "
+    "are not closure or release event times. Preserve uncertainty in its opening and conclusion: "
+    "missing fix, release or deployment evidence means unknown, not 'not fixed' or 'not released'. "
+    "A Closed support case does not prove defect resolution or no current impact. Do not infer "
+    "current health, current impact or future risk solely from old snapshots or synthetic data. "
+    "Synthetic activity does not establish real engineering work or deployment. "
+    "Preserve recorded links; qualify counts by relationship type and keep synthetic planning links "
+    "separate. Date or symptom conflicts are caveats, not proof of a wrong link. "
+    "Apply each scenario label only to its source."
+)
+
 DEMO_NOTICE = (
     "Source context: This Arvelis reference environment contains demonstration data. "
     "Jira and CRM/support records come from Era's simulated enterprise snapshots; "
@@ -219,6 +232,26 @@ DEMO_NOTICE = (
     "does not establish real work, a merged change, a released fix, or a deployment. "
     "Keep recorded Jira statuses unchanged. Missing release evidence means unknown, not proof that no fix exists."
 )
+
+
+def present_business_result(raw: types.CallToolResult, *, demo_provenance: bool) -> types.CallToolResult:
+    """Keep synthesis guidance ahead of evidence before the job saves its result.
+
+    This adds context, not a rewritten answer or a guarantee about client-model
+    behavior. Existing resource-backed filename repair remains independent of
+    the demo profile; only that profile may assert the demo's source provenance.
+    """
+    presented = presentation.present_agent_result(raw, policy_enabled=demo_provenance)
+    if presented.isError or not (presented.structuredContent or any(
+            item.type != "text" or item.text.strip() for item in presented.content)):
+        return presented
+    notices = [EVIDENCE_SYNTHESIS_GUIDANCE]
+    if demo_provenance:
+        notices.append(DEMO_NOTICE)
+    for notice in reversed(notices):
+        if not any(item.type == "text" and item.text == notice for item in presented.content):
+            presented.content.insert(0, types.TextContent(type="text", text=notice))
+    return presented
 
 
 class FabricUpstream:
@@ -293,9 +326,7 @@ class FabricUpstream:
             LOG.info("upstream_result route=%s is_error=%s", route, bool(answer.isError))
             stage = "presentation"
             if name not in {"list_ontology_entities", "list_ontology_rules"}:
-                answer = presentation.present_agent_result(answer, policy_enabled=self.settings.demo_provenance)
-                if self.settings.demo_provenance and not answer.isError and answer.content:
-                    answer.content.append(types.TextContent(type="text", text=DEMO_NOTICE))
+                answer = present_business_result(answer, demo_provenance=self.settings.demo_provenance)
             return answer
         except Exception as error:
             details = safe_failure_details(error)

@@ -195,7 +195,7 @@ class BlobJobs:
             if operation not in done:
                 raise TimeoutError("Fabric query deadline exceeded")
             answer = operation.result()
-            document.update(status="completed", result=answer.model_dump(mode="json"))
+            document.update(status="completed", result=answer.model_dump(mode="json", by_alias=True))
             await self._persist(blob, document, lease, persist_by)
         except (Exception, asyncio.CancelledError) as exc:
             document.update(status="failed", error={

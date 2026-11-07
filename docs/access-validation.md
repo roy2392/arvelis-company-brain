@@ -76,25 +76,27 @@ not establish business-answer accuracy or the remaining independent live
 wrong-audience, wrong-tenant, wrong-client and missing-scope cases. Offline mocks
 and edited JWTs are separate evidence; they do not isolate those live branches.
 
-## Existing native client removed from the allowed list
+## Controlled client or audience policy validation
 
 `scripts/validate_mcp_client_policy.py` prepares a separate offline plan by
 default. Its `--execute` mode obtains one genuine token through the existing
 native client, keeps it only in memory, and checks authenticated MCP discovery
-before, during and after an operator-controlled client-policy change. It never
+before, during and after an operator-controlled policy change. It never
 changes Azure resources, credentials, consent or permissions. This procedure is
 not a completed live check until its final receipt passes.
 
 Before starting, finish any unrelated expiry test, let active queries drain,
 and independently save reviewed Terraform inputs that restore the current
 configuration. Keep an operator available to restore them even if the runner
-stops. The baseline must allow the distinct native and Claude clients; other
-already approved clients may remain. Use a new private phase directory and a
+stops. The backend, native validator and Claude registration IDs must be three
+distinct, nonempty canonical lowercase GUIDs. The baseline must allow the
+native and Claude clients; other already approved clients may remain. Use a new private phase directory and a
 new evidence path for every attempt. Execute mode requires POSIX ownership,
 permission and no-follow file checks; it refuses unsupported environments.
 
 ```sh
 python scripts/validate_mcp_client_policy.py \
+  --boundary client \
   --public-url "https://YOUR-SERVICE/mcp" \
   --tenant-id "YOUR-TENANT-GUID" \
   --backend-client-id "YOUR-BACKEND-APP-GUID" \
@@ -108,17 +110,49 @@ python scripts/validate_mcp_client_policy.py \
   --evidence .local/client-policy-attempt-review.json
 ```
 
+`--boundary client` is the default. The deny phase removes exactly the native
+validator from the original allowed-client list; Claude and every other client
+remain. The backend audience stays unchanged through all three phases.
+
+For a separately coordinated audience test, use `--boundary audience` with new
+phase/evidence paths. Keep `--backend-client-id` set to the original backend
+registration. The only permitted temporary audience is the existing
+`--validation-client-id`; there is no arbitrary replacement-audience option.
+The operator's deny revision changes only the runtime `ENTRA_CLIENT_ID` from
+the backend ID to that native validator ID. The entire original allowed-client
+list, credentials and secret references must remain unchanged. The runner
+checks the app and serving revision independently and compares the full
+configuration hash with only that deliberate audience change and the existing
+revision/traffic normalization excluded. Restore `ENTRA_CLIENT_ID` to the
+original backend ID for the final control.
+
+**Audience mode requires a planned outage for all normal backend clients,
+including Claude.** Let queries drain and stop all business-tool calls for the
+whole exercise. No OBO or Fabric tool calls are permitted; the runner only
+initializes MCP and lists its static tool definitions. Changing
+`ENTRA_CLIENT_ID` also changes the runtime's OBO client setting while retaining
+the original secret, so business calls must not be used to validate the deny
+revision. Runtime MSAL construction only reads public Entra discovery metadata
+and does not authenticate that secret; an offline test runs the installed MSAL
+constructor with a fake GET-only transport and rejects token-endpoint POSTs.
+JWT verification can also read public signing keys. Initialization and
+`tools/list` do not invoke OBO. These code checks are not live execution evidence.
+
 After reviewing the offline plan, append `--execute`. The token must initially
 have at least 2,700 seconds remaining and cover both phase waits plus the
 runner's safety margin. `--phase-wait-seconds` defaults to 900 and cannot exceed
-900; keep the process alive and do not substitute a newly acquired token.
+900; keep the process alive and do not substitute a newly acquired token. In
+both modes, the token's required issuer, audience, tenant, authorized client and
+scope remain the original backend configuration before and after every probe.
+Audience mode never requests or accepts a token for the temporary audience.
 
 Wait for the runner's owner-only `baseline-ready.json`: it follows a successful
 authenticated control and checks of the expected revision, policy, template
 and traffic. This is the sole cue permitting the initial change. Then use a
-separately reviewed Terraform plan to remove only the
-native client from the original allowed-client set. Preserve Claude and every
-other baseline client, plus the original image, settings and traffic policy.
+separately reviewed Terraform plan for the single change described by the
+selected boundary. Preserve the original image, unrelated settings and traffic
+policy. In client mode preserve Claude and every other baseline client; in
+audience mode preserve the complete original allowed-client list.
 Wait for the intended revision to be ready before publishing `deny-ready.json`.
 The runner writes owner-only `deny-checked.json` and prints
 `Denied phase finished; restore original policy now.` after its denied-phase
@@ -153,14 +187,19 @@ PY
 ```
 
 The runner uses a fresh MCP session for each phase and the same still-valid
-token. Passing requires HTTP 401 only while that native client is removed,
-successful discovery after restoration, and exact policy/template/traffic
+token. Passing requires HTTP 401 only during the selected deliberate policy
+change, successful discovery after restoration, and exact policy/template/traffic
 checks around both transitions. A failed denial still waits for restoration.
 There is no automatic cleanup guarantee if the process is killed, the network
 fails or a wait expires: the operator must independently restore and verify the
 original policy. Receipts contain bounded assertions and timestamps, not tokens
-or account identifiers. This check does not establish distinct-user isolation,
-downstream Fabric denial, or the independent audience, tenant and scope gates.
+or account identifiers. Client and audience modes are separate evidence: a pass
+for one does not establish the other. Audience mode checks the original genuine
+token against a deliberately changed expected audience; it does not acquire a
+token for another resource or change any consent. Neither mode establishes
+distinct-user isolation, downstream Fabric denial, or the independent tenant
+and scope gates. An offline plan or passing mock tests never establish a live
+boundary result.
 
 See the unchanged [release acceptance requirements](RELEASING.md) and
 [operator guide](cloud-operations.md).
