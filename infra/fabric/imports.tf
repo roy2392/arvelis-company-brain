@@ -1,6 +1,6 @@
 import {
-  for_each = var.existing_landing_lakehouse_id != null ? toset([var.existing_landing_lakehouse_id]) : toset([])
-  to       = fabric_lakehouse.snowflake
+  for_each = var.manage_landing_lakehouse && var.existing_landing_lakehouse_id != null ? toset([var.existing_landing_lakehouse_id]) : toset([])
+  to       = fabric_lakehouse.snowflake[0]
   id       = "${var.workspace_id}/${each.value}"
 }
 import {

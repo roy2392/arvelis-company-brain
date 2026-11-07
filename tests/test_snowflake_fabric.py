@@ -14,6 +14,7 @@ from unittest import mock
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 spec = importlib.util.spec_from_file_location("snowflake_fabric", ROOT / "scripts/snowflake_fabric.py")
 sf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sf)
@@ -212,6 +213,98 @@ class CredentialsTests(unittest.TestCase):
         with self.assertRaises(ValueError): sf.read_private_key(ROOT / ".local/credentials/key.p8")
         for host in ("UPPER.snowflakecomputing.com", "https://account.snowflakecomputing.com", "account.snowflakecomputing.com.evil.test", "account.snowflakecomputing.com/path", "account..snowflakecomputing.com"):
             with self.subTest(host=host), self.assertRaises(ValueError): sf.server_name(host)
+
+
+class NativeMirrorProjectionTests(unittest.TestCase):
+    def setUp(self):
+        self.mirror = "33333333-3333-4333-8333-333333333333"
+        self.config = {**CONFIG, "lakehouse_layout": "single",
+            "engineering_lakehouse": {"id": CONFIG["snowflake_landing_lakehouse_id"]},
+            "snowflake_mirror": {"id": self.mirror}, "shortcut_sources": {"snowflake": {
+                "workspace_id": CONFIG["workspace_id"], "item_id": self.mirror,
+                "table_paths": {name: "Tables/REFERENCE/" + name for name in sf.TABLE_KEYS}}}}
+
+    def result(self, table="CUSTOMER_CONTRACTS", metadata=True):
+        kinds = {"TEXT": "string", "NUMBER": "decimal", "DATE": "date", "TIMESTAMP_NTZ": "timestamp", "BOOLEAN": "boolean"}
+        values = {"TEXT": "fixture", "NUMBER": Decimal("18"), "DATE": dt.date(2026, 1, 1),
+                  "TIMESTAMP_NTZ": dt.datetime(2026, 1, 1), "BOOLEAN": True}
+        columns = [{**c, "dataType": kinds[c["dataType"]]} for c in sf.column_contract()[table]]
+        row = {c["columnName"]: values[c["dataType"]] for c in sf.column_contract()[table]}
+        if metadata:
+            columns.append({"columnName": "METADATA$ROW_ID", "dataType": "string", "nullable": False})
+            row["METADATA$ROW_ID"] = "private-stream-metadata-value"
+        return {"rows": [row], "schema": columns, "deltaVersion": 0, "activeFileCount": 1,
+                "deletionVectorsApplied": False, "physicalSchemasVerified": True}
+
+    def test_all_61_business_columns_and_hashes_preserved_with_physical_schema_receipt(self):
+        count = 0
+        for table in sf.TABLE_KEYS:
+            raw = self.result(table); before = copy.deepcopy(raw)
+            projected = sf.project_native_mirror_result(self.config, table, raw)
+            expected = self.result(table, metadata=False)
+            self.assertEqual(projected["rows"], expected["rows"])
+            self.assertEqual(projected["schema"], expected["schema"])
+            self.assertEqual(sf.table_summary(table, projected["rows"]), sf.table_summary(table, expected["rows"]))
+            self.assertNotEqual(sf.table_summary(table, raw["rows"]), sf.table_summary(table, expected["rows"]))
+            self.assertEqual(projected["physicalSchema"], raw["schema"])
+            self.assertEqual(projected["excludedSourceMetadataColumns"], [raw["schema"][-1]])
+            self.assertNotIn("private-stream-metadata-value", json.dumps(projected, default=str))
+            self.assertEqual(raw, before)
+            count += len(projected["schema"])
+        self.assertEqual(count, 61)
+
+    def test_missing_unknown_duplicate_or_nonstring_metadata_columns_rejected(self):
+        for mutation in (
+            lambda r: r["schema"].pop(0),
+            lambda r: r["schema"].append({"columnName": "UNREVIEWED", "dataType": "string"}),
+            lambda r: r["schema"].append(copy.deepcopy(r["schema"][0])),
+            lambda r: r["schema"][-1].update(dataType="long"),
+            lambda r: r["rows"][0].update({"METADATA$ROW_ID": 7}),
+            lambda r: r["rows"][0].pop("CONTRACT_ID"),
+            lambda r: r["rows"][0].update(UNREVIEWED="extra"),
+            lambda r: r.update(physicalSchemasVerified=False),
+        ):
+            value = self.result(); mutation(value)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                sf.project_native_mirror_result(self.config, "CUSTOMER_CONTRACTS", value)
+
+    def test_business_types_precision_and_nullability_remain_strict(self):
+        for field, updates in (("ARR_USD", {"numericScale": 2}), ("ARR_USD", {"numericPrecision": 38}),
+                               ("START_DATE", {"dataType": "string"}), ("CONTRACT_ID", {"nullable": True})):
+            value = self.result()
+            next(c for c in value["schema"] if c["columnName"] == field).update(updates)
+            with self.subTest(field=field, updates=updates), self.assertRaisesRegex(ValueError, "business type"):
+                sf.project_native_mirror_result(self.config, "CUSTOMER_CONTRACTS", value)
+
+    def test_projection_requires_exact_native_source_and_never_relaxes_dual(self):
+        raw = self.result()
+        self.assertIs(sf.project_native_mirror_result(CONFIG, "CUSTOMER_CONTRACTS", raw), raw)
+        for mutation in (
+            lambda c: c.pop("snowflake_mirror"),
+            lambda c: c["snowflake_mirror"].update(id=CONFIG["snowflake_landing_lakehouse_id"]),
+            lambda c: c["shortcut_sources"]["snowflake"]["table_paths"].pop("FEATURE_DEMAND"),
+            lambda c: c["shortcut_sources"]["snowflake"]["table_paths"].update(FEATURE_DEMAND="Tables/REFERENCE/OTHER"),
+            lambda c: c["shortcut_sources"]["snowflake"].update(item_id=CONFIG["snowflake_landing_lakehouse_id"]),
+        ):
+            config = copy.deepcopy(self.config); mutation(config)
+            api = mock.Mock()
+            with self.assertRaises(ValueError): sf.onelake_destination(api, config)
+            api.token.assert_not_called()
+
+    def test_no_metadata_is_allowed_only_with_the_same_complete_contract(self):
+        value = self.result(metadata=False)
+        result = sf.project_native_mirror_result(self.config, "CUSTOMER_CONTRACTS", value)
+        self.assertEqual(result["rows"], value["rows"])
+        self.assertEqual(result["excludedSourceMetadataColumns"], [])
+
+    def test_destination_returns_semantic_schema_and_keeps_full_schema_in_snapshot(self):
+        with mock.patch.object(sf, "read_onelake_table", side_effect=lambda api, config, item, table, schema, **kw: self.result(table)):
+            rows, schemas, snapshots = sf.onelake_destination(mock.Mock(), self.config)
+        for table in sf.TABLE_KEYS:
+            self.assertNotIn("METADATA$ROW_ID", rows[table][0])
+            self.assertNotIn("METADATA$ROW_ID", {c["columnName"] for c in schemas[table]})
+            self.assertIn("METADATA$ROW_ID", {c["columnName"] for c in snapshots[table]["physicalSchema"]})
+            self.assertEqual(snapshots[table]["excludedSourceMetadataColumns"][0]["dataType"], "string")
 
 
 class VerificationTests(unittest.TestCase):

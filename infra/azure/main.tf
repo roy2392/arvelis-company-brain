@@ -19,24 +19,26 @@ locals {
     }
   } : {})
   environment = {
-    FABRIC_TENANT_ID                      = var.tenant_id
-    FABRIC_WORKSPACE_ID                   = var.fabric_workspace_id
-    FABRIC_ONTOLOGY_ID                    = var.fabric_ontology_id
-    FABRIC_AGENT_ID                       = var.fabric_agent_id
-    FABRIC_AGENT_TOOL_NAME                = var.fabric_agent_tool_name
-    ENTRA_CLIENT_ID                       = var.entra_client_id
-    MCP_PUBLIC_URL                        = local.mcp_url
-    MCP_REQUIRED_SCOPE                    = "tool.execute"
-    MCP_ALLOWED_CLIENT_IDS                = join(",", var.allowed_client_ids)
-    AZURE_CLIENT_ID                       = azurerm_user_assigned_identity.runtime.client_id
-    MCP_STORAGE_ACCOUNT_URL               = azurerm_storage_account.jobs.primary_blob_endpoint
-    MCP_STORAGE_CONTAINER                 = azurerm_storage_container.jobs.name
-    MCP_QUERY_TTL_SECONDS                 = tostring(var.query_ttl_seconds)
-    MCP_QUERY_TIMEOUT_SECONDS             = tostring(var.query_timeout_seconds)
-    MCP_ONTOLOGY_METADATA_PREFLIGHT       = tostring(var.ontology_metadata_preflight_enabled)
-    MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC = tostring(var.ontology_refresh_grant_diagnostic_enabled)
-    MCP_DIAGNOSTIC_OPERATOR_ID            = var.ontology_metadata_preflight_enabled ? var.operator_object_id : ""
-    ARVELIS_CONFIG_JSON                   = jsonencode(local.runtime_config)
+    FABRIC_TENANT_ID                         = var.tenant_id
+    FABRIC_WORKSPACE_ID                      = var.fabric_workspace_id
+    FABRIC_ONTOLOGY_ID                       = var.fabric_ontology_id
+    FABRIC_AGENT_ID                          = var.fabric_agent_id
+    FABRIC_AGENT_TOOL_NAME                   = var.fabric_agent_tool_name
+    ENTRA_CLIENT_ID                          = var.entra_client_id
+    MCP_PUBLIC_URL                           = local.mcp_url
+    MCP_REQUIRED_SCOPE                       = "tool.execute"
+    MCP_ALLOWED_CLIENT_IDS                   = join(",", var.allowed_client_ids)
+    AZURE_CLIENT_ID                          = azurerm_user_assigned_identity.runtime.client_id
+    MCP_STORAGE_ACCOUNT_URL                  = azurerm_storage_account.jobs.primary_blob_endpoint
+    MCP_STORAGE_CONTAINER                    = azurerm_storage_container.jobs.name
+    MCP_QUERY_TTL_SECONDS                    = tostring(var.query_ttl_seconds)
+    MCP_QUERY_TIMEOUT_SECONDS                = tostring(var.query_timeout_seconds)
+    MCP_ONTOLOGY_METADATA_PREFLIGHT          = tostring(var.ontology_metadata_preflight_enabled)
+    MCP_ONTOLOGY_REFRESH_GRANT_DIAGNOSTIC    = tostring(var.ontology_refresh_grant_diagnostic_enabled)
+    MCP_ONTOLOGY_AUTH_CODE_DIAGNOSTIC_UNTIL  = tostring(var.ontology_auth_code_diagnostic_until)
+    MCP_ONTOLOGY_AUTH_CODE_TRUST_ACA_INGRESS = tostring(var.ontology_auth_code_trust_aca_ingress)
+    MCP_DIAGNOSTIC_OPERATOR_ID               = var.ontology_metadata_preflight_enabled || var.ontology_auth_code_diagnostic_until > 0 ? var.operator_object_id : ""
+    ARVELIS_CONFIG_JSON                      = jsonencode(local.runtime_config)
   }
 }
 
@@ -260,6 +262,10 @@ resource "azurerm_container_app" "mcp" {
     precondition {
       condition     = var.max_replicas >= var.min_replicas
       error_message = "max_replicas must be at least min_replicas."
+    }
+    precondition {
+      condition     = var.ontology_auth_code_diagnostic_until == 0 || (var.min_replicas == 1 && var.max_replicas == 1)
+      error_message = "The memory-only auth-code control requires exactly one replica during its temporary window."
     }
   }
   depends_on = [azurerm_role_assignment.runtime_pull, azurerm_role_assignment.runtime_secret, azurerm_role_assignment.runtime_jobs, azurerm_network_security_perimeter_association.vault, azurerm_network_security_perimeter_association.jobs, azurerm_network_security_perimeter_access_rule.subscription]

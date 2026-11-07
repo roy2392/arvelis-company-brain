@@ -1,0 +1,8 @@
+// Existing batch feeds into RTI; this does not create a streaming producer.
+// OneLake exposes read-only Delta tables. Keep the existing KQL retention.
+// Execute once after source/schema/permission review. Read back the policy and
+// operations mirroring-statistics before creating Lakehouse source shortcuts.
+.alter-merge table JiraIssues policy mirroring dataformat=parquet with (IsEnabled=true, Backfill=true, TargetLatencyInMinutes=5)
+.alter-merge table GitHubRepositories policy mirroring dataformat=parquet with (IsEnabled=true, Backfill=true, TargetLatencyInMinutes=5)
+.alter-merge table GitHubPullRequests policy mirroring dataformat=parquet with (IsEnabled=true, Backfill=true, TargetLatencyInMinutes=5)
+.alter-merge table GitHubCommits policy mirroring dataformat=parquet with (IsEnabled=true, Backfill=true, TargetLatencyInMinutes=5)

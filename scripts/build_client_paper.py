@@ -144,7 +144,7 @@ def table(doc, rows, source, output, *, landscape=False):
         4: [1.05, 0.75, 1.80, 3.17],
         3: [1.23, 2.77, 2.77],
     }.get(columns, [6.77/columns]*columns)
-    if rows[0] == ["Slide", "Time", "Engineering subject"]:
+    if rows[0] in (["Slide", "Time", "Engineering subject"], ["Slide", "Time", "Subject"]):
         widths = [0.55, 0.85, 5.37]
     if rows[0][0] == "Demo-relative time":
         widths = [1.18, 2.0, 3.59]
@@ -190,7 +190,7 @@ def build(source, output, work):
     output.parent.mkdir(parents=True, exist_ok=True)
     doc = Document()
     set_section(doc.sections[0])
-    doc.core_properties.title = "Building and operating a Fabric company brain"
+    doc.core_properties.title = clean_heading(source.read_text().splitlines()[0].lstrip("# "))
     doc.core_properties.subject = "Presenter handbook for a sixty minute client session"
     doc.core_properties.author = "Arvelis"
     doc.core_properties.last_modified_by = "Arvelis"
@@ -257,7 +257,7 @@ def build(source, output, work):
             depth, content = len(heading[1]), heading[2]
             if depth == 1:
                 doc.add_paragraph(clean_heading(content), "Title")
-            elif content in ("A one-hour technical deep dive", "A sixty-minute engineering deep dive"):
+            elif content in ("A one-hour technical deep dive", "A sixty-minute engineering deep dive", "A sixty-minute Fabric engineering deep dive"):
                 doc.add_paragraph(clean_heading(content), "Subtitle")
             else:
                 if content == "Component reference for follow-up questions":
@@ -273,6 +273,15 @@ def build(source, output, work):
                     paragraph.paragraph_format.page_break_before = True
             i += 1
             continue
+        # Markdown prose is wrapped for source readability. Preserve its
+        # paragraph boundaries instead of creating a Word paragraph per line.
+        while i + 1 < len(lines):
+            continuation = lines[i + 1].strip()
+            if (not continuation or continuation.startswith(("#", "|", "![", "- ", "> "))
+                    or re.match(r"\d+\.\s", continuation)):
+                break
+            line += " " + continuation
+            i += 1
         paragraph = doc.add_paragraph(style="List Bullet" if line.startswith("- ") else "Normal")
         if line.startswith("- "):
             line = line[2:]

@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import re
 import uuid
+from table_locations import lakehouse_layout, resolve_table_location, table_locations
 
 from extend_snowflake_ontology import (
     ROOT, call, digest, encode_parts, finish, get_definition,
@@ -60,6 +61,21 @@ REFERENCED_ENTITIES = (
 
 def instructions(name):
     return (ROOT / "fabric/instructions" / name).read_text().strip()
+
+
+def unified_source_instructions(config):
+    """Merge both semantic contracts deliberately; never lose one to an ID collision."""
+    if lakehouse_layout(config) != "single":
+        raise ValueError("Unified source guidance requires explicit single layout")
+    locations = table_locations(config)
+    if len({value["item_id"] for value in locations.values()}) != 1:
+        raise ValueError("Unified source guidance requires one physical Lakehouse")
+    prefix = ("This single Lakehouse datasource exposes engineering tables in dbo and the six Snowflake "
+              "tables in snowflake. Use schema-qualified table names. The source groups described below "
+              "are logical provenance groups within this same datasource, not separate Lakehouses or "
+              "endpoints; all 17 semantic tables are available here. Their distinct provenance and exact "
+              "join keys still apply.")
+    return prefix + "\n\n" + instructions("engineering-source-joins.md") + "\n\n" + instructions("snowflake-source-joins.md")
 
 
 def replace_block(text, addition):
@@ -120,9 +136,12 @@ def repair_agent(parts, config):
     if updated_instructions != value.get("aiInstructions"):
         value["aiInstructions"] = updated_instructions
         result[stage] = json.dumps(value, indent=2) + "\n"
-    sources = {config["engineering_lakehouse"]["id"]: "engineering-source-joins.md",
-               config["snowflake_landing_lakehouse_id"]: "snowflake-source-joins.md"}
-    for artifact, filename in sources.items():
+    sources = {}
+    for table, system, filename in (("customer_accounts", "engineering", "engineering-source-joins.md"),
+                                     ("CUSTOMER_CONTRACTS", "snowflake", "snowflake-source-joins.md")):
+        location = resolve_table_location(config, table, system)
+        sources.setdefault(location["item_id"], []).append(filename)
+    for artifact, filenames in sources.items():
         matches = []
         for path, text in parts.items():
             if path.startswith("Files/Config/draft/") and path.endswith("/datasource.json"):
@@ -130,11 +149,14 @@ def repair_agent(parts, config):
                 if source.get("artifactId") == artifact:
                     matches.append((path, source))
         if len(matches) != 1:
-            raise ValueError("Expected exactly one existing selected source for " + filename)
+            raise ValueError("Expected exactly one existing selected source for " + ", ".join(filenames))
         path, source = matches[0]
         if source.get("workspaceId") != config["workspace_id"] or source.get("type") != "lakehouse_tables":
             raise ValueError("Source targets an unexpected workspace or type")
-        updated_instructions = replace_block(source.get("dataSourceInstructions"), instructions(filename))
+        addition = "\n\n".join(instructions(filename) for filename in filenames)
+        if lakehouse_layout(config) == "single":
+            addition = unified_source_instructions(config)
+        updated_instructions = replace_block(source.get("dataSourceInstructions"), addition)
         if updated_instructions != source.get("dataSourceInstructions"):
             source["dataSourceInstructions"] = updated_instructions
             result[path] = json.dumps(source, indent=2) + "\n"

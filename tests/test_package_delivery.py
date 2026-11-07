@@ -90,7 +90,7 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(len(allowed), len(rules) - 1)
         remote = "integrations/remote-mcp/"
         required = {remote + name for name in (
-            "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
+            "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py", "ontology_auth_code_diagnostic.py",
             "requirements.txt", "Dockerfile", "ui/evidence.html", "ui/third-party-licenses.txt")}
         required |= {"integrations/claude-fabric-mcp/presentation.py", "config/demo.json"}
         self.assertEqual(allowed, required)
@@ -147,15 +147,73 @@ class DeliveryTests(unittest.TestCase):
             "snowflake_landing_lakehouse_id": "00000000-0000-0000-0000-000000000014",
             "agent_tool_name": "DataAgent_CustomerEngineeringAgent",
         }))
+        offline_env = {key: value for key, value in os.environ.items()
+                       if key not in {"PYTHONPATH", "PYTHONHOME"}}
+        offline_env.update(PATH="", PYTHONDONTWRITEBYTECODE="1")
         process = subprocess.run([sys.executable, str(extracted / "scripts/deploy_remote_mcp.py"),
             "--workdir", str(operator), "bind-fabric", "--config", str(inputs),
             "--fabric-runtime-config", str(runtime)], capture_output=True, text=True,
-            env={**os.environ, "PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}, timeout=10)
+            cwd=extracted, env=offline_env, timeout=10)
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertEqual(json.loads(process.stdout)["cloud_calls"], 0)
         bound = json.loads((operator / "foundation.tfvars.json").read_text())
         self.assertEqual(bound["fabric_agent_tool_name"], "DataAgent_CustomerEngineeringAgent")
         self.assertEqual(bound["fabric_agent_id"], "00000000-0000-0000-0000-000000000013")
+        # Verify helper origins with no inherited Python search-path overrides.
+        # PATH is empty so these checks cannot call an authenticated cloud CLI.
+        helpers = ("fabric_source_shortcuts", "table_locations", "repair_company_brain_joins",
+                   "cutover_single_lakehouse", "plan_single_lakehouse_retirement")
+        imported = subprocess.run([sys.executable, "-c",
+            "import importlib,sys;from pathlib import Path;sys.path.insert(0,'scripts');" +
+            "root=Path('scripts').resolve();" +
+            ";".join("assert Path(importlib.import_module(" + repr(name) +
+                     ").__file__).resolve().parent == root" for name in helpers)],
+            cwd=extracted, capture_output=True, text=True, env=offline_env, timeout=10)
+        self.assertEqual(imported.returncode, 0, imported.stderr)
+        for helper in helpers:
+            if helper == "table_locations":
+                continue  # A shared resolver module, not a command-line tool.
+            command = subprocess.run([sys.executable, str(extracted / "scripts" / (helper + ".py")), "--help"],
+                cwd=extracted, capture_output=True, text=True, env=offline_env, timeout=10)
+            self.assertEqual(command.returncode, 0, command.stderr)
+            self.assertIn("usage:", command.stdout)
+        for pattern in ("test_*lakehouse*.py", "test_fabric_source_shortcuts.py"):
+            checked = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern],
+                cwd=extracted, capture_output=True, text=True, env=offline_env, timeout=30)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+
+    def test_single_layout_example_is_neutral_and_validates_with_external_inputs(self):
+        source_root = Path(__file__).resolve().parents[1]
+        name = "config/client-deployment.single-lakehouse.example.json"
+        body = (source_root / name).read_bytes()
+        package.validate_entry(name, body)
+        spec = json.loads(body)
+        self.assertEqual(spec["lakehouse_layout"], "single")
+        self.assertNotIn("response_provenance", spec)
+        self.assertEqual(spec["workspace_id"], spec["shortcut_sources"]["snowflake"]["workspace_id"])
+        self.assertEqual(spec["snowflake_mirror"]["id"], spec["shortcut_sources"]["snowflake"]["item_id"])
+        # The example intentionally cannot provision missing source prerequisites.
+        self.assertTrue(Path(spec["engineering_snapshot_path"]).is_absolute())
+        self.assertTrue(Path(spec["snowflake_mirror"]["definition_path"]).is_absolute())
+        from unittest.mock import patch
+        import deploy_fabric_solution as deploy
+        import table_locations
+        mirror = self.root / "mirroring.json"
+        mirror.write_text("{}")  # Offline path prerequisite only; no live-source proof.
+        spec["snowflake_mirror"]["definition_path"] = str(mirror)
+        with patch.object(deploy, "configure_inputs"):
+            deploy.validate_spec(spec)
+        self.assertEqual(len(deploy.deployment_items(spec)), 7)
+        self.assertEqual(set(spec["shortcut_sources"]["snowflake"]["table_paths"]), set(table_locations.SNOWFLAKE_TABLES))
+        self.assertEqual(set(spec["shortcut_sources"]["rti"]["table_paths"]), set(table_locations.RTI_TABLES))
+        required = {"scripts/" + helper + ".py" for helper in (
+            "fabric_source_shortcuts", "table_locations", "repair_company_brain_joins",
+            "cutover_single_lakehouse", "plan_single_lakehouse_retirement")}
+        required |= {name, "infra/fabric/shortcuts.tf", "sql/enable-rti-onelake.kql",
+            "tests/test_single_lakehouse_deployment.py", "tests/test_cutover_single_lakehouse.py",
+            "tests/test_plan_single_lakehouse_retirement.py", "tests/test_fabric_source_shortcuts.py"}
+        self.assertLessEqual(required, set(package.SOURCE_FILES))
+        self.assertNotIn("tests/test_single_lakehouse_consumers.py", package.SOURCE_FILES)
 
     def test_secrets_in_allowed_files_fail_before_archive_creation(self):
         specimens = [

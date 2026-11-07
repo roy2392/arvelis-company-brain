@@ -51,41 +51,43 @@ scenarios. See [data and trademark notices](NOTICE.md).
 
 ## Delivery status
 
-The Azure service is deployed. Claude has connected to its HTTPS endpoint with
-OAuth and lists its four read-only tools. The isolated Fabric environment has
-completed ingestion, independent data checks, publication and Terraform adoption.
-On 7 November, revision `0000017` deployed the cleanup, checkpoint and evidence
-transport fixes, passed service/storage health and reached a no-change Terraform
-plan. Source `180535d` passed both CI jobs, with 375 Python and 19 Node tests.
-A fresh native Claude Desktop question passed bounded chat and generated-page
-review against fresh projections from 13 landed OneLake tables. The evidence
-view displayed two CSV cards and 40 checked field labels, without a corrective
-prompt, host Retry or artifact Refresh. The review retains one minor wording
-caveat about unavailable assignee information. Complete CSV-cell fidelity was
-not verified, and a separate Edge readback still failed to display the cards.
-These observations do not establish current upstream Snowflake equality or
-general answer accuracy. **Delegated ontology, remaining live access checks,
-cross-client rendering and overall release acceptance remain incomplete.**
-Both temporary ontology diagnostics are off. Earlier failures and guided
-corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md) for
-the exact checks and remaining client-delivery requirements, and the
-[19-page paper, timed runbook and 15-slide source](docs/client-deep-dive/README.md)
-for the prepared one-hour session.
+**Single-Lakehouse consolidation is in progress; consumer publication is not
+accepted yet.** The existing engineering Lakehouse now exposes eleven curated
+`dbo` tables, six native Snowflake mirror shortcuts under `Tables/snowflake`,
+and four raw RTI shortcuts under `Files/raw`. Fresh checks matched all 287
+synthetic Snowflake rows and 61 business columns through the shortcuts, alongside
+the eleven engineering table checks. All ten shortcut targets were read back.
+
+The Generation 2 ontology and combined batch-refresh definitions have been
+updated. The agent draft now targets one Lakehouse, but its selected-column
+serialization still needs strict verification before publication. No new
+single-source consumer success is claimed. The legacy landing Lakehouse and
+three standalone pipelines remain in place pending successful cutover and
+explicit retirement review. **Native ontology MCP authorization still returns
+HTTP 401; remaining access and client-rendering gates also remain open.**
+
+The Azure remote MCP service and its four read-only tools have a separate,
+previously verified baseline. Revision `0000017` passed a bounded native Claude
+Desktop chat, generated-page and evidence-card review on 7 November. That
+historical result does not establish the current consolidation's acceptance,
+complete CSV-cell fidelity, browser-host support or general answer accuracy.
+See [current live status](docs/LIVE_STATUS.md) and the
+[one-hour engineering materials](docs/client-deep-dive/README.md).
 
 | Capability | Evidence and current scope |
 | --- | --- |
-| Snowflake ingestion | [287 rows, six tables, 61 stored column types](evidence/2026-11-06/snowflake-fabric-verification.json), independently matched source to Fabric on 6 November 2026 |
-| Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
-| Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
-| Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | [Cleanup and recovery E2E](evidence/2026-11-07/cleanup-recovery-e2e/README.md): revision `0000017` native chat, generated page and visible evidence previews passed bounded review. Full CSV-cell and cross-client rendering acceptance remain open; delegated ontology initialization still returns HTTP 401 |
-| Live access checks | [Genuine expiry and client-policy denial/restoration passed](evidence/2026-11-07/cloud-access-boundaries/README.md); revision `0000013` restores the original configuration. Distinct-user and remaining independent token checks are pending |
-| Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
-| Distinct-user access | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
-| Isolated Fabric deployment | Full refresh, independent checks for 11 engineering and six Snowflake tables, publication, and eleven-item Terraform adoption passed on 6 November |
+| Single-Lakehouse data surface | Eleven curated `dbo` tables plus six native-mirror shortcuts; four raw RTI Files shortcuts are excluded from the semantic selections. Source/target and shortcut-binding checks passed; consumer cutover is pending |
+| Native Snowflake mirroring | Six ordinary source tables replicate into a Fabric mirrored database. The Lakehouse pointers are internal shortcuts, not a Snowflake Copy pipeline or direct Iceberg access |
+| Ontology and agent | Fifteen-entity Generation 2 model; the target agent selects seventeen tables in one datasource. Definitions are updated, but the draft selection readback has not yet passed publication verification |
+| Deployment and retirement | [Reviewed bootstrap/cutover workflow](docs/client-deployment.md). Target: seven foundation items plus one mirror. Four authored retirement candidates remain; generated backing items and total workspace count are handled separately |
+| Historical remote MCP baseline | [Cleanup and recovery E2E](evidence/2026-11-07/cleanup-recovery-e2e/README.md): bounded revision `0000017` native success, with full CSV-cell and cross-client limitations retained |
+| Latest technical rehearsal | [Recorded technical rehearsal](evidence/2026-11-07/fabric-technical-rehearsal/README.md): retained limitations and failures; it is not a new single-Lakehouse acceptance result |
+| Live access checks | [Genuine expiry and client-policy denial/restoration](evidence/2026-11-07/cloud-access-boundaries/README.md) passed in their recorded scope. Distinct-user and remaining independent token checks are pending |
+| Monitoring | Two portal-only rules with no notification actions; query-failure firing and resolution were observed. This does not establish paging or zero-replica incident behavior |
+| Historical dual-layout deployment | Full refresh, source checks, publication and eleven-item Terraform adoption passed on 6 November. That evidence remains a dated baseline |
 
-See [data integration choices](docs/data-integration-options.md) for the current
-Copy pipeline, Snowflake mirroring/shortcut alternatives, and the separate roles
+See [data integration choices](docs/data-integration-options.md) for the chosen
+mirror-and-shortcut path, the retained legacy Copy option, and the separate roles
 of official Fabric skills and Project Osmos.
 
 The [one-hour presenter materials](docs/client-deep-dive/README.md) include a
@@ -108,10 +110,13 @@ token. Managed identity accesses Azure infrastructure dependencies; it does not
 replace the user's Fabric permissions. Short MCP calls submit and poll long
 queries, with owner-bound result storage and explicit interruption handling.
 
-The data plane uses Fabric pipelines, Eventhouse, and two lakehouses. The
-ontology and data agent connect engineering/customer context to the six
-Snowflake business tables. The engineering layer remains a dated demonstration
-snapshot unless the client configures and verifies a refresh path.
+The target data path is **sources → one Lakehouse → ontology bindings → data
+agent and MCP**. Batch Jira/generated-GitHub ingestion lands in KQL; a notebook
+normalizes eleven `dbo` Delta tables. Native Snowflake mirroring supplies six
+`snowflake` table shortcuts. Four raw KQL OneLake shortcuts live under
+`Files/raw`, outside the seventeen-table semantic surface. Replication, raw
+OneLake availability, batch refresh and agent publication have separate clocks.
+The diagram shows this target and explicitly marks the pending consumer cutover.
 
 Read [the full architecture](docs/architecture.md) for trust boundaries,
 authentication, source mappings, failure behavior, and editable diagrams.

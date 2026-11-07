@@ -1,76 +1,78 @@
 # Data integration choices
 
-Reviewed on **7 November 2026**. The current deployment uses Fabric Copy
-pipelines and notebooks. Mirroring, Iceberg shortcuts, and Project Osmos below
-are alternatives to evaluate; no migration has been performed.
+Reviewed on **7 November 2026**. The chosen target is one consumer Lakehouse,
+with eleven curated `dbo` Delta tables and six native Snowflake mirror shortcuts
+in `snowflake`. Four raw KQL shortcuts live separately under `Files/raw`.
+The data path has passed fresh source/target and shortcut-binding checks.
+Ontology and combined-refresh definitions are updated; agent draft selection
+readback and publication are still pending. The legacy items have not been
+retired, and native ontology MCP authorization remains unresolved.
 
-## What is implemented
+## The chosen paths
+
+| Path | Data movement and access | Current implementation boundary |
+| --- | --- | --- |
+| Jira/generated GitHub → KQL → notebook → `dbo` | Batch REST Copy and generated engineering records feed KQL; the notebook normalizes eleven tables in the existing Lakehouse. | A five-activity combined refresh embeds the work directly. No new streaming producer, real GitHub connector or live CRM connector is introduced. |
+| Snowflake → native mirror → `snowflake` shortcuts | Six ordinary managed tables replicate into a Fabric mirrored database; six internal OneLake shortcuts expose them in the same consumer Lakehouse. | All 287 synthetic rows and 61 business columns matched the source through the shortcuts. This is replication followed by a pointer, not zero-copy end to end or direct SQL federation. |
+| KQL OneLake availability → `Files/raw` | Four internal shortcuts expose raw Jira/generated-GitHub export paths for inspection. | Availability and retention are independent of source ingestion. These are not additional ontology/agent tables and do not make a batch source real time. |
+| Legacy Snowflake Copy → landing Lakehouse | Six Copy activities materialized typed rows in a second Lakehouse. | Retained compatibility and historical verified baseline; the old landing item and standalone Copy pipeline remain pending explicit retirement review. |
+| Direct Iceberg shortcut | Access compatible Iceberg metadata and table files in authorized supported storage. | An alternative for eligible Iceberg sources. The current ordinary Snowflake tables do not expose that storage contract. |
+
+Microsoft documents native replication of managed Snowflake tables through
+[Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake).
+The source still needs the documented connection, access, change-tracking and
+stream prerequisites. Freshness, warehouse activity, recovery and operating
+costs require deliberate ownership; this project makes no general real-time or
+cost-saving claim. See the [limitations](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-limitations)
+and [operating FAQ](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-mirroring-faq).
+
+[Direct Iceberg access](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables)
+requires compatible metadata, Parquet files, storage access and supported table
+features. A Lakehouse shortcut to an already replicated Fabric mirror is a
+different access pattern. Do not call the former Copy pipeline a shortcut or
+present native mirroring as direct access to ordinary Snowflake table files.
+
+[KQL OneLake availability](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-house-onelake-availability)
+exposes a separate Delta representation governed by its availability policy and
+retention. A readable raw shortcut is not evidence of a continuous Jira or CRM
+event producer. In this reference, the combined pipeline remains batch and the
+CRM inputs remain staged Era snapshots.
+
+## Contracts survive consolidation
+
+The [explicit table-location manifest](../scripts/table_locations.py) maps the
+seventeen semantic tables to their exact item, schema and storage mode. It is
+shared by deployment, source validation, ontology binding and agent selection.
+The mirror's observed string `METADATA$ROW_ID` is retained in physical-schema
+proof and excluded from the business contract; unknown extra fields, missing
+fields and type mismatches do not receive that exception.
+
+The Generation 2 model retains fifteen entities and its semantic identities.
+The agent target is one Lakehouse datasource with seventeen selected tables,
+plus ontology context. The raw Files shortcuts are outside that surface.
+Data checks, definition updates, schema discovery, publication, consumer testing
+and resource retirement remain distinct transitions. A data-plane pass is not
+permission to skip the later checks. See the [deployment/cutover workflow](client-deployment.md).
+
+The initial Copy path was implemented without a recorded comparison against
+mirroring and shortcuts. That comparison was missed; it does not show that
+shortcuts were unavailable or Copy was cheaper. The current consolidation now
+uses the native-mirror path suited to these ordinary source tables, while
+preserving the earlier baseline and explicit recovery/retirement boundaries.
+Migration completion and end-to-end acceptance have not yet been established.
+
+## Official skills and Project Osmos
 
 Microsoft's [Fabric skills](https://github.com/microsoft/skills-for-fabric) are
-reusable instructions for AI assistants working with Fabric. This project's
-historical ontology work used the official ontology authoring workflow, adapting
-its older JSON guidance to the current Generation 2 TMDL contract. That does not
-mean every component is an official skill implementation. Deployment, source
-verification, Terraform adoption, and the remote MCP service include custom
-project code. Skills guide the assistant; they are not the deployed data plane.
-
-The [refresh workflow](../scripts/deploy_fabric_solution.py) reads Jira through
-a REST connection into Eventhouse, generates explicitly synthetic GitHub
-activity, copies Snowflake tables, and runs a Fabric normalization notebook.
-CRM accounts and support cases are supplied demonstration snapshots. **Project
-Osmos is not deployed or invoked by this workflow.**
-
-The six Snowflake sources are ordinary managed tables, defined by
-[`snowflake_table` resources](../infra/snowflake/main.tf), rather than Iceberg
-tables. They contain 287 explicitly synthetic rows covering contracts, health,
-retention, features, issue-feature links, and demand. The
-[Snowflake integration](../scripts/snowflake_fabric.py) uses six native Copy
-activities with workspace staging and explicit type conversion into a separate
-OneLake landing lakehouse. Independent checks compare complete source contents,
-keys, references, and physical column types. Refresh is manual.
-
-This verified Copy path was implemented without a recorded comparison against
-mirroring and shortcuts. That comparison was missed. The record does not show
-that shortcuts were unavailable, that Copy was cheaper, or that Copy is the
-preferred long-term design.
-
-## Snowflake paths to compare
-
-| Path | Data movement and access | Fit for this project |
-| --- | --- | --- |
-| Current Copy pipeline | Reads the six Snowflake tables and materializes a refreshed copy in the landing lakehouse. | Implemented and verified; freshness depends on running the refresh. |
-| Native Snowflake mirroring, then lakehouse shortcuts | Replicates ordinary Snowflake table data into a Fabric mirrored database in OneLake. A lakehouse shortcut can reference the mirrored tables for downstream bindings. The shortcut does not eliminate the Snowflake-to-OneLake replication. | Evaluate first for the existing ordinary tables; validate the shortcut, ontology, and agent bindings in an isolated target. |
-| Direct Iceberg table shortcuts | References compatible Iceberg table files in supported storage; OneLake virtualizes their metadata for Fabric workloads. | Requires Iceberg tables and authorized access to their underlying compatible storage. The current ordinary tables do not supply those files. |
-
-Microsoft documents continuous replication of managed Snowflake tables through
-[Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake).
-Its Iceberg support uses underlying storage access instead; mirroring ordinary
-tables and accessing existing Iceberg files are different paths. Direct
-[Iceberg shortcuts](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables)
-require compatible table metadata, Parquet files, storage access, and supported
-table features. Neither path has been validated for this deployment.
-
-## Recommended evaluation
-
-Evaluate native mirroring first because it addresses the existing ordinary
-tables without requiring an Iceberg conversion. Compare freshness, source and
-Fabric permissions, supported types, update/delete behavior, operating costs,
-and recovery with the verified Copy baseline. Mirroring has additional source
-requirements, including stream creation; the current reader's six SELECT grants
-and parent USAGE grants must not be assumed sufficient. Source security also
-needs deliberate configuration in Fabric. These are evaluation findings from
-the [mirroring documentation](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake),
-not permission changes made by this project.
-
-Preserve exact customer/Jira keys, synthetic labels, source fidelity checks,
-ontology relationships, and the combined-answer test when evaluating either
-path. Confirm deployment API and Terraform provider coverage before promising
-automated adoption. Cost savings, migration completion, and provider support
-have not been established.
+instructions for AI assistants working with Fabric. Historical ontology work
+used the official authoring workflow, adapting its older JSON guidance to the
+current Generation 2 TMDL contract. Skills guide the assistant; they are not a
+deployed runtime, and not every component here is an official skill
+implementation. Deployment, verification, Terraform adoption and the remote MCP
+service include custom project code.
 
 [Fabric data engineering agent (Project Osmos)](https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-agent-overview)
-can be evaluated separately for curation, normalization, and validation after
-data is available in Fabric. It can run persistent tasks, create/test Spark
-notebooks, and validate results. It is a preview capability, not a substitute
-for choosing the source ingestion path or verifying its access boundary. Its use
-here remains optional and unimplemented.
+can be evaluated separately for curation, notebook work and validation once data
+is available in Fabric. It remains optional and unimplemented in this workflow.
+It does not replace source-path selection, scoped access, data contracts or
+independent verification.

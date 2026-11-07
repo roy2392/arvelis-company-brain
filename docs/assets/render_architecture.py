@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Render the reviewed architecture from local, attributed service SVGs.
+"""Render the single-Lakehouse target with original, attributed service SVGs.
 
-No network or credentials are needed. Microsoft icons remain unmodified and
-embedded by reference as base64 image content; they retain their own terms.
+Offline and reproducible. Source data is verified; consumer cutover is pending.
+The SVG and builder JSON share the same node inventory and topology. Microsoft
+icons remain unmodified base64-embedded assets under their original terms.
 """
-
 from __future__ import annotations
 
 import base64
@@ -14,172 +14,138 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ICON_ROOT = "/Azure_Public_Service_Icons/Icons/"
-BLUE = "#1764b4"
-INK = "#15324d"
-MUTED = "#536a80"
+BLUE, GREEN, INK, MUTED = "#1764b4", "#117865", "#123B36", "#526B67"
+
+# id: title, x, y, width, height, local icon, builder icon, badge, body lines
+NODES = {
+    "sources": ("Engineering", 60, 300, 240, 150, "external-data.svg", "general/10801-icon-service-Files.svg", "EXTERNAL DEMO DATA", ["Era Jira snapshots", "Generated GitHub"]),
+    "ingest": ("Batch engineering", 370, 300, 270, 150, "fabric-eventhouse.svg", "fabric/fabric-eventhouse.svg", "PIPELINE + KQL", ["Jira REST Copy", "Generated GitHub staging"]),
+    "normalize": ("Normalization", 710, 300, 230, 150, "fabric.svg", "fabric/microsoft-fabric.svg", "FABRIC NOTEBOOK", ["Keys + typed contracts", "Curated Delta writes"]),
+    "crm": ("CRM snapshots", 710, 510, 230, 145, "external-data.svg", "general/10801-icon-service-Files.svg", "STAGED INPUT", ["Era account/case data", "Dated simulation"]),
+    "snowflake": ("Snowflake", 60, 590, 240, 150, "external-data.svg", "general/10801-icon-service-Files.svg", "EXTERNAL SOURCE", ["Six ordinary tables", "Synthetic scenario"]),
+    "mirror": ("Native mirror", 370, 590, 270, 150, "fabric.svg", "fabric/microsoft-fabric.svg", "FABRIC MIRRORED DATABASE", ["Six selected tables", "Replication to OneLake"]),
+    "lakehouse": ("One Lakehouse", 1030, 300, 360, 440, "fabric-lakehouse.svg", "fabric/fabric-lakehouse.svg", "RETAINED ENGINEERING ITEM", ["Tables/dbo: 11 curated Delta tables", "Tables/snowflake: 6 mirror shortcuts", "Files/raw: 4 unselected RTI shortcuts"]),
+    "ontology": ("Generation 2 ontology", 1490, 330, 350, 175, "fabric.svg", "fabric/microsoft-fabric.svg", "SEMANTIC BINDINGS UPDATED", ["15 entities · keys + relationships", "One physical Lakehouse source", "Graph materialization not proven"]),
+    "agent": ("Fabric data agent", 1490, 570, 350, 180, "fabric-data-agent.svg", "fabric/fabric-data-agent.svg", "PUBLICATION PENDING", ["One source · 17 semantic tables", "Ontology supplies context", "Queries underlying source"]),
+    "client": ("Claude / MCP client", 60, 965, 270, 155, "browser.svg", "general/10783-icon-service-Browser.svg", "EXTERNAL CONSUMER", ["Native path has prior evidence", "Fresh cutover test pending"]),
+    "entra": ("Microsoft Entra ID", 60, 1170, 270, 115, "entra-id.svg", "identity/10232-icon-service-App-Registrations.svg", "SIGN-IN + DELEGATED OBO", []),
+    "mcp": ("Remote MCP", 400, 965, 310, 155, "azure-container-apps.svg", "other/02884-icon-service-Worker-Container-App.svg", "AZURE CONTAINER APPS", ["Validate caller, then delegate", "Owner-bound query jobs", "Submit and poll"]),
+    "vault": ("Key Vault", 800, 1020, 300, 140, "key-vault.svg", "security/10245-icon-service-Key-Vaults.svg", "NSP ENFORCED", ["OBO credential · scoped RBAC"]),
+    "jobs": ("Private Blob", 1150, 1020, 300, 140, "storage-account.svg", "storage/10086-icon-service-Storage-Accounts.svg", "NSP ENFORCED", ["Leases, results and expiry"]),
+    "logs": ("Log Analytics", 1500, 1020, 340, 140, "log-analytics.svg", "analytics/00009-icon-service-Log-Analytics-Workspaces.svg", "NSP TRANSITION", ["Safe events · no business rows"]),
+}
+# Shared logical topology; explicit SVG paths keep the editorial layout uncluttered.
+EDGES = [
+    ("sources", "ingest", "Batch", "M300 375H370", 335, 356, False),
+    ("ingest", "normalize", "Shape", "M640 375H710", 675, 356, False),
+    ("crm", "normalize", "Staged input", "M825 510V450", 880, 484, False),
+    ("normalize", "lakehouse", "", "M940 375H985V435H1030", 0, 0, False),
+    ("snowflake", "mirror", "Replicate", "M300 665H370", 335, 647, False),
+    ("mirror", "lakehouse", "6 internal table shortcuts", "M640 685H980V550H1030", 810, 710, False),
+    ("ingest", "lakehouse", "OneLake availability → 4 Files/raw shortcuts", "M640 425H675V805H1210V740", 1000, 798, False),
+    ("lakehouse", "ontology", "Bind", "M1390 410H1490", 1440, 390, False),
+    ("ontology", "agent", "Context", "M1665 505V570", 1665, 542, False),
+    ("agent", "lakehouse", "SQL query", "M1490 610H1440V550H1390", 1440, 638, False),
+    ("client", "mcp", "/mcp", "M330 1040H400", 365, 1020, False),
+    ("client", "entra", "Sign in", "M195 1120V1170", 250, 1149, True),
+    ("mcp", "entra", "Delegated OBO", "M400 1080H365V1220H330", 440, 1250, True),
+    ("mcp", "agent", "Delegated data-agent call", "M555 965V915H1665V750", 1100, 905, False),
+    ("mcp", "vault", "", "M555 1120V1210H950V1160", 0, 0, True),
+    ("mcp", "jobs", "Managed identity + scoped Azure RBAC", "M555 1210H1300V1160", 1100, 1240, True),
+    ("mcp", "logs", "", "M1300 1210H1670V1160", 0, 0, True),
+]
 
 
-def esc(value: str) -> str:
-    return html.escape(value, quote=True)
+def esc(value): return html.escape(value, quote=True)
 
 
-def image(name: str, x: int, y: int, size: int = 48) -> str:
+def image(name, x, y, size=48):
     data = base64.b64encode((HERE / "icons" / name).read_bytes()).decode()
-    return (
-        f'<image x="{x}" y="{y}" width="{size}" height="{size}" '
-        f'href="data:image/svg+xml;base64,{data}" preserveAspectRatio="xMidYMid meet"/>'
-    )
+    return f'<image x="{x}" y="{y}" width="{size}" height="{size}" href="data:image/svg+xml;base64,{data}" preserveAspectRatio="xMidYMid meet"/>'
 
 
-def text(x: int, y: int, value: str, size: int = 20, color: str = INK,
-         weight: int = 400, anchor: str = "start") -> str:
-    return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
-            f'fill="{color}" text-anchor="{anchor}">{esc(value)}</text>')
+def text(x, y, value, size=20, color=INK, weight=400, anchor="start"):
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(value)}</text>'
 
 
-def card(x: int, y: int, w: int, h: int, title: str, lines: list[str],
-         icon: str, badge: str = "", heading_size: int = 23) -> str:
-    parts = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" '
-             'fill="white" stroke="#c8d6e5" stroke-width="1.5" filter="url(#shadow)"/>',
-             image(icon, x + 20, y + 20),
-             text(x + 82, y + 44, title, heading_size, weight=600)]
-    if badge:
-        parts.append(text(x + 82, y + 69, badge, 15, MUTED, 600))
-    for i, line in enumerate(lines):
-        parts.append(text(x + 22, y + 100 + i * 26, line, 19, MUTED))
-    return "".join(parts)
-
-
-def line(path: str, label: str = "", label_x: int = 0, label_y: int = 0,
-         control: bool = False) -> str:
-    color = "#8398ad" if control else BLUE
-    dash = "4 7" if control else "8 6"
-    parts = [f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.5" '
-             f'stroke-dasharray="{dash}" marker-end="url(#{"controlArrow" if control else "arrow"})"/>']
+def edge(path, label="", x=0, y=0, control=False):
+    color = "#82958F" if control else BLUE
+    result = f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.5" stroke-dasharray="{("4 6" if control else "8 6")}" marker-end="url(#{("controlArrow" if control else "arrow")})"/>'
     if label:
-        width = len(label) * 8.9 + 16
-        parts.append(f'<rect x="{label_x - width / 2}" y="{label_y - 19}" '
-                     f'width="{width}" height="27" rx="6" fill="#f7fafd"/>')
-        parts.append(text(label_x, label_y, label, 16, color, 500, "middle"))
-    return "".join(parts)
+        width = len(label) * 8 + 16
+        result += f'<rect x="{x-width/2}" y="{y-18}" width="{width}" height="25" rx="5" fill="#F7FAF9"/>'
+        result += text(x, y, label, 15, color, 500, "middle")
+    return result
 
 
-def render_svg() -> str:
-    parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1240" viewBox="0 0 1920 1240" role="img" aria-labelledby="title desc">',
-        '<title id="title">Arvelis Company Brain remote MCP reference architecture</title>',
-        '<desc id="desc">Claude signs in with Entra ID and calls a remote MCP on Azure Container Apps. Delegated on-behalf-of authentication preserves the user’s access to Fabric ontology and data-agent endpoints. Fabric connects engineering and Snowflake lakehouses. Network Security Perimeter associations enforce Key Vault and Storage access through a subscription rule plus scoped RBAC. Log Analytics uses Transition mode and is not perimeter-enforced. Source ingestion and synthetic data provenance remain explicit.</desc>',
-        '<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dce6ef"/></pattern>',
-        '<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#264e78" flood-opacity=".06"/></filter>',
+def card(key):
+    title,x,y,w,h,icon,_,badge,lines=NODES[key]
+    output = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="white" stroke="#C9DCD5" stroke-width="1.4"/>'
+    output += image(icon,x+18,y+19,44)
+    size = 20 if w <= 270 else 23
+    output += text(x+76,y+42,title,size,weight=600)
+    output += text(x+20,y+77,badge,12,GREEN,700)
+    for n,line in enumerate(lines):output += text(x+20,y+104+n*24,line,16,MUTED)
+    return output
+
+
+def lakehouse():
+    _,x,y,w,h,icon,_,badge,_=NODES["lakehouse"]
+    result=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="#E7F4EE" stroke="{GREEN}" stroke-width="2.5"/>'
+    result+=image(icon,x+24,y+24,52)+text(x+92,y+55,"One Lakehouse",28,GREEN,700)
+    result+=text(x+24,y+85,badge,13,GREEN,700)
+    for top,title,body in [(410,"Tables / dbo","11 curated Delta tables"),(510,"Tables / snowflake","6 native-mirror shortcuts"),(610,"Files / raw","4 RTI inspection shortcuts")]:
+        result+=f'<rect x="1050" y="{top}" width="320" height="80" rx="9" fill="white" stroke="#C7DED3"/>'
+        result+=text(1068,top+29,title,21,GREEN,600)+text(1068,top+58,body,18,MUTED)
+    result+=text(1210,719,"Files/raw is not agent-selected",15,MUTED,500,"middle")
+    return result
+
+
+def render_svg():
+    parts=['<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1360" viewBox="0 0 1920 1360" role="img" aria-labelledby="title desc">',
+        '<title id="title">One-Lakehouse Company Brain target architecture — consumer cutover pending</title>',
+        '<desc id="desc">Batch engineering and staged CRM normalize into eleven dbo Delta tables. Native Snowflake mirroring supplies six table shortcuts in the same Lakehouse. Four raw KQL shortcuts are separate Files paths. Seventeen semantic tables bind to a fifteen-entity Generation 2 ontology and one data-agent source. The data plane is verified, but agent publication and legacy retirement are pending; native ontology MCP authorization remains blocked.</desc>',
+        '<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#DCE8E2"/></pattern>',
         f'<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="{BLUE}"/></marker>',
-        '<marker id="controlArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#8398ad"/></marker></defs>',
-        '<g font-family="Segoe UI, Inter, Arial, sans-serif">',
-        '<rect width="1920" height="1240" fill="#f7fafd"/><rect width="1920" height="1240" fill="url(#dots)"/>',
-        '<rect x="42" y="34" width="1836" height="84" rx="16" fill="white" stroke="#dce6ef"/>',
-        text(70, 72, "ARVELIS COMPANY BRAIN", 27, weight=700),
-        text(70, 101, "Remote MCP · delegated access · source-grounded business answers", 20, MUTED),
-        text(1844, 73, "REFERENCE ARCHITECTURE", 17, BLUE, 700, "end"),
-        text(1844, 99, "Deployment verification tracked separately", 16, MUTED, 400, "end"),
-        '<rect x="390" y="285" width="750" height="610" rx="22" fill="#eef5ff" stroke="#b8cde7" stroke-dasharray="5 7"/>',
-        '<rect x="1170" y="285" width="650" height="610" rx="22" fill="#eff9f6" stroke="#b5d8cd" stroke-dasharray="5 7"/>',
-        text(414, 316, "AZURE RUNTIME · WEST US TARGET", 16, BLUE, 700),
-        text(1193, 316, "MICROSOFT FABRIC · CLIENT WORKSPACE", 16, "#276d59", 700),
-        '<rect x="402" y="607" width="726" height="195" rx="14" fill="#e5eefb" stroke="#8faacc" stroke-dasharray="4 5"/>',
-        line("M340 420H500", "HTTPS /mcp", 420, 402),
-        line("M205 330V197H500", "sign in", 350, 187, True),
-        line("M705 330V250", "delegated OBO", 815, 272, True),
-        line("M910 420H1200", "read-only Fabric MCP", 1055, 402),
-        line("M1337 650V520", "bindings", 1337, 589),
-        line("M1652 650V520", "bindings", 1652, 589),
-        line("M590 510V565H527V620", "secret", 527, 592, True),
-        line("M705 510V565H767V620", "owner-bound jobs", 765, 592, True),
-        line("M815 510V565H1007V620", "safe events", 1007, 592, True),
-        line("M370 1030H440", "ingest", 404, 1013),
-        line("M740 1030H1080V850H1337V810", "typed snapshot", 925, 1013),
-        line("M1450 1030H1515", "copy", 1482, 1013),
-        line("M1652 960V810", "typed rows", 1652, 925),
-        card(70, 330, 270, 180, "Claude / MCP client", ["Remote connection", "No local bridge required"], "browser.svg", "EXTERNAL CLIENT", 19),
-        card(500, 140, 410, 110, "Microsoft Entra ID", [], "entra-id.svg", "CLAUDE + API · OPTIONAL TEST CLIENT"),
-        card(500, 330, 410, 180, "Azure Container Apps", ["Company Brain · Streamable HTTP", "Validate caller → delegate → query", "Short calls + asynchronous polling"], "azure-container-apps.svg", "AUTHENTICATED /mcp ENDPOINT"),
-        card(1200, 330, 590, 190, "Fabric IQ ontology + data agent", ["Published knowledge, rules, and selected data", "Upstream calls carry the caller’s delegated token", "Fabric enforces the user’s permissions"], "fabric-data-agent.svg", "READ-ONLY TOOLS · PREVIEW DEPENDENCIES"),
-        card(420, 620, 215, 150, "Key Vault", ["OBO credential", "NSP Enforced"], "key-vault.svg", heading_size=20),
-        card(660, 620, 215, 150, "Private Blob", ["Leases + results", "NSP Enforced"], "storage-account.svg", heading_size=20),
-        card(900, 620, 215, 150, "Log Analytics", ["Safe operations", "NSP Transition"], "log-analytics.svg", heading_size=18),
-        text(765, 791, "Network Security Perimeter · Vault/Blob enforced · Logs not enforced", 15, INK, 600, "middle"),
-        image("managed-identity.svg", 430, 811, 38),
-        text(482, 834, "Subscription-wide network rule + identity-scoped Azure RBAC", 18, INK, 600),
-        image("container-registry.svg", 430, 854, 26),
-        text(482, 874, "Immutable container image from Azure Container Registry", 16, MUTED),
-        card(1200, 650, 275, 160, "Engineering lakehouse", ["Jira + CRM snapshots", "Synthetic GitHub tables"], "fabric-lakehouse.svg", heading_size=17),
-        card(1515, 650, 275, 160, "Snowflake lakehouse", ["Six business tables", "287 labeled demo rows"], "fabric-lakehouse.svg", heading_size=17),
-        image("onelake.svg", 1410, 839, 34),
-        text(1458, 865, "OneLake · exact keys and provenance", 17, "#276d59", 600),
-        card(60, 960, 310, 150, "Engineering sources", ["Era Jira + Salesforce", "Generated GitHub activity"], "external-data.svg", "EXTERNAL DEMO DATA", 21),
-        card(440, 960, 300, 150, "Fabric ingestion", ["Pipelines + Eventhouse", "Normalize and materialize"], "fabric-pipeline.svg", "PIPELINES + EVENTHOUSE", 21),
-        card(1180, 960, 270, 150, "Snowflake", ["Scoped read-only identity", "Six synthetic tables"], "external-data.svg", "EXTERNAL SOURCE", 22),
-        card(1515, 960, 275, 150, "Fabric Copy pipeline", ["Staged copy + conversion", "Content and type checks"], "fabric-pipeline.svg", "TYPED INGESTION", 18),
-        '<rect x="42" y="1144" width="1836" height="66" rx="14" fill="white" stroke="#dce6ef"/>',
-        line("M70 1175H135"),
-        text(150, 1182, "Query / data flow", 17, MUTED),
-        line("M360 1175H425", control=True),
-        text(440, 1182, "Identity / operations", 17, MUTED),
-        text(1840, 1174, "All included business data is demonstration data.", 17, INK, 600, "end"),
-        text(1840, 1198, "Independent project · Microsoft icons used under their architecture terms", 15, MUTED, 400, "end"),
-        '</g></svg>',
-    ]
-    return "\n".join(parts)
+        '<marker id="controlArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#82958F"/></marker></defs>',
+        '<g font-family="Segoe UI, Arial, sans-serif"><rect width="1920" height="1360" fill="#F7FAF9"/><rect width="1920" height="1360" fill="url(#dots)"/>',
+        text(60,65,"One Lakehouse. Visible semantic bindings.",38,GREEN,700),
+        text(60,102,"ARVELIS COMPANY BRAIN  /  FABRIC ENGINEERING REFERENCE",18,MUTED,600),
+        text(1840,66,"Independent implementation",16,MUTED,500,"end"),
+        text(1840,99,"7 November 2026 · cutover in progress",16,MUTED,400,"end"),
+        '<rect x="44" y="136" width="1832" height="72" rx="12" fill="#FFF5E4" stroke="#E8D5AF"/>',
+        text(66,163,"DATA PLANE VERIFIED",17,GREEN,700),text(340,163,"CONSUMER CUTOVER IN PROGRESS",17,"#8B5A13",700),
+        text(66,191,"Ontology and refresh updated · agent publication pending · legacy items retained · native ontology MCP 401 remains open",18,INK),
+        '<rect x="340" y="245" width="1520" height="610" rx="20" fill="#EFF7F3" stroke="#B8D9CA" stroke-dasharray="5 7"/>',
+        text(364,274,"MICROSOFT FABRIC  /  ONE CONSUMER LAKEHOUSE",16,GREEN,700),
+        '<rect x="370" y="955" width="1490" height="315" rx="18" fill="#F0F5FA" stroke="#C2D5E6" stroke-dasharray="5 7"/>',
+        text(800,988,"AZURE QUERY SERVICE  /  SEPARATE FROM DATA REFRESH",16,BLUE,700)]
+    for a,b,label,path,x,y,control in EDGES:parts.append(edge(path,label,x,y,control))
+    for key in NODES:parts.append(lakehouse() if key=="lakehouse" else card(key))
+    parts += [text(364,836,"Batch ingestion, mirror replication and raw OneLake availability have independent freshness and retention.",17,MUTED),
+        text(800,1190,"Vault / Blob: NSP Enforced + subscription admission. Logs: Transition, not perimeter-enforced.",15,MUTED),
+        edge("M60 1320H125"),text(140,1326,"Data / query flow",16,MUTED),edge("M345 1320H410",control=True),text(425,1326,"Identity / operations",16,MUTED),
+        text(1840,1310,"Era Jira/CRM simulations · generated GitHub · synthetic Snowflake",16,INK,500,"end"),
+        text(1840,1338,"Original Microsoft service icons · no Microsoft endorsement or production-readiness claim",15,MUTED,400,"end"),'</g></svg>']
+    return '\n'.join(parts)
 
 
-def render_builder() -> dict:
-    entries = [
-        ("client", "Claude / MCP client (external)", 70, 330, "general/10783-icon-service-Browser.svg"),
-        ("entra", "Microsoft Entra ID OAuth apps", 500, 140, "identity/10232-icon-service-App-Registrations.svg"),
-        ("mcp", "Remote MCP — Azure Container Apps", 500, 330, "other/02884-icon-service-Worker-Container-App.svg"),
-        ("ontology", "Fabric IQ ontology", 1200, 330, "fabric/microsoft-fabric.svg"),
-        ("agent", "Published Fabric data agent", 1520, 330, "fabric/fabric-data-agent.svg"),
-        ("vault", "Azure Key Vault — NSP Enforced; PNA disabled", 420, 620, "security/10245-icon-service-Key-Vaults.svg"),
-        ("jobs", "Private Blob — NSP Enforced; PNA disabled", 710, 620, "storage/10086-icon-service-Storage-Accounts.svg"),
-        ("logs", "Log Analytics — NSP Transition, not enforced", 1000, 620, "analytics/00009-icon-service-Log-Analytics-Workspaces.svg"),
-        ("engineering", "Engineering lakehouse", 1300, 650, "fabric/fabric-lakehouse.svg"),
-        ("landing", "Snowflake landing lakehouse", 1610, 650, "fabric/fabric-lakehouse.svg"),
-        ("sources", "External: Era Jira, CRM + synthetic GitHub", 60, 960, "general/10801-icon-service-Files.svg"),
-        ("ingest", "Fabric pipelines + Eventhouse", 440, 960, "fabric/fabric-eventhouse.svg"),
-        ("snowflake", "External: Snowflake demo schema", 1190, 960, "general/10801-icon-service-Files.svg"),
-        ("copy", "Fabric Snowflake Copy pipeline", 1610, 960, "fabric/fabric-data-pipeline.svg"),
-    ]
-    links = [
-        ("client", "entra", "Sign in"), ("client", "mcp", "HTTPS /mcp"),
-        ("mcp", "entra", "Delegated OBO"), ("mcp", "ontology", "Delegated read-only tools"),
-        ("mcp", "agent", "Delegated read-only tools"), ("mcp", "vault", "NSP subscription rule + scoped RBAC"),
-        ("mcp", "jobs", "NSP + scoped RBAC; owned jobs"), ("mcp", "logs", "Safe events; normal Azure RBAC"),
-        ("engineering", "ontology", "Bound entities"), ("landing", "ontology", "Bound entities"),
-        ("engineering", "agent", "Selected tables"), ("landing", "agent", "Selected tables"),
-        ("ontology", "agent", "Context source"), ("sources", "ingest", "Ingest"),
-        ("ingest", "engineering", "Materialize snapshot"), ("snowflake", "copy", "Scoped reader"),
-        ("copy", "landing", "Typed rows"),
-    ]
-    return {
-        "nodes": [{"id": i, "type": "azureNode", "position": {"x": x, "y": y},
-                   "data": {"label": label, "iconPath": ICON_ROOT + icon},
-                   "width": 250, "height": 130, "selected": False, "dragging": False}
-                  for i, label, x, y, icon in entries],
-        "edges": [{"id": f"{a}-{b}", "source": a, "target": b,
-                   "type": "smoothstep", "animated": True, "label": label,
-                   "style": {"stroke": BLUE, "strokeWidth": 2},
-                   "labelStyle": {"fill": MUTED, "fontSize": 13},
-                   "labelBgStyle": {"fill": "#ffffff", "fillOpacity": 0.94},
-                   "labelBgPadding": [8, 4], "labelBgBorderRadius": 4}
-                  for a, b, label in links],
-        "viewport": {"x": 0, "y": 0, "zoom": 0.65},
-    }
+def render_builder():
+    nodes=[]
+    for key,(title,x,y,w,h,_,icon,badge,lines) in NODES.items():
+        nodes.append({"id":key,"type":"azureNode","position":{"x":x,"y":y},
+            "data":{"label":title,"iconPath":ICON_ROOT+icon,"description":" · ".join([badge]+lines)},
+            "width":w,"height":h,"selected":False,"dragging":False})
+    return {"nodes":nodes,"edges":[{"id":a+'-'+b,"source":a,"target":b,"type":"smoothstep","animated":True,"label":label or {("normalize", "lakehouse"): "11 curated Delta tables", ("mcp", "vault"): "OBO credential", ("mcp", "logs"): "Safe operational events"}[(a,b)],
+        "style":{"stroke":"#82958F" if control else BLUE,"strokeWidth":2},"labelStyle":{"fill":MUTED,"fontSize":13},
+        "labelBgStyle":{"fill":"#ffffff","fillOpacity":.94},"labelBgPadding":[8,4],"labelBgBorderRadius":4}
+        for a,b,label,_,_,_,control in EDGES],"viewport":{"x":0,"y":0,"zoom":.65}}
 
 
-def main() -> None:
-    (HERE / "architecture.svg").write_text(render_svg(), encoding="utf-8")
-    (HERE / "architecture.builder.json").write_text(
-        json.dumps(render_builder(), indent=2) + "\n", encoding="utf-8")
-    print("Wrote architecture.svg and architecture.builder.json")
+def main():
+    (HERE/'architecture.svg').write_text(render_svg(),encoding='utf-8')
+    (HERE/'architecture.builder.json').write_text(json.dumps(render_builder(),indent=2)+'\n',encoding='utf-8')
+    print('Wrote architecture.svg and architecture.builder.json')
 
 
-if __name__ == "__main__":
-    main()
+if __name__=='__main__':main()

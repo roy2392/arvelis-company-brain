@@ -44,6 +44,7 @@ TF_KEYS = {
     "enable_github_deployment", "github_repository", "github_environment",
     "ontology_metadata_preflight_enabled", "enable_monitoring", "monitoring_action_group_ids",
     "ontology_refresh_grant_diagnostic_enabled",
+    "ontology_auth_code_diagnostic_until", "ontology_auth_code_trust_aca_ingress",
 }
 GUID_KEYS = {"subscription_id", "tenant_id", "operator_object_id", "entra_client_id",
              "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id"}
@@ -155,9 +156,17 @@ def validate_config(config):
     for value in config.get("allowed_client_ids", []):
         uuid.UUID(value)
     for key in ("enable_service", "demo_provenance_enabled", "enable_github_deployment",
-                "ontology_metadata_preflight_enabled", "ontology_refresh_grant_diagnostic_enabled", "enable_monitoring"):
+                "ontology_metadata_preflight_enabled", "ontology_refresh_grant_diagnostic_enabled", "enable_monitoring",
+                "ontology_auth_code_trust_aca_ingress"):
         if key in config and type(config[key]) is not bool:
             raise ValueError("Use an explicit JSON boolean for " + key)
+    diagnostic_until = config.get("ontology_auth_code_diagnostic_until", 0)
+    if (type(diagnostic_until) is not int
+            or not 0 <= diagnostic_until <= dt.datetime.now(dt.timezone.utc).timestamp() + 900):
+        raise ValueError("Auth-code diagnostic requires zero or absolute Unix seconds within fifteen minutes")
+    if diagnostic_until and (not config.get("enable_service") or config.get("min_replicas", 1) != 1
+                             or config.get("max_replicas", 2) != 1):
+        raise ValueError("Auth-code diagnostic requires an enabled service with exactly one replica")
     action_groups = config.get("monitoring_action_group_ids", [])
     if (not isinstance(action_groups, list) or any(not isinstance(value, str) or not re.fullmatch(
             r"/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[A-Za-z0-9_.()-]{1,90}/providers/Microsoft.Insights/actionGroups/[A-Za-z0-9_.()-]{1,260}",
@@ -200,6 +209,11 @@ def fabric_bound_config(config, runtime):
         raise ValueError("Bind Fabric to new foundation inputs; do not rewrite a deployed service configuration")
     if not isinstance(runtime, dict):
         raise ValueError("Fabric runtime configuration must be an object")
+    if "lakehouse_layout" in runtime or "table_locations" in runtime:
+        from table_locations import table_locations
+        # Keep the legacy Azure field name, but never bind a stale pre-cutover
+        # landing ID when the runtime explicitly declares a consolidated layout.
+        table_locations(runtime)
     try:
         tenant = str(uuid.UUID(runtime["tenant_id"]))
         if tenant != str(uuid.UUID(config["tenant_id"])):

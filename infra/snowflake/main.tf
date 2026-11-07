@@ -20,6 +20,7 @@ resource "snowflake_table" "source" {
   database                    = snowflake_database.demo.name
   schema                      = snowflake_schema.demo.name
   name                        = each.key
+  change_tracking             = var.enable_fabric_mirroring
   data_retention_time_in_days = snowflake_schema.demo.data_retention_time_in_days
   dynamic "column" {
     for_each = each.value.columns
@@ -45,7 +46,7 @@ resource "snowflake_service_user" "reader" {
   name                           = var.reader_user_name
   login_name                     = var.reader_user_name
   display_name                   = var.reader_user_name
-  comment                        = "Read-only six-table synthetic Arvelis Fabric demo; expires after 30 days"
+  comment                        = var.enable_fabric_mirroring ? "Six-table synthetic Arvelis Fabric mirror; SELECT plus scoped stream creation; original expiry retained" : "Read-only six-table synthetic Arvelis Fabric demo; expires after 30 days"
   disabled                       = "false"
   default_role                   = snowflake_account_role.reader.name
   default_warehouse              = var.warehouse_name
@@ -101,4 +102,14 @@ resource "snowflake_grant_privileges_to_account_role" "table_select" {
     object_type = "TABLE"
     object_name = each.value.fully_qualified_name
   }
+}
+
+# Mirroring creates change streams in this one demo schema. It receives no
+# table ownership, data-write privileges, future SELECT grants or new lifetime.
+resource "snowflake_grant_privileges_to_account_role" "mirror_stream" {
+  count             = var.enable_fabric_mirroring ? 1 : 0
+  account_role_name = snowflake_account_role.reader.name
+  privileges        = ["CREATE STREAM"]
+  with_grant_option = false
+  on_schema { schema_name = snowflake_schema.demo.fully_qualified_name }
 }

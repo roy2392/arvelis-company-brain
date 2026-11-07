@@ -1,22 +1,61 @@
 # Arvelis infrastructure with Terraform
 
 For a separately named client reference deployment, start with the
-[complete deployment runbook](../docs/client-deployment.md). Its REST bootstrap
-creates all eleven Fabric items and the cloud refresh path, verifies source and
-target data, publishes the agent, and generates variables for this Terraform
-root to adopt every item. The existing demonstration adoption procedure below
-remains available and retains its original defaults. Keep the states separate.
+[complete deployment runbook](../docs/client-deployment.md). Prefer its explicit
+single-Lakehouse example when the native mirror and optional RTI OneLake sources
+are already prepared: one consumer Lakehouse holds eleven engineering/CRM tables
+and six mirrored Snowflake shortcuts. The REST workflow verifies source/target
+data, publishes the agent and generates adoption variables. The older
+two-Lakehouse workflow and demonstration defaults remain available. Keep the
+states separate; never apply demonstration defaults to a client environment.
 
 The two independent Terraform roots use the official providers pinned to
 `microsoft/fabric = 1.14.0` and `snowflakedb/snowflake = 2.23.0`. Provider versions
 and schemas were checked on 6 November 2026. Commit their dependency lock files.
-The existing five Fabric items and 20 Snowflake resources have been adopted
-successfully. Full post-apply plans for both roots report no changes.
+The five-item Fabric and 20-resource Snowflake adoption results recorded below
+describe the original 6 November two-Lakehouse demonstration, not proof for a new
+single-layout deployment.
 
 | Root | Managed resources | Preserved dependencies |
 | --- | --- | --- |
 | `snowflake/` | Demo database, schema, six table schemas, read-only account role, temporary service user, exact SELECT/USAGE grants | Existing Snowflake account and warehouse; authentication is external |
 | `fabric/` | Snowflake landing and engineering lakehouse metadata; runtime-tested Snowflake pipeline definition; existing ontology and data-agent metadata | Shared workspace and capacity; existing lakehouse data; connection credentials; Gen2 ontology and agent definitions |
+
+## Single-Lakehouse ownership
+
+The [single-layout example](../config/client-deployment.single-lakehouse.example.json)
+requires an existing capacity-backed workspace, an existing six-table native
+Snowflake mirror in that workspace and its reviewed `mirroring.json`. Optional
+raw RTI shortcuts require explicitly identified, already enabled OneLake source
+tables. The REST bootstrap does not create/start that mirror or enable RTI
+availability; those are separate reviewed source operations. It creates or
+reuses seven authored consumer/ingestion items and emits the actual adoption
+variables, including the existing mirror and six or ten internal shortcuts.
+
+For this layout, `manage_landing_lakehouse=false` and
+`manage_snowflake_pipeline=false` omit the legacy landing/Copy items in a new
+environment. `snowflake_mirror` imports the selected existing mirror with
+definition updates disabled. `onelake_shortcuts` imports the exact pointers;
+their source targets remain tracked. The shortcut request-only conflict policy
+is ignored on update because GET/import does not return it, while creation uses
+`Abort`. `prevent_destroy` remains enabled. Terraform does not start mirroring,
+schedule ingestion, publish the data agent, or guarantee source freshness.
+
+On the Snowflake root, `enable_fabric_mirroring=true` enables change tracking on
+the six contracted tables and grants CREATE STREAM only in their schema. Exact
+SELECT/USAGE grants, the reader's existing expiry and the external private key
+remain unchanged. This supports native mirroring's stream lifecycle; it does not
+grant table ownership, data writes or access to future tables. Review and apply
+this prerequisite separately before creating/enabling the mirror. Existing
+defaults retain the prior read-only Copy configuration.
+
+For an already adopted dual layout, first use the reviewed cutover and
+retirement workflow in the runbook. Disabling the legacy flags while those
+resources still exist in state is deliberately blocked by `prevent_destroy`.
+After explicitly reviewed external retirement, refresh and inspect provider
+404 reconciliation with the final variables. Never drop state preemptively or
+remove destruction guards to force an adoption plan through. The `moved` block
+preserves the prior landing resource address when adding its optional count.
 
 ## Adopt the existing demonstration
 

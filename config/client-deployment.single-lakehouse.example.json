@@ -1,0 +1,46 @@
+{
+  "tenant_id": "00000000-0000-0000-0000-000000000001",
+  "workspace_id": "00000000-0000-0000-0000-000000000002",
+  "workspace_name": "Company Brain Single Lakehouse",
+  "name_prefix": "CompanyBrain",
+  "data_profile": "bundled-demo",
+  "lakehouse_layout": "single",
+  "jira_connection_id": "00000000-0000-0000-0000-000000000003",
+  "jira_auth_mode": "connection",
+  "snowflake_connection_id": "00000000-0000-0000-0000-000000000004",
+  "snowflake_database": "YOUR_DEMO_DATABASE",
+  "snowflake_schema": "YOUR_DEMO_SCHEMA",
+  "snowflake_warehouse": "YOUR_EXISTING_WAREHOUSE",
+  "snowflake_username": "YOUR_EXISTING_READER",
+  "snowflake_role": "YOUR_EXISTING_READER_ROLE",
+  "engineering_snapshot_path": "/secure/outside-repository/approved-crm-delta",
+  "snowflake_mirror": {
+    "id": "00000000-0000-0000-0000-000000000005",
+    "name": "CompanyBrainSnowflakeMirror",
+    "definition_path": "/secure/outside-repository/reviewed-mirroring.json"
+  },
+  "shortcut_sources": {
+    "snowflake": {
+      "workspace_id": "00000000-0000-0000-0000-000000000002",
+      "item_id": "00000000-0000-0000-0000-000000000005",
+      "table_paths": {
+        "CUSTOMER_CONTRACTS": "Tables/YOUR_DEMO_SCHEMA/CUSTOMER_CONTRACTS",
+        "CUSTOMER_HEALTH_DAILY": "Tables/YOUR_DEMO_SCHEMA/CUSTOMER_HEALTH_DAILY",
+        "RETENTION_SIGNALS": "Tables/YOUR_DEMO_SCHEMA/RETENTION_SIGNALS",
+        "PRODUCT_FEATURES": "Tables/YOUR_DEMO_SCHEMA/PRODUCT_FEATURES",
+        "ISSUE_FEATURE_LINKS": "Tables/YOUR_DEMO_SCHEMA/ISSUE_FEATURE_LINKS",
+        "FEATURE_DEMAND": "Tables/YOUR_DEMO_SCHEMA/FEATURE_DEMAND"
+      }
+    },
+    "rti": {
+      "workspace_id": "00000000-0000-0000-0000-000000000002",
+      "item_id": "00000000-0000-0000-0000-000000000006",
+      "table_paths": {
+        "JiraIssues": "Tables/JiraIssues",
+        "GitHubRepositories": "Tables/GitHubRepositories",
+        "GitHubPullRequests": "Tables/GitHubPullRequests",
+        "GitHubCommits": "Tables/GitHubCommits"
+      }
+    }
+  }
+}

@@ -1,532 +1,446 @@
-# Building and operating a Fabric company brain
+# One Lakehouse with ontology
 
-## A sixty-minute engineering deep dive
+## A sixty-minute Fabric engineering deep dive
 
 **Audience:** Fabric engineers, data-platform leads and solution architects.
-**Session:** 60 minutes, including an 11-minute technical walkthrough.
-**Prepared:** 7 November 2026. Companion material: [slides](slides.json),
-[operator runbook](demo-runbook.md) and [source map](source-map.md).
+**Session:** 19 slides, 60 minutes, with an eleven-minute technical walkthrough.
+**Prepared:** 7 November 2026. [Slides](slides.json), [operator runbook](demo-runbook.md), [source map](source-map.md).
 
-The hour explains how a set of Fabric items becomes a deployed, queryable data
-product. Follow the implementation from connections and pipelines through
-Eventhouse, Delta tables, notebook transformations, ontology bindings and a
-published data agent. Then explain deployment ownership and routine operations.
-The demonstration data is simulated or synthetic; it exists to exercise these
-platform paths. Customer-impact analysis is not the subject of this session.
+This paper follows the data path into one Lakehouse, then follows the bindings
+that make its tables usable by an ontology and a published data agent. It also
+explains which component owns each change and how a customer operates the result.
+The example uses Era simulation data for Jira/CRM, generated GitHub activity and
+synthetic Snowflake scenarios. Those labels remain part of the data contract.
 
-This is an independent reference implementation, not an official Microsoft
-reference architecture. Describe implemented behavior separately from optional
-platform capabilities. Consult [current live status](../LIVE_STATUS.md) before
-presenting; a working example does not establish production readiness or every
-client's permissions and product eligibility.
+This is an independent reference implementation. Its Segoe UI typography and
+unchanged official Microsoft Fabric icons identify the underlying services.
+They do not imply Microsoft authorship or endorsement. The architecture below
+is the consolidation target. The operator must check the current publication,
+authentication and rehearsal state in the [runbook](demo-runbook.md) before
+claiming that every consumer step has completed. Data validation, consumer
+cutover and retirement are separate results.
 
-The companion slides use Segoe UI and unchanged official Microsoft Fabric icons.
-The artwork identifies Microsoft services; it does not imply Microsoft endorsement.
+## The exact hour
 
-## The sixty-minute agenda
-
-| Slide | Time | Engineering subject |
+| Slide | Time | Subject |
 | --- | --- | --- |
-| 1 | 00–02 | The system we will build and operate |
-| 2 | 02–04 | Deployed Fabric item inventory |
-| 3 | 04–07 | Data refresh and query topology |
-| 4 | 07–10 | Ingestion and connection contracts |
-| 5 | 10–13 | Notebook normalization |
-| 6 | 13–16 | Verification and refresh boundaries |
-| 7 | 16–19 | Snowflake Copy, mirroring and shortcuts |
-| 8 | 19–22 | Ontology concepts |
-| 9 | 22–25 | Binding the model to actual data |
-| 10 | 25–28 | Ontology lifecycle and change management |
-| 11 | 28–31 | Data agent, ontology context and optional graph |
-| 12 | 31–34 | Prerequisites and ownership |
-| 13 | 34–38 | Deployment phases |
-| 14 | 38–41 | Publish and adopt |
-| 15 | 41–43 | User access and query serving |
-| 16 | 43–49 | Engineering walkthrough |
-| 17 | 49–54 | Ontology, publication and deployment walkthrough |
-| 18 | 54–57 | Day-two operations and recovery |
-| 19 | 57–60 | Client decisions and questions |
+| 1 | 00–02 | One Lakehouse with ontology |
+| 2 | 02–04 | A focused Fabric workspace |
+| 3 | 04–07 | One semantic table surface |
+| 4 | 07–10 | Independent refresh clocks |
+| 5 | 10–13 | Table contracts and provenance |
+| 6 | 13–16 | Readiness across boundaries |
+| 7 | 16–19 | Snowflake mirroring and shortcuts |
+| 8 | 19–22 | Entities and relationships |
+| 9 | 22–25 | Lakehouse and ontology bindings |
+| 10 | 25–28 | Data, context and graph lifecycles |
+| 11 | 28–31 | The published query path |
+| 12 | 31–34 | Customer ownership |
+| 13 | 34–38 | Six migration phases |
+| 14 | 38–41 | Publication and Terraform ownership |
+| 15 | 41–43 | Access by operation |
+| 16 | 43–49 | Inside the single Lakehouse |
+| 17 | 49–54 | Bindings and the consumer |
+| 18 | 54–57 | Day 2 operations |
+| 19 | 57–60 | The customer operating model |
 
-## 00–02 — The system we will build and operate
+## 00–02 — One Lakehouse with ontology
 
-Open with a concrete engineering objective:
+The engineering objective is to make the system inspectable. A presenter should
+be able to point at a source, follow its physical data path, identify the table
+contract and trace a property back from the model to an original column. An
+operator should know which component changes when a source schema, identity or
+refresh requirement changes.
 
-> We will trace how source data becomes typed Fabric tables, how a model binds
-> to those tables, and how a published agent queries them. You will see what
-> we deploy, what the customer must supply, and how the system is operated.
+The common Lakehouse makes the table surface simpler to explain. It does not
+merge source ownership or erase different refresh clocks. Eleven tables belong
+to the engineering normalization process. Six other tables are internal
+shortcuts to a native Snowflake mirror. Their provenance, storage ownership and
+update mechanisms remain distinct.
 
-Keep one architecture diagram visible throughout the explanation. The essential
-sequence is connection, ingestion, materialization, verification, binding,
-publication and consumption. Each step has an input, an output and an owner.
-The model and agent do not replace the ingestion or data-quality work.
+The model supplies semantic names, keys and relationships. The published agent
+selects the permitted tables and ontology context. These components depend on
+data engineering and access controls rather than replacing them.
 
-The example contains engineering and Snowflake records so that the paths are
-real and inspectable. Spend only a sentence on their demonstration provenance.
-Use the remaining time to establish what the audience will be able to explain
-at the end: which component to change, how that change reaches a published
-consumer, and where to look when a stage fails.
+## 02–04 — A focused Fabric workspace
 
-## 02–04 — Read the deployed Fabric inventory
+The target contains seven foundation items plus a separately managed native
+Snowflake mirror. The workspace and capacity are external prerequisites. Ten
+shortcut paths live inside the Lakehouse and do not add ten workspace items.
 
-Show the workspace as an inventory of responsibilities rather than a list of
-product names. The bootstrap authors an Eventhouse and KQL database, two
-lakehouses, Jira/GitHub/Snowflake ingestion pipelines, a combined refresh
-pipeline, a normalization notebook, a Generation 2 ontology and a data agent.
-These are eleven authored items. The observed workspace contains seventeen items,
-including six additional backing items and SQL endpoints. These include an
-Eventhouse, KQL databases and a Graph Model. The Graph Model
-origin is unverified; its presence does not prove materialization or query readiness.
+| Authored item | Responsibility |
+| --- | --- |
+| Eventhouse | Host the engineering staging workload |
+| KQL database | Hold the four raw engineering tables and serve normalization reads |
+| Lakehouse | Expose eleven `dbo` tables and six `snowflake` table shortcuts |
+| Notebook | Normalize the engineering/CRM inputs and write the eleven managed tables |
+| Combined refresh pipeline | Order the five batch activities |
+| Ontology | Define entities, keys, properties, relationships and backing bindings |
+| Data agent | Publish selected table access with ontology context |
+| Native Snowflake mirror | Replicate the six explicitly selected source tables into OneLake |
 
-| Item | Responsibility | Output used by the next stage |
+Eight is an authored target count, not a claim about the final workspace total.
+SQL endpoints and other backing items require a fresh inventory and ownership
+review. A previously observed GraphModel item has an unverified creation origin.
+Its presence does not establish graph materialization or query readiness.
+
+Four legacy authored items are retirement candidates: the old Snowflake landing
+Lakehouse and the standalone Snowflake Copy, Jira and generated-GitHub pipelines.
+The combined pipeline embeds source activities directly. Retaining its source
+templates does not require retaining separate pipeline items. No retirement is
+implied by a smaller target diagram.
+
+## 04–07 — One semantic table surface
+
+Draw the common Lakehouse prominently and distinguish its Tables and Files areas.
+
+| Source path | Destination in the common Lakehouse | Semantic use |
 | --- | --- | --- |
-| Eventhouse / KQL database | Hold queryable engineering staging records | KQL projections for normalization |
-| Engineering lakehouse | Hold normalized engineering and staged customer context | Typed Delta tables |
-| Snowflake landing lakehouse | Hold explicitly materialized Snowflake data | Typed Delta tables in a separate source boundary |
-| Ingestion and refresh pipelines | Execute copies and order dependent work | Completed activities and updated source datasets |
-| Normalization notebook | Apply explicit transformations and schemas | Engineering tables and a completion report |
-| Ontology | Describe entity identities, properties, relationships and bindings | Reusable semantic context |
-| Published data agent | Select authorized sources and answer requests | Source queries and returned evidence |
-
-Use the configured item names in the live workspace, not original demonstration
-IDs copied from another environment. The bootstrap discovers the actual IDs and
-carries them into its generated configuration.
-
-## 04–07 — Separate refresh from query execution
-
-Draw two paths. The refresh path reads source systems, stages data, runs the
-notebook and materializes tables. The query path starts with an authenticated
-request and reads the sources selected by the published agent. Asking another
-question does not refresh Jira or copy Snowflake again.
-
-Jira arrives through a REST Copy activity into Eventhouse. The example's GitHub
-records are generated there from Jira; this is not a deployed GitHub connector.
-The engineering notebook reads those staging tables and the approved staged
-CRM inputs. Snowflake Copy activities write a separate landing lakehouse.
-The normalization activity waits for the required ingestion dependencies.
-The combined refresh embeds these activity definitions; it does not invoke
-the separately authored ingestion pipelines as child jobs.
-
-OneLake is the storage layer for the lakehouse tables. Delta table metadata
-identifies the active files and schema for a snapshot. The SQL analytics endpoint
-is another access surface over supported lakehouse tables; it is not a separate
-copy job in this design. Eventhouse/KQL is the staging and query workload used
-here; do not describe it as a folder inside the engineering lakehouse.
-
-End on the consumer path: published source selections and ontology context lead
-to a data-agent query. The Azure MCP service handles client transport, delegated
-identity and temporary result jobs. It does not transform the Fabric datasets.
-
-## 07–10 — Explain ingestion as a contract
-
-Start with the inputs to a Copy activity: an approved connection, an explicit
-source query or table, a destination, type mapping and failure policy. A
-connection ID identifies an existing authorized connection; it is not a secret
-and does not establish that the current caller can use it.
-
-For Jira, show the REST source and pagination rule. The configured activity
-advances through pages and writes source records into the KQL staging table.
-The normalization query selects the latest source update per issue key, so raw
-staging row counts and distinct entity counts have different meanings.
-
-For generated GitHub activity, explain the dependency order and stable IDs.
-Anti-joins skip already ingested generated IDs. This makes repeated generation
-append-only for those identities; it is not an update mechanism that rewrites
-old generated PR states when Jira later changes.
-
-For Snowflake, show one representative activity rather than reading every
-column. Its explicit mappings and destination schema are part of the deployed
-contract. The pipeline uses the approved reader connection. Administrator
-credentials used for infrastructure adoption are separate from the runtime
-reader. Runtime source credentials are supplied through the approved connection
-or ephemeral input mechanism, never pasted into the presentation or a stored
-pipeline default.
-
-## 10–13 — Walk through the normalization notebook
-
-The notebook is source-controlled Python rendered into a Fabric notebook with
-non-secret deployment configuration. Fabric supplies the Spark session and
-runtime credentials. Execution does not depend on a developer's Mac, local
-checkout or local Azure CLI process.
-
-Explain four code regions in order. First, it checks the current workspace and
-deployment marker so a configuration error cannot silently target another
-lakehouse. Second, it reads KQL projections and staged CRM Delta inputs. Third,
-it normalizes stable identities, derives explicit relationship tables and
-preserves source fields. Duplicate or conflicting identities fail validation;
-unmatched references remain unmatched rather than being invented.
-
-Fourth, the notebook creates each Spark DataFrame using the declared schema,
-writes the table with Delta overwrite, and rereads its count and schema. The
-schema contract includes field names and types, not just a table name. A source
-field called `UpdatedAt` keeps that meaning; a transformation must not rename
-it into a different business event without source evidence.
-
-The writes are atomic at each Delta table, not one transaction across all
-engineering tables. A failure can leave an incomplete refresh across tables.
-The final notebook report appears after the loop completes; the wider workflow
-still requires independent verification before publication. The current
-reference uses full-table materialization and in-memory preparation of its
-bounded inputs. A production-scale change needs a deliberate incremental or
-distributed design rather than assuming this notebook is already that design.
-
-## 13–16 — Make refresh and verification separate stages
-
-Open the refresh graph. Jira success allows generated engineering activities to
-continue. Snowflake copies have their own activity states. The notebook depends
-on the required preceding activities. A pipeline run can finish in a terminal
-state without establishing that its output is fit for the model.
-
-The independent engineering check compares active Delta rows and physical
-schemas with Eventhouse projections and the approved staged CRM contract.
-The Snowflake check separately authenticates the source and compares its rows,
-keys, references and column types with the landing tables. These are data
-contracts, not model-answer tests. A row count alone misses changed values,
-wrong types and broken relationships.
-
-The publisher accepts verification only when it is complete, fresh and bound
-to the intended workspace and lakehouses. An upstream change during comparison
-can invalidate the result; the remedy is a deliberate refresh and new check,
-not relaxing the contract.
-
-Describe freshness using three clocks: source event time, completed refresh
-and verification time, and agent/context publication or refresh time. They are
-not interchangeable. This reference does not ship a credential-bearing refresh
-schedule. The client chooses an approved connection-authenticated schedule or
-scheduler, an acceptable freshness target and an owner for failures.
-
-## 16–19 — Choose the Snowflake access path deliberately
-
-The implemented path copies ordinary Snowflake tables into Delta tables in the
-landing lakehouse. It gives this reference explicit materialization, type
-mapping and source/target comparison boundaries. It is not evidence that Copy
-is cheapest or the best long-term path for every client.
-
-| Path | What happens | Engineering question |
-| --- | --- | --- |
-| Implemented Copy | A scheduled or manual operation materializes a refreshed copy | What refresh window, mapping and recovery process do we need? |
-| Native Snowflake mirroring | Ordinary tables replicate into a Fabric mirrored database | Are source eligibility, permissions, types and update/delete behavior suitable? |
-| Shortcut to mirrored tables | A lakehouse references data already replicated into OneLake | Which consumer needs the lakehouse access surface and how will it bind? |
-| Direct Iceberg shortcut | Fabric accesses compatible table files and metadata in supported storage | Are the table format, storage access and features supported? |
-
-A shortcut does not make arbitrary Snowflake SQL tables a zero-copy file
-source. Native mirroring plus a shortcut still includes the replication step.
-For this project's current ordinary tables, evaluate mirroring as the first
-alternative; validate it in an isolated target with the same data contracts.
-The existing reader's grants do not automatically authorize a new mirroring
-configuration. No mirroring, Iceberg migration or Project Osmos execution is
-implemented by this reference. See [the integration comparison](../data-integration-options.md)
-and the current [Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake)
-and [OneLake Iceberg](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables)
-documentation.
-
-## 19–22 — Explain ontology concepts without starting with a graph
-
-An entity type gives a stable semantic identity to a class of records. Its key
-identifies an instance; properties describe that instance. A relationship type
-states how instances relate. A data binding connects that model to concrete
-source fields. These concepts are useful before choosing a graph execution
-surface or drawing a large network visualization.
-
-Use one entity from the deployed model. Show its name, key property, one typed
-property and backing column. Then show one relationship with its source and
-target keys. The audience should be able to follow the model back to an actual
-table column rather than treating the ontology as generated prose.
-
-The repository authors a Generation 2 TMDL ontology. Its definitions separate
-logical entities and relationships from physical table and source expressions.
-The rules and descriptions carry domain meaning, but the model does not ingest
-source rows, fix bad keys or confer new data permissions. Missing source
-relationships remain a data-quality decision.
-
-Keep the platform and this reference distinct. This model uses explicit keys;
-current ontology modeling also permits keyless entities, while graph projection
-requires keys. Ontology/context and graph capabilities discussed here have
-preview boundaries that the client must check for its environment.
-
-## 22–25 — Bind the model to actual data
-
-A portable ontology template contains logical structure. Deployment must rebind
-its physical source locations to the target environment. This reference uses
-engineering and Snowflake landing lakehouses, actual workspace/item identities
-and their reviewed schemas. A friendly item name by itself is not sufficient.
-
-The publisher waits for required table metadata, checks SQL metadata discovery,
-and reads the service's source descriptions. Table and column identifiers come
-from that discovery; identifiers from the original demonstration are not copied
-into a new agent. Property backing columns and relationship keys must remain
-consistent with the transformed data.
-
-Distinguish three views during the demonstration: the ontology's semantic
-entity/property mapping, the physical table schema, and the data agent's
-selected source/table/column context. A graph drawing alone does not establish
-that all three match. Conversely, a source table existing in OneLake does not
-mean a draft or published agent has selected it.
-
-For a new client, begin with a small explicit binding and read it back. Expand
-after keys, types and references are understood. Treat schema drift as a model
-change requiring an updated transformation contract, binding review and
-published-consumer check. The current binding paths are implementation choices;
-consult the current platform binding documentation before selecting a different
-source type. The current [binding documentation](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)
-lists Eventhouse, KQL database, lakehouse, mirrored database, semantic model,
-SQL database and Warehouse sources. Semantic-model binding requires Read and
-Build permission. Those platform options do not mean this deployment has
-implemented each one; its model is bound to the two reviewed lakehouses.
-
-## 25–28 — Give the ontology an explicit lifecycle
-
-Describe the lifecycle as model definition, physical binding, metadata discovery,
-validation, publication and consumer verification. These stages need their own
-state because a saved draft can differ from the version a consumer uses.
-
-The bootstrap records owned item IDs and refuses ambiguous collisions. During
-publication, the REST workflow rebinds definitions, verifies their readback,
-discovers real source elements, selects required tables and columns, publishes
-the agent, and checks the published bindings. A completed create call is only
-an item-creation result; it is not successful publication or query execution.
-
-Plan changes by their impact. A new descriptive property may need an ontology
-and context update. A changed key can affect relationships, transformation
-contracts and downstream query behavior. A source move requires new bindings.
-Changing the serving image is a separate lifecycle from all of these.
-
-Keep the reviewed definition and the target configuration together. Use
-controlled updates and readback rather than portal edits that silently diverge
-from source. Recovery means resuming a known stage or restoring compatible
-configuration; it does not mean blindly recreating an item after a timeout.
-
-## 28–31 — Distinguish agent context from graph materialization
-
-The implemented data-agent path is table-backed and includes ontology context.
-The ontology supplies semantic meaning; the data agent selects an underlying
-data source and generates the relevant query. Microsoft documents SQL, KQL and
-DAX execution against underlying sources under the requesting user's permissions.
-It does not describe ontology context as a separate ontology query execution
-endpoint. See [ontology sources for data agents](https://learn.microsoft.com/fabric/data-science/data-agent-ontology-sources).
-
-Platform context refresh, source-data refresh and this project's definition
-publication are separate operations. A table change, a model change and an
-agent-context update need not become visible at the same instant. The documented
-context refresh can be automatic or manual; it does not run this project's
-source-ingestion pipeline.
-
-Optional ontology graph materialization is another path. It explicitly projects
-eligible entity and relationship data into a graph and has its own source
-requirements, selected subset and refresh schedule. Current documentation
-requires keys and eligible Delta-backed lakehouse or mirrored-database data,
-with one backing table per projected entity. Those are graph-projection
-constraints, not universal ontology-binding limits. A backing Graph Model is
-observed in the workspace, with creation origin unverified. This workflow does not explicitly
-configure or validate graph materialization, graph queries or graph refresh.
-An item or semantic relationship diagram alone does not establish those outcomes. See
-[ontology graph materialization](https://learn.microsoft.com/fabric/iq/ontology/how-to-use-ontology-graph).
-
-The remote service also exposes a separate ontology MCP route. Its current
-unresolved delegated authorization outcome is distinct from the working
-published data-agent route. Use the latter for the live request; show ontology
-model and bindings in Fabric without pretending a failed execution route works.
-
-## 31–34 — Assign prerequisites and ownership
-
-Start from a customer-owned environment, not an empty subscription. The operator
-needs an eligible active Fabric capacity, an intended tenant/workspace boundary,
-approved source connections and data, and the permissions required to create
-and administer the selected items. The application user separately needs access
-to the sources it queries. Administrative access is not a substitute for a
-proper consumer authorization design.
-
-| Surface | What this implementation creates or manages | What remains customer/operator-owned |
-| --- | --- | --- |
-| Fabric workspace / capacity | Resolves the reviewed workspace or creates a separately named workspace when configured | Capacity provisioning, eligibility, sizing and lifecycle; authorization of the target workspace |
-| Fabric items | Eventhouse/KQL database, two lakehouses, ingestion/refresh pipelines, normalization notebook, ontology and agent | Approved input data, connection credentials, refresh policy and source contracts |
-| Snowflake | Configured database/schema/table definitions and scoped reader role/user/grants through its Terraform root | Existing account and warehouse, administrative authentication, approved row loading and credential renewal |
-| Azure runtime | Container Apps, registry, identity, vault/storage references, logging/network and optional monitoring resources | Subscription policy, deployment permissions, operational owners and cost decisions |
-| Entra registration | Separate reviewed registration workflow supplies application identities and configured consent relationships | Administrator authorization, user consent/access, credential custody and rotation |
-| Published definitions | REST workflow owns Generation 2 ontology and data-agent publication | Model-change review and independent consumer acceptance |
-
-Source rows, tokens, private keys and Terraform state are not portable
-presentation artifacts. The curated code package needs separately authorized
-inputs. Official Fabric skills can assist authoring and operations; they are not
-all of this runtime. Project Osmos is a separate optional engineering capability,
-not a deployed component of this workflow.
-
-## 34–38 — Deploy in reviewable phases
-
-Walk through the [client deployment guide](../client-deployment.md) as a sequence
-of changing system states. Avoid presenting a wall of shell commands.
-
-1. **Supply and validate inputs.** Choose target names, tenant/workspace or
-   capacity, source connections, schemas and approved staged CRM inputs. Check
-   prerequisites before asking a provisioning command to create anything.
-2. **Inventory and plan.** Resolve the target workspace and items, distinguish
-   known IDs from new resources, and freeze the reviewed specification and
-   definition versions. A matching name is not permission to adopt an unknown item.
-3. **Create the data path.** Create or verify staging, lakehouses, pipelines and
-   notebook. Record actual item IDs. Wait for dependent endpoints and verify
-   saved definitions. This phase does not publish the ontology/agent.
-4. **Seed and initialize.** Stage the approved immutable CRM inputs and their
-   deployment marker; initialize the required Eventhouse schemas. Publishing
-   Delta logs follows their referenced data files.
-5. **Run the Fabric refresh.** Submit once, retain the job handle and inspect
-   its terminal state. The work runs in Fabric after submission; the operator's
-   shell does not need to remain the execution engine.
-6. **Verify the outputs.** Compare live engineering and Snowflake source/target
-   contracts. Stop on stale, incomplete or differently scoped verification.
-7. **Publish, adopt and bind the consumer.** Publish the model/agent, adopt
-   infrastructure into its intended Terraform state, and bind the Azure runtime
-   to the exact generated Fabric IDs and agent tool name.
-
-The Azure side is staged as well: reviewed foundation, authorized application
-registration and credential references, committed image build, reviewed service
-plan, apply, then authenticated verification. The customer can understand and
-approve a concrete change at each boundary. No deployment shortcut should
-silently grant wider access or replace an unexpected existing resource.
-
-## 38–41 — Publish definitions and adopt infrastructure
-
-Terraform and the REST publisher have complementary responsibilities in this
-repository. Terraform manages the infrastructure resources represented by the
-pinned providers. The Generation 2 ontology/data-agent definition paths are
-owned by the versioned REST publication workflow; the current Fabric Terraform
-module adopts their metadata without attempting to overwrite those definitions.
-
-The Fabric adoption inputs include the created item IDs and definition paths.
-Import associates existing resources with the intended state; it does not mean
-creating another copy. Pipeline and notebook definitions are represented where
-the module supports them. KQL database adoption checks its actual parent
-Eventhouse and database type while respecting the provider's create-only
-configuration behavior.
-
-Keep Azure, Fabric and Snowflake state boundaries explicit. Review a plan
-before apply and confirm the next plan is unchanged. This protects the
-infrastructure workflow; it does not prove fresh data, selected source columns
-or correct generated answers. `prevent_destroy` is a Terraform configuration
-guard, not a universal Fabric portal deletion lock.
-
-The final handoff copies the generated workspace/item IDs and exact published
-agent tool name into the Azure configuration. Correct IDs with an old tool
-name still produce a broken integration. A fresh authenticated request confirms
-that the deployed runtime reaches the intended published consumer.
-
-## 41–43 — Preserve user access through the query path
-
-The remote MCP service validates the caller's token and approved client, then
-uses delegated access to reach Fabric as that user. Managed identity accesses
-Azure dependencies such as the job store and vault; it is not the user's
-Fabric data authority. The caller still needs the relevant downstream rights.
-
-A long-running question becomes a bounded owner-scoped job. The client receives
-a handle and polls that handle, rather than submitting another copy of the
-question. Temporary results are stored with an expiry. Worker leases support
-interruption detection, and cleanup releases admission slots. The service does
-not persist the user's token for later replay.
-
-The MCP Apps view renders the existing returned evidence without issuing new
-source queries. The model's explanation and the literal source fields are
-different outputs. For this session, use the rehearsed native Claude client;
-a separate browser-host rendering limitation remains open. Keep access testing,
-policy changes and credential work outside the demonstration window.
-
-## 43–49 — Show the engineering path
-
-Launch the approved ordinary question in native Claude at the beginning of the
-walkthrough, then let it run while explaining Fabric. The question is only the
-consumer trigger; do not spend the session analyzing its commercial conclusion.
-
-Move through the preloaded workspace inventory, refresh pipeline designer,
-Eventhouse query, normalization notebook and lakehouse table schema. For each
-screen answer three questions: what is its input, what work happens here, and
-what does the next component consume? Show existing definitions and a completed
-run; do not launch a refresh or edit source data in this short window.
-
-In Eventhouse, use a narrow, prepared read-only query to contrast staging rows
-with the latest entity projection. In the notebook, show the workspace guard,
-exact-key transformation, explicit schema and Delta write/readback. In the
-lakehouses, show the resulting fields and types, plus recorded snapshot/version
-context. Avoid a grid of every source row. The deployed source binding and
-schema are the point of the demonstration.
-
-The [operator runbook](demo-runbook.md) assigns exact screen times and fallback
-rules. A prepared screenshot or completed run can explain a stage, but must not
-be described as a newly executed refresh.
-
-## 49–54 — Show ontology, publication and deployment
-
-In the ontology authoring view, select one entity, its key, one backing property
-and one relationship. Locate the corresponding lakehouse column. Then open the
-published data agent's source selection and distinguish it from a saved draft.
-This connects the logical model to the actual query surface.
-
-Use a sanitized repository view for the deployment boundary: the specification
-shape, the create/verify/publish stages, and the Terraform ownership map. Do not
-open populated runtime variables or Terraform state. Explain how generated IDs
-and the exact agent tool name cross the handoff. No apply or publication action
-is required to demonstrate an already deployed system.
-
-Return to the native client's completed result. Show the one question's tool
-submission/polling sequence and the evidence card's literal field labels. State
-that the agent used the published sources; it did not refresh the upstream
-systems at question time. Keep generated prose separate from the returned
-fields. If the result is not complete at the scheduled return, follow the
-bounded fallback rather than adding a second query or a corrective answer prompt.
-
-## 54–57 — Operate the data product on day two
-
-Organize operations by failing layer. A healthy MCP endpoint with a paused
-Fabric capacity is an upstream-dependency problem. A failed Copy activity is
-an ingestion problem. A schema mismatch is a contract problem. An unpublished
-source selection is a consumer-binding problem. An expired connection credential
-is an identity problem. Diagnose the layer before retrying or changing access.
-
-Assign an owner to refresh cadence and freshness, model/publication changes,
-query-serving health, credentials, capacity and cost. The current monitoring
-rules are portal-only, with no notification recipients configured. Local
-Terraform state needs protected backups; collaborative operation needs a
-secured backend with locking. Credential rotation is an explicit operating
-procedure, not a side effect of rerunning bootstrap.
-
-For a source refresh, inspect the existing job before resubmission. For an
-interrupted query, retrieve its terminal state rather than silently replaying
-it. For a service rollout, retain the prior compatible image/configuration,
-review the exact plan, verify serving health and run the intended query. An
-image rollback does not undo source writes or reverse a schema migration.
-Atomic local checkpoints protect a complete previous journal; an uncertain
-remote create before its first checkpoint still requires reconciliation.
-
-Use [cloud operations](../cloud-operations.md) for the procedures and
-[credential rotation](../credential-rotation.md) for the separate identity work.
-Keep receipt inventories and test counts in operator material, not on the
-customer's main architecture slides.
-
-## 57–60 — Make the client's next decisions concrete
-
-Close with the decisions that change the architecture: which source systems
-and approved connections will supply data; Copy versus replication/shortcut
-requirements; acceptable refresh latency; model/key/schema ownership; consumer
-users and data permissions; and who operates capacity, credentials and recovery.
-
-Use questions to locate the next engineering task. Does a source require an
-incremental model? Does the client need an entity graph, table-backed querying,
-or both? Which transformations are shared data products rather than agent-only
-preparation? Which definitions can the chosen provider own, and which require
-a versioned API workflow? The answers shape a deployment plan; they are not an
-implicit agreement to create new access or a production service.
-
-The demonstrated reference has a working bounded native data-agent path.
-Optional graph materialization, the separate ontology MCP authorization route,
-remaining independent access cases and complete client release acceptance are
-separate matters. Keep those boundaries in the handoff while making the
-implemented Fabric engineering path clear and useful.
-
-## References for the presenter
-
-Use the [source map](source-map.md) for implementation pointers and current
-platform documentation. The main technical references are the
-[architecture](../architecture.md), [deployment sequence](../client-deployment.md),
-[Fabric/Snowflake ownership](../../infra/README.md), [Azure deployment](../../infra/azure/README.md),
-[normalization source](../../scripts/fabric_normalize_engineering.py),
-[ontology template](../../fabric/templates/CompanyBrainOntology), and
-[operating guide](../cloud-operations.md). The current live result and unresolved
-limits belong in [live status](../LIVE_STATUS.md), not in a timeless claim that
-all routes or clients work. The client paper contains no private environment
-configuration, credentials or source-record values.
+| Jira REST Copy and generated GitHub, staged in KQL, then notebook normalization with approved CRM inputs | Eleven managed Delta tables in `Tables/dbo` | Selected engineering/CRM tables |
+| Native Snowflake replication into OneLake, then internal shortcuts | Six table shortcuts in `Tables/snowflake` | Selected synthetic Snowflake tables |
+| KQL OneLake availability, then internal shortcuts | Four raw paths in `Files/raw` | Inspection only, outside the seventeen semantic tables |
+
+The notebook continues to read the owning KQL database. Raw Files shortcuts make
+exported data inspectable but are not a new dependency for normalization. The
+ontology binds the seventeen Tables entries. The target agent mounts one
+physical Lakehouse source and retains ontology context.
+
+A question reads the prepared system. It does not start Jira ingestion, rerun
+normalization or force a Snowflake replication cycle. Show the query arrow back
+to the Lakehouse separately from the data movement arrows.
+
+## 07–10 — Independent refresh clocks
+
+The consolidated batch pipeline has five inlined activities: one Jira Copy,
+three sequential generated-GitHub activities and one normalization notebook.
+There is no Snowflake Copy branch in this definition. Normalization waits for
+the engineering branch. The pipeline does not invoke standalone child pipelines.
+
+The native Snowflake mirror has its own snapshot and change-replication state.
+Observe its table progress independently of the batch job. The four KQL OneLake
+availability policies target five minutes. That target describes export
+latency, not a five-minute source-ingestion schedule or an availability SLA.
+Actual progress and source timestamps still matter. Microsoft documents the
+separate [Eventhouse OneLake availability lifecycle](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-house-onelake-availability).
+
+This consolidation introduces no continuous Jira/GitHub producer, Eventstream
+or recurring schedule. The generated GitHub path remains a demonstration
+transformation. It uses stable identifiers and does not represent a deployed
+GitHub connector. A client must separately choose the source ingestion strategy
+and refresh schedule it needs.
+
+## 10–13 — Table contracts and provenance
+
+The notebook validates its deployment target, reads the latest relevant Jira
+records by stable key, incorporates approved CRM inputs and builds explicit
+engineering entities and bridges. It writes eleven declared Delta tables under
+`dbo`, then checks their outputs. Each table has its own transaction. There is
+no single transaction across all seventeen semantic tables.
+
+The six `snowflake` tables are read-only shortcut targets. The notebook and
+legacy Copy helper must not overwrite them. A generated location manifest
+records source family, workspace, item, schema, table and storage mode. Both
+publication and independent readers use that manifest, avoiding table-name
+casing as a location heuristic.
+
+Native mirroring adds `METADATA$ROW_ID`, which Snowflake describes as a stream
+row identifier for change tracking. The verifier checks its observed string
+type, retains it in the full physical-schema receipt and excludes it from the
+61 business columns. It rejects missing business fields, other unexpected
+columns and incompatible types. The agent leaves that metadata unselected.
+This is a narrowly checked provider field, not permission to discard arbitrary
+columns. See [Snowflake stream metadata](https://docs.snowflake.com/en/user-guide/streams-intro).
+
+Literal field meanings survive every step. `UpdatedAt` remains an update field,
+not a closure event. A source snapshot does not establish that no subsequent
+activity occurred. A relationship row proves that recorded path, not that it
+is the only possible relationship. Era, generated and synthetic labels remain
+visible even though the physical table surface is shared.
+
+## 13–16 — Readiness across boundaries
+
+Readiness has several independent checks. First establish the intended source
+items and replication/export state. Then check the exact shortcut targets.
+Read the data through the intended consumer locations and compare complete
+contracts and content. Only then change model bindings and publish a consumer.
+
+Engineering verification compares all eleven live Delta tables with current
+Eventhouse projections and the approved CRM inputs. Snowflake verification
+reads the actual source and the Lakehouse shortcuts, compares all business
+columns and rows, checks synthetic flags and unique keys, and validates live
+customer/Jira and feature references. A matching row count alone is insufficient.
+
+SQL endpoint table visibility is another boundary. Refresh metadata without
+recreating tables, discover the current table/column identifiers, and require
+the exact schema-qualified selections. Publication checks the saved model,
+agent sources, selected entities and draft/published agreement. A successful
+request under the intended user is the final consumer check.
+
+The current migration has fresh data-plane evidence for the eleven engineering
+tables and six Snowflake tables, including 287 matching Snowflake rows across
+61 business columns. That observation does not close pending authentication,
+consumer rehearsal or retirement work. The [operator runbook](demo-runbook.md)
+keeps the dated acceptance state separate from the architectural explanation.
+
+## 16–19 — Snowflake mirroring and shortcuts
+
+The source comprises ordinary Snowflake managed tables. Native mirroring
+replicates the selected data into OneLake and maintains changes. Internal
+shortcuts expose that replicated output in the existing Lakehouse. The shortcut
+itself is a reference; the upstream mirror is data movement. This architecture
+does not provide arbitrary Snowflake SQL federation or zero-copy ingestion.
+
+Direct Iceberg access is a different arrangement. It requires compatible table
+metadata, eligible storage and appropriate access. A table's presence in a
+Snowflake database does not by itself make direct Iceberg access possible.
+Source type and storage ownership determine the available path. See
+[Snowflake mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake)
+and [OneLake Iceberg tables](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-tables).
+
+The source owner must provide the documented permissions and change-tracking
+prerequisites. The implementation scopes selection to six tables and adds
+stream creation only in their reviewed schema. Source compute, network access,
+replication behavior and downstream Fabric permissions remain operating
+responsibilities. Review the current [limitations](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-limitations)
+and [cost considerations](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-mirroring-faq)
+for the customer's source and capacity. Do not infer a cost saving from the
+smaller workspace diagram.
+
+## 19–22 — Entities and relationships
+
+The Generation 2 template contains fifteen entities and nineteen semantic
+relationships over seventeen backing tables. An entity is a business concept
+with a stable identity and typed properties. The backing table remains the
+physical source. Properties and relationships need explicit descriptions and
+key mappings that match the actual data.
+
+Use a small structural example such as CustomerAccount, SupportCase and
+JiraIssue. Trace AccountId and CaseId, then show a bridge that links a case to an
+issue. This explains why entity and table counts differ. A diagram of a
+relationship does not repair missing source rows, enforce every foreign-key
+constraint or establish an exclusive relationship.
+
+Current ontology preview supports broader source bindings than this reference
+uses. The single-Lakehouse design is an implementation choice. Keep current
+platform capabilities distinct from the exact Generation 2 definitions in the
+repository. See [entity types](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-entity-types)
+and [relationship types](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-relationship-types).
+
+## 22–25 — Lakehouse and ontology bindings
+
+Start with the original column, then show the table partition, entity property
+and key. In the consolidated model, all seventeen table partitions use the same
+Lakehouse expression. Eleven explicitly use `dbo`; six use `snowflake`.
+The cutover changes physical source fields while preserving entity, relationship
+and model identities.
+
+Inspect one property mapping and one relationship mapping separately. A bound
+column that disappears or changes type must stop publication for review.
+Selecting a similarly named field would change the model contract. The
+location manifest, physical schema proof and source-controlled definitions let
+the reviewer check this without relying on a visual diagram alone.
+
+Current [binding documentation](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-bind-data)
+describes a broader preview surface. Restrictions for graph projection must not
+be presented as restrictions on every ordinary semantic binding.
+
+## 25–28 — Data, context and graph lifecycles
+
+Data freshness, semantic publication and optional graph materialization are
+separate operations. A source update does not publish a changed model. A model
+publication does not rerun the source pipeline. The data-agent preview documents
+ontology-context refresh every ten minutes or manually. That context clock does
+not refresh the underlying rows. See [ontology sources for data agents](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources).
+
+Graph projection has additional eligibility requirements for bound, keyed
+entities and supported backing tables. Creation, materialization and refresh
+are explicit lifecycle concerns. The workflow here does not prove graph
+materialization, graph execution or its refresh. An observed GraphModel item
+alone cannot establish any of them. See the current
+[ontology graph lifecycle](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph).
+
+Assign a change owner to each lifecycle. A model rollout should retain compatible
+source definitions and a clear recovery procedure. Graph recovery, image
+rollback and data recovery solve different problems.
+
+## 28–31 — The published query path
+
+The target data agent mounts one Lakehouse datasource with seventeen semantic
+tables and an ontology context. Context supplies entity names, relationships,
+synonyms and bindings. The underlying supported source executes the query under
+the requesting user's permissions. The Lakehouse path uses SQL. Other supported
+source types can use KQL or DAX.
+
+The remote MCP service validates access, submits a data-agent job and polls the
+same job for completion. It preserves source evidence separately from generated
+explanation. Standard tool text and source attachments provide the primary
+consumer surface. Optional app rendering and generated HTML artifacts are not
+required to prove that the tool returned evidence.
+
+The data-agent route and native ontology MCP route are separate interfaces.
+Success on one does not establish the other's authorization. Neither route
+should be described as mandatory graph traversal. The current implementation
+has no guarantee that every question becomes one federated query. See the
+[data-agent concept](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent).
+
+## 31–34 — Customer ownership
+
+The customer supplies eligible capacity, a workspace, approved connections and
+identities, network access and a source profile. The reference workflow consumes
+reviewed inputs. It does not create credentials on demand, adapt arbitrary
+schemas or supply live GitHub/CRM producers automatically.
+
+| Owner | Decisions and ongoing work |
+| --- | --- |
+| Source owner | Source access, authoritative keys, change tracking, schema changes and source compute |
+| Fabric platform owner | Capacity, mirror progress, raw availability, batch refresh, table contracts and monitoring |
+| Semantic owner | Entity meanings, relationships, selected columns, publication and context changes |
+| Consumer/service owner | Permitted users, MCP client access, serving health, credential rotation and incident response |
+
+These can be different people or one team, but the responsibilities remain
+explicit. Skills can assist with authoring. Project Osmos is not deployed in
+this implementation. Tool availability does not create autonomous operations.
+
+## 34–38 — Six migration phases
+
+1. **Capture:** retain current definitions, source contracts, resource identities
+   and ownership. Resolve ambiguity before making changes.
+2. **Prepare sources:** establish the exact six-table mirror and four KQL
+   OneLake exports. Observe their independent progress.
+3. **Create references:** add six `Tables/snowflake` shortcuts and four
+   `Files/raw` shortcuts. Reject conflicting targets rather than overwriting them.
+4. **Verify data:** check all seventeen contracts, source contents, keys and
+   references. Preserve full physical-schema evidence.
+5. **Switch consumers:** rebind the ontology, select one data source, publish
+   the agent, update the intended runtime binding and rehearse the consumer.
+6. **Adopt and review retirement:** reconcile Terraform ownership, obtain the
+   intended no-change result, and separately review removal of legacy items.
+
+The cutover plan records the baseline, desired definitions, configuration and
+implementation hashes. Applying it requires the exact reviewed plan hash and
+fresh source gates. The recovery journal saves intent and remote operation
+handles. An ambiguous submission requires inspection before another POST.
+Atomic local writes protect local progress but do not make a remote mutation
+and a local checkpoint one transaction.
+
+The client walkthrough performs none of these mutations. It explains an already
+prepared version, with clearly dated fallback views when necessary.
+
+## 38–41 — Publication and Terraform ownership
+
+Fabric REST owns Generation 2 ontology/agent definitions and publication. The
+pinned Terraform provider adopts supported metadata and supported resource
+configuration. Disabling definition updates in a provider leaves the REST
+workflow responsible for those definitions; it does not remove that ownership.
+
+Fabric Terraform covers the retained items, native mirror and internal shortcut
+bindings. Snowflake Terraform covers the scoped source prerequisites. Azure
+Terraform covers hosting, access configuration and runtime binding. Data rows,
+source credentials and user consent have separate lifecycles.
+
+Review plans for replacements and deletions. Reconcile old resource addresses
+before disabling a managed item. `prevent_destroy` protects the configured
+Terraform operation, not an arbitrary portal action. A no-change plan is useful
+configuration evidence, not proof of source freshness or answer correctness.
+The four legacy authored items remain candidates until dependencies and current
+consumer use are verified. Backing items and generated SQL endpoints are not
+retired by guessed count.
+
+## 41–43 — Access by operation
+
+Ingestion uses an approved source connection. Deployment uses the operator's
+scoped authority. Query serving uses the requesting user's delegated Fabric
+access. Azure managed identity serves the hosting dependencies. These boundaries
+should remain visible in the architecture.
+
+A successful metadata GET does not prove permission to execute an ontology
+MCP request. Native ontology initialization has returned HTTP 401 in this
+reference and remains pending controlled diagnosis. Data consolidation alone
+does not establish an authentication repair. Current consolidated-client
+rehearsal and remaining access gates must have their own dated results.
+
+Do not widen permissions or conduct sign-in experiments during the customer
+session. Demonstrate the exact user, connector and route that has passed the
+pre-session check. The [OBO flow documentation](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
+explains the delegated boundary; it is not evidence that every downstream
+preview endpoint accepts a particular token.
+
+## 43–49 — Inside the single Lakehouse
+
+Use the first six demo minutes to make the physical path visible. Submit one
+ordinary consumer question only after the current route has passed rehearsal,
+then leave that same request running. Show the workspace's retained item roles,
+expand `dbo` and `snowflake`, and inspect one shortcut's actual target.
+
+Next show the six-table mirror's progress and the four `Files/raw` paths. Explain
+the five-minute raw export target separately from the mirror and batch clocks.
+Finish with the five-activity combined pipeline and the notebook's target guard,
+key normalization, explicit schemas and write/readback logic.
+
+Show a dated completed run. Do not press Run, Publish, grant access or write a
+table during the walkthrough. Keep source values incidental. The exact timing,
+screen sequence and failure handling are in the [runbook](demo-runbook.md).
+
+## 49–54 — Bindings and the consumer
+
+Trace a key/property and a relationship back to their schema-qualified columns.
+Then show the intended published agent's one Lakehouse source, seventeen table
+selections and ontology context. A matching source-controlled definition can
+explain the model if the authoring portal is unavailable, but it must be labeled
+as a definition view.
+
+Use a sanitized repository view to explain publication and Terraform ownership.
+At 52:30, return to the original request and inspect its completion state,
+literal source fields, attachments and provenance. Keep generated prose
+separate. Do not submit an answer key or corrective prompt to make the
+presentation appear successful.
+
+A request that is still pending or failed retains that status. A dated saved
+example is a fallback, not a completed live execution. The separate native
+ontology route must retain its actual observed result.
+
+## 54–57 — Day 2 operations
+
+Monitor mirror progress, KQL exports, batch refresh, semantic publication and
+serving independently. KQL retention affects exported raw contents. Snowflake
+schema changes or pause/restart behavior can affect replication and source
+cost. The notebook owns its eleven managed outputs and must never write the
+six mirror-backed shortcuts.
+
+For an interrupted deployment, inspect the existing operation and journal
+before replaying. For an interrupted query, poll the existing job and distinguish
+running, failed, interrupted and expired states. An image rollback does not
+reverse data writes or a model publication. Recovery procedures need an owner
+and a defined scope.
+
+Assign freshness objectives, credential expiry/rotation, capacity and cost
+ownership, alert recipients and response duties. Current portal-only alerts do
+not provide a paging service. The reference does not claim a production SLA or
+a deployed recurring source schedule.
+
+## 57–60 — The customer operating model
+
+Use the final three minutes to identify the client's source connectivity and
+network requirements, authoritative entity keys, freshness expectations,
+permitted users and operating team. Decide which aspects of the example's
+source profile require replacement or adaptation.
+
+The next deliverable is a scoped engineering plan with a reviewed migration
+window, acceptance checks and ownership. The source records exist to make the
+architecture inspectable. They do not prescribe the customer's business story
+or establish production readiness.
+
+## Implementation reading map
+
+- [Table locations](../../scripts/table_locations.py) defines the seventeen-table physical contract.
+- [Source setup](../../scripts/fabric_source_shortcuts.py) scopes the native mirror to six tables.
+- [Bootstrap and publication](../../scripts/deploy_fabric_solution.py) owns item dependencies, source selection and verification.
+- [Engineering normalization](../../scripts/fabric_normalize_engineering.py) owns the eleven curated tables.
+- [Snowflake verification](../../scripts/snowflake_fabric.py) compares source and consumer content and preserves physical metadata proof.
+- [Consumer cutover](../../scripts/cutover_single_lakehouse.py) preserves semantic identities and journals reviewed publication progress.
+- [Fabric](../../infra/fabric), [Snowflake](../../infra/snowflake) and [Azure](../../infra/azure) Terraform roots have separate ownership boundaries.
+
+The [source map](source-map.md) supplies the broader current platform references.
+The [live status](../LIVE_STATUS.md) and operator runbook contain deployment
+observations. Platform documentation and architectural diagrams alone do not
+establish the state of a particular environment.

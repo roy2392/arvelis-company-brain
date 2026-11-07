@@ -2,6 +2,7 @@
 data "fabric_workspace" "existing" { id = var.workspace_id }
 
 resource "fabric_lakehouse" "snowflake" {
+  count                     = var.manage_landing_lakehouse ? 1 : 0
   workspace_id              = data.fabric_workspace.existing.id
   display_name              = var.landing_lakehouse_name
   definition_update_enabled = false
@@ -9,6 +10,11 @@ resource "fabric_lakehouse" "snowflake" {
     prevent_destroy = true
     ignore_changes  = [description]
   }
+}
+
+moved {
+  from = fabric_lakehouse.snowflake
+  to   = fabric_lakehouse.snowflake[0]
 }
 resource "fabric_lakehouse" "engineering" {
   workspace_id              = data.fabric_workspace.existing.id

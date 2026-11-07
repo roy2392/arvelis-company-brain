@@ -18,6 +18,7 @@ import re
 import time
 from urllib.parse import urlencode
 import uuid
+from table_locations import lakehouse_layout, resolve_table_location, table_locations
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://api.fabric.microsoft.com/v1"
@@ -142,10 +143,14 @@ def validate_gate(report, config, now=None):
         raise ValueError("Proof must come from authenticated Snowflake and Fabric queries")
     if source.get("database") != config["snowflake_database"] or source.get("schema") != config["snowflake_schema"]:
         raise ValueError("Verification refers to another Snowflake source")
-    if destination.get("workspaceId") != config["workspace_id"] or destination.get("lakehouseId") != config["snowflake_landing_lakehouse_id"] or destination.get("schema") != "dbo":
+    target = resolve_table_location(config, "CUSTOMER_CONTRACTS", "snowflake")
+    engineering = resolve_table_location(config, "customer_accounts", "engineering")
+    if destination.get("workspaceId") != target["workspace_id"] or destination.get("lakehouseId") != target["item_id"] or destination.get("schema") != target["schema"]:
         raise ValueError("Verification refers to another Fabric destination")
-    if refs.get("lakehouseId") != config["engineering_lakehouse"]["id"]:
+    if refs.get("lakehouseId") != engineering["item_id"]:
         raise ValueError("Customer/Jira references must be checked against the live engineering lakehouse")
+    if lakehouse_layout(config) == "single" and refs.get("schema") != engineering["schema"]:
+        raise ValueError("Single-lakehouse reference proof must identify the engineering schema")
     expected = json.loads((ROOT / "config/contracts/snowflake-row-counts.json").read_text())["rows"]
     if set(report.get("tables", {})) != set(expected) or report.get("totalRows") != sum(expected.values()):
         raise ValueError("Verification does not cover all six expected tables")
@@ -162,6 +167,7 @@ def validate_gate(report, config, now=None):
 
 def enrich_ontology(base, config, landing, schema, verified_at):
     """Preserve every base part; append stable named TMDL objects exactly once."""
+    require_legacy_layout(config)
     parts = copy.deepcopy(base)
     if "entities/CustomerAccount.tmdl" not in parts or "entities/JiraIssue.tmdl" not in parts:
         raise ValueError("The base ontology must contain CustomerAccount and JiraIssue")
@@ -211,6 +217,7 @@ def enrich_ontology(base, config, landing, schema, verified_at):
 
 
 def enrich_agent(base, config):
+    require_legacy_layout(config)
     parts = copy.deepcopy(base)
     path = "Files/Config/draft/ontologies/ArvelisEngineeringOntology/ontology.json"
     if path not in parts:
@@ -248,31 +255,70 @@ def selected_source_tables(parts, landing_id):
 
 def verify_source_selection(parts, config, report, stage="draft"):
     """Require every observed table/column, not just a table checkbox."""
+    single = lakehouse_layout(config) == "single"
+    locations = table_locations(config) if single else None
+    target = resolve_table_location(config, "CUSTOMER_CONTRACTS", "snowflake")
     sources = [json.loads(value) for path, value in parts.items()
                if path.startswith(f"Files/Config/{stage}/") and path.endswith("/datasource.json")]
-    sources = [s for s in sources if s.get("artifactId") == config["snowflake_landing_lakehouse_id"]]
+    if single and len(sources) != 1:
+        raise RuntimeError("Single layout requires exactly one datasource in " + stage)
+    sources = [s for s in sources if s.get("artifactId") == target["item_id"]]
     if len(sources) != 1:
         raise RuntimeError("Expected exactly one landing datasource in " + stage)
+    if single and (sources[0].get("workspaceId") != target["workspace_id"] or sources[0].get("type") != "lakehouse_tables"):
+        raise RuntimeError("Selected datasource belongs to a different workspace or type")
     selected = {}
-    def walk(elements, table=None):
+    metadata_seen = set()
+    def walk(elements, table=None, schema=None):
         for element in elements:
             current = table
+            current_schema = schema
+            if element.get("type") == "lakehouse_tables.schema":
+                current_schema = element["display_name"]
             if element.get("type") == "lakehouse_tables.table":
-                current = element["display_name"]
+                current = (current_schema if current_schema is not None else (None if single else "dbo"), element["display_name"])
                 if not element.get("is_selected"):
-                    raise RuntimeError("Landing table is not selected: " + current)
+                    raise RuntimeError("Landing table is not selected: " + current[1])
+                if current in selected:
+                    raise RuntimeError("Ambiguous duplicate table selection")
                 selected[current] = {}
             if element.get("type") == "lakehouse_tables.column" and current:
+                if (single and current[0] == target["schema"] and current[1] in report["targetSchemas"]
+                        and element["display_name"] == "METADATA$ROW_ID"):
+                    from snowflake_fabric import verified_native_mirror_metadata
+                    try:
+                        verified_native_mirror_metadata(config, current[1], report)
+                    except ValueError:
+                        raise RuntimeError("Unselected mirror metadata lacks physical source proof") from None
+                    if (current in metadata_seen or element.get("is_selected") is not False
+                            or not isinstance(element.get("data_type"), str)
+                            or physical_type(element["data_type"]) != "string" or element.get("children")):
+                        raise RuntimeError("Mirror metadata must be a unique unselected string column")
+                    metadata_seen.add(current)
+                    continue
                 if not element.get("is_selected"):
                     raise RuntimeError("Landing column is not selected: " + element["display_name"])
+                if element["display_name"] in selected[current]:
+                    raise RuntimeError("Ambiguous duplicate column selection")
                 selected[current][element["display_name"]] = physical_type(element["data_type"])
-            walk(element.get("children", []), current)
+            walk(element.get("children", []), current, current_schema)
     walk(sources[0].get("elements", []))
-    expected = {table: {c["columnName"]: physical_type(c["dataType"]) for c in columns}
+    expected = {(target["schema"], table): {c["columnName"]: physical_type(c["dataType"]) for c in columns}
                 for table, columns in report["targetSchemas"].items()}
+    if single:
+        if set(selected) != {(v["schema"], v["table"]) for v in locations.values()}:
+            raise RuntimeError("Single datasource table/schema selections differ from the exact manifest")
+        # The caller separately verifies all engineering column contracts. This
+        # gate compares the six physical schemas carried by Snowflake proof.
+        selected = {key: value for key, value in selected.items() if key in expected}
     if selected != expected:
         raise RuntimeError("Agent table/column selections or types differ from verified live schema")
     return sum(len(columns) for columns in selected.values())
+
+
+def require_legacy_layout(config):
+    if lakehouse_layout(config) == "single":
+        raise ValueError("Legacy ontology enrichment/mounting is dual-layout only; use manifest-aware deployment")
 
 
 def verify_ontology_readback(saved, baseline, config):
@@ -358,6 +404,7 @@ def write_tree(path, parts):
 
 
 def prepare(config, landing, ontology, agent, output, report=None):
+    require_legacy_layout(config)
     output = Path(output)
     if output.exists() and any(output.iterdir()):
         raise ValueError("Use an empty output directory to preserve a reviewable change set")
@@ -377,6 +424,7 @@ def prepare(config, landing, ontology, agent, output, report=None):
 
 def mount_preview(current, config, landing):
     """Import a real source reference; Fabric must supply all schema element IDs."""
+    require_legacy_layout(config)
     for path, content in current.items():
         if path.startswith("Files/Config/draft/") and path.endswith("/datasource.json"):
             if json.loads(content).get("artifactId") == landing["id"]:
@@ -397,6 +445,7 @@ def mount_preview(current, config, landing):
 
 
 def prepare_source_mount(api, config, output, report):
+    require_legacy_layout(config)
     reviewed_plan(config, output, report)
     landing = resolve(api, config)
     current = get_definition(api, config, config["agent_id"])
@@ -416,6 +465,7 @@ def prepare_source_mount(api, config, output, report):
 
 
 def mount_source(api, config, output, report):
+    require_legacy_layout(config)
     reviewed_plan(config, output, report)
     journal = json.loads((output / "operation-phase.json").read_text())
     if digest(get_definition(api, config, config["ontology_id"])) != journal["ontologySha256"]:
@@ -452,6 +502,7 @@ def mount_source(api, config, output, report):
 
 
 def select_landing_tables(api, config):
+    require_legacy_layout(config)
     path = f'/workspaces/{config["workspace_id"]}/dataAgents/{config["agent_id"]}/staging/datasources'
     sources = list_all(api, path)
     matching = [s for s in sources if s.get("lakehouseReference", {}).get("itemId") == config["snowflake_landing_lakehouse_id"]]
@@ -559,6 +610,7 @@ def reviewed_plan(config, output, report):
 
 
 def configure_agent(api, config, output, journal, publish, report):
+    require_legacy_layout(config)
     selected = select_landing_tables(api, config)
     mounted = get_definition(api, config, config["agent_id"])
     validate_agent_resume(mounted, read_parts(output / "baseline-agent"), config)
@@ -597,6 +649,7 @@ def configure_agent(api, config, output, journal, publish, report):
 
 
 def deploy(api, config, output, report, publish=False):
+    require_legacy_layout(config)
     output = Path(output)
     plan = reviewed_plan(config, output, report)
     resolve(api, config)
@@ -616,6 +669,7 @@ def deploy(api, config, output, report, publish=False):
 
 
 def resume_agent(api, config, output, report, publish=False):
+    require_legacy_layout(config)
     output = Path(output)
     plan = reviewed_plan(config, output, report)
     journal = json.loads((output / "operation-phase.json").read_text())
@@ -661,6 +715,7 @@ def main(argv=None):
     args.output = args.output.expanduser().resolve()
     os.environ["ARVELIS_CONFIG"] = str(args.config.resolve())
     config = json.loads(args.config.read_text())
+    require_legacy_layout(config)
     report = json.loads(args.verification.read_text()) if args.verification else None
     if args.command == "prepare":
         if args.capture_live:

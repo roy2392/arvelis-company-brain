@@ -54,3 +54,9 @@ variable "adopt_existing_reader" {
   type        = bool
   default     = false
 }
+
+variable "enable_fabric_mirroring" {
+  description = "Enable change tracking on the six demo tables and CREATE STREAM in their schema. Does not expand table SELECT or renew the reader."
+  type        = bool
+  default     = false
+}

@@ -1,178 +1,19 @@
 {
   "nodes": [
     {
-      "id": "client",
-      "type": "azureNode",
-      "position": {
-        "x": 70,
-        "y": 330
-      },
-      "data": {
-        "label": "Claude / MCP client (external)",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "entra",
-      "type": "azureNode",
-      "position": {
-        "x": 500,
-        "y": 140
-      },
-      "data": {
-        "label": "Microsoft Entra ID OAuth apps",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "mcp",
-      "type": "azureNode",
-      "position": {
-        "x": 500,
-        "y": 330
-      },
-      "data": {
-        "label": "Remote MCP \u2014 Azure Container Apps",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "ontology",
-      "type": "azureNode",
-      "position": {
-        "x": 1200,
-        "y": 330
-      },
-      "data": {
-        "label": "Fabric IQ ontology",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "agent",
-      "type": "azureNode",
-      "position": {
-        "x": 1520,
-        "y": 330
-      },
-      "data": {
-        "label": "Published Fabric data agent",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-agent.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "vault",
-      "type": "azureNode",
-      "position": {
-        "x": 420,
-        "y": 620
-      },
-      "data": {
-        "label": "Azure Key Vault \u2014 NSP Enforced; PNA disabled",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "jobs",
-      "type": "azureNode",
-      "position": {
-        "x": 710,
-        "y": 620
-      },
-      "data": {
-        "label": "Private Blob \u2014 NSP Enforced; PNA disabled",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "logs",
-      "type": "azureNode",
-      "position": {
-        "x": 1000,
-        "y": 620
-      },
-      "data": {
-        "label": "Log Analytics \u2014 NSP Transition, not enforced",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "engineering",
-      "type": "azureNode",
-      "position": {
-        "x": 1300,
-        "y": 650
-      },
-      "data": {
-        "label": "Engineering lakehouse",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-lakehouse.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "landing",
-      "type": "azureNode",
-      "position": {
-        "x": 1610,
-        "y": 650
-      },
-      "data": {
-        "label": "Snowflake landing lakehouse",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-lakehouse.svg"
-      },
-      "width": 250,
-      "height": 130,
-      "selected": false,
-      "dragging": false
-    },
-    {
       "id": "sources",
       "type": "azureNode",
       "position": {
         "x": 60,
-        "y": 960
+        "y": 300
       },
       "data": {
-        "label": "External: Era Jira, CRM + synthetic GitHub",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg"
+        "label": "Engineering",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
+        "description": "EXTERNAL DEMO DATA \u00b7 Era Jira snapshots \u00b7 Generated GitHub"
       },
-      "width": 250,
-      "height": 130,
+      "width": 240,
+      "height": 150,
       "selected": false,
       "dragging": false
     },
@@ -180,15 +21,50 @@
       "id": "ingest",
       "type": "azureNode",
       "position": {
-        "x": 440,
-        "y": 960
+        "x": 370,
+        "y": 300
       },
       "data": {
-        "label": "Fabric pipelines + Eventhouse",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-eventhouse.svg"
+        "label": "Batch engineering",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-eventhouse.svg",
+        "description": "PIPELINE + KQL \u00b7 Jira REST Copy \u00b7 Generated GitHub staging"
       },
-      "width": 250,
-      "height": 130,
+      "width": 270,
+      "height": 150,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "normalize",
+      "type": "azureNode",
+      "position": {
+        "x": 710,
+        "y": 300
+      },
+      "data": {
+        "label": "Normalization",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg",
+        "description": "FABRIC NOTEBOOK \u00b7 Keys + typed contracts \u00b7 Curated Delta writes"
+      },
+      "width": 230,
+      "height": 150,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "crm",
+      "type": "azureNode",
+      "position": {
+        "x": 710,
+        "y": 510
+      },
+      "data": {
+        "label": "CRM snapshots",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
+        "description": "STAGED INPUT \u00b7 Era account/case data \u00b7 Dated simulation"
+      },
+      "width": 230,
+      "height": 145,
       "selected": false,
       "dragging": false
     },
@@ -196,49 +72,429 @@
       "id": "snowflake",
       "type": "azureNode",
       "position": {
-        "x": 1190,
-        "y": 960
+        "x": 60,
+        "y": 590
       },
       "data": {
-        "label": "External: Snowflake demo schema",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg"
+        "label": "Snowflake",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
+        "description": "EXTERNAL SOURCE \u00b7 Six ordinary tables \u00b7 Synthetic scenario"
       },
-      "width": 250,
-      "height": 130,
+      "width": 240,
+      "height": 150,
       "selected": false,
       "dragging": false
     },
     {
-      "id": "copy",
+      "id": "mirror",
       "type": "azureNode",
       "position": {
-        "x": 1610,
-        "y": 960
+        "x": 370,
+        "y": 590
       },
       "data": {
-        "label": "Fabric Snowflake Copy pipeline",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-pipeline.svg"
+        "label": "Native mirror",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg",
+        "description": "FABRIC MIRRORED DATABASE \u00b7 Six selected tables \u00b7 Replication to OneLake"
       },
-      "width": 250,
-      "height": 130,
+      "width": 270,
+      "height": 150,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "lakehouse",
+      "type": "azureNode",
+      "position": {
+        "x": 1030,
+        "y": 300
+      },
+      "data": {
+        "label": "One Lakehouse",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-lakehouse.svg",
+        "description": "RETAINED ENGINEERING ITEM \u00b7 Tables/dbo: 11 curated Delta tables \u00b7 Tables/snowflake: 6 mirror shortcuts \u00b7 Files/raw: 4 unselected RTI shortcuts"
+      },
+      "width": 360,
+      "height": 440,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "ontology",
+      "type": "azureNode",
+      "position": {
+        "x": 1490,
+        "y": 330
+      },
+      "data": {
+        "label": "Generation 2 ontology",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg",
+        "description": "SEMANTIC BINDINGS UPDATED \u00b7 15 entities \u00b7 keys + relationships \u00b7 One physical Lakehouse source \u00b7 Graph materialization not proven"
+      },
+      "width": 350,
+      "height": 175,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "agent",
+      "type": "azureNode",
+      "position": {
+        "x": 1490,
+        "y": 570
+      },
+      "data": {
+        "label": "Fabric data agent",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-agent.svg",
+        "description": "PUBLICATION PENDING \u00b7 One source \u00b7 17 semantic tables \u00b7 Ontology supplies context \u00b7 Queries underlying source"
+      },
+      "width": 350,
+      "height": 180,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "client",
+      "type": "azureNode",
+      "position": {
+        "x": 60,
+        "y": 965
+      },
+      "data": {
+        "label": "Claude / MCP client",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg",
+        "description": "EXTERNAL CONSUMER \u00b7 Native path has prior evidence \u00b7 Fresh cutover test pending"
+      },
+      "width": 270,
+      "height": 155,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "entra",
+      "type": "azureNode",
+      "position": {
+        "x": 60,
+        "y": 1170
+      },
+      "data": {
+        "label": "Microsoft Entra ID",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg",
+        "description": "SIGN-IN + DELEGATED OBO"
+      },
+      "width": 270,
+      "height": 115,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "mcp",
+      "type": "azureNode",
+      "position": {
+        "x": 400,
+        "y": 965
+      },
+      "data": {
+        "label": "Remote MCP",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg",
+        "description": "AZURE CONTAINER APPS \u00b7 Validate caller, then delegate \u00b7 Owner-bound query jobs \u00b7 Submit and poll"
+      },
+      "width": 310,
+      "height": 155,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "vault",
+      "type": "azureNode",
+      "position": {
+        "x": 800,
+        "y": 1020
+      },
+      "data": {
+        "label": "Key Vault",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg",
+        "description": "NSP ENFORCED \u00b7 OBO credential \u00b7 scoped RBAC"
+      },
+      "width": 300,
+      "height": 140,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "jobs",
+      "type": "azureNode",
+      "position": {
+        "x": 1150,
+        "y": 1020
+      },
+      "data": {
+        "label": "Private Blob",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
+        "description": "NSP ENFORCED \u00b7 Leases, results and expiry"
+      },
+      "width": 300,
+      "height": 140,
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "logs",
+      "type": "azureNode",
+      "position": {
+        "x": 1500,
+        "y": 1020
+      },
+      "data": {
+        "label": "Log Analytics",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg",
+        "description": "NSP TRANSITION \u00b7 Safe events \u00b7 no business rows"
+      },
+      "width": 340,
+      "height": 140,
       "selected": false,
       "dragging": false
     }
   ],
   "edges": [
     {
-      "id": "client-entra",
-      "source": "client",
-      "target": "entra",
+      "id": "sources-ingest",
+      "source": "sources",
+      "target": "ingest",
       "type": "smoothstep",
       "animated": true,
-      "label": "Sign in",
+      "label": "Batch",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "ingest-normalize",
+      "source": "ingest",
+      "target": "normalize",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Shape",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "crm-normalize",
+      "source": "crm",
+      "target": "normalize",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Staged input",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "normalize-lakehouse",
+      "source": "normalize",
+      "target": "lakehouse",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "11 curated Delta tables",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "snowflake-mirror",
+      "source": "snowflake",
+      "target": "mirror",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Replicate",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "mirror-lakehouse",
+      "source": "mirror",
+      "target": "lakehouse",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "6 internal table shortcuts",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "ingest-lakehouse",
+      "source": "ingest",
+      "target": "lakehouse",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "OneLake availability \u2192 4 Files/raw shortcuts",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "lakehouse-ontology",
+      "source": "lakehouse",
+      "target": "ontology",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Bind",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "ontology-agent",
+      "source": "ontology",
+      "target": "agent",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Context",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "agent-lakehouse",
+      "source": "agent",
+      "target": "lakehouse",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "SQL query",
+      "style": {
+        "stroke": "#1764b4",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -257,13 +513,38 @@
       "target": "mcp",
       "type": "smoothstep",
       "animated": true,
-      "label": "HTTPS /mcp",
+      "label": "/mcp",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
+        "fontSize": 13
+      },
+      "labelBgStyle": {
+        "fill": "#ffffff",
+        "fillOpacity": 0.94
+      },
+      "labelBgPadding": [
+        8,
+        4
+      ],
+      "labelBgBorderRadius": 4
+    },
+    {
+      "id": "client-entra",
+      "source": "client",
+      "target": "entra",
+      "type": "smoothstep",
+      "animated": true,
+      "label": "Sign in",
+      "style": {
+        "stroke": "#82958F",
+        "strokeWidth": 2
+      },
+      "labelStyle": {
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -284,36 +565,11 @@
       "animated": true,
       "label": "Delegated OBO",
       "style": {
-        "stroke": "#1764b4",
+        "stroke": "#82958F",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "mcp-ontology",
-      "source": "mcp",
-      "target": "ontology",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Delegated read-only tools",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -332,13 +588,13 @@
       "target": "agent",
       "type": "smoothstep",
       "animated": true,
-      "label": "Delegated read-only tools",
+      "label": "Delegated data-agent call",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -357,13 +613,13 @@
       "target": "vault",
       "type": "smoothstep",
       "animated": true,
-      "label": "NSP subscription rule + scoped RBAC",
+      "label": "OBO credential",
       "style": {
-        "stroke": "#1764b4",
+        "stroke": "#82958F",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -382,13 +638,13 @@
       "target": "jobs",
       "type": "smoothstep",
       "animated": true,
-      "label": "NSP + scoped RBAC; owned jobs",
+      "label": "Managed identity + scoped Azure RBAC",
       "style": {
-        "stroke": "#1764b4",
+        "stroke": "#82958F",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {
@@ -407,238 +663,13 @@
       "target": "logs",
       "type": "smoothstep",
       "animated": true,
-      "label": "Safe events; normal Azure RBAC",
+      "label": "Safe operational events",
       "style": {
-        "stroke": "#1764b4",
+        "stroke": "#82958F",
         "strokeWidth": 2
       },
       "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "engineering-ontology",
-      "source": "engineering",
-      "target": "ontology",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Bound entities",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "landing-ontology",
-      "source": "landing",
-      "target": "ontology",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Bound entities",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "engineering-agent",
-      "source": "engineering",
-      "target": "agent",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Selected tables",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "landing-agent",
-      "source": "landing",
-      "target": "agent",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Selected tables",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "ontology-agent",
-      "source": "ontology",
-      "target": "agent",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Context source",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "sources-ingest",
-      "source": "sources",
-      "target": "ingest",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Ingest",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "ingest-engineering",
-      "source": "ingest",
-      "target": "engineering",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Materialize snapshot",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "snowflake-copy",
-      "source": "snowflake",
-      "target": "copy",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Scoped reader",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
-        "fontSize": 13
-      },
-      "labelBgStyle": {
-        "fill": "#ffffff",
-        "fillOpacity": 0.94
-      },
-      "labelBgPadding": [
-        8,
-        4
-      ],
-      "labelBgBorderRadius": 4
-    },
-    {
-      "id": "copy-landing",
-      "source": "copy",
-      "target": "landing",
-      "type": "smoothstep",
-      "animated": true,
-      "label": "Typed rows",
-      "style": {
-        "stroke": "#1764b4",
-        "strokeWidth": 2
-      },
-      "labelStyle": {
-        "fill": "#536a80",
+        "fill": "#526B67",
         "fontSize": 13
       },
       "labelBgStyle": {

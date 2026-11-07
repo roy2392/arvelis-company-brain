@@ -5,9 +5,11 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location("snowflake_ontology", ROOT / "scripts/extend_snowflake_ontology.py")
 module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(module)

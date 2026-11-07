@@ -26,6 +26,7 @@ SOURCE_FILES = tuple(sorted({
     "LICENSE", "NOTICE.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md",
     ".dockerignore", ".gitignore", "requirements.txt", ".github/workflows/delivery.yml",
     "config/client-deployment.example.json",
+    "config/client-deployment.single-lakehouse.example.json",
     "config/contracts/snowflake-schema.json", "config/contracts/snowflake-row-counts.json",
     "config/contracts/engineering-schema.json",
     "tests/test_package_delivery.py",
@@ -38,8 +39,11 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_mcp_evidence_ui.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_ontology_refresh_diagnostic.py",
+    "tests/test_ontology_auth_code_diagnostic.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
     "tests/test_azure_prerequisites.py",
+    "tests/test_fabric_source_shortcuts.py", "tests/test_single_lakehouse_deployment.py",
+    "tests/test_cutover_single_lakehouse.py", "tests/test_plan_single_lakehouse_retirement.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",
     "docs/cloud-operations.md", "docs/data-integration-options.md", "docs/access-validation.md",
     "docs/absent-scope-validation.md",
@@ -55,13 +59,14 @@ SOURCE_FILES = tuple(sorted({
     "infra/azure/diagnostics.tf",
     "infra/azure/monitoring.tf",
     "infra/azure/tests/security.tftest.hcl",
+    "infra/azure/tests/auth_code_control.tftest.hcl",
     "infra/azure/tests/monitoring.tftest.hcl",
     "infra/snowflake/tables.json", "infra/snowflake/observed-columns.json",
     "infra/snowflake/tests/least_privilege.tftest.hcl",
     "infra/snowflake/tests/fixtures/reader.pub",
     "integrations/claude-fabric-mcp/presentation.py",
     *["integrations/remote-mcp/" + name for name in (
-        "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
+        "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py", "ontology_auth_code_diagnostic.py",
         "requirements.txt", "Dockerfile")],
     *["integrations/remote-mcp/ui/" + name for name in (
         ".gitignore", "README.md", "template.html", "main.mjs", "render.mjs",
@@ -69,12 +74,14 @@ SOURCE_FILES = tuple(sorted({
         "package.json", "package-lock.json", "evidence.html", "third-party-licenses.txt")],
     *["scripts/" + name + ".py" for name in (
         "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "validate_mcp_absent_scope", "deploy_fabric_solution",
-        "fabric_api", "ontology_api", "extend_snowflake_ontology",
-        "snowflake_fabric", "fabric_normalize_engineering", "github_setup")],
+        "fabric_api", "ontology_api", "extend_snowflake_ontology", "table_locations",
+        "snowflake_fabric", "fabric_normalize_engineering", "github_setup", "fabric_source_shortcuts",
+        "repair_company_brain_joins", "cutover_single_lakehouse", "plan_single_lakehouse_retirement")],
     *["infra/" + module + "/" + name + ".tf"
       for module in ("azure", "fabric", "snowflake")
       for name in ("main", "variables", "outputs", "versions")],
-    "infra/fabric/bootstrap.tf", "infra/fabric/imports.tf", "infra/snowflake/imports.tf",
+    "infra/fabric/bootstrap.tf", "infra/fabric/imports.tf", "infra/fabric/shortcuts.tf", "infra/snowflake/imports.tf",
+    "sql/enable-rti-onelake.kql",
     *["fabric/pipelines/" + source + "_pipeline.json"
       for source in ("jira", "github", "snowflake")],
     *["fabric/instructions/" + source + "-joins.md"
@@ -239,6 +246,7 @@ archives or the full development repository.
 - [Architecture](docs/architecture.md) and [security policy](SECURITY.md).
 - [Azure remote MCP deployment](infra/azure/README.md).
 - [Fabric provisioning workflow](docs/client-deployment.md).
+- [Single-Lakehouse example](config/client-deployment.single-lakehouse.example.json).
 - [Cloud operator handoff](docs/cloud-operations.md).
 - [Live access validation](docs/access-validation.md).
 - [Terraform modules](infra/README.md) and [release gates](docs/RELEASING.md).
@@ -278,6 +286,13 @@ The included `fabric/templates/` contains neutral ontology/agent definitions and
 join instructions. `config/contracts/` contains column schemas and expected
 synthetic-scenario row counts only; neither contains source records or row hashes.
 No historical verification report is evidence for a new deployment.
+
+The single-Lakehouse option uses an existing six-table native Snowflake mirror
+and optional pre-enabled RTI OneLake sources. Their workspace, item IDs, paths,
+permissions and readiness must be reviewed before bootstrap; the deployment
+command does not provision or start those source services. The runbook separates
+these prerequisites from creating one consumer Lakehouse and its shortcuts.
+The older two-Lakehouse layout remains the default when no layout is specified.
 
 The remote service can be deployed against an already published, authorized
 Fabric ontology and data agent. It requires real Entra consent, source access,

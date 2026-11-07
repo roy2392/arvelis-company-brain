@@ -26,6 +26,8 @@ from urllib.parse import urlsplit, quote, unquote
 import urllib.request
 import uuid
 
+from table_locations import lakehouse_layout, resolve_table_location
+
 ROOT = Path(__file__).resolve().parents[1]
 TABLE_KEYS = {
     "CUSTOMER_CONTRACTS": "CONTRACT_ID",
@@ -52,16 +54,23 @@ def guid(value):
 
 
 def settings(config):
+    destination = (resolve_table_location(config, "CUSTOMER_CONTRACTS", "snowflake")
+                   if lakehouse_layout(config) == "single" else None)
     return {
         "workspace": guid(config["workspace_id"]),
-        "lakehouse": guid(config["snowflake_landing_lakehouse_id"]),
+        "lakehouse": destination["item_id"] if destination else guid(config["snowflake_landing_lakehouse_id"]),
         "database": identifier(config["snowflake_database"]),
         "schema": identifier(config["snowflake_schema"]),
         "warehouse": identifier(config["snowflake_warehouse"]),
         "role": identifier(config.get("snowflake_role", "ARVELIS_FABRIC_READONLY")),
         "username": identifier(config.get("snowflake_username", "ARVELIS_FABRIC_READER")),
-        "destination_schema": identifier(config.get("snowflake_destination_schema", "dbo")),
+        "destination_schema": destination["schema"] if destination else identifier(config.get("snowflake_destination_schema", "dbo")),
     }
+
+
+def require_copy_destination(config):
+    if lakehouse_layout(config) == "single":
+        raise ValueError("Single-lakehouse Snowflake tables are read-only shortcuts; legacy Copy writes are forbidden")
 
 
 def server_name(value):
@@ -183,6 +192,7 @@ def typed_mappings(table):
 
 def build_pipeline(config, connection_id, reviewed_document):
     """Expand a reviewed native Copy activity to only the six demo tables."""
+    require_copy_destination(config)
     s = settings(config)
     connection_id = guid(connection_id)
     template = extract_activity(reviewed_document)
@@ -248,6 +258,7 @@ def build_pipeline(config, connection_id, reviewed_document):
 
 
 def validate_pipeline(config, pipeline):
+    require_copy_destination(config)
     reject_secrets(pipeline)
     s = settings(config)
     activities = pipeline.get("properties", {}).get("activities", [])
@@ -360,6 +371,7 @@ def deploy_pipeline(api, config, pipeline, pipeline_id=None):
 
 
 def run_pipeline(api, config, pipeline_id):
+    require_copy_destination(config)
     s = settings(config)
     pipeline_id = guid(pipeline_id)
     endpoint = f"{BASE}/workspaces/{s['workspace']}/dataPipelines/{pipeline_id}"
@@ -516,7 +528,10 @@ def destination_tables(api, config):
         cursor = conn.cursor()
         result = {}
         for table in TABLE_KEYS:
-            cursor.execute(f"SELECT * FROM [{s['destination_schema']}].[{table}]")
+            location = resolve_table_location(config, table, "snowflake")
+            if location["item_id"] != s["lakehouse"]:
+                raise ValueError("Snowflake table destination differs from the selected SQL endpoint")
+            cursor.execute(f"SELECT * FROM [{identifier(location['schema'])}].[{identifier(location['table'])}]")
             names = [column[0] for column in cursor.description]
             result[table] = [dict(zip(names, row)) for row in cursor.fetchall()]
         return result
@@ -696,36 +711,121 @@ def read_onelake_table(api, config, lakehouse_id, table, schema=None, columns=No
             "deletionVectorsApplied": deletion_vectors, "physicalSchemasVerified": True}
 
 
+def native_mirror_business_columns(config, table):
+    """Qualify the exact reviewed mirror before allowing its one metadata field.
+
+    This validates configuration, not current shortcut contents. The deployment's
+    separate source/shortcut readback must still establish those live bindings.
+    """
+    if lakehouse_layout(config) != "single" or table not in TABLE_KEYS:
+        raise ValueError("Native mirror projection requires a single-layout Snowflake table")
+    location = resolve_table_location(config, table, "snowflake")
+    source = config.get("shortcut_sources", {}).get("snowflake", {})
+    mirror = config.get("snowflake_mirror", {})
+    if (not isinstance(source, dict) or set(source) != {"workspace_id", "item_id", "table_paths"}
+            or not isinstance(mirror, dict) or not mirror.get("id")
+            or guid(mirror["id"]) != guid(source.get("item_id"))
+            or guid(source.get("item_id")) == location["item_id"]
+            or not isinstance(source["table_paths"], dict)
+            or set(source["table_paths"]) != set(TABLE_KEYS)):
+        raise ValueError("Native mirror projection requires the explicit reviewed mirror source")
+    guid(source["workspace_id"])
+    for name, path in source["table_paths"].items():
+        if (not isinstance(path, str) or not re.fullmatch(r"Tables/[A-Za-z_][A-Za-z0-9_]*/" + name, path)):
+            raise ValueError("Native mirror projection requires exact schema-qualified source paths")
+    return tuple(column["columnName"] for column in column_contract()[table])
+
+
+def project_native_mirror_result(config, table, value):
+    """Keep all business fields; exclude only the verified Snowflake stream row ID.
+
+    Snowflake documents METADATA$ROW_ID as change-tracking metadata:
+    https://docs.snowflake.com/en/user-guide/streams-intro
+    Its presence and string type in Fabric are observed, not assumed globally.
+    """
+    if lakehouse_layout(config) != "single":
+        return value
+    names = native_mirror_business_columns(config, table)
+    columns = value["schema"]
+    actual = {column["columnName"]: column for column in columns}
+    metadata = "METADATA$ROW_ID"
+    if len(actual) != len(columns) or set(actual) not in (set(names), set(names) | {metadata}):
+        raise ValueError("Native mirror columns differ from the complete source contract")
+    if value.get("physicalSchemasVerified") is not True:
+        raise ValueError("Native mirror projection requires verified physical schemas")
+    types = {"TEXT": {"string"}, "BOOLEAN": {"boolean"}, "NUMBER": {"decimal"},
+             "DATE": {"date"}, "TIMESTAMP_NTZ": {"timestamp", "timestamp_ntz"}}
+    for expected in column_contract()[table]:
+        observed = actual[expected["columnName"]]
+        if (observed.get("dataType") not in types[expected["dataType"]]
+                or observed.get("nullable") is not expected["nullable"]
+                or (expected["dataType"] == "NUMBER" and any(
+                    observed.get(key) != expected[key] for key in ("numericPrecision", "numericScale")))):
+            raise ValueError("Native mirror business type differs from the source contract")
+    excluded = [actual[metadata]] if metadata in actual else []
+    if excluded and actual[metadata].get("dataType") != "string":
+        raise ValueError("Native mirror row metadata must have the observed string type")
+    for row in value["rows"]:
+        if set(row) != set(actual) or (excluded and not isinstance(row[metadata], str)):
+            raise ValueError("Native mirror row fields differ from the verified physical schema")
+    return {**value, "rows": [{name: row[name] for name in names} for row in value["rows"]],
+            "schema": [actual[name] for name in names], "physicalSchema": copy.deepcopy(columns),
+            "excludedSourceMetadataColumns": copy.deepcopy(excluded)}
+
+
+def verified_native_mirror_metadata(config, table, report):
+    """Require the physical proof accompanying an explicitly unselected field."""
+    snapshot = report.get("deltaSnapshots", {}).get(table, {})
+    projected = project_native_mirror_result(config, table, {
+        "rows": [], "schema": snapshot.get("physicalSchema", []),
+        "physicalSchemasVerified": snapshot.get("physicalSchemasVerified"),
+    })
+    excluded = projected.get("excludedSourceMetadataColumns", [])
+    if len(excluded) != 1 or snapshot.get("excludedSourceMetadataColumns") != excluded:
+        raise ValueError("Native mirror metadata exclusion lacks matching physical proof")
+    return excluded[0]
+
+
 def onelake_destination(api, config):
-    s = settings(config)
+    locations = {table: resolve_table_location(config, table, "snowflake") for table in TABLE_KEYS}
+    if lakehouse_layout(config) == "single":
+        for table in TABLE_KEYS:
+            native_mirror_business_columns(config, table)
     storage_token = api.token("https://storage.azure.com/")
     def read(table):
-        return table, read_onelake_table(api, config, s["lakehouse"], table, s["destination_schema"], storage_token=storage_token)
+        location = locations[table]
+        value = read_onelake_table(api, config, location["item_id"], location["table"], location["schema"], storage_token=storage_token)
+        return table, project_native_mirror_result(config, table, value)
     with ThreadPoolExecutor(max_workers=3) as pool:
         tables = dict(pool.map(read, TABLE_KEYS))
     return ({table: value["rows"] for table, value in tables.items()},
             {table: value["schema"] for table, value in tables.items()},
-            {table: {key: value[key] for key in ("deltaVersion", "activeFileCount", "deletionVectorsApplied", "physicalSchemasVerified")} for table, value in tables.items()})
+            {table: {key: value[key] for key in ("deltaVersion", "activeFileCount", "deletionVectorsApplied", "physicalSchemasVerified", "physicalSchema", "excludedSourceMetadataColumns") if key in value} for table, value in tables.items()})
 
 
 def onelake_reference_sets(api, config):
-    lakehouse = config["engineering_lakehouse"]["id"]
-    schema = config.get("engineering_destination_schema")
+    locations = {table: resolve_table_location(config, table, "engineering")
+                 for table in ("customer_accounts", "jira_issues")}
     storage_token = api.token("https://storage.azure.com/")
     def read(item):
         table, column = item
-        return read_onelake_table(api, config, lakehouse, table, schema, columns=[column], storage_token=storage_token)
+        location = locations[table]
+        return read_onelake_table(api, config, location["item_id"], location["table"], location["schema"], columns=[column], storage_token=storage_token)
     with ThreadPoolExecutor(max_workers=2) as pool:
         accounts, issues = pool.map(read, [("customer_accounts", "AccountId"), ("jira_issues", "IssueKey")])
     return {r["AccountId"] for r in accounts["rows"]}, {r["IssueKey"] for r in issues["rows"]}
 
 
 def reference_sets(api, config):
-    conn = sql_connection(api, config, config["engineering_lakehouse"]["id"])
+    account = resolve_table_location(config, "customer_accounts", "engineering")
+    issue = resolve_table_location(config, "jira_issues", "engineering")
+    if account["item_id"] != issue["item_id"]:
+        raise ValueError("Reference tables must share the reviewed SQL endpoint")
+    conn = sql_connection(api, config, account["item_id"])
     try:
         cursor = conn.cursor()
-        accounts = {r[0] for r in cursor.execute("SELECT AccountId FROM dbo.customer_accounts").fetchall()}
-        issues = {r[0] for r in cursor.execute("SELECT IssueKey FROM dbo.jira_issues").fetchall()}
+        accounts = {r[0] for r in cursor.execute(f"SELECT AccountId FROM [{identifier(account['schema'] or 'dbo')}].[customer_accounts]").fetchall()}
+        issues = {r[0] for r in cursor.execute(f"SELECT IssueKey FROM [{identifier(issue['schema'] or 'dbo')}].[jira_issues]").fetchall()}
         return accounts, issues
     finally:
         conn.close()
@@ -803,7 +903,8 @@ def main(argv=None):
                             "workspaceId": s["workspace"], "lakehouseId": s["lakehouse"],
                             "schema": s["destination_schema"]},
             "references": {"kind": "Fabric", "method": "Live OneLake customer_accounts and jira_issues Delta snapshot reads" if delta_snapshots else "Live customer_accounts and jira_issues SQL queries",
-                           "lakehouseId": guid(config["engineering_lakehouse"]["id"])},
+                           "lakehouseId": resolve_table_location(config, "customer_accounts", "engineering")["item_id"],
+                           "schema": resolve_table_location(config, "customer_accounts", "engineering")["schema"] or "dbo"},
         }
         safe_write(args.output, result)
     print(json.dumps(result, indent=2))

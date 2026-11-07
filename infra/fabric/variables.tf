@@ -10,6 +10,11 @@ variable "landing_lakehouse_name" {
   type    = string
   default = "ArvelisSnowflakeLanding"
 }
+variable "manage_landing_lakehouse" {
+  description = "Legacy two-lakehouse layout only. Disable after verified single-lakehouse cutover and explicit retirement; prevent_destroy blocks accidental removal."
+  type        = bool
+  default     = true
+}
 variable "engineering_lakehouse_name" {
   type    = string
   default = "ArvelisEngineeringData"

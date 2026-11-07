@@ -4,9 +4,11 @@ import csv
 import importlib.util
 import io
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location("agent_evaluation", ROOT / "scripts/evaluate_snowflake_agent.py")
 module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(module)

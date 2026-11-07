@@ -208,6 +208,25 @@ class RemoteDeploymentTests(unittest.TestCase):
                  "/resourceGroups/client-ops/providers/Microsoft.Insights/actionGroups/brain-ops")
         deploy.validate_config({**self.config, "monitoring_action_group_ids": [group]})
 
+    def test_auth_code_control_requires_short_absolute_window_and_single_replica(self):
+        now = int(deploy.dt.datetime.now(deploy.dt.timezone.utc).timestamp())
+        for addition in ({"ontology_auth_code_diagnostic_until": True},
+                         {"ontology_auth_code_diagnostic_until": -1},
+                         {"ontology_auth_code_diagnostic_until": now + 901},
+                         {"ontology_auth_code_diagnostic_until": now + 300},
+                         {"ontology_auth_code_trust_aca_ingress": "true"}):
+            with self.subTest(fields=addition.keys()), self.assertRaises(ValueError):
+                deploy.validate_config(self.config | addition)
+        deploy.validate_config(self.config | {"ontology_auth_code_diagnostic_until": 0,
+                                              "ontology_auth_code_trust_aca_ingress": False})
+        service = self.config | {"enable_service": True, "image": "example.azurecr.io/mcp@sha256:" + "a" * 64,
+            **{key: self.config["tenant_id"] for key in ("entra_client_id", "fabric_workspace_id", "fabric_ontology_id", "fabric_agent_id", "fabric_landing_lakehouse_id")},
+            "allowed_client_ids": [self.config["tenant_id"]], "fabric_agent_tool_name": "DataAgent_Test",
+            "ontology_auth_code_diagnostic_until": now + 300, "ontology_auth_code_trust_aca_ingress": True}
+        with self.assertRaises(ValueError):
+            deploy.validate_config(service)
+        deploy.validate_config(service | {"max_replicas": 1})
+
     def test_enabled_oidc_requires_private_repository_reviewers_and_branch_restrictions(self):
         enabled = {**self.config, "enable_github_deployment": True}
         private = {"private": True, "full_name": "roy2392/arvelis-company-brain"}

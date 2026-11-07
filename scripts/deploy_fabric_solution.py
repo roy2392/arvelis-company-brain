@@ -1,12 +1,13 @@
 """Provision a separately named Fabric reference deployment without copying IDs.
 
 The bundled engineering data is a dated, simulated enterprise snapshot. This
-bootstrap is not a live Jira/GitHub/CRM connector. Snowflake is ingested through
-the configured real Fabric connection, then independently verified before the
-ontology and data agent can be published. Existing resources are never replaced.
+bootstrap is not a live Jira/GitHub/CRM connector. The dual layout copies
+Snowflake through the configured Fabric connection; the single layout exposes
+an existing reviewed mirror through internal shortcuts. Both require independent
+verification before publication. Existing resources are never replaced.
 
 Commands plan, create, seed-engineering, initialize-events, start-refresh,
-status, verify-engineering, publish and verify keep provisioning, execution and
+status, verify-engineering, create-shortcuts, verify-shortcuts, publish and verify keep provisioning, execution and
 independent verification separate. Run --help for required inputs.
 """
 from __future__ import annotations
@@ -34,6 +35,10 @@ from extend_snowflake_ontology import (
     get_definition, list_all, read_parts, validate_gate, verify_source_selection,
 )
 from snowflake_fabric import build_pipeline, guid, reject_secrets
+from table_locations import (
+    ENGINEERING_TABLES, SNOWFLAKE_TABLES, RTI_TABLES, lakehouse_layout,
+    table_locations, resolve_table_location,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 ONTOLOGY_TEMPLATE = ROOT / "fabric/templates/CompanyBrainOntology"
@@ -57,6 +62,153 @@ ITEMS = {
     "normalization": ("Notebook", "NormalizeEngineering"),
     "refresh": ("DataPipeline", "RefreshCompanyBrain"),
 }
+
+
+def deployment_items(config):
+    """Single layout uses one inlined batch pipeline and an existing mirror."""
+    omitted = {"landing", "pipeline", "jira_pipeline", "github_pipeline"} if lakehouse_layout(config) == "single" else set()
+    return {key: value for key, value in ITEMS.items() if key not in omitted}
+
+
+def validate_shortcut_sources(config):
+    sources = config.get("shortcut_sources", {})
+    if lakehouse_layout(config) != "single":
+        if sources:
+            raise ValueError("Shortcut source configuration requires the single layout")
+        return sources
+    if not isinstance(sources, dict) or "snowflake" not in sources or set(sources) - {"snowflake", "rti"}:
+        raise ValueError("Single layout requires an explicit six-table Snowflake mirror source")
+    for family, source in sources.items():
+        if not isinstance(source, dict) or set(source) != {"workspace_id", "item_id", "table_paths"}:
+            raise ValueError("Shortcut sources require workspace_id, item_id and table_paths only")
+        guid(source["workspace_id"])
+        guid(source["item_id"])
+        expected = SNOWFLAKE_TABLES if family == "snowflake" else RTI_TABLES
+        paths = source["table_paths"]
+        if not isinstance(paths, dict) or set(paths) != set(expected):
+            raise ValueError("Shortcut source must include exactly the reviewed " + family + " tables")
+        if any(not isinstance(path, str) for path in paths.values()):
+            raise ValueError("Shortcut source paths must be strings")
+        if len(set(paths.values())) != len(paths):
+            raise ValueError("Shortcut source tables must have distinct target paths")
+        for path in paths.values():
+            if (not isinstance(path, str) or not re.fullmatch(r"Tables(?:/[A-Za-z0-9_.-]+)+", path)
+                    or any(part in {".", ".."} for part in path.split("/"))):
+                raise ValueError("Shortcut targets must be explicit relative OneLake table paths")
+    if config.get("snowflake_mirror") is not None:
+        mirror = config["snowflake_mirror"]
+        source = sources["snowflake"]
+        if (not isinstance(mirror, dict) or set(mirror) != {"id", "name", "definition_path"}
+                or mirror["id"] != source["item_id"] or source["workspace_id"] != config.get("workspace_id")
+                or not isinstance(mirror["name"], str) or not mirror["name"].strip()
+                or not isinstance(mirror["definition_path"], str) or not Path(mirror["definition_path"]).is_file()):
+            raise ValueError("Mirror adoption requires the matching in-workspace source and an existing reviewed definition file")
+    return sources
+
+
+def shortcut_source_readback(api, config):
+    """Read only the configured source items; do not enable mirroring or RTI."""
+    result = {}
+    for family, source in validate_shortcut_sources(config).items():
+        item = call(api, "GET", f'/workspaces/{source["workspace_id"]}/items/{source["item_id"]}')[2]
+        allowed = {"MirroredDatabase"} if family == "snowflake" else {"KQLDatabase", "Eventhouse"}
+        if item.get("id") != source["item_id"] or item.get("type") not in allowed:
+            raise ValueError("Shortcut source item does not match the reviewed source type: " + family)
+        result[family] = {"id": item["id"], "type": item["type"], "table_paths": source["table_paths"]}
+    return result
+
+
+def shortcut_definitions(config):
+    """Prepare internal shortcuts; raw RTI remains outside semantic Tables."""
+    locations = table_locations(config)
+    definitions = []
+    for family, source in validate_shortcut_sources(config).items():
+        if (source["workspace_id"], source["item_id"]) == (config["workspace_id"], config["engineering_lakehouse"]["id"]):
+            raise ValueError("Shortcut sources cannot loop back to the target Lakehouse")
+        for table, target_path in sorted(source["table_paths"].items()):
+            path = "Tables/" + locations[table]["schema"] if family == "snowflake" else "Files/raw"
+            definitions.append({"path": path, "name": table, "target": {"oneLake": {
+                "workspaceId": source["workspace_id"], "itemId": source["item_id"], "path": target_path}}})
+    return definitions
+
+
+def _shortcut_parent_path(value):
+    # Fabric projects the parent as /Tables/... or /Files/... on readback.
+    # This equivalence does not apply to the external OneLake target path.
+    return value.removeprefix("/") if isinstance(value, str) and not value.startswith("//") else value
+
+
+def _shortcut_binding(value):
+    target = value.get("target", {})
+    if set(target) - {"type", "oneLake"} or target.get("type", "OneLake") != "OneLake" or "oneLake" not in target or value.get("transform"):
+        raise ValueError("Expected an untransformed internal OneLake shortcut")
+    return {"path": _shortcut_parent_path(value.get("path")), "name": value.get("name"), "target": {"oneLake": target["oneLake"]}}
+
+
+def ensure_shortcuts(api, config, *, create_missing=False):
+    """Idempotent, no-overwrite primitive; default is read-only verification."""
+    desired = shortcut_definitions(config)
+    shortcut_source_readback(api, config)
+    prefix = f'/workspaces/{config["workspace_id"]}/items/{config["engineering_lakehouse"]["id"]}/shortcuts'
+    existing = list_all(api, prefix)
+    by_path = {}
+    for item in existing:
+        key = (_shortcut_parent_path(item.get("path")), item.get("name"))
+        if key in by_path:
+            raise ValueError("Duplicate shortcut path in target Lakehouse")
+        by_path[key] = item
+    # Preflight every collision before creating any missing shortcut.
+    for wanted in desired:
+        actual = by_path.get((wanted["path"], wanted["name"]))
+        if actual is not None and _shortcut_binding(actual) != wanted:
+            raise ValueError("Existing shortcut differs; refusing overwrite: " + wanted["name"])
+        if actual is None and not create_missing:
+            raise ValueError("Required shortcut is missing: " + wanted["name"])
+    created = []
+    for wanted in desired:
+        if (wanted["path"], wanted["name"]) not in by_path:
+            status, _, _ = call(api, "POST", prefix + "?shortcutConflictPolicy=Abort", wanted)
+            if status != 201:
+                raise RuntimeError("Shortcut creation was not confirmed; inspect before retrying")
+            created.append(wanted["name"])
+    observed = list_all(api, prefix) if created else existing
+    for wanted in desired:
+        matches = [item for item in observed if (_shortcut_parent_path(item.get("path")), item.get("name")) == (wanted["path"], wanted["name"])]
+        if len(matches) != 1 or _shortcut_binding(matches[0]) != wanted:
+            raise ValueError("Shortcut readback differs: " + wanted["name"])
+    return {"status": "shortcut-bindings-verified", "shortcuts": desired, "created": created,
+            "sourceContentsVerified": False, "oneLakeAvailabilityEnabledByThisCommand": False}
+
+
+def prepare_single_lakehouse_config(config, shortcut_sources):
+    """Offline migration primitive; no journal, state or live definition edits."""
+    prepared = copy.deepcopy(config)
+    prepared.pop("table_locations", None)
+    prepared.pop("response_provenance", None)  # Must be explicitly rebound after verified publication.
+    prepared.update(lakehouse_layout="single", shortcut_sources=copy.deepcopy(shortcut_sources),
+                    engineering_destination_schema="dbo", snowflake_destination_schema="snowflake",
+                    snowflake_landing_lakehouse_id=config["engineering_lakehouse"]["id"],
+                    snowflake_landing_lakehouse=copy.deepcopy(config["engineering_lakehouse"]))
+    for source in ("snowflake", "jira", "github"):
+        prepared.pop(source + "_pipeline_id", None)
+        prepared.pop(source + "_pipeline_name", None)
+    validate_shortcut_sources(prepared)
+    prepared["table_locations"] = table_locations(prepared)
+    return prepared
+
+
+def validate_runtime_shortcut_scope(config, reviewed, journal):
+    """Reject edited runtime targets before the explicit CLI mutation stage."""
+    spec = reviewed["spec"]
+    workspace = journal.get("workspaceId") or (reviewed.get("workspace") or {}).get("id")
+    if (lakehouse_layout(config) != "single" or lakehouse_layout(spec) != "single"
+            or config.get("workspace_id") != workspace
+            or config.get("engineering_lakehouse", {}).get("id") != journal.get("items", {}).get("engineering")
+            or config.get("shortcut_sources") != spec.get("shortcut_sources")
+            or config.get("snowflake_mirror") != spec.get("snowflake_mirror")
+            or journal.get("specSha256") != reviewed["specSha256"]):
+        raise ValueError("Runtime shortcut targets differ from the reviewed deployment and journal")
+    table_locations(config)
 
 
 def validate_saved(value):
@@ -115,7 +267,9 @@ def validate_spec(spec):
         guid(spec["workspace_id"])
     else:
         guid(spec["capacity_id"])
-    guid(spec["snowflake_connection_id"])
+    if lakehouse_layout(spec) == "dual":
+        guid(spec["snowflake_connection_id"])
+    validate_shortcut_sources(spec)
     guid(spec["jira_connection_id"])
     if spec.get("jira_auth_mode", "runtime-bearer") not in {"runtime-bearer", "connection"}:
         raise ValueError("jira_auth_mode must be runtime-bearer or connection")
@@ -172,7 +326,7 @@ def inventory(api, spec):
     if workspace and spec.get("capacity_id") and workspace["capacityId"] != spec["capacity_id"]:
         raise ValueError("Refusing to move an existing workspace to another capacity")
     items = list_all(api, f'/workspaces/{workspace["id"]}/items') if workspace else []
-    found = {key: unique_match(items, kind, names(spec)[key]) for key, (kind, _) in ITEMS.items()}
+    found = {key: unique_match(items, kind, names(spec)[key]) for key, (kind, _) in deployment_items(spec).items()}
     return workspace, found
 
 
@@ -190,7 +344,10 @@ def template_hashes():
 def plan(api, spec):
     workspace, found = inventory(api, spec)
     connections = {}
-    for source, expected_type in (("jira", "RestService"), ("snowflake", "Snowflake")):
+    required_connections = [("jira", "RestService")]
+    if lakehouse_layout(spec) == "dual":
+        required_connections.append(("snowflake", "Snowflake"))
+    for source, expected_type in required_connections:
         connection = call(api, "GET", "/connections/" + spec[source + "_connection_id"])[2]
         if connection.get("connectionDetails", {}).get("type") != expected_type:
             raise ValueError("Unexpected connection type: " + source)
@@ -199,10 +356,13 @@ def plan(api, spec):
             "workspace": workspace, "items": found, "connections": connections,
             "actions": [{"name": names(spec)[key], "type": kind,
                          "action": "verify-existing" if found[key] else "create"}
-                        for key, (kind, _) in ITEMS.items()],
+                        for key, (kind, _) in deployment_items(spec).items()],
+            "shortcutSources": shortcut_source_readback(api, spec),
             "dataProfile": "bundled-demo", "deletes": 0,
             "publicationRequires": "fresh independent Snowflake/Fabric verification and complete live table discovery",
             "notProvisioned": ["Fabric capacity", "Snowflake account or login credentials", "Jira source connection/credential", "a real GitHub connector (generation is explicitly synthetic)", "a live CRM connector (bundled CRM is a dated demo snapshot)"],
+            "ingestionMode": "batch Jira/GitHub normalization; external Snowflake mirror shortcuts" if lakehouse_layout(spec) == "single" else "batch Jira/GitHub normalization and Snowflake Copy",
+            "externalSourcePrerequisites": ["Existing six-table Snowflake mirror; this deployer creates no streams or grants", "OneLake availability must already expose any configured RTI shortcut targets"] if lakehouse_layout(spec) == "single" else [],
             "checkedAt": dt.datetime.now(dt.timezone.utc).isoformat()}
 
 
@@ -268,6 +428,7 @@ def preserve_publication_bindings(config, journal, previous, found):
 
 def create(api, reviewed, output):
     spec = check_plan(reviewed)
+    shortcut_source_readback(api, spec)
     output.mkdir(parents=True, exist_ok=True)
     path = output / "bootstrap-journal.json"
     journal = json.loads(path.read_text()) if path.exists() else {"specSha256": reviewed["specSha256"], "items": {}, "created": []}
@@ -299,7 +460,7 @@ def create(api, reviewed, output):
         checkpoint(path, journal)
     config["eventhouse_database"] = call(api, "GET", f'/workspaces/{ws}/kqlDatabases/{journal["items"]["events"]}')[2]
     config["eventhouse_id"] = journal["items"]["eventhouse"]
-    for key in ("engineering", "landing"):
+    for key in (("engineering",) if lakehouse_layout(config) == "single" else ("engineering", "landing")):
         expected = journal["items"].get(key) or (reviewed["items"][key] or {}).get("id")
         item, created = ensure_item(api, ws, "Lakehouse", names(spec)[key], expected,
                                     {"creationPayload": {"enableSchemas": True}})
@@ -316,23 +477,33 @@ def create(api, reviewed, output):
         else:
             config["snowflake_landing_lakehouse_id"] = item["id"]
             config["snowflake_landing_lakehouse"] = item
-    config["snowflake_pipeline_name"] = names(spec)["pipeline"]
-    template = json.loads((ROOT / "fabric/pipelines/snowflake_pipeline.json").read_text())["properties"]["activities"][0]
-    pipeline = build_pipeline(config, spec["snowflake_connection_id"], template)
-    payload = encode_parts({"pipeline-content.json": json.dumps(pipeline)})
-    expected = journal["items"].get("pipeline") or (reviewed["items"]["pipeline"] or {}).get("id")
-    item, created = ensure_item(api, ws, "DataPipeline", names(spec)["pipeline"], expected, payload)
-    if not created:
-        actual = get_definition(api, config, item["id"])
-        if json.loads(actual["pipeline-content.json"]) != pipeline:
-            raise ValueError("Existing pipeline definition differs; refusing an unreviewed update")
-    journal["items"]["pipeline"] = item["id"]
-    if created:
-        journal["created"].append(item["id"])
-    checkpoint(path, journal)
-    config["snowflake_pipeline_id"] = item["id"]
+    pipeline = {"properties": {"activities": []}}
+    if lakehouse_layout(config) == "single":
+        config = prepare_single_lakehouse_config(config, spec["shortcut_sources"])
+        safe_write(output / "shortcut-verification.json", ensure_shortcuts(api, config, create_missing=True))
+    else:
+        config["snowflake_pipeline_name"] = names(spec)["pipeline"]
+        template = json.loads((ROOT / "fabric/pipelines/snowflake_pipeline.json").read_text())["properties"]["activities"][0]
+        pipeline = build_pipeline(config, spec["snowflake_connection_id"], template)
+        payload = encode_parts({"pipeline-content.json": json.dumps(pipeline)})
+        expected = journal["items"].get("pipeline") or (reviewed["items"]["pipeline"] or {}).get("id")
+        item, created = ensure_item(api, ws, "DataPipeline", names(spec)["pipeline"], expected, payload)
+        if not created:
+            actual = get_definition(api, config, item["id"])
+            if json.loads(actual["pipeline-content.json"]) != pipeline:
+                raise ValueError("Existing pipeline definition differs; refusing an unreviewed update")
+        journal["items"]["pipeline"] = item["id"]
+        if created:
+            journal["created"].append(item["id"])
+        checkpoint(path, journal)
+        config["snowflake_pipeline_id"] = item["id"]
     for key, source in (("jira_pipeline", "jira"), ("github_pipeline", "github")):
         definition = ingestion_pipeline(config, source)
+        # Keep the rendered source definitions for inspection. The combined
+        # refresh embeds their activities and needs no standalone pipeline IDs.
+        if key not in deployment_items(config):
+            safe_write(output / (source + "-pipeline.json"), definition)
+            continue
         expected = journal["items"].get(key) or (reviewed["items"][key] or {}).get("id")
         item, created = ensure_item(api, ws, "DataPipeline", names(spec)[key], expected,
                                     encode_parts({"pipeline-content.json": json.dumps(definition)}))
@@ -371,10 +542,12 @@ def create(api, reviewed, output):
     preserve_publication_bindings(config, journal, previous, found)
     safe_write(output / "refresh-pipeline.json", definition)
     safe_write(output / "normalization.ipynb", notebook)
-    safe_write(output / "snowflake-pipeline.json", pipeline)
+    if lakehouse_layout(config) == "dual":
+        safe_write(output / "snowflake-pipeline.json", pipeline)
+    safe_write(output / "table-locations.json", table_locations(config))
     safe_write(output / "runtime-config.json", config)
     return {"status": "data-targets-created", "workspaceId": ws, "items": journal["items"],
-            "next": "seed-engineering stages demo CRM; initialize-events; run Jira and GitHub pipelines, normalization notebook and Snowflake pipeline; independently verify before publish"}
+            "next": "Stage approved demo CRM, initialize events, run batch refresh and independently verify all source tables before publish. Single layout requires a ready external Snowflake mirror; no streaming producer is created."}
 
 
 def ingestion_pipeline(config, source):
@@ -403,6 +576,8 @@ def ingestion_pipeline(config, source):
 
 def refresh_pipeline(config, snowflake):
     """All work runs in Fabric; no local process is needed after submission."""
+    if lakehouse_layout(config) == "single" and snowflake["properties"]["activities"]:
+        raise ValueError("Single layout cannot run Snowflake Copy into shortcut tables")
     jira, github = ingestion_pipeline(config, "jira"), ingestion_pipeline(config, "github")
     activities = copy.deepcopy(jira["properties"]["activities"])
     generated = copy.deepcopy(github["properties"]["activities"])
@@ -415,7 +590,9 @@ def refresh_pipeline(config, snowflake):
         "typeProperties": {"notebookId": config["normalization_notebook_id"], "workspaceId": config["workspace_id"]}})
     if len({a["name"] for a in activities}) != len(activities):
         raise ValueError("Refresh activity names are not unique")
-    return {"properties": {"description": "Reference refresh: live Jira, synthetic GitHub generation, Snowflake copy, cloud normalization with staged demo CRM.",
+    description = ("Reference batch refresh: Jira REST Copy to KQL, synthetic GitHub generation and normalization with staged demo CRM. Snowflake mirroring runs independently; this is not streaming ingestion."
+                   if lakehouse_layout(config) == "single" else "Reference refresh: live Jira, synthetic GitHub generation, Snowflake copy, cloud normalization with staged demo CRM.")
+    return {"properties": {"description": description,
         "concurrency": 1, "parameters": copy.deepcopy(jira["properties"].get("parameters", {})), "activities": activities}}
 
 
@@ -665,6 +842,10 @@ def upload_engineering(api, config):
 
 def rebind_ontology(config, ontology_name):
     parts = read_parts(ONTOLOGY_TEMPLATE)
+    locations = table_locations(config)
+    if {Path(path).stem for path in parts if path.startswith("tables/")} != set(locations):
+        raise ValueError("Ontology table template differs from the 17-table location contract")
+    single = lakehouse_layout(config) == "single"
     for path, text in list(parts.items()):
         if path == ".platform":
             platform = json.loads(text)
@@ -672,16 +853,27 @@ def rebind_ontology(config, ontology_name):
             platform["config"]["logicalId"] = str(uuid.uuid5(uuid.UUID(config["workspace_id"]), ontology_name))
             parts[path] = json.dumps(platform)
         elif path == "expressions.tmdl":
-            for source_name, lakehouse_id in (("DirectLakeSource", config["engineering_lakehouse"]["id"]),
-                                              ("SnowflakeDirectLakeSource", config["snowflake_landing_lakehouse_id"])):
+            if single:
+                text, count = re.subn(r'(?ms)^expression SnowflakeDirectLakeSource = .*?(?=^expression |\Z)', "", text)
+                if count != 1:
+                    raise ValueError("Expected exactly one Snowflake source expression to consolidate")
+            sources = [("DirectLakeSource", config["engineering_lakehouse"]["id"])]
+            if not single:
+                sources.append(("SnowflakeDirectLakeSource", config["snowflake_landing_lakehouse_id"]))
+            for source_name, lakehouse_id in sources:
                 pattern = rf'(expression {source_name} = .*?AzureStorage.DataLake\(")[^"]+(".*)'
                 text, count = re.subn(pattern, lambda match: match[1] + f'https://onelake.dfs.fabric.microsoft.com/{config["workspace_id"]}/{lakehouse_id}' + match[2], text)
                 if count != 1:
                     raise ValueError("Expected exactly one ontology source expression: " + source_name)
             parts[path] = text
         elif path.startswith("tables/"):
-            is_snowflake = path.rsplit("/", 1)[1][:-5].isupper()
-            lakehouse = config["snowflake_landing_lakehouse"] if is_snowflake else config["engineering_lakehouse"]
+            location = locations[Path(path).stem]
+            lakehouse = config["engineering_lakehouse"] if location["item_id"] == config["engineering_lakehouse"]["id"] else config["snowflake_landing_lakehouse"]
+            expression = "SnowflakeDirectLakeSource" if not single and location["source_system"] == "snowflake" else "DirectLakeSource"
+            for field, value in (("entityName", location["table"]), ("schemaName", location["schema"] or "dbo"), ("expressionSource", expression)):
+                text, count = re.subn(rf'(?m)^(\s*{field}: ).*$', lambda match: match[1] + value, text)
+                if count != 1:
+                    raise ValueError("Expected exactly one table source field: " + field)
             endpoint = lakehouse["properties"]["sqlEndpointProperties"]
             values = {"ONT_WorkspaceId": config["workspace_id"], "ONT_WorkspaceName": config["workspace_name"],
                       "ONT_ItemId": lakehouse["id"], "ONT_ItemName": lakehouse["displayName"],
@@ -712,12 +904,22 @@ def agent_seed(config, ontology_name, agent_name):
     for old, new in replacements.items():
         stage["aiInstructions"] = stage["aiInstructions"].replace(old, new)
     parts[DRAFT + "stage_config.json"] = json.dumps(stage)
+    single = lakehouse_layout(config) == "single"
+    if single:
+        from repair_company_brain_joins import unified_source_instructions
+        stage["aiInstructions"] += ("\nThe underlying tables are mounted in ONE Lakehouse. Engineering tables use dbo; Snowflake tables use snowflake. "
+                                    "These are distinct provenance families in the same datasource, not separate Lakehouses. Query only the 17 selected semantic tables; raw RTI shortcuts are not evidence tables.")
+        parts[DRAFT + "stage_config.json"] = json.dumps(stage)
     for old_name, lakehouse in (("ArvelisEngineeringData", config["engineering_lakehouse"]),
                                 ("ArvelisSnowflakeLanding", config["snowflake_landing_lakehouse"])):
+        if single and old_name == "ArvelisSnowflakeLanding":
+            continue
         source = json.loads(template[DRAFT + f"lakehouse-tables-{old_name}/datasource.json"])
         source.update(artifactId=lakehouse["id"], workspaceId=config["workspace_id"], displayName=lakehouse["displayName"], elements=[])
         for old, new in replacements.items():
             source["dataSourceInstructions"] = source.get("dataSourceInstructions", "").replace(old, new)
+        if single:
+            source["dataSourceInstructions"] = unified_source_instructions(config)
         parts[DRAFT + f'lakehouse-tables-{lakehouse["displayName"]}/datasource.json'] = json.dumps(source)
     context = json.loads(template[DRAFT + "ontologies/ArvelisEngineeringOntology/ontology.json"])
     context.update(artifactId=config["ontology_id"], workspaceId=config["workspace_id"], displayName=ontology_name)
@@ -725,7 +927,7 @@ def agent_seed(config, ontology_name, agent_name):
     return parts
 
 
-def refresh_sql_metadata(api, config, lakehouse, wanted):
+def refresh_sql_metadata(api, config, lakehouse, wanted, schema="dbo"):
     """Synchronize the exact source tables before the agent caches its schema.
 
     Fabric can cache an empty schema when an agent is created before the SQL
@@ -736,9 +938,9 @@ def refresh_sql_metadata(api, config, lakehouse, wanted):
     path = f'/workspaces/{config["workspace_id"]}/sqlEndpoints/{endpoint_id}/refreshMetadata'
     result = finish(api, call(api, "POST", path, {
         "recreateTables": False,
-        "tables": [{"schema": "dbo", "tableNames": sorted(wanted)}],
+        "tables": [{"schema": schema, "tableNames": sorted(wanted)}],
     }), result=True)
-    expected = {"dbo." + name for name in wanted}
+    expected = {schema + "." + name for name in wanted}
     statuses = {}
     for table in result.get("value", []):
         name = table["tableName"]
@@ -754,7 +956,7 @@ def refresh_sql_metadata(api, config, lakehouse, wanted):
     return {"lakehouseId": lakehouse["id"], "sqlEndpointId": endpoint_id, "tables": statuses}
 
 
-def select_tables(api, config, lakehouse_id, wanted):
+def select_tables(api, config, lakehouse_id, wanted, schema_name="dbo", physical_schemas=None):
     prefix = f'/workspaces/{config["workspace_id"]}/dataAgents/{config["agent_id"]}/staging/datasources'
     sources = [s for s in list_all(api, prefix) if s.get("lakehouseReference", {}).get("itemId") == lakehouse_id]
     if len(sources) != 1:
@@ -769,7 +971,8 @@ def select_tables(api, config, lakehouse_id, wanted):
                 continue
             seen.add(element["id"])
             current_schema = element["displayName"] if element["type"] == "Schema" else schema
-            if element["type"] == "Table" and current_schema in {None, "dbo"}:
+            allowed_schemas = {schema_name, None} if schema_name == "dbo" else {schema_name}
+            if element["type"] == "Table" and current_schema in allowed_schemas:
                 name = element["displayName"]
                 if name not in wanted:
                     continue
@@ -777,15 +980,35 @@ def select_tables(api, config, lakehouse_id, wanted):
                     raise ValueError("Duplicate or unavailable source table: " + name)
                 children = list_all(api, path + "?" + urllib.parse.urlencode({"rootId": element["id"]}))
                 columns = [column for column in children if column["type"] == "Column"]
+                names_found = {column["displayName"] for column in columns}
+                if len(names_found) != len(columns):
+                    raise ValueError("Duplicate discovered source column: " + name)
+                extra = names_found - set(wanted[name])
+                metadata = []
+                if extra == {"METADATA$ROW_ID"} and schema_name == "snowflake" and lakehouse_layout(config) == "single":
+                    from snowflake_fabric import native_mirror_business_columns
+                    observed = (physical_schemas or {}).get(name, [])
+                    fields = {column["columnName"]: column for column in observed}
+                    if (set(wanted[name]) != set(native_mirror_business_columns(config, name))
+                            or len(fields) != len(observed) or set(fields) != names_found
+                            or fields["METADATA$ROW_ID"].get("dataType") != "string"):
+                        raise ValueError("Mirror metadata requires exact verified string-schema proof: " + name)
+                    metadata = [column for column in columns if column["displayName"] == "METADATA$ROW_ID"]
+                    columns = [column for column in columns if column["displayName"] != "METADATA$ROW_ID"]
                 if {column["displayName"] for column in columns} != set(wanted[name]):
                     raise ValueError("Discovered source columns differ from the reviewed contract: " + name)
+                for excluded in metadata:
+                    if excluded.get("isSelected") is not False:
+                        changed = call(api, "PATCH", path + "?" + urllib.parse.urlencode({"id": excluded["id"]}), {"isSelected": False})[2]
+                        if changed.get("isSelected") is not False:
+                            raise RuntimeError("Fabric did not deselect mirror metadata")
                 for selected in [element] + columns:
                     if selected.get("isSelected") is not True:
                         changed = call(api, "PATCH", path + "?" + urllib.parse.urlencode({"id": selected["id"]}), {"isSelected": True})[2]
                         if changed.get("isSelected") is not True:
                             raise RuntimeError("Fabric did not confirm the source selection")
                 found[name] = [column["displayName"] for column in columns]
-            elif element.get("hasSubElements") and current_schema in {None, "dbo"}:
+            elif element.get("hasSubElements") and current_schema in {None, schema_name}:
                 pending.append((element["id"], current_schema))
     if set(found) != set(wanted):
         missing = ", ".join(sorted(set(wanted) - set(found)))
@@ -811,8 +1034,13 @@ def publish(api, reviewed, output, verification):
         raise ValueError("The target engineering snapshot has not been verified")
     validate_engineering_gate(json.loads((output / "engineering-verification.json").read_text()), config)
     engineering = json.loads(ENGINEERING_MANIFEST.read_text())["tables"]
+    locations = table_locations(config)
+    single = lakehouse_layout(config) == "single"
+    if single:
+        safe_write(output / "shortcut-verification.json", ensure_shortcuts(api, config))
+    snowflake_schema = locations[SNOWFLAKE_TABLES[0]]["schema"]
     sql_refresh = [refresh_sql_metadata(api, config, config["engineering_lakehouse"], engineering),
-                   refresh_sql_metadata(api, config, config["snowflake_landing_lakehouse"], verification["targetSchemas"])]
+                   refresh_sql_metadata(api, config, config["snowflake_landing_lakehouse"], verification["targetSchemas"], snowflake_schema)]
     safe_write(output / "sql-metadata-verification.json", {"sources": sql_refresh,
                "verifiedAt": dt.datetime.now(dt.timezone.utc).isoformat()})
     ontology = rebind_ontology(config, names(spec)["ontology"])
@@ -838,7 +1066,8 @@ def publish(api, reviewed, output, verification):
         # An existing customer agent may contain unrelated drafts. Never publish it.
         return verify(api, config, verification)
     selected_engineering = select_tables(api, config, config["engineering_lakehouse"]["id"], {table: [c[0] for c in metadata["columns"]] for table, metadata in engineering.items()})
-    selected_landing = select_tables(api, config, config["snowflake_landing_lakehouse_id"], {table: [c["columnName"] for c in columns] for table, columns in verification["targetSchemas"].items()})
+    selected_landing = select_tables(api, config, config["snowflake_landing_lakehouse_id"], {table: [c["columnName"] for c in columns] for table, columns in verification["targetSchemas"].items()}, snowflake_schema,
+        {table: snapshot.get("physicalSchema", []) for table, snapshot in verification.get("deltaSnapshots", {}).items()})
     draft = get_definition(api, config, config["agent_id"])
     verify_source_selection(draft, config, verification)
     finish(api, call(api, "POST", f'/workspaces/{config["workspace_id"]}/dataAgents/{config["agent_id"]}/staging/publish', {"publishedDescription": "Company Brain reference deployment: dated enterprise snapshots and explicitly synthetic GitHub/Snowflake scenarios."}))
@@ -846,19 +1075,46 @@ def publish(api, reviewed, output, verification):
     result.update(selectedEngineering=selected_engineering, selectedSnowflake=selected_landing)
     config["response_provenance"] = {"profile": "arvelis-synthetic-snowflake-v1", "tenant_id": config["tenant_id"], "workspace_id": config["workspace_id"], "agent_id": config["agent_id"], "snowflake_landing_lakehouse_id": config["snowflake_landing_lakehouse_id"]}
     safe_write(output / "runtime-config.json", config)
-    safe_write(output / "fabric.auto.tfvars.json", {"tenant_id": config["tenant_id"], "workspace_id": config["workspace_id"],
-        "existing_engineering_lakehouse_id": config["engineering_lakehouse"]["id"], "engineering_lakehouse_name": names(spec)["engineering"],
-        "existing_landing_lakehouse_id": config["snowflake_landing_lakehouse_id"], "landing_lakehouse_name": names(spec)["landing"],
-        "existing_ontology_id": config["ontology_id"], "ontology_name": names(spec)["ontology"],
-        "existing_data_agent_id": config["agent_id"], "data_agent_name": names(spec)["agent"],
-        "existing_snowflake_pipeline_id": config["snowflake_pipeline_id"], "snowflake_pipeline_name": names(spec)["pipeline"],
-        "snowflake_pipeline_definition_path": str((output / "snowflake-pipeline.json").resolve()),
-        "bootstrap_items": {key: {"id": journal["items"][key], "name": names(spec)[key],
-             **({"definition_path": str((output / filename).resolve())} if filename else {})}
-             for key, filename in {"eventhouse": None, "events": None, "jira_pipeline": "jira-pipeline.json",
-                 "github_pipeline": "github-pipeline.json", "refresh": "refresh-pipeline.json", "normalization": "normalization.ipynb"}.items()}})
+    tfvars = fabric_adoption_inputs(config, journal, output)
+    safe_write(output / "fabric.auto.tfvars.json", tfvars)
     safe_write(output / "publication-verification.json", result)
     return result
+
+
+def fabric_adoption_inputs(config, journal, output):
+    """Prepare import inputs only; never remove old Terraform ownership/state."""
+    table_locations(config)
+    validate_shortcut_sources(config)
+    single = lakehouse_layout(config) == "single"
+    tfvars = {"tenant_id": config["tenant_id"], "workspace_id": config["workspace_id"],
+        "existing_engineering_lakehouse_id": config["engineering_lakehouse"]["id"], "engineering_lakehouse_name": names(config)["engineering"],
+        "existing_landing_lakehouse_id": config["snowflake_landing_lakehouse_id"], "landing_lakehouse_name": names(config)["landing"],
+        "existing_ontology_id": config["ontology_id"], "ontology_name": names(config)["ontology"],
+        "existing_data_agent_id": config["agent_id"], "data_agent_name": names(config)["agent"],
+        "existing_snowflake_pipeline_id": config.get("snowflake_pipeline_id"), "snowflake_pipeline_name": names(config)["pipeline"],
+        "snowflake_pipeline_definition_path": str((output / "snowflake-pipeline.json").resolve()),
+        "bootstrap_items": {key: {"id": journal["items"][key], "name": names(config)[key],
+             **({"definition_path": str((output / filename).resolve())} if filename else {})}
+             for key, filename in {"eventhouse": None, "events": None, "jira_pipeline": "jira-pipeline.json",
+                 "github_pipeline": "github-pipeline.json", "refresh": "refresh-pipeline.json", "normalization": "normalization.ipynb"}.items()
+             if key in deployment_items(config)}}
+    if single:
+        tfvars.update(manage_landing_lakehouse=False, manage_snowflake_pipeline=False,
+                      existing_landing_lakehouse_id=None, existing_snowflake_pipeline_id=None)
+        tfvars["onelake_shortcuts"] = {
+            item["name"]: {"name": item["name"], "path": item["path"],
+                "target_workspace_id": item["target"]["oneLake"]["workspaceId"],
+                "target_item_id": item["target"]["oneLake"]["itemId"],
+                "target_path": item["target"]["oneLake"]["path"]}
+            for item in shortcut_definitions(config)}
+        if config.get("snowflake_mirror") is not None:
+            mirror = config["snowflake_mirror"]
+            source = config["shortcut_sources"]["snowflake"]
+            if (set(mirror) != {"id", "name", "definition_path"} or mirror["id"] != source["item_id"]
+                    or source["workspace_id"] != config["workspace_id"]):
+                raise ValueError("Mirror adoption must match the reviewed source in this workspace")
+            tfvars["snowflake_mirror"] = copy.deepcopy(mirror)
+    return tfvars
 
 
 def verify(api, config, verification):
@@ -868,6 +1124,12 @@ def verify(api, config, verification):
     entities = {Path(path).stem for path in ontology if path.startswith("entities/")}
     if len(entities) != 15:
         raise ValueError("Expected all 15 reference ontology entities")
+    single = lakehouse_layout(config) == "single"
+    if single:
+        expected_ontology = rebind_ontology(config, names(config)["ontology"])
+        bound_paths = [path for path in expected_ontology if path == "expressions.tmdl" or path.startswith("tables/")]
+        if any(canonical_content(ontology.get(path, "")) != canonical_content(expected_ontology[path]) for path in bound_paths):
+            raise ValueError("Published ontology table locations differ from the single-Lakehouse manifest")
     contexts = [json.loads(value) for path, value in agent.items() if path.startswith(PUBLISHED + "ontologies/")]
     if len(contexts) != 1 or contexts[0]["artifactId"] != config["ontology_id"] or contexts[0]["workspaceId"] != config["workspace_id"]:
         raise ValueError("Published agent has an incorrect ontology context")
@@ -886,6 +1148,10 @@ def verify(api, config, verification):
             yield from flatten(element.get("children", []))
     selected = {element["display_name"]: element for element in flatten(engineering_sources[0].get("elements", []))
                 if element.get("is_selected") and element.get("type") == "lakehouse_tables.table"}
+    if single:
+        # verify_source_selection above has already required the exact schema-
+        # qualified 17-table manifest, including absence of raw RTI selections.
+        selected = {name: value for name, value in selected.items() if name in ENGINEERING_TABLES}
     if set(selected) != set(expected_engineering):
         raise ValueError("Published engineering table selection is incomplete")
     for table, element in selected.items():
@@ -903,7 +1169,7 @@ def verify(api, config, verification):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "status", "verify-engineering", "publish", "verify"))
+    parser.add_argument("command", choices=("plan", "create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "status", "verify-engineering", "create-shortcuts", "verify-shortcuts", "publish", "verify"))
     parser.add_argument("--spec", type=Path, help="Non-secret deployment specification; required for plan")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--verification", type=Path, help="Fresh output of snowflake_fabric.py verify")
@@ -929,7 +1195,7 @@ def main(argv=None):
     else:
         reviewed = json.loads((output / "plan.json").read_text())
         check_plan(reviewed)
-        if args.command in {"create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "publish"} and not args.apply_reviewed_plan:
+        if args.command in {"create", "seed-engineering", "initialize-events", "update-normalization", "start-refresh", "create-shortcuts", "publish"} and not args.apply_reviewed_plan:
             parser.error("Mutation commands require --apply-reviewed-plan")
         os.environ["ARVELIS_CONFIG"] = str(output / ("runtime-config.json" if (output / "runtime-config.json").exists() else "bootstrap-auth-config.json"))
     import fabric_api as api
@@ -938,6 +1204,12 @@ def main(argv=None):
         safe_write(output / "plan.json", result)
     elif args.command == "create":
         result = create(api, reviewed, output)
+    elif args.command in {"create-shortcuts", "verify-shortcuts"}:
+        config = json.loads((output / "runtime-config.json").read_text())
+        journal = json.loads((output / "bootstrap-journal.json").read_text())
+        validate_runtime_shortcut_scope(config, reviewed, journal)
+        result = ensure_shortcuts(api, config, create_missing=args.command == "create-shortcuts")
+        safe_write(output / "shortcut-verification.json", result)
     elif args.command == "seed-engineering":
         config = json.loads((output / "runtime-config.json").read_text())
         journal = json.loads((output / "bootstrap-journal.json").read_text())

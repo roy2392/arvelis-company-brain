@@ -7,11 +7,15 @@ and Fabric retain their records. Returned answers are temporarily stored in
 private Azure Blob storage and sent to the requesting AI client. The service
 preserves the caller's delegated Fabric access.
 
-**Implementation status:** the Azure service is deployed and Claude has
-connected and discovered its tools. Delegated Fabric queries and the remaining
-release gates are still being verified. Current live facts and limits belong
-in [LIVE_STATUS.md](LIVE_STATUS.md); the diagram is not a production-readiness
-claim.
+**Implementation status — 7 November 2026:** the single-Lakehouse data path has
+passed fresh Snowflake/engineering source checks and all ten shortcut-target
+readbacks. Ontology and combined-refresh definitions are updated. The agent
+draft targets the retained Lakehouse, but strict selected-column readback and
+publication remain pending. The four legacy authored retirement candidates are
+still present. Native ontology MCP authorization remains blocked with HTTP 401.
+The Azure/data-agent historical baseline is separate from this incomplete
+cutover. See [LIVE_STATUS.md](LIVE_STATUS.md); the diagram is a target topology,
+not a production-readiness or successful-migration claim.
 
 ![Arvelis Company Brain reference architecture](assets/architecture.svg)
 
@@ -143,26 +147,66 @@ sequenceDiagram
 
 ## Data plane
 
-| Source or item | Responsibility | Boundary |
+The target has one consumer Lakehouse with two semantic schemas and a separate
+raw inspection area. Reusing the engineering Lakehouse preserves its identity;
+consolidation does not merge the source provenance or turn the source services
+into Lakehouse-owned data.
+
+| Path or item | Responsibility | Boundary |
 | --- | --- | --- |
-| Era Jira and Salesforce snapshots | Engineering issues, customer accounts, and support cases | Simulated enterprise records, collected through real integrations; dated snapshots |
-| Synthetic GitHub generator | Deterministic repositories, pull requests, and commits tied to Jira keys | Generated demonstration records, not observed GitHub activity |
-| Fabric pipelines and Eventhouse | Ingest Jira records and retain the engineering staging data | A successful copy alone does not prove downstream bindings or physical types |
-| `ArvelisEngineeringData` lakehouse | Normalized engineering and customer/support tables | Exact source IDs preserve joins; missing links remain unknown |
-| Snowflake scenario schema | Contracts, health, retention, features, issue-feature links, and demand | Six explicitly synthetic tables; scoped reader credentials |
-| Snowflake Copy pipeline and landing lakehouse | Copy and materialize typed Snowflake rows into OneLake | Independent full-content and type checks verify the copy |
-| Fabric IQ ontology | Entity relationships, source bindings, and interpretation rules | Exact-key reconciliation; no fabricated customer or issue links |
-| Fabric data agent | Natural-language access to selected items and published instructions | Data-source selections and publication are explicit deployment steps |
+| Era Jira and staged CRM | Simulated issues, customer accounts and support cases | Dated demonstration snapshots; CRM is staged notebook input, not a new live connector |
+| Batch pipeline and KQL database | Jira REST Copy and three generated-GitHub activities retain engineering staging data | Five inlined activities including normalization; no child pipeline calls or new streaming producer |
+| Normalization notebook → `Tables/dbo` | Materialize eleven curated engineering/CRM Delta tables | Exact keys and typed contracts; full-table writes are confined to owned curated outputs |
+| Ordinary Snowflake tables → native mirror | Replicate the six explicitly synthetic source tables into OneLake | Source change tracking and scoped stream/SELECT access are separate prerequisites; this is real replication |
+| Mirror → `Tables/snowflake` | Six internal OneLake shortcuts in the same Lakehouse | The notebook must not overwrite them. Source/target proof covers all 287 rows and 61 business fields; the verified string `METADATA$ROW_ID` remains provider metadata |
+| KQL OneLake availability → `Files/raw` | Four raw shortcuts for Jira and generated-GitHub staging inspection | An independent export/retention boundary; these paths are excluded from ontology/agent semantic selection |
+| Generation 2 ontology | Fifteen entities, keys, property bindings, relationships and evidence rules over seventeen tables | One physical Lakehouse source; entity/model identities are preserved. Binding is not graph-materialization proof |
+| Fabric data agent | One selected Lakehouse datasource plus ontology context | All seventeen schema-qualified tables and required columns must pass discovery/readback before publication |
 
-See [data integration choices](data-integration-options.md) for the current Copy
-design, Snowflake mirroring and Iceberg shortcut alternatives, and the distinct
-roles of official Fabric skills and Project Osmos.
+The [explicit location manifest](../scripts/table_locations.py) resolves each
+semantic table by source family, workspace, item, schema and storage mode.
+`dbo` uses managed Delta storage; `snowflake` uses internal shortcuts. The same
+manifest drives rendering, source reads, selection and deployment adoption.
+It prevents a table's capitalization or a copied display name from silently
+choosing another source.
 
-Contract ARR is counted once at contract grain. Joining two Jira issues to one
-contract must not double ARR. Support-case status and Jira status remain
-separate: a closed support case does not establish that an open Jira issue is
-fixed. Synthetic PRs, commits, and health scores do not prove a production fix,
-real engineering progress, or a churn probability.
+The combined refresh retains batch Jira/generated-GitHub ingestion and notebook
+normalization. Snowflake mirroring and raw KQL OneLake availability run through
+separate service lifecycles. A successful pipeline, a healthy mirror and a
+visible shortcut establish different facts; none alone proves a current,
+correctly published consumer. No new recurring schedule is shipped.
+
+The existing [single-layout bootstrap](client-deployment.md) creates or reuses
+seven foundation items: Eventhouse, KQL database, Lakehouse, notebook, combined
+refresh pipeline, ontology and agent. The existing mirror is an eighth explicit
+source item. Ten shortcut paths are not ten workspace items. The actual workspace
+total also includes backing items/endpoints and must come from inventory. The
+old landing Lakehouse plus three standalone pipelines are four retirement
+candidates, not automatic deletions; generated Eventhouse/KQL/Graph items remain.
+A GraphModel item's existence does not establish its origin, materialization or
+refresh success.
+
+The [cutover helper](../scripts/cutover_single_lakehouse.py) captures immutable
+full definitions, prepares an offline plan and journals updates and selection
+progress. Publication remains a separate verified transition. Partial failure
+resumes known progress; an ambiguous submission does not trigger a blind replay
+or blanket rollback. The [retirement planner](../scripts/plan_single_lakehouse_retirement.py)
+is read-only and checks exact legacy IDs, retained dependencies and active jobs.
+It does not delete resources or change Terraform state.
+
+See [data integration choices](data-integration-options.md) for native mirroring,
+the legacy Copy path, Iceberg eligibility and the distinct roles of official
+Fabric skills and Project Osmos. Current ontology context guides the agent's
+queries of underlying sources; it is not an ontology execution endpoint.
+Optional graph materialization has its own requirements and lifecycle.
+([Ontology context](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources),
+[graph materialization](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph).)
+
+Source semantics remain independent of storage layout. Count ARR once at contract
+grain; keep support-case status separate from Jira status. A support escalation
+and a synthetic feature-demand link are distinct exact-key paths. Synthetic
+PRs, commits and health scores do not prove a production fix, real engineering
+progress or a churn probability.
 
 ## Azure control and runtime boundaries
 

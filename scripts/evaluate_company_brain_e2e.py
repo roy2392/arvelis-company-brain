@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 
 from evaluate_snowflake_agent import COLUMNS, canonical_rows, expected_rows
+from table_locations import resolve_table_location
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE_IDS = ("ainsley", "ainsley-paraphrase", "second-account")
@@ -84,10 +85,12 @@ def ordinary_cases(target, engineering):
 def independent_live_data(api, config):
     from snowflake_fabric import read_onelake_table
     target, engineering, snapshots = {}, {}, {}
-    sources = [("landing", config["snowflake_landing_lakehouse_id"], name, "dbo")
-               for name in ("CUSTOMER_CONTRACTS", "CUSTOMER_HEALTH_DAILY", "PRODUCT_FEATURES", "FEATURE_DEMAND")]
-    sources += [("engineering", config["engineering_lakehouse"]["id"], name, config.get("engineering_destination_schema"))
-                for name in ("jira_issues", "support_cases", "case_issues")]
+    sources = []
+    for group, system, names in (("landing", "snowflake", ("CUSTOMER_CONTRACTS", "CUSTOMER_HEALTH_DAILY", "PRODUCT_FEATURES", "FEATURE_DEMAND")),
+                                  ("engineering", "engineering", ("jira_issues", "support_cases", "case_issues"))):
+        for name in names:
+            location = resolve_table_location(config, name, system)
+            sources.append((group, location["item_id"], location["table"], location["schema"]))
     storage_token = api.token("https://storage.azure.com/")
 
     def read(source):

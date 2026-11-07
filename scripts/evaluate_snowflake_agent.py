@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+from table_locations import resolve_table_location
 
 ROOT = Path(__file__).resolve().parents[1]
 COLUMNS = ["ACCOUNT_ID", "CONTRACT_ID", "ARR_USD", "CURRENCY", "RENEWAL_DATE", "OBSERVATION_DATE", "HEALTH_SCORE", "ISSUE_KEY", "JiraStatus", "FEATURE_ID", "FEATURE_NAME", "CaseId", "SupportCaseStatus", "IS_SYNTHETIC"]
@@ -136,12 +137,13 @@ def evaluate(expected, response):
 
 def independent_live_rows(api, config):
     from snowflake_fabric import read_onelake_table
-    landing = config["snowflake_landing_lakehouse_id"]
-    engineering_id = config["engineering_lakehouse"]["id"]
     target, engineering, snapshots = {}, {}, {}
-    sources = [("landing", landing, table, "dbo") for table in ("CUSTOMER_CONTRACTS", "CUSTOMER_HEALTH_DAILY", "PRODUCT_FEATURES", "FEATURE_DEMAND")]
-    sources += [("engineering", engineering_id, table, config.get("engineering_destination_schema"))
-                for table in ("jira_issues", "support_cases", "case_issues")]
+    sources = []
+    for group, system, names in (("landing", "snowflake", ("CUSTOMER_CONTRACTS", "CUSTOMER_HEALTH_DAILY", "PRODUCT_FEATURES", "FEATURE_DEMAND")),
+                                  ("engineering", "engineering", ("jira_issues", "support_cases", "case_issues"))):
+        for name in names:
+            location = resolve_table_location(config, name, system)
+            sources.append((group, location["item_id"], location["table"], location["schema"]))
     storage_token = api.token("https://storage.azure.com/")
     def read(source):
         group, lakehouse, table, schema = source
