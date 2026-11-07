@@ -197,10 +197,19 @@ class OntologyAuthCodeDiagnostic:
             if self._attempted:
                 return self._response("attempt_already_used", 409)
             csrf = secrets.token_urlsafe(32)
+            # Non-CORS form POSTs under no-referrer carry Origin:null (Fetch
+            # append-a-request-Origin-header). Preserve our same-origin check
+            # while still withholding the Referer on cross-origin navigation.
+            # Edge also applies form-action to the POST's subsequent 303. Allow
+            # only our separately validated Entra destination, not arbitrary
+            # redirects; all scripts/resources remain forbidden.
+            landing_headers = {**HEADERS, "Referrer-Policy": "same-origin",
+                "Content-Security-Policy": HEADERS["Content-Security-Policy"].replace(
+                    "form-action 'self';", "form-action 'self' https://login.microsoftonline.com;")}
             response = HTMLResponse('<!doctype html><title>Ontology sign-in control</title>'
                 '<p>Run one read-only sign-in control with the existing operator session.</p>'
                 f'<form method="post" action="{START}"><input type="hidden" name="csrf" value="{csrf}">'
-                '<button type="submit">Run sign-in control</button></form>', headers=HEADERS)
+                '<button type="submit">Run sign-in control</button></form>', headers=landing_headers)
             response.set_cookie(COOKIE, csrf, max_age=600, secure=True, httponly=True, samesite="none", path="/")
             return response
         if request.method != "POST" or request.headers.get("origin") != self.origin:

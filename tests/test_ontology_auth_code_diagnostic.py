@@ -129,12 +129,17 @@ class BrowserFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def start(self):
         landing = await self.http.get(diagnostic.START)
+        self.assertEqual(landing.headers["referrer-policy"], "same-origin")
+        self.assertEqual(landing.headers["content-security-policy"],
+            "default-src 'none'; form-action 'self' https://login.microsoftonline.com; frame-ancestors 'none'; base-uri 'none'")
         csrf = re.search(r'name="csrf" value="([^"]+)"', landing.text)[1]
         self.assertIn("Secure", landing.headers["set-cookie"])
         self.assertIn("HttpOnly", landing.headers["set-cookie"])
         self.assertIn("SameSite=none", landing.headers["set-cookie"])
         response = await self.http.post(diagnostic.START, data={"csrf": csrf}, headers={"Origin": ORIGIN})
         self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers["referrer-policy"], "no-referrer")
+        self.assertEqual(response.headers["content-security-policy"], diagnostic.HEADERS["Content-Security-Policy"])
         return parse_qs(urlsplit(response.headers["location"]).query)["state"][0]
 
     async def callback(self, state, **fields):
@@ -158,10 +163,12 @@ class BrowserFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.base_calls, [("/mcp", "POST")])
 
     async def test_start_needs_same_origin_and_csrf_before_msal(self):
-        for origin in (None, "https://attacker.example.test"):
+        for origin in (None, "null", "https://attacker.example.test"):
             response = await self.http.post(diagnostic.START, data={"csrf": "unknown"},
                 headers={"Origin": origin} if origin else {})
             self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.headers["referrer-policy"], "no-referrer")
+            self.assertEqual(response.headers["content-security-policy"], diagnostic.HEADERS["Content-Security-Policy"])
         self.client.initiate_auth_code_flow.assert_not_called()
 
     async def test_wrong_state_or_cookie_never_redeems_or_probes(self):
