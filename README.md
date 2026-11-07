@@ -20,6 +20,7 @@
   <a href="infra/README.md">Deployment</a> ·
   <a href="docs/LIVE_STATUS.md">Verification</a> ·
   <a href="docs/RUNBOOK.md">Operations</a> ·
+  <a href="docs/client-deep-dive/README.md">One-hour deep dive</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -53,10 +54,14 @@ scenarios. See [data and trademark notices](NOTICE.md).
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
 completed ingestion, independent data checks, publication and Terraform adoption.
-A fresh native Claude Desktop three-source answer and its page passed bounded
-field and provenance review on 7 November on revision `0000011`, without
-corrective guidance. Both temporary diagnostics are off; health and a final
-no-change Terraform plan passed. The query-failure monitor fired and resolved,
+A native Claude Desktop three-source answer received a bounded review on
+7 November on revision `0000011`. Later ordinary-question rehearsals on revisions
+`0000013`, `0000014` and `0000015` exposed unsupported conclusions or timestamp
+interpretations, so current answer acceptance remains open. Revision `0000015`
+improves source labels and missing-field handling; its rendered page still
+misstates an update timestamp as closure and implies unsupported inactivity.
+The deployed policy source passed 334 tests and both CI jobs. Both temporary
+ontology diagnostics are off. The query-failure monitor fired and resolved,
 with no notification actions configured. **Delegated ontology initialization
 still fails, and live access acceptance remains incomplete.** Earlier failures
 and guided corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md)
@@ -68,7 +73,7 @@ for the exact checks, environment, and remaining client-delivery requirements.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | [Fresh native Desktop review](evidence/2026-11-07/cloud-handoff-refresh/README.md) passed on revision `0000011`: one query, four polls, 60.14 seconds; delegated ontology initialization still returns HTTP 401 |
+| Remote MCP | [Current answer-policy evidence](evidence/2026-11-07/cloud-answer-policy/README.md): revision `0000015` recovered from an upstream failure through two smaller queries, but final semantic review failed. Delegated ontology initialization still returns HTTP 401 |
 | Live access checks | [Genuine expiry and client-policy denial/restoration passed](evidence/2026-11-07/cloud-access-boundaries/README.md); revision `0000013` restores the original configuration. Distinct-user and remaining independent token checks are pending |
 | Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
 | Distinct-user access | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
@@ -77,6 +82,12 @@ for the exact checks, environment, and remaining client-delivery requirements.
 See [data integration choices](docs/data-integration-options.md) for the current
 Copy pipeline, Snowflake mirroring/shortcut alternatives, and the separate roles
 of official Fabric skills and Project Osmos.
+
+The [one-hour presenter materials](docs/client-deep-dive/README.md) include a
+component-by-component paper, editable document and PDF, timed demo runbook,
+slide source and primary-source map. They are preparation materials with explicit
+readiness gates, not evidence that the live demo has passed. They use repository
+relative references and are separate from the curated implementation ZIP.
 
 Fabric IQ and data-agent capabilities can include preview dependencies. Each
 client deployment must verify tenant eligibility, region, licensing, identity

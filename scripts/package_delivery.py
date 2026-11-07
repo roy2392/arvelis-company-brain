@@ -33,6 +33,7 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_validate_remote_mcp.py",
     "tests/test_validate_remote_mcp_access.py",
     "tests/test_validate_mcp_client_policy.py",
+    "tests/test_validate_mcp_absent_scope.py",
     "tests/test_evidence_synthesis.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_ontology_refresh_diagnostic.py",
@@ -40,6 +41,7 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_azure_prerequisites.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",
     "docs/cloud-operations.md", "docs/data-integration-options.md", "docs/access-validation.md",
+    "docs/absent-scope-validation.md",
     "docs/credential-rotation.md",
     "docs/assets/arvelis-mark.svg", "docs/assets/architecture.svg",
     "docs/assets/architecture.builder.json", "docs/assets/render_architecture.py",
@@ -61,7 +63,7 @@ SOURCE_FILES = tuple(sorted({
         "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
         "requirements.txt", "Dockerfile")],
     *["scripts/" + name + ".py" for name in (
-        "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "deploy_fabric_solution",
+        "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "validate_mcp_absent_scope", "deploy_fabric_solution",
         "fabric_api", "ontology_api", "extend_snowflake_ontology",
         "snowflake_fabric", "fabric_normalize_engineering", "github_setup")],
     *["infra/" + module + "/" + name + ".tf"

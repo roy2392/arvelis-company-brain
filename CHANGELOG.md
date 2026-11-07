@@ -7,6 +7,13 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- A narrowly scoped app-only/absent-`scp` validator with signed delegated positive
+  controls before credential loading, bounded in-memory token handling and
+  unchanged-configuration checks. Its CLI is offline-only. Live execution is
+  pending; it does not test a delegated token with a different scope value.
+- One-hour client preparation materials: a component paper, editable document
+  and PDF, timed demo runbook, slide source and primary-source map. These retain
+  open acceptance gates and are separate from the curated implementation ZIP.
 - An offline-first observer for an operator-controlled native-client denial
   and restoration check, using one genuine token and independent Azure
   readbacks. It never changes policy itself and requires independent recovery.

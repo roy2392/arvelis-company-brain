@@ -7,6 +7,66 @@ production-readiness guarantees.
 
 ## 7 November current cloud status
 
+At **14:49:58 UTC**, ready revision `arvelis-brain-mcp--0000015` was the sole
+serving revision, healthy with the previous revisions at zero replicas. It uses
+source `6996877401d4f9d580fd3729de8161090985eab3` and image digest
+`sha256:59cdb9a19fec49e68513a32f8b70d36cb224997d9ec82464b7dd3aa63caed447`.
+The independently reviewed Terraform update changed only the application image.
+Original identities, client policy, scopes, secret references, network settings
+and both disabled ontology diagnostics were preserved. Service/storage health
+passed and anonymous MCP returned 401. After synchronizing only the computed
+revision output, the final plan had no resource changes, output changes or drift.
+
+This update strengthens evidence interpretation and demonstration labels in
+both Fabric-agent requests and client-facing instructions/results. Its exact
+commit passed **334 Python tests** and both CI jobs. The original user question
+is preserved verbatim; these instructions do not guarantee model compliance.
+Claude's web connector tools were refreshed and a fresh ordinary-question
+rehearsal completed. The first query returned an upstream failure; Claude
+automatically split it into two smaller queries, both of which returned evidence.
+The revision-15 log window contains one Fabric tool HTTP 500 failure after
+101.906 seconds and two successful completions after 29.181 and 23.137 seconds.
+Logs omit query identifiers, so their association with the visible requests is
+temporal inference. No corrective guidance was supplied in the chat.
+
+The final chat and rendered artifact still failed semantic review: the page
+called a case update a closure, inferred later inactivity from dated records,
+and used unqualified impact wording. Explicit Era/generated/synthetic labels,
+unavailable assignee handling and the seeded-health caveat improved. The page
+initially stalled; its own Refresh control recovered the preview without
+changing the answer. Native Desktop remained inaccessible while the Mac was
+locked. Current business-answer acceptance remains open.
+
+The preceding revision-13 and revision-14 rehearsals both returned answers but
+failed independent semantic review. The latter improved release uncertainty,
+currency and timestamp meaning, but still inferred unassigned work from a
+missing field, omitted Era simulation labels, and made unsupported health/trend
+and comparative-risk claims. Earlier bounded positive reviews remain historical;
+they do not override these failures. See the [answer-policy evidence](../evidence/2026-11-07/cloud-answer-policy/README.md).
+
+A fresh OneLake source reread returned no rows or schemas. The capacity was
+Active, and direct metadata requests returned 403. A subsequent token-context
+check found the expected tenant but a different user from the established source
+operator. Only the current user was selectable in the CLI account list. This
+identifies session-principal drift; it does not establish the exact reason for
+the 403 or any current business fact. No grants or account settings were changed.
+
+A single native validation sign-in retry selected the established operator but
+waited for user passkey verification. Its 300-second callback expired without a
+token or positive control. No Entra error code was returned; this is not evidence
+of another application-disabled error. Zero credential reads and app-token
+requests occurred, and no audience-policy change was applied. The new absent-scope
+helper remains prepared but unexecuted; it also requires the existing credential
+handoff, which was not present at the known creation-time path. No replacement
+credential or new secret export was attempted.
+
+The [one-hour client preparation materials](client-deep-dive/README.md) are
+available, including the component paper, document/PDF, timed runbook and slide
+source. They retain the open acceptance gates. Delegated ontology, independent
+token cases and distinct-user validation still prevent a completed release.
+
+## Earlier 7 November cloud baseline
+
 Ready revision `arvelis-brain-mcp--0000013` uses source
 `bfa12998b1934263d57c501b80b467b500833217` and image digest
 `sha256:b32998e117547d1e9a33f13bd8994566b978950dbe3f46be7fba9051a8e4bd33`.

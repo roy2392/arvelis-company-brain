@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T15:10:02.417211+00:00",
+  "status": "incomplete",
+  "draft": false,
+  "release_ready": false,
+  "source_commit": "6996877401d4f9d580fd3729de8161090985eab3",
+  "source_validation": {
+    "python_tests_passed": 334,
+    "source_of_test_count": "Retained full-suite log for the policy changes committed at this revision",
+    "ci_conclusion": "success",
+    "independent_live_model_behavior_proven": false,
+    "ci_run_url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42382934573",
+    "ci_successful_jobs": 2,
+    "ci_status_source": "Root operator confirmed the exact-commit workflow and both jobs through the GitHub connector"
+  },
+  "failed_rehearsals": [
+    {
+      "revision": "0000013",
+      "status": "failed_synthesis_review",
+      "findings": [
+        "unsupported_fix_absence_in_opening",
+        "closed_case_not_current_impact_proof",
+        "synthetic_health_as_live_assessment",
+        "relationship_count_scope",
+        "era_simulation_label_omitted",
+        "currency_code_omitted",
+        "closure_timestamp_semantic_mismatch"
+      ],
+      "comparison_scope": "Retained selected source records and schemas; visible raw tool excerpt truncated; no full current source audit."
+    },
+    {
+      "revision": "0000014",
+      "status": "failed_synthesis_review",
+      "findings": [
+        "unsupported_relative_risk_ranking",
+        "simulated_jira_crm_provenance_omitted",
+        "assignee_absence_not_established",
+        "unsupported_usage_trend",
+        "illustrative_score_to_healthy_assessment"
+      ],
+      "improvements": [
+        "release_uncertainty",
+        "explicit_currency",
+        "updated_at_field_meaning",
+        "recorded_link_caveat"
+      ],
+      "comparison_scope": "Visible final chat and artifact against retained selected records and schemas; attempted fresh source reread did not verify current facts."
+    },
+    {
+      "revision": "0000015",
+      "status": "failed_synthesis_review",
+      "client": "Claude web",
+      "final_chat_review": "failed",
+      "rendered_artifact_review": "failed",
+      "findings": [
+        "unbounded_release_absence_in_chat",
+        "unsupported_inactivity_in_chat_and_artifact",
+        "unqualified_continuing_impact_in_chat",
+        "updated_at_misrepresented_as_closure_in_artifact"
+      ],
+      "improvements": [
+        "source_specific_simulated_generated_synthetic_labels",
+        "assignee_unavailable_not_unassigned",
+        "seeded_health_not_current_or_trending",
+        "artifact_release_absence_scoped_and_shipped_unknown"
+      ],
+      "comparison_scope": "Visible final chat and recovered full artifact DOM against selected retained records/schema. Expanded tool excerpts were truncated; no successful fresh OneLake source read.",
+      "artifact_recovered_with_builtin_refresh": true,
+      "corrective_prompts_or_user_hints_sent": false,
+      "initial_combined_request_failed": true,
+      "autonomous_split_requests_completed": 2
+    }
+  ],
+  "second_policy": {
+    "deployment_validation": {
+      "status": "passed_bounded_checks",
+      "ready_revision": "0000015",
+      "checked_at": "2026-11-07T14:49:58.248821+00:00",
+      "sole_ready_revision": true,
+      "expected_immutable_image_matches": true,
+      "image_digest": "sha256:59cdb9a19fec49e68513a32f8b70d36cb224997d9ec82464b7dd3aa63caed447",
+      "health": "ok",
+      "storage_readiness": "ok",
+      "unauthenticated_mcp_status": 401,
+      "ontology_metadata_preflight_enabled": false,
+      "ontology_refresh_grant_diagnostic_enabled": false,
+      "final_terraform_resource_changes": 0,
+      "final_terraform_resource_drift": 0,
+      "final_terraform_output_changes": 0
+    },
+    "fresh_client_metadata_validation": {
+      "business_tool_invocation_observed": true,
+      "full_live_conditional_schema_boundary_coverage": false
+    },
+    "fresh_business_review": {
+      "status": "failed",
+      "final_chat_review": "needs_revision",
+      "rendered_artifact_review": "needs_revision",
+      "source_freshness_verified": false,
+      "full_raw_tool_response_review": false
+    },
+    "status": "deployed_live_rehearsal_failed_semantic_acceptance",
+    "shared_policy_locations": [
+      "MCP_initialize_instructions",
+      "business_tool_descriptions",
+      "successful_business_result_context",
+      "Fabric_agent_question_prefix"
+    ],
+    "original_question_preserved_verbatim": true,
+    "only_agent_question_is_prefixed": true,
+    "ontology_arguments_unchanged": true,
+    "demo_provenance_profile_gated": true,
+    "missing_fields_mean_unavailable_not_negative_facts": true,
+    "trends_require_comparison_window_and_criterion": true,
+    "risk_rankings_require_comparative_evidence": true,
+    "seeded_health_not_current_assessment": true,
+    "all_output_forms_require_explicit_demo_source_labels": true,
+    "full_agent_prompt_limit_characters": 10000,
+    "original_question_limits_characters": {
+      "agent_demo": 8397,
+      "agent_neutral": 8748,
+      "ontology": 10000
+    },
+    "oversize_rejected_before_execution": true,
+    "silent_truncation": false,
+    "deterministic_model_guarantee": false,
+    "saved_plan_review": {
+      "status": "passed",
+      "only_image_resource_change": true,
+      "identity_and_access_configuration_preserved": true,
+      "no_resource_drift": true,
+      "output_only_sync": "Existing computed revision output synchronized from 13 to 14; not a new deployed revision."
+    }
+  },
+  "fresh_source_read": {
+    "status": "unverified",
+    "attempt_completed_at": "2026-11-07T14:37:13.421574+00:00",
+    "live_row_or_schema_facts_verified": false,
+    "failed_reads_establish_absence": false,
+    "exact_metadata_diagnostic_at": "2026-11-07T14:43:14.421568+00:00",
+    "capacity_state": "Active",
+    "delta_log_head_http_status": 403,
+    "delta_log_listing_http_status": 403,
+    "root_cause_established": false,
+    "tokens_or_rows_in_public_evidence": false,
+    "new_permissions_or_source_mutation": false
+  },
+  "curated_archive": {
+    "filename": "arvelis-company-brain-6996877-review.zip",
+    "sha256": "3e62231cf8e85b6e29866478b693b0f4860f825bc034cdec833e03dc3211c31d",
+    "manifest_sha256": "590049dd11ee2d69044ec6a1038c759d255c9c85432332296de4057c5073d635",
+    "payload_files": 166,
+    "manifest_files": 1,
+    "exact_allowlist_and_manifest_closure": true,
+    "source_and_generated_content_match_exact_commit": true,
+    "checksum_sidecar_matches": true,
+    "content_tripwires_passed": true,
+    "relative_markdown_links_checked": 44,
+    "relative_markdown_link_closure": true,
+    "extracted_focused_tests_passed": 49,
+    "project_imports_confined_to_extraction": true,
+    "outbound_sockets_blocked_during_tests": true,
+    "client_presentation_materials_included": false,
+    "review_only": true,
+    "tag_created": false,
+    "release_published": false
+  },
+  "client_materials": {
+    "location": "docs/client-deep-dive/",
+    "distribution": "Separately prepared development-repository materials, intentionally excluded from curated implementation ZIP",
+    "prepared_materials_prove_timed_rehearsal": false
+  },
+  "remaining_gates": [
+    "passing_fresh_ordinary_question_and_all_answer_format_semantic_review",
+    "full_live_conditional_schema_boundary_validation_not_established_by_business_tool_use",
+    "current_source_verification_not_established_by_failed_read",
+    "delegated_ontology_execution",
+    "genuine_distinct_user_access_and_remaining_independent_authentication_cases",
+    "unchanged_release_and_client_handoff_requirements"
+  ],
+  "private_receipt_hashes": {
+    "revision13_review": "5daac26e86adf063d3ec59c5bdbad356134126c7d75c3424834805bd6b4f4dca",
+    "revision14_review": "569ddd977328cb09e8fdc83415513bcc023d7862dc3728c46e17d1ec4f7f8e54",
+    "offline_full_tests": "f0479f2b74f3c8ea8b5153aeb07bd7418b520cb278f396d9fc33065e23eedd72",
+    "archive_review": "f9ee7302529ca0a64cfbc62e1c99793f396b4ba32e4d1570e1d1564db6845cb5",
+    "fresh_source_attempt": "5e6cd789d4950595ba103ff23419f7edf5da42f44a85c2ebadff6ff3970c0061",
+    "exact_metadata_diagnostic": "225de3c9b40499e022b3f4de8947550e8878f12785601b76b19cc6a985d2645c",
+    "second_policy_saved_plan_review": "30fe1a064e959811ba341725313f0667d068fdda6550b62936b9a22bff47c26a",
+    "revision15_final_chat_review": "d6ca2af688d81829d241ab45715d5adc0b684220d8f44c6065adccf1d404813d",
+    "revision15_artifact_review": "f39687037e362cebaf8be860e92461c2f9f57ab3e17cbabc42ded546f1d98e98",
+    "revision15_safe_operational_events": "af8f2bb2a5cec795f3163ce7aa9c54e29fbebdbe69b750d27c4cf599afe41646",
+    "second_policy_runtime_build": "373370f07f8bed2a5cf8b1e0d6a0f0677cd89a446ec65fb0ab1693044ca404f4",
+    "second_policy_ready_readback": "b40cd339de3e88bf7094f30923e46d8c7100a167f5cf412e67d939ee6b537a1f",
+    "second_policy_health": "1787f439454a4b5fe5715b30d37ebeb71e0e961afe39b6bdbec3c23e8cebd152",
+    "second_policy_final_nochange": "4ae0ef2a67a09c60949e2979b6b9b1b68527eb392ee2dea911ce960f2cd6a671",
+    "working_tree_349_tests": "32724b21930b9bcdf116d1b2b7164a369eaf94bcf68f6ef8904850aa5ddaa586",
+    "absent_scope_native_retry": "096f04c11f609536c7a3c45689a45c5654ffd638f1fc1973b2fd009997e0112e"
+  },
+  "excluded": [
+    "raw_answers",
+    "business_records",
+    "screenshots",
+    "account_identifiers",
+    "query_identifiers",
+    "request_identifiers",
+    "tokens",
+    "credentials",
+    "Terraform_state"
+  ],
+  "limitations": [
+    "Historical bounded successes remain dated; these failed rehearsals are not converted into passes.",
+    "Request construction and offline schema checks do not guarantee model synthesis. Live business-tool use does not validate every conditional-schema boundary; final chat and artifact failed review.",
+    "No new source freshness, production readiness, release or general accuracy claim.",
+    "Exact allowlist and tripwires are not a general automated sensitive-data-classification guarantee."
+  ],
+  "working_tree_validation": {
+    "python_tests_passed": 349,
+    "includes_subsequent_absent_scope_validator": true,
+    "deployed_runtime_test_count": false,
+    "source": "Retained unittest full-suite log with Ran 349 tests and OK"
+  },
+  "revision15_operational_observation": {
+    "window_start_utc": "2026-11-07T14:50:00Z",
+    "event_count": 9,
+    "query_id_correlation_available": false,
+    "ui_association": "Temporal inference only; query identifiers are not logged",
+    "delegation_completed_sequences": 3,
+    "initial_failure_stage": "fabric_tool",
+    "initial_failure_category": "http_status",
+    "initial_failure_http_status": 500,
+    "failed_duration_ms": 101906,
+    "completed_duration_ms": [
+      29181,
+      23137
+    ],
+    "failure_root_cause_established": false
+  },
+  "absent_scope_validation": {
+    "status": "not_exercised",
+    "native_retry_finished_at": "2026-11-07T15:03:56.046485+00:00",
+    "native_login_attempts": 1,
+    "fresh_token_obtained": false,
+    "credential_read_attempts": 0,
+    "app_token_requests": 0,
+    "existing_private_credential_handoff_available": false,
+    "new_credential_export_attempted": false,
+    "new_entra_error_code_observed": false,
+    "cause_scope": "Interactive native sign-in was not completed; no absent-scope token was requested or tested"
+  }
+}

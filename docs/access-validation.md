@@ -201,5 +201,10 @@ distinct-user isolation, downstream Fabric denial, or the independent tenant
 and scope gates. An offline plan or passing mock tests never establish a live
 boundary result.
 
+The separate [genuine absent-scope check](absent-scope-validation.md) covers a
+genuine app-only token with no `scp` claim. Its command-line entry point is
+offline only; live execution requires an operator-coordinated positive control.
+It does not establish rejection of a delegated token carrying a different scope.
+
 See the unchanged [release acceptance requirements](RELEASING.md) and
 [operator guide](cloud-operations.md).
