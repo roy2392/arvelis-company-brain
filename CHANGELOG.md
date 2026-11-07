@@ -7,6 +7,14 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- Optional Terraform monitoring for query failures and zero replicas, with a
+  dedicated workspace-scoped log-reader identity and no default notification
+  actions. Live portal-only observations remain separate from outage testing.
+- A same-token ontology metadata diagnostic with bounded status/identity
+  comparisons; it is disabled again after the controlled check.
+- An offline-first live access validator for two existing users and an optional
+  real-token expiry check, with private sanitized receipts and no permission
+  changes. Distinct-user execution remains pending a supplied second user.
 - An explicit comparison of the implemented Snowflake Copy path, native
   mirroring, Iceberg shortcuts and the separate role of Project Osmos. The guide
   is included in curated delivery; no ingestion migration is claimed.
@@ -43,10 +51,35 @@ A release tag does not establish continuous service availability.
 - Network deployment establishes the Log Analytics perimeter association before
   enforcing the credential vault association.
 - The curated delivery archive includes portable source-fidelity tests.
+- Curated bundles now include neutral Terraform setup examples and the
+  Snowflake mock-test/public-key fixture required by the documented commands.
+- Diagnostic operator UUID comparisons ignore letter case, avoiding false
+  identity mismatches without logging account identifiers.
 
 ### Cloud delivery in progress
 
-On 7 November, the first native Claude Desktop attempt failed while the shared
+On 7 November, source `0882cdc` passed **257 offline tests** and a fresh native
+Claude Desktop combined answer passed independent field/provenance review on
+revision `0000008`, without corrective guidance in that chat. One query and
+three polls completed in **42.91 seconds**. This is one scenario checked against
+retained baselines and targeted local rereads, not a general presentation fix
+or a fresh full source audit.
+
+Current revision `0000009` uses the same image with temporary diagnostics off.
+Health checks passed and the final **07:25:29 UTC** Terraform plan had no changes
+or drift after computed-output-only state synchronization. Both monitoring
+rules are enabled with no actions. A query-failure alert fired; resolution,
+zero-replica incident behavior and notification delivery remain unverified.
+
+The same-token ontology metadata GET returned 200 before MCP initialization
+returned 401. Matching identity and metadata read access do not establish
+execute authorization or justify broader grants. Distinct-user access testing
+has not run because a second user has not yet been provided. A review-only
+157-file curated payload passed hash/setup checks and extracted mocked Terraform
+tests: **11 Azure and two Snowflake**. No tag or release was published by these
+checks. See the [sanitized current record](evidence/2026-11-07/cloud-monitoring-diagnostics/README.md).
+
+Earlier on 7 November, the first native Claude Desktop attempt failed while the shared
 Fabric capacity was paused. The existing capacity was resumed, but Desktop
 required renewed sign-in. A fresh native Desktop agent query then completed in
 57.33 seconds with independently checked core facts. Its paraphrase incorrectly
@@ -60,7 +93,7 @@ ontology/agent publication, and adoption of all 11 authored items. Its inventory
 contains six additional service-created dependents. Repeating creation preserved
 the environment, and the post-adoption Fabric plan exited 0 with no changes.
 
-Ready Azure revision `0000007` uses source `4f71fad`. Health and boundary checks
+At the end of 6 November, ready Azure revision `0000007` used source `4f71fad`. Health and boundary checks
 passed; the final Azure plan exited 0 with no changes or drift after synchronizing
 only the computed revision output. A fresh Claude web three-source answer passed
 source/provenance review on this revision on 6 November. That web example does
@@ -73,7 +106,7 @@ on revision `0000005` and restoration of `9a28387` on revision `0000006` passed
 authenticated discovery, public boundary checks, and stored-result retrieval.
 These drills do not qualify abrupt-crash recovery or data/schema migrations.
 
-The current source has **235 passing offline tests** and
+That 6 November source had **235 passing offline tests** and
 [successful CI](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301).
 The diagnostic patch records bounded upstream rejection categories. A controlled
 resource-audience comparison still returned ontology HTTP 401 with the expected

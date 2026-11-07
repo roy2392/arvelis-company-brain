@@ -53,11 +53,13 @@ scenarios. See [data and trademark notices](NOTICE.md).
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
 completed ingestion, independent data checks, publication and Terraform adoption.
-A Claude web combined answer passed bounded review on 6 November. The first
-native Desktop attempt on 7 November failed while Fabric was paused; capacity
-was resumed, and a fresh Desktop query completed with verified core facts.
-Its summary required one explicit provenance correction. **Delegated ontology
-and other release gates remain pending.** These observations do not
+A fresh native Claude Desktop three-source answer passed bounded field and
+provenance review on 7 November on revision `0000008`, without a correction in
+that chat. Revision `0000009` uses the same image with temporary diagnostics
+disabled; health and a final no-change Terraform plan passed. Two portal-only
+monitoring rules are enabled. Earlier failed runs and the earlier guided
+provenance correction remain recorded. **Delegated ontology and live access
+tests remain pending.** These observations do not
 establish a production-ready client handoff. See [the live handoff](docs/LIVE_STATUS.md)
 for the exact checks, environment, and outstanding work.
 
@@ -67,7 +69,9 @@ for the exact checks, environment, and outstanding work.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | Claude web's agent-route answer passed on 6 November. A fresh native Desktop query completed on 7 November with correct core facts and a guided provenance correction; delegated ontology initialization still returns HTTP 401 |
+| Remote MCP | [Fresh native Desktop review](evidence/2026-11-07/cloud-monitoring-diagnostics/README.md) passed on revision `0000008`: one query, three polls, 42.91 seconds; delegated ontology initialization still returns HTTP 401 |
+| Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing observed; resolution and a zero-replica incident remain unverified |
+| Live access checks | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
 | Isolated Fabric deployment | Full refresh, independent checks for 11 engineering and six Snowflake tables, publication, and eleven-item Terraform adoption passed on 6 November |
 
 See [data integration choices](docs/data-integration-options.md) for the current
@@ -188,8 +192,10 @@ stable missing IDs and does not turn into a real GitHub connector or continuousl
 refresh existing records. Configure and test each client's refresh policy.
 
 The current deployment uses private local Terraform state and manual operations.
-Diagnostic logs are flowing, but no automated alert rules or cost budget were
-deployed. Azure application credentials require rotation before their 180-day
+Diagnostic logs are flowing and two scoped alert rules are enabled with no
+notification actions or paging. A query-failure alert fired; resolution and a
+zero-replica outage were not demonstrated. No cost budget is deployed.
+Azure application credentials require rotation before their 180-day
 expiry. The [cloud operator handoff](docs/cloud-operations.md), also included in
 the curated package, covers these responsibilities and recovery checks.
 

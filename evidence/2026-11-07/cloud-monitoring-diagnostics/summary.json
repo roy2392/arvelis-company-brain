@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T07:29:17.719975+00:00",
+  "status": "incomplete",
+  "release_ready": false,
+  "source_commit": "0882cdc4a05063a20caecacc2e91088b7b7f78c8",
+  "image_digest": "sha256:bbf1c1cc93102edc8355300cae0b043421120fe5d4fbfbb1d9af017e689f4ed7",
+  "current_runtime": {
+    "revision_suffix": "0000009",
+    "checked_at_utc": "2026-11-07T07:23:57.764214Z",
+    "provisioning": "Succeeded",
+    "running": true,
+    "health_passed": true,
+    "private_storage_readiness_passed": true,
+    "unauthenticated_mcp_http_status": 401,
+    "same_image_as_reviewed_business_query": true,
+    "ontology_metadata_diagnostic_enabled": false,
+    "operator_comparison_value_empty": true,
+    "new_business_query_after_diagnostic_disabled": false
+  },
+  "native_claude_desktop_business_query": {
+    "revision_suffix": "0000008",
+    "completed_at_utc": "2026-11-07T07:19:02.747Z",
+    "duration_ms": 42910,
+    "fresh_chat": true,
+    "new_asks": 1,
+    "result_polls": 3,
+    "independent_review_status": "passed",
+    "corrective_guidance_in_this_chat": false,
+    "requested_core_fields_and_customer_link_correct": true,
+    "displayed_timestamps_correct": true,
+    "source_labels_separate_and_correct": true,
+    "release_uncertainty_preserved": true,
+    "method": "Retained independently verified demonstration baselines and targeted local row rereads; not keyword checks.",
+    "new_live_full_fidelity_audit": false,
+    "historical_github_whole_table_hash_caveat_preserved": true,
+    "general_accuracy_or_presentation_fix_established": false
+  },
+  "same_token_ontology_diagnostic": {
+    "checked_at_utc": "2026-11-07T07:17:23Z",
+    "metadata_get_http_status": 200,
+    "mcp_initialize_http_status": 401,
+    "same_delegated_token_used": true,
+    "operator_identity_matches": true,
+    "tenant_matches": true,
+    "metadata_read_access_proven": true,
+    "execute_authorization_proven": false,
+    "cause_established": false,
+    "broader_grants_justified": false,
+    "permissions_changed": false,
+    "temporary_diagnostic_disabled_after_check": true
+  },
+  "monitoring": {
+    "enabled_rules": [
+      "failed_queries",
+      "no_replicas"
+    ],
+    "notification_action_count": 0,
+    "notification_delivery_proven": false,
+    "portal_only": true,
+    "query_alert_dedicated_identity": true,
+    "log_reader_scope": "intended Log Analytics workspace only",
+    "query_failure_alert_fired_at_utc": "2026-11-07T07:22:56.388613Z",
+    "query_failure_alert_resolution_verified": false,
+    "healthy_replica_samples": 10,
+    "replica_sample_minimum": 1,
+    "replica_sample_maximum": 1,
+    "zero_replica_outage_induced": false,
+    "zero_replica_firing_or_recovery_verified": false
+  },
+  "final_azure_terraform": {
+    "checked_at": "2026-11-07T07:25:29.573265+00:00",
+    "resource_changes": 0,
+    "output_changes": 0,
+    "resource_drift": 0,
+    "no_changes": true,
+    "preceding_state_sync": "computed latest-revision output only",
+    "resources_changed_during_state_sync": false
+  },
+  "validation": {
+    "exact_source_offline_tests_passed": 257,
+    "extracted_mock_terraform_azure_passed": 11,
+    "extracted_mock_terraform_snowflake_passed": 2,
+    "offline_tests_establish_live_acceptance": false
+  },
+  "curated_review_archive": {
+    "filename": "arvelis-company-brain-v0.1.0-rc.1-0882cdc-review.zip",
+    "sha256": "082b4408e9f195a3a59f995aab931d197abbe11bfa6af22dc52f1beff7270e69",
+    "payload_files": 157,
+    "manifest_entries": 1,
+    "source_hashes_verified_against_exact_commit": 153,
+    "manifest_hash_closure_passed": true,
+    "allowlist_and_content_tripwires_passed": true,
+    "documented_setup_copies_passed": 2,
+    "fixture_references_resolve": true,
+    "review_only": true,
+    "tag_created": false,
+    "release_published": false
+  },
+  "access_validation": {
+    "validator_prepared": true,
+    "offline_by_default": true,
+    "second_user_provided": false,
+    "distinct_user_live_execution_performed": false,
+    "downstream_denial_proven": false,
+    "independent_remaining_token_boundaries_proven": false
+  },
+  "operational_limits": [
+    "Manual operator ownership and protected local Terraform state remain.",
+    "Credential rotation is operator-led; no cost budget or scheduled source refresh is deployed.",
+    "The alert firing observation does not prove resolution, zero-replica incident behavior or notification delivery."
+  ],
+  "remaining_release_gates": [
+    "Delegated ontology execution",
+    "Live downstream permission denial and distinct-owner query isolation",
+    "Remaining independent live token-boundary cases",
+    "Final release review and publication after the unchanged acceptance requirements are satisfied"
+  ],
+  "private_receipt_sha256": {
+    "final_runtime_health": "cb5708107f009ed302a03bc4dbffb1dbad0c76d6021c8bb86484ed1d994fa5ee",
+    "diagnostic_configuration_disabled": "9df1a4ef35716a3fbe4c94bc21fef6969528eef3d36f639125838716fe4a613e",
+    "same_token_ontology_events": "797c40baa852636efd978438e7310d5d373d356251be766a047ec46c53417d09",
+    "operator_identity_comparison": "a48a4dabb6ee1017a02e9b4e983bbd94aad8367ddc2ea139218c41925e2801a4",
+    "native_agent_completion_events": "3b2115963b4b3a050383a06b0889bef1bd5dfef159683782b1b5224897ce113a",
+    "native_independent_business_review": "9f6889e8d17395ce6a411f3ef8991dc9c7a5be749a1150750e47f612949be3c8",
+    "monitoring_live_readback": "7ee5bbc1bd042951ac520942e0e8b0cdbd574df269dd44e40a9adb5bd77a6d39",
+    "monitoring_alert_history": "b1688e76f118e5fee49eda4698dacfbc12ad8d0fa1e5a1ac02bb324f22a36a41",
+    "replica_metric_observation": "b8a010e93af32081be649795b3b241725831f8135f5671fd73728641d720374f",
+    "final_no_change_plan_review": "2bf80a7ff8750d7d1e609c97d407da65aeb1ed0c7d69e8500a25b596ef9af104",
+    "computed_output_only_synchronization": "023d558e414fcf8e4759294af526001f0e2058e0021b5a3de5c7be3e8f58274d",
+    "exact_source_test_output": "c67dff9811824c8d3a2c5c77b24798ac6e6416df2c00f9960dde12975c718516",
+    "extracted_package_review": "1290182982c8901a2490e0b33cde461fe5a0b106067985fb8f1a8a0935509174"
+  },
+  "sanitization": {
+    "contains_tokens_or_credentials": false,
+    "contains_raw_answers_or_source_rows": false,
+    "contains_account_query_or_request_identifiers": false,
+    "contains_screenshots_or_state": false,
+    "private_evidence_included_as_hashes_only": true
+  }
+}

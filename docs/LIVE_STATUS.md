@@ -5,7 +5,58 @@ environment below are separate from the original **Fabric Team Brain - Roey**
 demonstration. These are dated observations, not continuous availability or
 production-readiness guarantees.
 
-## 7 November follow-up
+## 7 November current cloud status
+
+The current ready revision is `arvelis-brain-mcp--0000009`, using source
+`0882cdc4a05063a20caecacc2e91088b7b7f78c8` and image digest
+`sha256:bbf1c1cc93102edc8355300cae0b043421120fe5d4fbfbb1d9af017e689f4ed7`.
+At **07:23:57 UTC**, it was running with healthy service/storage checks and
+unauthenticated MCP denial. The temporary ontology metadata diagnostic was
+disabled and its operator comparison value cleared. The final Terraform plan
+at **07:25:29 UTC** had no resource changes, output changes or drift, after
+synchronizing only the computed latest-revision output. No resource changed
+during that state synchronization.
+
+A fresh **native Claude Desktop** chat completed one combined agent query on
+revision `0000008` at **07:19:02.747 UTC**, in **42.91 seconds**, with one ask and
+three result polls. Independent review passed the requested Jira/GitHub/Snowflake
+facts, support-case/customer linkage, displayed timestamps, separate source
+labels and bounded release conclusion. No expected values, join instructions or
+provenance correction were supplied in that chat. This is one fresh answer
+checked against retained independently verified baselines and targeted local
+row rereads, not a new live full-fidelity audit or a general accuracy guarantee.
+The historical GitHub whole-table comparison caveat remains. Revision `0000009`
+uses the same image; a new business query was not run after diagnostics were
+disabled.
+
+The same-token ontology diagnostic at **07:17:23 UTC** returned **HTTP 200** for
+metadata GET and then **HTTP 401** for MCP initialization. Operator/tenant
+identity comparisons matched. Metadata read access does not prove execute
+authorization; the failure remains unresolved and does not justify broader
+grants. The temporary diagnostic is now off.
+
+Both scoped monitoring rules are enabled with **zero notification actions**.
+The query-failure rule uses a dedicated identity with Log Analytics Reader
+limited to the intended workspace. An alert fired at **07:22:56.388613 UTC**;
+resolution was not observed. Ten recent replica samples were all one. No outage
+was induced, so zero-replica firing/recovery and notification delivery are not
+claimed. Operator ownership, local protected state, credential rotation and the
+absence of a cost budget or scheduled source refresh remain operational limits.
+
+The exact source passed **257 offline tests**. Its curated review archive has
+**157 payload files plus a manifest**; hashes, exclusions, documented setup
+copies and fixture references passed review. Extracted Terraform mock tests
+passed **11 Azure checks and two Snowflake checks**. This is a local review
+artifact, not a tag, published release or completed client acceptance.
+
+The [live access validator](access-validation.md) is prepared and defaults to an
+offline plan. A suitable second user has **not yet been provided** and the live
+distinct-user check has **not run**. Downstream permission denial, independent
+token-boundary cases and the other unchanged release gates remain open. See the
+[sanitized monitoring/diagnostic evidence](../evidence/2026-11-07/cloud-monitoring-diagnostics/README.md)
+for receipt hashes and limits.
+
+## Earlier 7 November: capacity recovery and guided correction
 
 The [sanitized follow-up record](../evidence/2026-11-07/cloud-followup/README.md)
 retains these observations and private-receipt hashes.
@@ -56,12 +107,12 @@ The [data integration comparison](data-integration-options.md) now distinguishes
 the implemented Copy path from unevaluated mirroring, Iceberg shortcut and
 Project Osmos alternatives. No ingestion migration was performed.
 
-## Cloud and isolated deployment: acceptance in progress
+## 6 November cloud and isolated-deployment baseline
 
 The remote service is deployed in Azure Container Apps in **West US**, in
 resource group `rg-arvelis-brain-prod-westus`. Its endpoint is
 [`/mcp`](https://arvelis-brain-mcp.yellowglacier-f44b5ce6.westus.azurecontainerapps.io/mcp).
-The current ready revision is `arvelis-brain-mcp--0000007`, from source
+At the end of 6 November, the ready revision was `arvelis-brain-mcp--0000007`, from source
 commit `4f71fadc626a0af523d136986df5f463bcb887cd`, with image digest
 `sha256:ae0a7e0324192d79287c318a274c9811c33702ad39de79bacf53f8a7aeb8d858`.
 A fresh three-source question in **Claude web** passed bounded source review
@@ -90,7 +141,7 @@ therefore remains **incomplete**.
 | Claude business answer | Claude web's 6 November answer passed bounded review. Native Desktop's 7 November query completed with correct core facts; a scenario-attribution error in its paraphrase required explicit correction. Artifact preview was not verified |
 | In-flight restart | A remote-agent query was pending when a rolling restart was requested on revision `0000003`. The query completed, a new ready replica appeared, and the persisted result remained unchanged after replacement |
 | Previous-code rollback | Rollback to `8e01fb7` on ready revision `0000005`, then restoration of `9a28387` on ready revision `0000006`, passed authenticated discovery, public boundary checks, and stored-answer hash checks |
-| Source checks | **235 offline tests** passed for `4f71fad`; [CI run 42292486301](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301) succeeded. Source tests are separate from live acceptance |
+| Source checks | On **6 November**, **235 offline tests** passed for `4f71fad`; [CI run 42292486301](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301) succeeded. Source tests are separate from live acceptance |
 
 Log Analytics remains in **Transition/Learning**, not Enforced mode. Its public
 ingestion/query network behavior retains Azure authentication and RBAC. The
@@ -138,8 +189,10 @@ reviewed Terraform update restored. Raw answers, credentials, Terraform state,
 and saved plans remain private; only reviewed operational summaries belong in
 published evidence.
 
-This is a manually operated reference deployment using private local state.
-No automated alert rules, cost budget, or scheduled refresh was deployed.
+This remains a manually operated reference deployment using private local state.
+At this 6 November baseline, no automated alert rules, cost budget or scheduled
+refresh had been deployed. The current 7 November monitoring observations above
+supersede that earlier absence of alert rules; no budget or refresh schedule was added.
 GitHub deployment identity remains disabled. Azure application credentials have
 180-day lifetimes and require operator-led rotation. See the
 [cloud operator handoff](cloud-operations.md) before assigning this
