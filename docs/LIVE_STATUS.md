@@ -7,54 +7,65 @@ production-readiness guarantees.
 
 ## 7 November current cloud status
 
-The current ready revision is `arvelis-brain-mcp--0000009`, using source
-`0882cdc4a05063a20caecacc2e91088b7b7f78c8` and image digest
-`sha256:bbf1c1cc93102edc8355300cae0b043421120fe5d4fbfbb1d9af017e689f4ed7`.
-At **07:23:57 UTC**, it was running with healthy service/storage checks and
-unauthenticated MCP denial. The temporary ontology metadata diagnostic was
-disabled and its operator comparison value cleared. The final Terraform plan
-at **07:25:29 UTC** had no resource changes, output changes or drift, after
-synchronizing only the computed latest-revision output. No resource changed
-during that state synchronization.
+Ready revision `arvelis-brain-mcp--0000011` uses source
+`bfa12998b1934263d57c501b80b467b500833217` and image digest
+`sha256:b32998e117547d1e9a33f13bd8994566b978950dbe3f46be7fba9051a8e4bd33`.
+At **08:04:57 UTC**, service/storage health passed, unauthenticated MCP returned
+401, and both temporary ontology diagnostics were off. The final Terraform
+plan at **08:09:52 UTC** had no resource changes, output changes or drift.
+Only the computed latest-revision output was synchronized before that final
+check; the synchronization changed no cloud resource.
 
 A fresh **native Claude Desktop** chat completed one combined agent query on
-revision `0000008` at **07:19:02.747 UTC**, in **42.91 seconds**, with one ask and
-three result polls. Independent review passed the requested Jira/GitHub/Snowflake
-facts, support-case/customer linkage, displayed timestamps, separate source
-labels and bounded release conclusion. No expected values, join instructions or
-provenance correction were supplied in that chat. This is one fresh answer
-checked against retained independently verified baselines and targeted local
-row rereads, not a new live full-fidelity audit or a general accuracy guarantee.
-The historical GitHub whole-table comparison caveat remains. Revision `0000009`
-uses the same image; a new business query was not run after diagnostics were
-disabled.
+this revision at **08:06:48.563 UTC**, in **60.143 seconds**, with one ask and
+four result polls. Independent review matched the requested Jira/GitHub/Snowflake
+fields, source identifiers and dated observations against retained baselines
+and targeted local row rereads. A subsequent fresh live read at **08:21:51 UTC**
+verified the added generation timestamps for only the exact PR and two commits,
+projecting keys and timestamps. The displayed page separated simulated
+snapshots from generated GitHub and Snowflake data. Its added original-reporter
+reference was present in Jira's description, and it explicitly treated the
+older support-case dates as uncertainty about current impact. The release
+conclusion remained unknown. No expected values, join instructions or
+corrective feedback were supplied in that chat. This is one bounded case,
+not a fresh full source audit or a general answer-accuracy guarantee. The
+historical GitHub whole-table comparison caveat remains.
 
-The same-token ontology diagnostic at **07:17:23 UTC** returned **HTTP 200** for
-metadata GET and then **HTTP 401** for MCP initialization. Operator/tenant
-identity comparisons matched. Metadata read access does not prove execute
-authorization; the failure remains unresolved and does not justify broader
-grants. The temporary diagnostic is now off.
+On diagnostic revision `0000010`, ontology initialization returned **401** at
+**07:58:39 UTC**. A forced refresh using the same backend, user and unchanged
+scope set succeeded in obtaining a token, but initialization with that token
+also returned **401**. No business call used the refreshed token and the
+original failure was preserved. Refresh retains the OBO authorization lineage;
+this does not isolate the endpoint's underlying authorization policy or
+establish that OBO is unsupported. An existing-credential sign-in-audit read
+also returned 401 and supplied no policy records. No permissions were added.
+The earlier same-token metadata GET 200 / MCP 401 comparison is retained in
+[the earlier record](../evidence/2026-11-07/cloud-monitoring-diagnostics/README.md).
 
-Both scoped monitoring rules are enabled with **zero notification actions**.
-The query-failure rule uses a dedicated identity with Log Analytics Reader
-limited to the intended workspace. An alert fired at **07:22:56.388613 UTC**;
-resolution was not observed. Ten recent replica samples were all one. No outage
-was induced, so zero-replica firing/recovery and notification delivery are not
-claimed. Operator ownership, local protected state, credential rotation and the
-absence of a cost budget or scheduled source refresh remain operational limits.
+Both scoped monitoring rules remain enabled with **zero notification actions**.
+The original query-failure alert fired at **07:22:56 UTC** and resolved at
+**07:38:56 UTC**, confirmed at **07:54 UTC**. That establishes observed firing
+and resolution for that event, not notification delivery or a zero-replica
+outage test. No outage was induced.
 
-The exact source passed **257 offline tests**. Its curated review archive has
-**157 payload files plus a manifest**; hashes, exclusions, documented setup
-copies and fixture references passed review. Extracted Terraform mock tests
-passed **11 Azure checks and two Snowflake checks**. This is a local review
-artifact, not a tag, published release or completed client acceptance.
+Source `bfa1299` passed **289 Python tests**, and both exact-commit CI jobs
+passed. Its curated review ZIP has **163 payload files plus a manifest**.
+Hash/exclusion checks, setup copies, fixture references and the extracted
+Fabric-to-Azure binding command passed. Extracted mock tests passed **12 Azure
+and two Snowflake** checks. The binding command preserves the generated agent
+tool name and atomically refuses an existing destination. All eight required
+Azure provider namespaces were registered in this subscription. The manual
+credential-rotation procedure was tested only with fake local input; no live
+rotation or new customer deployment is claimed.
 
-The [live access validator](access-validation.md) is prepared and defaults to an
-offline plan. A suitable second user has **not yet been provided** and the live
-distinct-user check has **not run**. Downstream permission denial, independent
-token-boundary cases and the other unchanged release gates remain open. See the
-[sanitized monitoring/diagnostic evidence](../evidence/2026-11-07/cloud-monitoring-diagnostics/README.md)
-for receipt hashes and limits.
+The genuine-token expiry check is still running. A suitable second user has
+**not yet been provided**, so distinct-user ownership and downstream denial
+checks have **not run**. Delegated ontology, remaining independent token cases,
+and the unchanged release gates remain open. Operator ownership, protected
+local state, manual source refresh and the absence of a cost budget remain
+operational limits. No tag or release was published. See the
+[sanitized current record](../evidence/2026-11-07/cloud-handoff-refresh/README.md)
+for receipt hashes and evidence limits.
 
 ## Earlier 7 November: capacity recovery and guided correction
 

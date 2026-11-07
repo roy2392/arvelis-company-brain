@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "assembled_at": "2026-11-07T08:23:26.900938+00:00",
+  "status": "incomplete",
+  "release_ready": false,
+  "source_commit": "bfa12998b1934263d57c501b80b467b500833217",
+  "source_validation": {
+    "python_tests_passed": 289,
+    "azure_mock_tests_passed": 12,
+    "ci_run_url": "https://github.com/roy2392/arvelis-company-brain/actions/runs/42353074842",
+    "ci_conclusion": "success",
+    "ci_successful_jobs": 2,
+    "ci_status_source": "Exact-commit GitHub workflow run and both job summaries independently read"
+  },
+  "curated_archive": {
+    "filename": "arvelis-company-brain-v0.1.0-rc.1-bfa1299-review.zip",
+    "sha256": "7fcf2f119fb2def705132b3f55320855d88a102ad6989fcb3e4ce8254290937b",
+    "payload_files": 163,
+    "manifest_files": 1,
+    "source_hashes_verified": 159,
+    "manifest_hash_closure_passed": true,
+    "checksum_sidecar_matches": true,
+    "exact_allowlist_and_content_tripwires_passed": true,
+    "all_local_links_resolve": true,
+    "documented_setup_copies_completed": 2,
+    "terraform_fixture_references_resolve": true,
+    "extracted_azure_mock_tests_passed": 12,
+    "extracted_snowflake_mock_tests_passed": 2,
+    "review_only": true,
+    "tag_created": false,
+    "release_published": false
+  },
+  "client_handoff": {
+    "atomic_bootstrap_to_azure_binding": {
+      "status": "offline_verified",
+      "tenant_match_required": true,
+      "explicit_generated_agent_tool_name_required": true,
+      "fabric_id_fields_mapped_together": 4,
+      "original_demo_tool_name_fallback_removed": true,
+      "extracted_command_passed_without_external_clis": true,
+      "live_customer_deployment_proven": false
+    },
+    "provider_preflight": {
+      "checked_at": "2026-11-07T07:43:23.600366+00:00",
+      "status": "ready",
+      "account_context": "Matched",
+      "registered_namespaces": [
+        "Microsoft.App",
+        "Microsoft.ContainerRegistry",
+        "Microsoft.Insights",
+        "Microsoft.KeyVault",
+        "Microsoft.ManagedIdentity",
+        "Microsoft.Network",
+        "Microsoft.OperationalInsights",
+        "Microsoft.Storage"
+      ],
+      "read_only": true,
+      "regional_rbac_policy_quota_readiness_proven": false
+    },
+    "credential_rotation": {
+      "manual_procedure_and_securestring_template_included": true,
+      "offline_preparation_and_template_checks_passed": true,
+      "live_rotation_performed": false,
+      "register_auth_rotates_existing_credentials": false
+    }
+  },
+  "ontology_refresh_diagnostic": {
+    "revision_suffix": "0000010",
+    "observed_at_utc": "2026-11-07T07:58:39Z",
+    "client": "native Claude Desktop",
+    "fresh_asks": 1,
+    "result_polls": null,
+    "duration_ms": 815,
+    "original_initialization_http_status": 401,
+    "refresh_reason": "ready",
+    "scope_sets_equal": true,
+    "refreshed_initialization_http_status": 401,
+    "original_failure_preserved": true,
+    "same_user_backend_and_existing_scopes": true,
+    "isolated_memory_only_context": true,
+    "business_tool_call_with_refreshed_token": false,
+    "permissions_added": false,
+    "fix_established": false,
+    "independent_authorization_code_path_tested": false,
+    "interpretation": "The refresh grant retains OBO lineage and also failed initialization; this does not establish the cause or justify broader grants.",
+    "result_was_polled": true,
+    "exact_poll_count_retained": false
+  },
+  "monitoring_followup": {
+    "observed_at": "2026-11-07T07:54:29.549995+00:00",
+    "original_query_failure_alert_fired_at_utc": "2026-11-07T07:22:56.388613Z",
+    "resolved_at_utc": "2026-11-07T07:38:56.8085328Z",
+    "resolution_observed": true,
+    "notification_delivery_proven": false,
+    "zero_replica_outage_induced": false
+  },
+  "final_revision_validation": {
+    "checked_at": "2026-11-07T08:04:57.374350+00:00",
+    "revision_suffix": "0000011",
+    "latest_matches_ready": true,
+    "running": true,
+    "provisioning_succeeded": true,
+    "image_matches_reviewed_commit": true,
+    "image_digest": "sha256:b32998e117547d1e9a33f13bd8994566b978950dbe3f46be7fba9051a8e4bd33",
+    "metadata_diagnostic_enabled": false,
+    "refresh_diagnostic_enabled": false,
+    "operator_diagnostic_value_empty": true,
+    "service_health_passed": true,
+    "storage_readiness_passed": true,
+    "unauthenticated_mcp_http_status": 401
+  },
+  "final_terraform_plan_validation": {
+    "checked_at": "2026-11-07T08:09:52.961314+00:00",
+    "resource_changes": 0,
+    "output_changes": 0,
+    "drift_count": 0,
+    "computed_revision_output_synchronized_before_final_check": true,
+    "resource_changes_during_output_sync": 0
+  },
+  "final_revision_business_review": {
+    "status": "passed_with_bounded_observations",
+    "client": "native Claude Desktop",
+    "fresh_chat": true,
+    "ordinary_combined_question": true,
+    "expected_values_or_join_guidance_supplied": false,
+    "corrective_feedback_supplied": false,
+    "revision_suffix": "0000011",
+    "completion_time": "2026-11-07T08:06:48.5631513Z",
+    "server_query_duration_ms": 60143,
+    "asks": 1,
+    "result_polls": 4,
+    "business_checks_passed": 21,
+    "provenance_checks_passed": 5,
+    "extra_synthetic_planning_checks_passed": 13,
+    "separate_semantic_review_passed": true,
+    "fresh_targeted_live_snapshot_check": {
+      "completed_at": "2026-11-07T08:21:51.550544+00:00",
+      "pull_request_rows": 1,
+      "commit_rows": 2,
+      "projected_fields": "exact key and generation timestamp only",
+      "timestamps_match_at_displayed_second_precision": true
+    },
+    "source_method": "Retained verified baselines and targeted local row rereads, plus one fresh targeted live generation-timestamp comparison for the exact PR and two commits.",
+    "full_fresh_source_audit": false,
+    "prior_github_whole_table_hash_caveat_preserved": true,
+    "general_accuracy_guarantee": false
+  },
+  "pending_checks": {
+    "final_terraform_plan": "passed",
+    "fresh_final_revision_combined_answer": "passed_with_bounded_observations",
+    "genuine_token_expiry": "in_progress",
+    "second_user_provided": false,
+    "distinct_user_live_execution_performed": false
+  },
+  "remaining_acceptance_limits": [
+    "Delegated ontology initialization remains unsuccessful.",
+    "Genuine expiry, distinct-user owner isolation, downstream denial and remaining independent token cases are not declared complete.",
+    "Offline package/rotation checks are not a live customer deployment or credential rotation.",
+    "Alert resolution does not prove notification delivery or zero-replica incident behavior.",
+    "The unchanged release gates still apply; no tag or release is claimed."
+  ],
+  "private_receipt_sha256": {
+    "ontology_refresh_events": "dd4dc6a3db4fbe12dff6d677a4491501b11567c3ed5bfabe3aac5bc0301f0b4e",
+    "alert_resolution_followup": "e20b215923e23b16e696650e96fe76732ab5c238d012ff541ff77fbd51d8c562",
+    "provider_registration_preflight": "d323b7991436bbacc7abf220612ec38b03cc9ede3ae447535c2a5fccf2f64d4e",
+    "curated_archive_review": "06ec654aa35f66fe1a5a0422817f39a7b99d6cfe621140d0d3c68e36f00a2041",
+    "final_runtime_health": "08526ed307fe7515c6a607d8a219354236245f942cb61c47eceafc9ed9fb9112",
+    "final_nochange_plan": "35fb0a93534e47dbe7ed2d17804073fe9db57eeffc7df0766db2c676ecf759a1",
+    "ontology_auth_response": "3f0256fcf4be27b37d2d024b690ce17e01aa55d1ae34eb21a001f289b7165b9c",
+    "existing_signin_audit_unavailable": "0e2c39dfa83defc0e6dbe02c9cedd330cf76cf9cb2cfc1b5d5f82f6a18d894c0",
+    "final_answer_independent_review": "377e550ff97b1c22f7e2178f58fe8bf5567db43f1137f71831dfd8949a9e3d70",
+    "final_agent_events": "f20ec5578b6783ff32cf8050827fb1b9db0a84104477a94c8c686568dccd0fa1",
+    "final_claude_ui": "67e59c7213f373d2b6e88d50ec2bfd1a3b5eac9dbfc7cba9d245b4f0fa188918"
+  },
+  "sanitization": {
+    "private_evidence_included_as_hashes_only": true,
+    "raw_answers_or_source_rows_included": false,
+    "tokens_credentials_or_state_included": false,
+    "account_query_or_request_ids_included": false,
+    "screenshots_included": false
+  },
+  "existing_signin_audit_control": {
+    "http_status": 401,
+    "fixed_error_code": "InvalidAuthenticationToken",
+    "records_available": false,
+    "new_grants_or_signin": false,
+    "policy_cause_established": false
+  }
+}

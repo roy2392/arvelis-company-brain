@@ -67,26 +67,26 @@ A release tag does not establish continuous service availability.
 
 ### Cloud delivery in progress
 
-On 7 November, source `0882cdc` passed **257 offline tests** and a fresh native
-Claude Desktop combined answer passed independent field/provenance review on
-revision `0000008`, without corrective guidance in that chat. One query and
-three polls completed in **42.91 seconds**. This is one scenario checked against
-retained baselines and targeted local rereads, not a general presentation fix
-or a fresh full source audit.
+On 7 November, source `bfa1299` passed **289 offline tests** and both CI jobs.
+A fresh native Claude Desktop combined answer and page passed bounded
+field/provenance review on final revision `0000011`: one query and four polls,
+**60.143 seconds**, with no corrective guidance. Checks used retained source
+baselines and targeted local rereads, plus a fresh exact-row comparison of the
+three current GitHub generation timestamps, not a new full live audit.
 
-Current revision `0000009` uses the same image with temporary diagnostics off.
-Health checks passed and the final **07:25:29 UTC** Terraform plan had no changes
-or drift after computed-output-only state synchronization. Both monitoring
-rules are enabled with no actions. A query-failure alert fired; resolution,
-zero-replica incident behavior and notification delivery remain unverified.
+Both temporary diagnostics are off. Health passed and the final **08:09:52 UTC**
+Terraform plan had no resource changes, output changes or drift, after
+computed-output-only synchronization. The original query-failure alert fired
+and resolved; notification delivery and zero-replica incident behavior remain
+unverified. The 163-file curated payload passed hash/setup review and extracted
+mock tests: **12 Azure and two Snowflake**.
 
-The same-token ontology metadata GET returned 200 before MCP initialization
-returned 401. Matching identity and metadata read access do not establish
-execute authorization or justify broader grants. Distinct-user access testing
-has not run because a second user has not yet been provided. A review-only
-157-file curated payload passed hash/setup checks and extracted mocked Terraform
-tests: **11 Azure and two Snowflake**. No tag or release was published by these
-checks. See the [sanitized current record](evidence/2026-11-07/cloud-monitoring-diagnostics/README.md).
+The same-app refresh diagnostic returned the same ontology 401 with equal
+scopes and preserved the original failure. It is not a fix or an independent
+authorization-code comparison. The genuine-token expiry check is running;
+a second user has not been supplied, so distinct-user validation remains open.
+No tag or release was published. See the
+[sanitized current record](evidence/2026-11-07/cloud-handoff-refresh/README.md).
 
 Earlier on 7 November, the first native Claude Desktop attempt failed while the shared
 Fabric capacity was paused. The existing capacity was resumed, but Desktop

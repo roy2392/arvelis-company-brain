@@ -53,15 +53,14 @@ scenarios. See [data and trademark notices](NOTICE.md).
 The Azure service is deployed. Claude has connected to its HTTPS endpoint with
 OAuth and lists its four read-only tools. The isolated Fabric environment has
 completed ingestion, independent data checks, publication and Terraform adoption.
-A fresh native Claude Desktop three-source answer passed bounded field and
-provenance review on 7 November on revision `0000008`, without a correction in
-that chat. Revision `0000009` uses the same image with temporary diagnostics
-disabled; health and a final no-change Terraform plan passed. Two portal-only
-monitoring rules are enabled. Earlier failed runs and the earlier guided
-provenance correction remain recorded. **Delegated ontology and live access
-tests remain pending.** These observations do not
-establish a production-ready client handoff. See [the live handoff](docs/LIVE_STATUS.md)
-for the exact checks, environment, and outstanding work.
+A fresh native Claude Desktop three-source answer and its page passed bounded
+field and provenance review on 7 November on revision `0000011`, without
+corrective guidance. Both temporary diagnostics are off; health and a final
+no-change Terraform plan passed. The query-failure monitor fired and resolved,
+with no notification actions configured. **Delegated ontology initialization
+still fails, and live access acceptance remains incomplete.** Earlier failures
+and guided corrections remain recorded. See [the live handoff](docs/LIVE_STATUS.md)
+for the exact checks, environment, and remaining client-delivery requirements.
 
 | Capability | Evidence and current scope |
 | --- | --- |
@@ -69,8 +68,8 @@ for the exact checks, environment, and outstanding work.
 | Fabric/Snowflake adoption | [Terraform handoff](infra/README.md), preserving the shared workspace, capacity, and source data |
 | Ordinary combined questions | [Three local-bridge cases](evidence/2026-11-06/response-presentation-e2e/README.md), with presentation checks and separate bounded business-field review |
 | Claude Desktop baseline | [Saved connection and activation evidence](evidence/2026-11-06/response-presentation-e2e/client-configuration.json); a historical local deployment |
-| Remote MCP | [Fresh native Desktop review](evidence/2026-11-07/cloud-monitoring-diagnostics/README.md) passed on revision `0000008`: one query, three polls, 42.91 seconds; delegated ontology initialization still returns HTTP 401 |
-| Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing observed; resolution and a zero-replica incident remain unverified |
+| Remote MCP | [Fresh native Desktop review](evidence/2026-11-07/cloud-handoff-refresh/README.md) passed on revision `0000011`: one query, four polls, 60.14 seconds; delegated ontology initialization still returns HTTP 401 |
+| Monitoring | Two enabled portal-only rules, with no notification actions. Query-failure firing and resolution observed; zero-replica incident behavior and notification delivery remain unverified |
 | Live access checks | [Runnable validator](docs/access-validation.md) prepared; a second user has not yet been provided and the distinct-user check has not run |
 | Isolated Fabric deployment | Full refresh, independent checks for 11 engineering and six Snowflake tables, publication, and eleven-item Terraform adoption passed on 6 November |
 
