@@ -4,35 +4,70 @@ This locally authored compatibility bridge forwards a small set of read-only too
 
 ## Configure
 
-Install the repository requirements into `.venv` and sign in through Azure CLI for the tenant in `config/demo.json`. The bridge finds `az` on PATH, including common macOS installation paths. It requests a current Fabric token for each operation and keeps the token in memory.
+This bridge is the supported way to connect Claude to Company Brain. It talks
+only to Microsoft's Fabric IQ MCP endpoints; no hosted service sits in between.
 
-Merge the following two server entries into Claude Desktop's configuration, replacing `/absolute/path/arvelis-company-brain` with the actual checkout. Preserve unrelated MCP registrations. No token belongs in this configuration.
+1. Install the repository requirements into `.venv`.
+2. Sign in as the user who will ask questions:
+   `az login --tenant <tenant-id> --allow-no-subscriptions`. The bridge finds
+   `az` on PATH, including common macOS install paths, and requests a fresh
+   Fabric token for each operation. Tokens stay in memory.
+3. Write a private JSON file (outside Git) for the target environment:
 
-```json
-{
-  "mcpServers": {
-    "arvelis-fabric-iq-ontology": {
-      "command": "/absolute/path/arvelis-company-brain/.venv/bin/python",
-      "args": ["/absolute/path/arvelis-company-brain/integrations/claude-fabric-mcp/server.py", "ontology"]
-    },
-    "arvelis-fabric-data-agent": {
-      "command": "/absolute/path/arvelis-company-brain/.venv/bin/python",
-      "args": ["/absolute/path/arvelis-company-brain/integrations/claude-fabric-mcp/server.py", "agent"]
-    }
-  }
-}
-```
+   ```json
+   {
+     "tenant_id": "<tenant-id>",
+     "workspace_id": "<workspace-id>",
+     "ontology_id": "<ontology-id>",
+     "agent_id": "<data-agent-id>",
+     "agent_tool_name": "DataAgent_<PublishedAgentName>"
+   }
+   ```
 
-For a different environment, supply `ARVELIS_CONFIG` or the `FABRIC_TENANT_ID`, `FABRIC_WORKSPACE_ID`, `FABRIC_ONTOLOGY_ID`, `FABRIC_AGENT_ID`, and `FABRIC_AGENT_TOOL_NAME` environment overrides. The data-agent tool name must match the name discovered from the published endpoint.
+   Copy the values from the deployment's generated `runtime-config.json`. The
+   tool name must match the name discovered from the published endpoint.
 
-Use this checkout's `integrations/claude-fabric-mcp/server.py agent` entry for
-Company Brain answers. A registration pointing at an older copied bridge will
-not receive updates to this implementation. After updating the registered path,
-fully quit and reopen Claude Desktop so it reloads the configuration. The
-[MCP SDK host guidance](https://py.sdk.modelcontextprotocol.io/get-started/real-host/)
-also requires a host restart after configuration changes. The presentation behavior
-below belongs to this local Company Brain bridge; clients calling Microsoft's
-raw Fabric endpoint directly bypass it.
+4. Register both modes in Claude Desktop, replacing the paths with this
+   checkout and your config file. Preserve unrelated MCP registrations.
+
+   ```json
+   {
+     "mcpServers": {
+       "arvelis-fabric-data-agent": {
+         "command": "/absolute/path/arvelis-company-brain/.venv/bin/python",
+         "args": ["/absolute/path/arvelis-company-brain/integrations/claude-fabric-mcp/server.py", "agent"],
+         "env": {"ARVELIS_CONFIG": "/absolute/path/private/company-brain.json"}
+       },
+       "arvelis-fabric-iq-ontology": {
+         "command": "/absolute/path/arvelis-company-brain/.venv/bin/python",
+         "args": ["/absolute/path/arvelis-company-brain/integrations/claude-fabric-mcp/server.py", "ontology"],
+         "env": {"ARVELIS_CONFIG": "/absolute/path/private/company-brain.json"}
+       }
+     }
+   }
+   ```
+
+   For Claude Code, register the same commands:
+
+   ```sh
+   claude mcp add arvelis-fabric-data-agent \
+     -e ARVELIS_CONFIG=/absolute/path/private/company-brain.json -- \
+     /absolute/path/arvelis-company-brain/.venv/bin/python \
+     /absolute/path/arvelis-company-brain/integrations/claude-fabric-mcp/server.py agent
+   ```
+
+5. Fully quit and reopen Claude Desktop so it reloads the configuration. The
+   [MCP SDK host guidance](https://py.sdk.modelcontextprotocol.io/get-started/real-host/)
+   also requires a host restart after configuration changes.
+
+Without `ARVELIS_CONFIG` the bridge reads `config/demo.json`. Individual values
+can also be overridden with `FABRIC_TENANT_ID`, `FABRIC_WORKSPACE_ID`,
+`FABRIC_ONTOLOGY_ID`, `FABRIC_AGENT_ID` and `FABRIC_AGENT_TOOL_NAME`.
+
+Use the data-agent tool for business questions. It uses the ontology as
+context and returns a CSV resource with the answer. On 7 November 2026 the
+ontology endpoint's `list_ontology_entities` worked, but `ask_ontology` returned
+an empty response and did not complete.
 
 ## Allowed tools
 

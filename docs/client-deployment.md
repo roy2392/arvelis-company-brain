@@ -120,20 +120,20 @@ python scripts/deploy_fabric_solution.py verify --output work/client \
 
 Both verification reports must be fresh, complete and scoped to the intended workspace/table locations. Snowflake verification independently authenticates the source, checks all 287 demo rows, exact keys, references, synthetic flags, physical schemas and content hashes. In single layout, it reads the six shortcuts and compares all 61 business fields; only the specifically verified string `METADATA$ROW_ID` is excluded, with its physical column definition retained in the report. Publication cannot bypass these gates. The ontology is rebound to the resolved table locations. The agent discovers table/column IDs, selects the seventeen semantic tables and required columns, publishes, then checks definition and binding readback. Single layout uses one datasource; raw RTI pointers and mirror row metadata are not selected business evidence.
 
-Finally bind the remote MCP deployment to this environment's generated
-`runtime-config.json` using the offline `bind-fabric` step in the
-[Azure deployment guide](../infra/azure/README.md#deploy-in-reviewable-stages).
-That step copies the exact generated agent tool name together with the four
-Fabric item/workspace IDs and rejects a different tenant. Do not retain a tool
-name from another deployment just because the new IDs are correct. Then ensure
-the querying user has the required Fabric access and run the cross-source smoke
-prompts through an authenticated MCP client. `published-bindings-verified` alone
-is not a successful business-answer test. Preserve the successful job,
-verification and MCP evidence with the release; sanitize it before committing.
+Finally connect Claude through the Fabric IQ MCP endpoints. Copy `tenant_id`,
+`workspace_id`, `ontology_id`, `agent_id` and the exact generated
+`agent_tool_name` from this environment's `runtime-config.json` into a private
+bridge configuration, and point `ARVELIS_CONFIG` at it as described in the
+[Claude bridge guide](../integrations/claude-fabric-mcp/README.md). Do not
+reuse a tool name from another deployment just because the new IDs are
+correct. Then ensure the querying user has the required Fabric access and run
+the cross-source smoke prompts. `published-bindings-verified` alone is not a
+successful business-answer test. Preserve the verification and MCP evidence
+with the release; sanitize it before committing.
 
-Complete the [cloud operator handoff](cloud-operations.md) before delivery,
-including named ownership, credential rotation, source freshness, monitoring,
-and an exercised recovery procedure. The curated package includes this guide.
+Before delivery, name owners for source freshness, the Snowflake reader expiry,
+Fabric capacity and recovery, and exercise the recovery procedure in the
+[operations runbook](RUNBOOK.md).
 
 ## Adopt the reviewed topology with Terraform
 

@@ -24,61 +24,34 @@ POLICY_VERSION = 1
 # Exact paths only: adding a file anywhere else cannot expand the deliverable.
 SOURCE_FILES = tuple(sorted({
     "LICENSE", "NOTICE.md", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md",
-    ".dockerignore", ".gitignore", "requirements.txt", ".github/workflows/delivery.yml",
+    ".gitignore", "requirements.txt", ".github/workflows/delivery.yml",
     "config/client-deployment.example.json",
     "config/client-deployment.single-lakehouse.example.json",
     "config/contracts/snowflake-schema.json", "config/contracts/snowflake-row-counts.json",
     "config/contracts/engineering-schema.json",
     "tests/test_package_delivery.py",
     "tests/test_snowflake_fabric.py",
-    "tests/test_validate_remote_mcp.py",
-    "tests/test_validate_remote_mcp_access.py",
-    "tests/test_validate_mcp_client_policy.py",
-    "tests/test_validate_mcp_absent_scope.py",
-    "tests/test_evidence_synthesis.py",
-    "tests/test_mcp_evidence_ui.py",
-    "tests/test_upstream_auth_diagnostics.py",
-    "tests/test_ontology_refresh_diagnostic.py",
-    "tests/test_ontology_auth_code_diagnostic.py",
-    "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
-    "tests/test_azure_prerequisites.py",
+    "tests/test_client_deployment.py", "tests/test_mcp_bridge.py", "tests/test_response_presentation.py",
     "tests/test_fabric_source_shortcuts.py", "tests/test_single_lakehouse_deployment.py",
     "tests/test_cutover_single_lakehouse.py", "tests/test_plan_single_lakehouse_retirement.py",
     "docs/RELEASING.md", "docs/client-deployment.md", "docs/architecture.md",
-    "docs/cloud-operations.md", "docs/data-integration-options.md", "docs/access-validation.md",
-    "docs/absent-scope-validation.md",
-    "docs/credential-rotation.md",
+    "docs/data-integration-options.md",
     "docs/assets/arvelis-mark.svg", "docs/assets/architecture.svg",
     "docs/assets/architecture.builder.json", "docs/assets/render_architecture.py",
     "docs/assets/icons/NOTICE.md", "docs/assets/icons/sources.json",
-    "infra/README.md", "infra/azure/README.md",
-    "infra/azure/terraform.tfvars.json.example",
-    "infra/azure/credential-version.arm.json",
-    "infra/azure/github_oidc.tf",
-    "infra/azure/network.tf",
-    "infra/azure/diagnostics.tf",
-    "infra/azure/monitoring.tf",
-    "infra/azure/tests/security.tftest.hcl",
-    "infra/azure/tests/auth_code_control.tftest.hcl",
-    "infra/azure/tests/monitoring.tftest.hcl",
+    "infra/README.md",
     "infra/snowflake/tables.json", "infra/snowflake/observed-columns.json",
     "infra/snowflake/tests/least_privilege.tftest.hcl",
     "infra/snowflake/tests/fixtures/reader.pub",
-    "integrations/claude-fabric-mcp/presentation.py",
-    *["integrations/remote-mcp/" + name for name in (
-        "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py", "ontology_auth_code_diagnostic.py",
-        "requirements.txt", "Dockerfile")],
-    *["integrations/remote-mcp/ui/" + name for name in (
-        ".gitignore", "README.md", "template.html", "main.mjs", "render.mjs",
-        "evidence-data.mjs", "evidence-data.test.mjs", "build.mjs",
-        "package.json", "package-lock.json", "evidence.html", "third-party-licenses.txt")],
+    "integrations/claude-fabric-mcp/presentation.py", "integrations/claude-fabric-mcp/server.py",
+    "integrations/claude-fabric-mcp/README.md", "integrations/claude-fabric-mcp/requirements.txt",
     *["scripts/" + name + ".py" for name in (
-        "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "validate_mcp_absent_scope", "deploy_fabric_solution",
+        "package_delivery", "deploy_fabric_solution",
         "fabric_api", "ontology_api", "extend_snowflake_ontology", "table_locations",
         "snowflake_fabric", "fabric_normalize_engineering", "github_setup", "fabric_source_shortcuts",
         "repair_company_brain_joins", "cutover_single_lakehouse", "plan_single_lakehouse_retirement")],
     *["infra/" + module + "/" + name + ".tf"
-      for module in ("azure", "fabric", "snowflake")
+      for module in ("fabric", "snowflake")
       for name in ("main", "variables", "outputs", "versions")],
     "infra/fabric/bootstrap.tf", "infra/fabric/imports.tf", "infra/fabric/shortcuts.tf", "infra/snowflake/imports.tf",
     "sql/enable-rti-onelake.kql",
@@ -108,10 +81,9 @@ SOURCE_FILES = tuple(sorted({
         "lakehouse-tables-ArvelisSnowflakeLanding/datasource.json",
         "ontologies/ArvelisEngineeringOntology/ontology.json")],
     *["docs/assets/icons/" + name + ".svg" for name in (
-        "azure-container-apps", "entra-id", "managed-identity", "key-vault",
-        "log-analytics", "storage-account", "fabric", "fabric-data-agent",
+        "entra-id", "fabric", "fabric-data-agent",
         "fabric-lakehouse", "fabric-eventhouse", "fabric-pipeline", "onelake",
-        "browser", "external-data", "container-registry")],
+        "browser", "external-data")],
 }))
 GENERATED_FILES = {"README.md", "config/demo.json",
                    "infra/fabric/terraform.tfvars.example",
@@ -244,25 +216,19 @@ archives or the full development repository.
 ## Start here
 
 - [Architecture](docs/architecture.md) and [security policy](SECURITY.md).
-- [Azure remote MCP deployment](infra/azure/README.md).
 - [Fabric provisioning workflow](docs/client-deployment.md).
 - [Single-Lakehouse example](config/client-deployment.single-lakehouse.example.json).
-- [Cloud operator handoff](docs/cloud-operations.md).
-- [Live access validation](docs/access-validation.md).
+- [Connect Claude to Fabric IQ MCP](integrations/claude-fabric-mcp/README.md).
 - [Terraform modules](infra/README.md) and [release gates](docs/RELEASING.md).
 
 The included `config/demo.json` is generated with placeholder IDs and has no demo
 provenance profile. Supply the intended environment through the documented
 runtime configuration/environment variables. Never reuse demonstration resource
 IDs or adoption defaults from module source as customer deployment inputs.
-The image-build helper requires a clean committed checkout. After verifying this
-archive's checksum and manifest, initialize a new private local Git repository
-in its extracted directory and commit these implementation files before running
-the build. Keep authorized datasets, credentials and deployment output outside
-that checkout. This does not require publishing a repository.
-Terraform state and saved plans are sensitive even without explicit application
-secret inputs: the provider can persist computed Storage keys and connection
-strings. Keep them owner-only and outside Git or release artifacts.
+Keep authorized datasets, credentials and deployment output outside the
+extracted checkout. Terraform state and saved plans are sensitive even without
+explicit application secret inputs. Keep them owner-only and outside Git or
+release artifacts.
 
 To run the bundled offline tests from the extracted directory:
 
@@ -294,11 +260,11 @@ command does not provision or start those source services. The runbook separates
 these prerequisites from creating one consumer Lakehouse and its shortcuts.
 The older two-Lakehouse layout remains the default when no layout is specified.
 
-The remote service can be deployed against an already published, authorized
-Fabric ontology and data agent. It requires real Entra consent, source access,
-and a fresh end-to-end verification. This package does not assert a running
-service, successful client deployment, production SLA, or general availability
-of Fabric preview features. References to omitted development evidence or binary
+Consumers reach the published ontology and data agent through Microsoft's
+Fabric IQ MCP endpoints, with the signed-in user's Entra identity. No separate
+hosted service is part of this solution. This package does not assert a
+successful client deployment, production SLA, or general availability of
+Fabric preview features. References to omitted development evidence or binary
 exports are labeled as excluded; retrieve authorized evidence separately.
 
 ## License

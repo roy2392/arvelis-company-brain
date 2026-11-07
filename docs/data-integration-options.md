@@ -59,7 +59,8 @@ mirroring and shortcuts. That comparison was missed; it does not show that
 shortcuts were unavailable or Copy was cheaper. The current consolidation now
 uses the native-mirror path suited to these ordinary source tables, while
 preserving the earlier baseline and explicit recovery/retirement boundaries.
-Migration completion and end-to-end acceptance have not yet been established.
+The cutover completed on 7 November 2026 and a combined Jira + Snowflake + CRM
+question was answered end to end through the Fabric IQ data-agent MCP endpoint.
 
 ## Official skills and Project Osmos
 
@@ -68,8 +69,8 @@ instructions for AI assistants working with Fabric. Historical ontology work
 used the official authoring workflow, adapting its older JSON guidance to the
 current Generation 2 TMDL contract. Skills guide the assistant; they are not a
 deployed runtime, and not every component here is an official skill
-implementation. Deployment, verification, Terraform adoption and the remote MCP
-service include custom project code.
+implementation. Deployment, verification, Terraform adoption and the Claude bridge
+include custom project code.
 
 [Fabric data engineering agent (Project Osmos)](https://learn.microsoft.com/en-us/fabric/data-engineering/data-engineering-agent-overview)
 can be evaluated separately for curation, notebook work and validation once data

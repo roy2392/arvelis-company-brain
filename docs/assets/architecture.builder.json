@@ -129,7 +129,7 @@
       "data": {
         "label": "Generation 2 ontology",
         "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg",
-        "description": "SEMANTIC BINDINGS UPDATED \u00b7 15 entities \u00b7 keys + relationships \u00b7 One physical Lakehouse source \u00b7 Graph materialization not proven"
+        "description": "BOUND TO ONE LAKEHOUSE \u00b7 15 entities \u00b7 keys + relationships \u00b7 One physical Lakehouse source \u00b7 Rules label synthetic domains"
       },
       "width": 350,
       "height": 175,
@@ -146,7 +146,7 @@
       "data": {
         "label": "Fabric data agent",
         "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-agent.svg",
-        "description": "PUBLICATION PENDING \u00b7 One source \u00b7 17 semantic tables \u00b7 Ontology supplies context \u00b7 Queries underlying source"
+        "description": "PUBLISHED \u00b7 17 TABLES \u00b7 One Lakehouse datasource \u00b7 Ontology supplies context \u00b7 Serves the MCP agent tool"
       },
       "width": 350,
       "height": 180,
@@ -158,12 +158,12 @@
       "type": "azureNode",
       "position": {
         "x": 60,
-        "y": 965
+        "y": 985
       },
       "data": {
-        "label": "Claude / MCP client",
+        "label": "Claude",
         "iconPath": "/Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg",
-        "description": "EXTERNAL CONSUMER \u00b7 Native path has prior evidence \u00b7 Fresh cutover test pending"
+        "description": "DESKTOP OR CODE \u00b7 Asks a business question \u00b7 Cites returned evidence"
       },
       "width": 270,
       "height": 155,
@@ -175,83 +175,66 @@
       "type": "azureNode",
       "position": {
         "x": 60,
-        "y": 1170
+        "y": 1185
       },
       "data": {
         "label": "Microsoft Entra ID",
         "iconPath": "/Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg",
-        "description": "SIGN-IN + DELEGATED OBO"
+        "description": "USER SIGN-IN \u00b7 AZURE CLI"
       },
       "width": 270,
-      "height": 115,
+      "height": 100,
       "selected": false,
       "dragging": false
     },
     {
-      "id": "mcp",
+      "id": "bridge",
       "type": "azureNode",
       "position": {
         "x": 400,
-        "y": 965
+        "y": 985
       },
       "data": {
-        "label": "Remote MCP",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg",
-        "description": "AZURE CONTAINER APPS \u00b7 Validate caller, then delegate \u00b7 Owner-bound query jobs \u00b7 Submit and poll"
+        "label": "Claude bridge",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
+        "description": "LOCAL STDIO \u00b7 READ-ONLY \u00b7 Allowlisted Fabric tools \u00b7 Fresh user token per call \u00b7 Labels synthetic sources"
       },
-      "width": 310,
-      "height": 155,
+      "width": 300,
+      "height": 160,
       "selected": false,
       "dragging": false
     },
     {
-      "id": "vault",
+      "id": "agentmcp",
       "type": "azureNode",
       "position": {
         "x": 800,
-        "y": 1020
+        "y": 985
       },
       "data": {
-        "label": "Key Vault",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg",
-        "description": "NSP ENFORCED \u00b7 OBO credential \u00b7 scoped RBAC"
+        "label": "Data agent MCP",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/fabric-data-agent.svg",
+        "description": "FABRIC IQ MCP \u00b7 VERIFIED \u00b7 Published agent tool \u00b7 Combined answer + CSV \u00b7 Fabric checks user access"
       },
-      "width": 300,
-      "height": 140,
+      "width": 330,
+      "height": 160,
       "selected": false,
       "dragging": false
     },
     {
-      "id": "jobs",
+      "id": "ontmcp",
       "type": "azureNode",
       "position": {
-        "x": 1150,
-        "y": 1020
+        "x": 1200,
+        "y": 985
       },
       "data": {
-        "label": "Private Blob",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
-        "description": "NSP ENFORCED \u00b7 Leases, results and expiry"
+        "label": "Ontology MCP",
+        "iconPath": "/Azure_Public_Service_Icons/Icons/fabric/microsoft-fabric.svg",
+        "description": "FABRIC IQ MCP \u00b7 PREVIEW \u00b7 list_ontology_entities works \u00b7 ask_ontology still open \u00b7 Fabric checks user access"
       },
-      "width": 300,
-      "height": 140,
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "logs",
-      "type": "azureNode",
-      "position": {
-        "x": 1500,
-        "y": 1020
-      },
-      "data": {
-        "label": "Log Analytics",
-        "iconPath": "/Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg",
-        "description": "NSP TRANSITION \u00b7 Safe events \u00b7 no business rows"
-      },
-      "width": 340,
-      "height": 140,
+      "width": 330,
+      "height": 160,
       "selected": false,
       "dragging": false
     }
@@ -508,12 +491,12 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "client-mcp",
+      "id": "client-bridge",
       "source": "client",
-      "target": "mcp",
+      "target": "bridge",
       "type": "smoothstep",
       "animated": true,
-      "label": "/mcp",
+      "label": "stdio",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
@@ -538,7 +521,7 @@
       "target": "entra",
       "type": "smoothstep",
       "animated": true,
-      "label": "Sign in",
+      "label": "az login",
       "style": {
         "stroke": "#82958F",
         "strokeWidth": 2
@@ -558,12 +541,12 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "mcp-entra",
-      "source": "mcp",
+      "id": "bridge-entra",
+      "source": "bridge",
       "target": "entra",
       "type": "smoothstep",
       "animated": true,
-      "label": "Delegated OBO",
+      "label": "User token",
       "style": {
         "stroke": "#82958F",
         "strokeWidth": 2
@@ -583,12 +566,12 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "mcp-agent",
-      "source": "mcp",
-      "target": "agent",
+      "id": "bridge-agentmcp",
+      "source": "bridge",
+      "target": "agentmcp",
       "type": "smoothstep",
       "animated": true,
-      "label": "Delegated data-agent call",
+      "label": "HTTPS",
       "style": {
         "stroke": "#1764b4",
         "strokeWidth": 2
@@ -608,14 +591,14 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "mcp-vault",
-      "source": "mcp",
-      "target": "vault",
+      "id": "bridge-ontmcp",
+      "source": "bridge",
+      "target": "ontmcp",
       "type": "smoothstep",
       "animated": true,
-      "label": "OBO credential",
+      "label": "HTTPS",
       "style": {
-        "stroke": "#82958F",
+        "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {
@@ -633,14 +616,14 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "mcp-jobs",
-      "source": "mcp",
-      "target": "jobs",
+      "id": "agentmcp-agent",
+      "source": "agentmcp",
+      "target": "agent",
       "type": "smoothstep",
       "animated": true,
-      "label": "Managed identity + scoped Azure RBAC",
+      "label": "Agent tool call",
       "style": {
-        "stroke": "#82958F",
+        "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {
@@ -658,14 +641,14 @@
       "labelBgBorderRadius": 4
     },
     {
-      "id": "mcp-logs",
-      "source": "mcp",
-      "target": "logs",
+      "id": "ontmcp-ontology",
+      "source": "ontmcp",
+      "target": "ontology",
       "type": "smoothstep",
       "animated": true,
-      "label": "Safe operational events",
+      "label": "Ontology tools",
       "style": {
-        "stroke": "#82958F",
+        "stroke": "#1764b4",
         "strokeWidth": 2
       },
       "labelStyle": {

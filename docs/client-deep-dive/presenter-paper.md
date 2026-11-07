@@ -271,9 +271,10 @@ synonyms and bindings. The underlying supported source executes the query under
 the requesting user's permissions. The Lakehouse path uses SQL. Other supported
 source types can use KQL or DAX.
 
-The remote MCP service validates access, submits a data-agent job and polls the
-same job for completion. It preserves source evidence separately from generated
-explanation. Standard tool text and source attachments provide the primary
+Claude reaches the agent through Microsoft's Fabric IQ MCP endpoint. A small
+local bridge allowlists read-only tools and supplies the signed-in user's own
+Fabric token; there is no hosted query service. Answers keep source evidence
+(a CSV resource) separate from generated explanation. Standard tool text and source attachments provide the primary
 consumer surface. Optional app rendering and generated HTML artifacts are not
 required to prove that the tool returned evidence.
 
@@ -334,9 +335,9 @@ configuration. Disabling definition updates in a provider leaves the REST
 workflow responsible for those definitions; it does not remove that ownership.
 
 Fabric Terraform covers the retained items, native mirror and internal shortcut
-bindings. Snowflake Terraform covers the scoped source prerequisites. Azure
-Terraform covers hosting, access configuration and runtime binding. Data rows,
-source credentials and user consent have separate lifecycles.
+bindings. Snowflake Terraform covers the scoped source prerequisites. There is
+no Azure hosting layer: consumers use Fabric IQ MCP directly. Data rows and
+source credentials have separate lifecycles.
 
 Review plans for replacements and deletions. Reconcile old resource addresses
 before disabling a managed item. `prevent_destroy` protects the configured
@@ -349,21 +350,18 @@ retired by guessed count.
 ## 41–43 — Access by operation
 
 Ingestion uses an approved source connection. Deployment uses the operator's
-scoped authority. Query serving uses the requesting user's delegated Fabric
-access. Azure managed identity serves the hosting dependencies. These boundaries
-should remain visible in the architecture.
+scoped authority. Query serving uses the requesting user's own Fabric token
+through Fabric IQ MCP; Fabric enforces that user's item permissions. These
+boundaries should remain visible in the architecture.
 
-A successful metadata GET does not prove permission to execute an ontology
-MCP request. Native ontology initialization has returned HTTP 401 in this
-reference and remains pending controlled diagnosis. Data consolidation alone
-does not establish an authentication repair. Current consolidated-client
-rehearsal and remaining access gates must have their own dated results.
+On 7 November 2026 the data-agent MCP route answered combined questions end to
+end. With the user's own token the native ontology endpoint initializes and
+lists entities, but `ask_ontology` still returns an empty response. Demonstrate
+the data-agent route; describe the ontology route as metadata-only for now.
 
 Do not widen permissions or conduct sign-in experiments during the customer
 session. Demonstrate the exact user, connector and route that has passed the
-pre-session check. The [OBO flow documentation](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow)
-explains the delegated boundary; it is not evidence that every downstream
-preview endpoint accepts a particular token.
+pre-session check.
 
 ## 43–49 — Inside the single Lakehouse
 
@@ -408,9 +406,9 @@ cost. The notebook owns its eleven managed outputs and must never write the
 six mirror-backed shortcuts.
 
 For an interrupted deployment, inspect the existing operation and journal
-before replaying. For an interrupted query, poll the existing job and distinguish
-running, failed, interrupted and expired states. An image rollback does not
-reverse data writes or a model publication. Recovery procedures need an owner
+before replaying. For an interrupted query, wait for the existing call rather than resubmitting
+in parallel. A bridge rollback does not reverse data writes or a model
+publication. Recovery procedures need an owner
 and a defined scope.
 
 Assign freshness objectives, credential expiry/rotation, capacity and cost
@@ -438,7 +436,8 @@ or establish production readiness.
 - [Engineering normalization](../../scripts/fabric_normalize_engineering.py) owns the eleven curated tables.
 - [Snowflake verification](../../scripts/snowflake_fabric.py) compares source and consumer content and preserves physical metadata proof.
 - [Consumer cutover](../../scripts/cutover_single_lakehouse.py) preserves semantic identities and journals reviewed publication progress.
-- [Fabric](../../infra/fabric), [Snowflake](../../infra/snowflake) and [Azure](../../infra/azure) Terraform roots have separate ownership boundaries.
+- [Fabric](../../infra/fabric) and [Snowflake](../../infra/snowflake) Terraform roots have separate ownership boundaries.
+- [Claude bridge](../../integrations/claude-fabric-mcp/README.md) connects Claude to the Fabric IQ MCP endpoints.
 
 The [source map](source-map.md) supplies the broader current platform references.
 The [live status](../LIVE_STATUS.md) and operator runbook contain deployment

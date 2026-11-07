@@ -137,10 +137,10 @@ export function buildSlides(presentation, spec, assets) {
       const stages=[['Capture','Definitions, contracts and ownership'],['Prepare sources','Six-table mirror and four raw exports'],['Create shortcuts','Exact paths, no conflicting overwrite'],['Verify data','All 17 source and table contracts'],['Switch consumers','Bind, publish and rehearse'],['Adopt + retire','Review state and legacy dependencies']];
       stages.forEach(([t,b],j)=>{const x=64+(j%3)*405,y=196+Math.floor(j/3)*203;text(s,String(j+1).padStart(2,'0'),x,y,100,66,48,C.green);text(s,t,x,y+79,342,50,30,C.ink,true);text(s,b,x,y+137,330,59,24,C.muted);if(j%3<2)arrow(s,x+279,y+27,69,14);});
     } else if(d.kind==='ownership') {
-      const r=[['Fabric REST workflow','Bind and publish Generation 2 definitions'],['Fabric Terraform','Adopt retained items, mirror and shortcut bindings'],['Snowflake Terraform','Manage scoped source objects and CDC prerequisites'],['Azure Terraform','Manage serving infrastructure and runtime bindings']];
+      const r=[['Fabric REST workflow','Bind and publish Generation 2 definitions'],['Fabric Terraform','Adopt retained items, mirror and shortcut bindings'],['Snowflake Terraform','Manage scoped source objects and CDC prerequisites'],['Claude bridge','Connect Claude to Fabric IQ MCP with no hosted service']];
       r.forEach(([a,b],j)=>{const y=190+j*100;text(s,a,64,y,425,48,29,C.green,true);text(s,b,540,y,676,70,27,C.ink);if(j<3)line(s,64,y+83,1152);});
     } else if(d.kind==='access') {
-      const r=[['Ingestion','Source connection','Reads approved source tables'],['Deployment','Operator identity','Creates and publishes Fabric items'],['Query','Requesting user','Reads permitted Fabric data'],['Hosting','Managed identity','Reads Azure service dependencies']];
+      const r=[['Ingestion','Source connection','Reads approved source tables'],['Deployment','Operator identity','Creates and publishes Fabric items'],['Query','Requesting user','Reads permitted Fabric data'],['Consumer','Fabric IQ MCP','Runs as the signed-in user']];
       r.forEach(([verb,actor,detail],j)=>{const y=193+j*98;text(s,verb,64,y,255,44,31,C.green);text(s,actor,368,y,375,44,29,C.ink,true);text(s,detail,780,y+2,436,62,25,C.muted);});
     } else if(d.kind==='operations') {
       icon(s,'pipeline',64,195,82);text(s,'Source or schema change',190,207,985,45,32,C.ink,true);text(s,'Update the contract, transformation and binding',190,260,1000,45,28,C.muted);

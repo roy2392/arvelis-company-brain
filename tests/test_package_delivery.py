@@ -68,38 +68,6 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
                 self.assertEqual(entry["bytes"], len(data))
 
-    def test_docker_context_allows_only_required_files_not_parent_subtrees(self):
-        # Docker directory exceptions also match descendants. Restrict this
-        # policy to default-deny plus ordinary exact files, so adding a sibling
-        # credential, dependency or build file cannot expand the image context.
-        source_root = Path(__file__).resolve().parents[1]
-        rules = [line.strip() for line in (source_root / ".dockerignore").read_text().splitlines()
-                 if line.strip() and not line.lstrip().startswith("#")]
-        self.assertEqual(rules[0], "**")
-        allowed = set()
-        for rule in rules[1:]:
-            self.assertTrue(rule.startswith("!"), rule)
-            path = rule[1:]
-            self.assertNotRegex(path, r"[!*?\[\]\\\\]")
-            self.assertNotIn("..", Path(path).parts)
-            self.assertFalse(Path(path).is_absolute())
-            self.assertFalse(path.endswith("/"), path)
-            self.assertTrue((source_root / path).is_file(), path)
-            self.assertFalse((source_root / path).is_symlink(), path)
-            allowed.add(path)
-        self.assertEqual(len(allowed), len(rules) - 1)
-        remote = "integrations/remote-mcp/"
-        required = {remote + name for name in (
-            "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py", "ontology_auth_code_diagnostic.py",
-            "requirements.txt", "Dockerfile", "ui/evidence.html", "ui/third-party-licenses.txt")}
-        required |= {"integrations/claude-fabric-mcp/presentation.py", "config/demo.json"}
-        self.assertEqual(allowed, required)
-        for probe in ("integrations/remote-mcp/ui/node_modules/library/index.js",
-                      "integrations/remote-mcp/ui/.env", "integrations/remote-mcp/debug.py",
-                      "integrations/remote-mcp/__pycache__/app.pyc", "config/operator-private.json",
-                      ".local/azure/service.tfvars.json"):
-            self.assertNotIn(probe, allowed)
-
     def test_extracted_real_bundle_supports_documented_setup_and_mock_fixture(self):
         # Exercise the delivered files and runbook, not only an allowlist assertion.
         source_root = Path(__file__).resolve().parents[1]
@@ -132,33 +100,9 @@ class DeliveryTests(unittest.TestCase):
             public_key = (module / fixture).read_text()
             self.assertTrue(public_key.startswith("-----BEGIN PUBLIC KEY-----"))
             self.assertNotIn("PRIVATE KEY", public_key)
-        # Run the delivered offline bootstrap-to-Azure handoff with no CLI tools
-        # on PATH: a clean package must carry the custom published tool name.
-        operator = self.root / "operator"
-        operator.mkdir()
-        inputs = operator / "azure-inputs.json"
-        inputs.write_bytes((extracted / "infra/azure/terraform.tfvars.json.example").read_bytes())
-        runtime = operator / "runtime-config.json"
-        runtime.write_text(json.dumps({
-            "tenant_id": json.loads(inputs.read_text())["tenant_id"],
-            "workspace_id": "00000000-0000-0000-0000-000000000011",
-            "ontology_id": "00000000-0000-0000-0000-000000000012",
-            "agent_id": "00000000-0000-0000-0000-000000000013",
-            "snowflake_landing_lakehouse_id": "00000000-0000-0000-0000-000000000014",
-            "agent_tool_name": "DataAgent_CustomerEngineeringAgent",
-        }))
         offline_env = {key: value for key, value in os.environ.items()
                        if key not in {"PYTHONPATH", "PYTHONHOME"}}
         offline_env.update(PATH="", PYTHONDONTWRITEBYTECODE="1")
-        process = subprocess.run([sys.executable, str(extracted / "scripts/deploy_remote_mcp.py"),
-            "--workdir", str(operator), "bind-fabric", "--config", str(inputs),
-            "--fabric-runtime-config", str(runtime)], capture_output=True, text=True,
-            cwd=extracted, env=offline_env, timeout=10)
-        self.assertEqual(process.returncode, 0, process.stderr)
-        self.assertEqual(json.loads(process.stdout)["cloud_calls"], 0)
-        bound = json.loads((operator / "foundation.tfvars.json").read_text())
-        self.assertEqual(bound["fabric_agent_tool_name"], "DataAgent_CustomerEngineeringAgent")
-        self.assertEqual(bound["fabric_agent_id"], "00000000-0000-0000-0000-000000000013")
         # Verify helper origins with no inherited Python search-path overrides.
         # PATH is empty so these checks cannot call an authenticated cloud CLI.
         helpers = ("fabric_source_shortcuts", "table_locations", "repair_company_brain_joins",

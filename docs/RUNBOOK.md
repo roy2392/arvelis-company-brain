@@ -129,18 +129,7 @@ connection or secure runtime-secret injection mechanism. Retain source-fidelity
 and relationship checks, including unmatched Jira references. The bundled demo
 does not supply live GitHub or CRM ingestion.
 
-Rollback means deploying a previously verified immutable image with its
-compatible configuration, while retaining identities and job storage. It does
-not mean destroying infrastructure or undoing source writes. Exercise rollback
-and interrupted-job/revision behavior before a production handoff; these checks
-remain pending in the current acceptance record. Follow the
-[Azure operations guide](../infra/azure/README.md#validation-and-operations) and
-preserve sanitized results separately from private logs and state.
-
-Use a fresh reviewed Terraform plan to restore the complete configuration.
-The 6 November configuration-recovery drill found that `az containerapp revision
-copy` omitted the scale cooldown and reset it from 600 to 300 seconds. A revision
-copy alone therefore does not establish an exact rollback. Compare the restored
-template, including cooldown and termination grace, as well as the image digest
-and health probes. This drill used the same image and no active queries; it does
-not qualify rollback between different application versions or in-flight jobs.
+Rollback of the consumer path means re-registering a previously verified
+bridge revision; it does not undo source writes, grants or definition changes.
+Restore Fabric definitions from the journaled cutover captures and verify them
+by readback. Preserve sanitized results separately from private logs and state.

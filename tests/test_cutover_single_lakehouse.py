@@ -163,7 +163,9 @@ class RecoveryTests(unittest.TestCase):
                 item = path.split("/")[-2];key = ids[item]
                 live[key] = deploy.decode_parts(body);updates.append(key)
             elif path.endswith("/staging/publish"):
-                live["agent"] = cutover.published_from_draft(live["agent"]);publications.append(True)
+                # Like Fabric, publication records the requested description.
+                live["agent"] = cutover.with_publish_description(cutover.published_from_draft(live["agent"]), body["publishedDescription"])
+                publications.append(True)
             else:
                 self.fail("Unexpected mutation: " + path)
             return 200, {}, {}

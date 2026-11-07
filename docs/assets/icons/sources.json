@@ -3,40 +3,10 @@
   "usage": "Architecture documentation only; original Microsoft icons, unmodified. See NOTICE.md.",
   "files": [
     {
-      "file": "azure-container-apps.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg",
-      "sha256": "b53c7e6b7af75b25c04231a7dff85074f0c32cc1c306376350c0c8df0cb64417"
-    },
-    {
       "file": "entra-id.svg",
       "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
       "sourcePath": "Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg",
       "sha256": "bad6673e76100221dfeb7adaebb4a6778c255c07afbdef742bf18527fe5115ab"
-    },
-    {
-      "file": "managed-identity.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Entra-Managed-Identities.svg",
-      "sha256": "2100bf636095348d0b75220450b5d88672c720f49c79972e95916e41e91ae169"
-    },
-    {
-      "file": "key-vault.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg",
-      "sha256": "712b426f54f0fc50d0816dc79df709daa7ac5f93ccaf4e9b3527f627f6e9ad97"
-    },
-    {
-      "file": "log-analytics.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg",
-      "sha256": "7a244a8d7260e84be5c904185db7b04994fe6ed345e2b224163bc5f7e3d97ce0"
-    },
-    {
-      "file": "storage-account.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
-      "sha256": "7190d3bb14ce30ce74bd0af873915830fe821e8c5f6ef6f3149e6f7cfb2aa4f7"
     },
     {
       "file": "fabric.svg",
@@ -85,12 +55,6 @@
       "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
       "sourcePath": "Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg",
       "sha256": "99a34ce0bd1bb9168d4ee4dae8a1220fb30ddfd095735f0aa58124a3c6d68503"
-    },
-    {
-      "file": "container-registry.svg",
-      "sourceArchive": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
-      "sourcePath": "Azure_Public_Service_Icons/Icons/containers/10105-icon-service-Container-Registries.svg",
-      "sha256": "c134b0a442f203a7eeeb6f99a1f02ed34e51373d7fca59f96c9f125874c9d7d4"
     }
   ]
 }

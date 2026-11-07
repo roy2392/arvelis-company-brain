@@ -11,28 +11,23 @@ publish, refresh or delete resources during the customer hour.
 
 ## Current preparation status
 
-The consolidation data path has fresh read-only checks: the native Snowflake
-mirror is running with six replicating tables; all ten internal shortcut
-bindings match; the six Snowflake source/shortcut tables match across 287 rows
-and 61 business columns, with live key/reference checks; and all eleven
-engineering tables pass source/target verification. Full physical-schema
-receipts retain the six provider row-ID fields while excluding them from
-business comparisons and semantic selection.
+**7 November 2026, 19:35 UTC:** the single-Lakehouse cutover is complete. The
+native Snowflake mirror replicates six tables; ten shortcut bindings match; the
+six Snowflake tables match across 287 rows and 61 business columns; all eleven
+engineering tables pass. The ontology and combined refresh point at the one
+Lakehouse, and the agent is published with one datasource and seventeen tables
+(strict binding readback passed).
 
-**Consumer cutover, authentication and the complete consolidated-client
-rehearsal remain pending until a later dated receipt confirms them.** Ontology and combined-refresh definitions have been updated, and the reviewed
-Fabric adoption reached no-change. Strict published-agent selection readback
-and consumer acceptance remain separate unfinished checks. The
-historical native ontology MCP initialization returned HTTP 401. No data-path
-change proves that route fixed. Use [live status](../LIVE_STATUS.md) to resolve
-the current result before the session. The target is eight authored items.
-Four legacy authored items are retirement candidates; final observed inventory
-and retirement are not established by this runbook.
+Claude reaches the agent through the Fabric IQ data-agent MCP endpoint via the
+local Claude bridge, signed in as the presenter. Two combined Jira + Snowflake +
+CRM questions completed end to end in 60–70 seconds
+([record](../../evidence/2026-11-07/fabric-iq-mcp-e2e/README.md)). The native
+ontology endpoint lists entities, but `ask_ontology` still returns an empty
+response: demonstrate the data-agent tool. Four legacy authored items remain
+retirement candidates. The Azure remote MCP service has been retired.
 
-The [earlier technical rehearsal](../../evidence/2026-11-07/fabric-technical-rehearsal/README.md)
-did not pass acceptance. Preserve that history. Do not promote a fresh source
-comparison, an old successful native query or a green service health check into
-a new end-to-end pass.
+Before the session, run `az login --tenant <tenant>` as the presenter, fully
+restart Claude Desktop, and rehearse one question in a fresh chat.
 
 ## Session clock
 
@@ -184,5 +179,5 @@ After the session, retain the actual outcomes and unresolved questions privately
 Do not suspend shared capacity, delete backing items or retire resources as
 presentation cleanup. Four authored retirement candidates remain subject to
 verified dependencies and state ownership. The [deployment guide](../client-deployment.md),
-[operations guide](../cloud-operations.md) and [release criteria](../RELEASING.md)
+[operations runbook](../RUNBOOK.md) and [release criteria](../RELEASING.md)
 remain the owning procedures.

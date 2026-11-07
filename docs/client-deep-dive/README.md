@@ -28,11 +28,11 @@ Project Osmos and continuous Jira/GitHub producers are not deployed here.
 
 Fresh data-plane verification passed for all eleven engineering tables and all
 six Snowflake source/shortcut tables. The latter covers 287 rows and 61 business
-columns with live references and physical-schema checks. **Consumer cutover,
-authentication and the complete consolidated-client rehearsal remain pending
-until a later dated result confirms them.** Ontology and combined-refresh definitions have been updated, and the reviewed
-Fabric adoption reached no-change. Strict published-agent selection readback
-and consumer acceptance remain separate unfinished checks. Consult [live status](../LIVE_STATUS.md)
+columns with live references and physical-schema checks. **Consumer cutover completed on 7 November 2026:** the agent is published with
+one datasource and seventeen tables, and Claude answered combined Jira +
+Snowflake + CRM questions through the Fabric IQ data-agent MCP endpoint
+([record](../../evidence/2026-11-07/fabric-iq-mcp-e2e/README.md)). Native
+`ask_ontology` remains open. Consult [live status](../LIVE_STATUS.md)
 and the runbook. The prior [technical rehearsal](../../evidence/2026-11-07/fabric-technical-rehearsal/README.md)
 remains a failed acceptance record.
 

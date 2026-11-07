@@ -27,21 +27,18 @@ certification or a guarantee of a currently healthy deployment.
 
 ## Deployment requirements
 
-- Require authenticated access to the remote MCP endpoint. Validate token
-  signature, issuer, audience, expiry, tenant, delegated scope, and explicitly
-  allowed OAuth client application.
+- Reach Fabric only through the Fabric IQ MCP endpoints with each user's own
+  Entra token. Do not introduce a shared service identity for consumer queries.
 - Preserve each caller's Fabric permissions. A successful sign-in alone is
   not permission to read every workspace or to reuse another user's results.
 - Limit exposed tools to the documented read-only operations. Treat source
   records and model-generated instructions as untrusted data.
 - Keep credentials and access tokens out of Git, container images, telemetry,
-  browser URLs, release assets, and test fixtures. Use managed identity and a
-  protected secret store where supported.
+  browser URLs, release assets, and test fixtures. The Claude bridge keeps
+  tokens in memory only.
 - Keep Terraform state, saved plans, and local variable files in a protected
-  backend or an access-restricted location. AzureRM stores computed Storage
-  keys/connection strings in state even though the deployment supplies no
-  explicit application secrets to Terraform and disables shared-key access.
-  Treat state and backups as credential material: local directories are 0700
+  backend or an access-restricted location. Treat state and backups as
+  credential material: local directories are 0700
   and state/plan files 0600 on POSIX, with equivalent user-only ACLs required on
   Windows. Never commit, attach to a release, or print state/full plan JSON.
 - Restrict Snowflake access to the approved database, schema, six tables, and
@@ -50,25 +47,11 @@ certification or a guarantee of a currently healthy deployment.
   response records, authorization headers, and keys should not enter routine
   application logs.
 
-The reference service does not configure a separate per-user application
-allowlist or require Entra user assignment. A same-tenant user with a valid
-delegated token from an approved client may call the service; Fabric enforces
-that user's downstream item/data permissions. Wrong-tenant, wrong-client and
-missing-scope tokens are rejected by the MCP service. A correctly authenticated
-user who lacks Fabric rights must be denied by Fabric. Configure any additional
-organizational user-assignment or access policy explicitly and test it before
-claiming that gate is enforced.
-
-The selected network design keeps Key Vault and Storage public network access
-disabled and associates both with an enforced NSP. Its inbound subscription
-rule is not an identity-specific network allowlist; resource-scoped RBAC is the
-separate authorization boundary. No operator public-IP rule is configured.
-Control-plane secret bootstrap uses ARM `secureString` parameters outside
-Terraform. Keep its local credential handoff owner-only, and test the actual
-runtime identity and denied paths before claiming network isolation is verified.
-Log Analytics joins the perimeter in Transition/Learning mode for diagnostics;
-it is not perimeter-enforced and retains its existing public network behavior
-with Azure authentication/RBAC. Test diagnostics delivery separately.
+The consumer path adds no application registration, per-user allowlist or
+hosted service. Any same-tenant user who can sign in with Azure CLI may run the
+bridge; Fabric enforces that user's workspace, ontology, data-agent and table
+permissions. Grant Fabric access deliberately and test that a user without
+rights is denied before claiming that gate is enforced.
 
 See the [architecture](docs/architecture.md),
 [existing security review](docs/SECURITY_REVIEW.md), and

@@ -198,6 +198,20 @@ def plan(config, baseline, verification, engineering):
     return result
 
 
+PUBLISH_INFO = "Files/Config/publish_info.json"
+PUBLISH_INFO_SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/publishInfo/1.0.0/schema.json"
+PUBLISH_DESCRIPTION = "One Lakehouse with verified engineering tables and explicitly synthetic mirrored Snowflake scenarios."
+
+
+def with_publish_description(parts, description=PUBLISH_DESCRIPTION):
+    """Publishing records its description in publish_info.json; expect exactly that change."""
+    result = dict(parts)
+    info = json.loads(result.get(PUBLISH_INFO) or json.dumps({"$schema": PUBLISH_INFO_SCHEMA}))
+    info["description"] = description
+    result[PUBLISH_INFO] = json.dumps(info)
+    return result
+
+
 def published_from_draft(parts):
     result = {p: v for p, v in parts.items() if not p.startswith(PUBLISHED)}
     result.update({PUBLISHED + p[len(DRAFT):]: v for p, v in parts.items() if p.startswith(DRAFT)})
@@ -226,7 +240,10 @@ def guard_current(current, reviewed):
     for key in ("ontology", "refresh"):
         if not any(definition_equal(current[key], candidate) for candidate in (old[key], wanted[key])):
             raise ValueError("Unreviewed live definition drift: " + key)
-    agent = current["agent"]
+    # The publish description is the one field publication itself changes.
+    agent = with_publish_description(current["agent"])
+    wanted = dict(wanted, agent=with_publish_description(wanted["agent"]))
+    old = dict(old, agent=with_publish_description(old["agent"]))
     published_matches_draft = definition_equal(agent, published_from_draft(agent))
     final_shape_matches = published_matches_draft and agent_shape(agent, True) == agent_shape(published_from_draft(wanted["agent"]), True)
     if not definition_equal(agent, old["agent"]) and agent_shape(agent) != agent_shape(wanted["agent"]) and not final_shape_matches:
@@ -349,7 +366,7 @@ def apply(api, config, reviewed, output, approved_hash):
         agent = get_definition(api, config, config["agent_id"])
         selected_hash = journal.get("selectedAgentSha256")
         if selected_hash:
-            if digest(agent) != selected_hash and not definition_equal(agent, published_from_draft(journal["selectedAgent"])):
+            if digest(agent) != selected_hash and not definition_equal(agent, with_publish_description(published_from_draft(journal["selectedAgent"]))):
                 raise ValueError("Agent changed after verified selection")
         else:
             journal["steps"]["selection"] = {"status": "in-progress"}; save_journal(path, journal)
@@ -364,9 +381,9 @@ def apply(api, config, reviewed, output, approved_hash):
             check_selected(agent, config, reviewed["verification"])
             journal.update(selectedAgent=agent, selectedAgentSha256=digest(agent))
             journal["steps"]["selection"] = {"status": "done"}; save_journal(path, journal)
-        expected_published = published_from_draft(journal["selectedAgent"])
+        expected_published = with_publish_description(published_from_draft(journal["selectedAgent"]))
         mutate(api, prefix + f'/dataAgents/{config["agent_id"]}/staging/publish',
-            {"publishedDescription": "One Lakehouse with verified engineering tables and explicitly synthetic mirrored Snowflake scenarios."},
+            {"publishedDescription": PUBLISH_DESCRIPTION},
             "publish", journal, path,
             lambda: definition_equal(get_definition(api, config, config["agent_id"]), expected_published))
         result = deploy.verify(api, config, reviewed["verification"])

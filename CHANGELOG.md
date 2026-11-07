@@ -5,6 +5,27 @@ A release tag does not establish continuous service availability.
 
 ## Unreleased
 
+### Changed
+
+- Claude now reaches Company Brain only through Microsoft's Fabric IQ MCP
+  endpoints, using the local Claude bridge and each user's own Entra token.
+  The Azure Container Apps remote MCP service, its Terraform root, deployment
+  and validation scripts, evidence view, and their docs and tests were removed,
+  and the Azure resource group was deleted. Git history keeps them.
+- The single-Lakehouse cutover finished: the agent is published with one
+  datasource and seventeen tables, and strict binding readback passed. The
+  cutover's publish readback had compared against the old publish description.
+- Architecture diagram, README, security policy, release criteria, deployment
+  guide, runbook and one-hour deep-dive materials describe the Fabric IQ MCP
+  consumer path.
+
+### Verified
+
+- 7 November 2026: combined Jira + Snowflake + CRM questions completed through
+  the Fabric IQ data-agent MCP endpoint, directly (69 s) and through the Claude
+  bridge (61 s). See the [record](evidence/2026-11-07/fabric-iq-mcp-e2e/README.md).
+  Native `ask_ontology` still returns an empty response.
+
 ### Added
 
 - A read-only MCP Apps evidence view for exact returned CSV field names and

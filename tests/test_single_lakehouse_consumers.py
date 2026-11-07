@@ -135,26 +135,6 @@ class SingleLakehouseConsumerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ontology.validate_gate(report, self.config, fixture.now)
 
-    def test_azure_binding_and_demo_provenance_follow_explicit_unified_target(self):
-        from deploy_remote_mcp import fabric_bound_config
-        from test_remote_mcp import TENANT, CLIENT, OTHER, USER, settings
-        runtime = {"tenant_id": TENANT, "workspace_id": TENANT, "ontology_id": USER,
-            "agent_id": CLIENT, "agent_tool_name": "DataAgent_Unified", "lakehouse_layout": "single",
-            "engineering_lakehouse": {"id": OTHER}, "snowflake_landing_lakehouse_id": OTHER}
-        foundation = {"subscription_id": USER, "tenant_id": TENANT, "operator_object_id": CLIENT}
-        bound = fabric_bound_config(foundation, runtime)
-        self.assertEqual(bound["fabric_landing_lakehouse_id"], OTHER)
-        self.assertNotIn("table_locations", bound)
-        profile = {"profile": "arvelis-synthetic-snowflake-v1", "tenant_id": TENANT,
-            "workspace_id": TENANT, "agent_id": CLIENT, "snowflake_landing_lakehouse_id": OTHER}
-        runtime["response_provenance"] = profile
-        self.assertTrue(settings(config=runtime).demo_provenance)
-        runtime["response_provenance"] = profile | {"snowflake_landing_lakehouse_id": USER}
-        self.assertFalse(settings(config=runtime).demo_provenance)
-        runtime["snowflake_landing_lakehouse_id"] = USER
-        with self.assertRaises(ValueError):
-            fabric_bound_config(foundation, runtime)
-
     def test_single_agent_selection_requires_exact_schema_surface_and_live_columns(self):
         fixture = ontology_fixtures.SnowflakeOntologyTests()
         fixture.setUp()

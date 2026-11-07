@@ -11,13 +11,27 @@ import base64
 import json
 import os
 from pathlib import Path
+import tempfile
 import time
 from urllib.parse import quote
 
 from snowflake_fabric import TABLE_KEYS, guid, identifier, reject_secrets
-from deploy_remote_mcp import private_write
 
 BASE = "https://api.fabric.microsoft.com/v1"
+
+
+def private_write(path: Path, value):
+    """Atomic owner-only JSON write for plans and receipts."""
+    parent = path.parent.expanduser().resolve()
+    parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".shortcuts-", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(value, indent=2) + "\n")
+        os.chmod(temp_name, 0o600)
+        os.replace(temp_name, path)
+    finally:
+        Path(temp_name).unlink(missing_ok=True)
 RTI_TABLES = ("JiraIssues", "GitHubRepositories", "GitHubPullRequests", "GitHubCommits")
 
 

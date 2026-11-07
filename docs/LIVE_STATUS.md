@@ -5,6 +5,29 @@ environment below are separate from the original **Fabric Team Brain - Roey**
 demonstration. These are dated observations, not continuous availability or
 production-readiness guarantees.
 
+## Current status — 7 November 2026, 19:35 UTC
+
+**Consumer path: Claude → Claude bridge → Fabric IQ MCP endpoints.** The Azure
+remote MCP service was retired on request: resource group
+`rg-arvelis-brain-prod-westus` (Container App, registry, Key Vault, storage,
+Log Analytics, alerts, identities) was deleted, and its code, Terraform and
+tests were removed from the repository. Everything below this section that
+mentions revisions, Container Apps, OBO or Key Vault is a historical record of
+that retired route.
+
+| Check | Result |
+| --- | --- |
+| Single-Lakehouse cutover | Ontology and combined refresh rebound; agent published with one datasource and 17 schema-qualified tables. The publish step's strict readback differed only in the new `publish_info` description; with that accounted for, the live agent matched the selected draft, `deploy.verify` passed and the drift guard passed (`consumer-bindings-verified`, 19:21:27 UTC) |
+| Data-agent MCP, direct | Combined top-three renewal-risk question completed in 69 s with Snowflake ARR/renewal/signal, Jira status, feature and support case per account, a CSV resource and the synthetic-data notice |
+| Data-agent MCP via the Claude bridge | Stdio bridge run exactly as Claude Desktop starts it: combined renewal question completed in 61 s (17 accounts) |
+| Ontology MCP | With the user's own token, `initialize`, `tools/list` and `list_ontology_entities` (15 entities, 8 s) succeed. The earlier HTTP 401 was on the retired OBO route. `ask_ontology` now returns an empty response body and does not complete |
+| Claude Desktop | Both connectors point at the client-reference workspace through a private `ARVELIS_CONFIG`; takes effect after a full restart of Claude Desktop |
+| Legacy items | The landing Lakehouse and three standalone pipelines remain pending retirement review |
+
+Record: [Fabric IQ MCP end-to-end check](../evidence/2026-11-07/fabric-iq-mcp-e2e/README.md).
+
+## Historical observations (retired Azure remote MCP route)
+
 **7 November 2026 investigation:** [Ontology MCP authorization findings](../evidence/2026-11-07/ontology-route-investigation/README.md)
 record current consent/endpoint checks, historical controls and fresh 17:42 UTC
 failures; no fix or permission expansion was established. The separate

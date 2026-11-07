@@ -76,9 +76,8 @@ the existing repository's release attachments cannot enforce that requirement.
 | --- | --- |
 | Source and infrastructure checks | Passing CI for the exact release commit; test counts and covered contracts |
 | Repeatable deployment | Deployment receipt and resource inventory from a clean target, plus a second idempotent run |
-| Remote MCP | Authenticated discovery and tool calls through the deployed HTTPS endpoint, without a local stdio bridge |
-| Access boundaries | MCP rejects anonymous, expired, wrong-audience, wrong-tenant, wrong-client and missing-scope requests; Fabric rejects a valid same-tenant caller who lacks downstream rights; owner checks reject another user's query ID |
-| Azure network boundary | Key Vault/Storage public access remains disabled and their NSP associations are Enforced; Log Analytics remains Transition/Learning, not perimeter-enforced; runtime managed identity uses the intended data plane; out-of-scope callers are denied with network/RBAC diagnosis; diagnostics and inherited-policy status are reviewed |
+| Fabric IQ MCP | Tool discovery and a completed data-agent call through the Fabric IQ MCP endpoint from the Claude bridge, as an ordinary signed-in user |
+| Access boundaries | Fabric rejects an anonymous or expired token and a valid same-tenant caller who lacks rights on the workspace, ontology or data agent |
 | Fabric wiring | Created items, table selections, ontology bindings, published agent, connection tests, and successful pipeline runs |
 | Source fidelity | Independent source/target counts, content hashes, types, keys, and provenance |
 | Business answer | One ordinary question combining Jira, GitHub, and Snowflake; source-grounded field comparison and synthetic labels |

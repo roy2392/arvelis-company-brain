@@ -1164,7 +1164,7 @@ def verify(api, config, verification):
     return {"status": "published-bindings-verified", "workspaceId": config["workspace_id"], "ontologyId": config["ontology_id"],
             "agentId": config["agent_id"], "ontologyEntities": sorted(entities), "ontologySha256": digest(ontology),
             "agentSha256": digest(agent), "verifiedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "businessQueryVerified": False, "next": "Run authenticated remote MCP end-to-end queries; definition publication alone is not a business-data test."}
+            "businessQueryVerified": False, "next": "Run a combined question through the Fabric IQ MCP endpoint as a signed-in user; definition publication alone is not a business-data test."}
 
 
 def main(argv=None):
