@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "assembled_at": "2026-11-07T02:45:55.367957+00:00",
+  "assembled_at": "2026-11-07T06:22:48.942831+00:00",
   "status": "incomplete",
   "release_ready": false,
   "runtime_revision": "arvelis-brain-mcp--0000007",
@@ -24,8 +24,34 @@
     "normal_capacity_billing_resumed": true
   },
   "post_resume_native_desktop": {
-    "status": "pending_user_sign_in",
-    "recovery_proven": false
+    "status": "completed_core_business_verified",
+    "recovery_proven": true,
+    "scope": "One combined agent-route demonstration query; not ontology success or general accuracy.",
+    "query_completed_at_utc": "2026-11-07T06:17:51.8150765Z",
+    "duration_ms": 57330,
+    "revision": "arvelis-brain-mcp--0000007",
+    "fresh_submissions": 1,
+    "result_polls": 4,
+    "log_completion_independently_confirmed": true,
+    "core_business_status": "passed",
+    "initial_presentation_status": "partial",
+    "initial_provenance_fully_precise": false,
+    "synthetic_labels_present": true,
+    "guided_summary_correction_requested": true,
+    "guided_summary_correction_new_query": false,
+    "unguided_presentation_pass": false,
+    "comparison_limits": [
+      "One demonstration scenario; not general answer accuracy.",
+      "No new live source query was performed by this reviewer.",
+      "Local historical GitHub table hashes differ from the fresh-target report; unchanged generator logic supports the listed expected business fields, not whole-table equivalence.",
+      "Contract Active status and START_DATE are present; a continuous status history is not provided.",
+      "The statement that nothing changed since a prior check was not independently established across all records or intervening time.",
+      "Native agent-route completion does not establish delegated ontology success.",
+      "Artifact preview and raw tool-result resources were not reviewed."
+    ],
+    "guided_summary_correction_review": "passed",
+    "general_presentation_fix_proven": false,
+    "raw_source_response_inspection": "Visible notice and source schema inspected; UI output truncated, not a complete raw-byte audit."
   },
   "claude_code_review": {
     "corrected_review_completed": true,
@@ -47,9 +73,17 @@
     "comparison_limit": "CLI local control only; cloud runtime, app identity and token differ from OBO."
   },
   "ontology_delegated_route": {
-    "status": "unresolved",
+    "status": "failed",
     "permissions_changed": false,
-    "backend_credential_exported": false
+    "backend_credential_exported": false,
+    "checked_at_utc": "2026-11-07T06:19:20.8910892Z",
+    "upstream_stage": "fabric_initialize",
+    "upstream_http_status": 401,
+    "delegated_exchange_succeeded": true,
+    "expected_scope_flags_present": true,
+    "audience_category": "fabric_api",
+    "cause_established": false,
+    "permission_broadening_justified": false
   },
   "architecture_clarification": {
     "implemented_ingestion": "Native Fabric Copy pipeline and typed Lakehouse materialization",
@@ -66,7 +100,12 @@
     "pause_caller_type": "c1c009dac998152e96e68ad5a6800dafd028b3970ec46c5174f9940da49b3f7b",
     "resumed_capacity": "bc0368e8de0f51ad36f26bf1eb304eca8d4f254409b179ea562825731e53de77",
     "cli_initialize_control": "648d052dcac4cdb05d989a613b11efc701ecce154be75bb4b58c9944e6d35880",
-    "corrected_claude_code_review": "9f43939f4b69b13bb624de2d6a340e223f599792f71e1cad0b8f21d1ddbeed7c"
+    "corrected_claude_code_review": "9f43939f4b69b13bb624de2d6a340e223f599792f71e1cad0b8f21d1ddbeed7c",
+    "post_signin_service_health": "60888b3fc72e43b6071616539f162aa2f4aad3f0a746b2c589210f5d13aa4092",
+    "post_signin_agent_execution": "aafe0583361ccb4e84d1de824304b441483301920bb67b2d9d7d32eab0ab1c1a",
+    "native_business_review": "c29f3e0d997c34540353a75defa9d774f5873a691b3e583b1be9cd9f4a0a3d0c",
+    "post_signin_ontology_failure": "afb26acb1646ea935af2e05e5bb37c217de86697943115fcc772a4cdf2fdfef8",
+    "native_guided_correction_review": "cbe81aa8ae76a993eb0dabb048a12cb2967b86be1135bb3341df6e9fdd1608ec"
   },
   "sanitization": {
     "contains_tokens_or_credentials": false,

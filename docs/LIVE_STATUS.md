@@ -20,11 +20,28 @@ the caller type, not whether a schedule or a person initiated the suspension.
 
 The existing capacity was resumed under the approved live-validation scope and
 returned **Active / Succeeded**. Normal capacity billing resumed. The paused
-capacity is the leading explanation for the fast agent failures, but a completed
-post-resume cloud query is still required to establish recovery. Claude Desktop
-then required email sign-in, so native Desktop acceptance remains pending. The
-previously successful Claude web result below is a dated observation, not a
-substitute for this failed attempt.
+capacity is the leading explanation for the fast agent failures. After renewed
+sign-in, a fresh **native Claude Desktop** query completed at **06:17:51 UTC**
+on revision `0000007`, in **57.33 seconds**. The UI showed one new submission
+and four result polls; filtered service logs independently confirmed completion.
+This establishes recovery of the combined agent route for this scenario, not
+the exact cause of the earlier failure or continuous availability.
+
+Independent comparison confirmed the user-requested customer/Jira identifiers,
+Jira status, PR/commit facts, ARR, renewal, dated health and bounded release
+conclusion. Synthetic labels were present. The initial Claude paraphrase wrongly
+extended Snowflake's scenario identifier to generated GitHub data. Inspection of
+the visible tool response showed the Snowflake notice and scenario field scoped
+to Snowflake records. Claude corrected its summary after explicit feedback,
+without a new query. That is a **guided presentation correction**, not proof
+that future unguided paraphrases always preserve provenance. The retained review
+also limits GitHub comparison to expected business fields from the unchanged
+generator and prior verified records, not full identity with current tables.
+
+A separate native Desktop ontology-list attempt at **06:19:20 UTC** still failed
+with **HTTP 401 during Fabric initialization** after successful delegated token
+exchange. Expected scope flags were present. The agent recovery does not resolve
+this separate route, so full cloud acceptance remains incomplete.
 
 The approved Claude Code review found no confirmed authentication defect and
 recommended comparing token paths through the same client implementation. At
@@ -62,7 +79,7 @@ therefore remains **incomplete**.
 | Azure access | The app uses its managed identity and Key Vault references, with no direct secret values in the app configuration. Readiness confirmed access to the private job-container metadata |
 | Network boundary | Key Vault and Storage public access remained Disabled; their NSP associations were Enforced. Storage shared-key access was disabled. The subscription-scoped admission rule had no operator-IP exception |
 | Diagnostics | Application, system, Azure diagnostic, and NSP access events reached Log Analytics. NSP allow and deny events were observed. An operator request to the vault's data-plane metadata was denied with `ForbiddenByNsp` |
-| Claude connection | **Claude web** completed OAuth connection to the custom cloud connector and listed four read-only tools. Native Claude Desktop was not verified |
+| Claude connection | Claude web completed OAuth connection and listed four read-only tools. Native Desktop subsequently executed the agent route on 7 November; its separate ontology query still failed |
 | Isolated refresh | The full refresh in **Company Brain Client Validation 20261106** completed at **19:29:40 UTC**, including Jira, synthetic GitHub, six Snowflake copies, and normalization |
 | Snowflake fidelity | All six tables and **287 synthetic rows** matched the source, including physical schemas, keys, references, and full-content comparison |
 | Engineering fidelity | All **11 engineering tables** matched their source records and physical schemas |
@@ -70,7 +87,7 @@ therefore remains **incomplete**.
 | Fabric adoption | 11 authored items imported with no additions or deletions; the provider reported 11 changed items during adoption. The subsequent Terraform plan exited 0 with no changes |
 | Repeat provisioning | A second create preserved the entire runtime configuration, journal, 11 managed IDs, and 17-item inventory; ingestion was not rerun |
 | Azure binding | The service targets the fresh Fabric workspace with the restored 600-second cooldown. The final revision-7 plan at **21:04:32 UTC** exited **0**, with no resource/output changes or drift, after computed-output-only state synchronization |
-| Claude business answer | A fresh combined query on revision `0000007` passed source review at **21:04:05 UTC**, including provenance, simulated-data labels, and the bounded release conclusion. The trace showed a new submission and three result polls. Native Desktop and artifact preview were not verified |
+| Claude business answer | Claude web's 6 November answer passed bounded review. Native Desktop's 7 November query completed with correct core facts; a scenario-attribution error in its paraphrase required explicit correction. Artifact preview was not verified |
 | In-flight restart | A remote-agent query was pending when a rolling restart was requested on revision `0000003`. The query completed, a new ready replica appeared, and the persisted result remained unchanged after replacement |
 | Previous-code rollback | Rollback to `8e01fb7` on ready revision `0000005`, then restoration of `9a28387` on ready revision `0000006`, passed authenticated discovery, public boundary checks, and stored-answer hash checks |
 | Source checks | **235 offline tests** passed for `4f71fad`; [CI run 42292486301](https://github.com/roy2392/arvelis-company-brain/actions/runs/42292486301) succeeded. Source tests are separate from live acceptance |
@@ -103,7 +120,7 @@ at the same stage. The resource-alias change did not resolve the failure. The
 cause remains unestablished, and the evidence does not justify broader grants.
 
 The direct Fabric three-source question succeeded in 74.78 seconds and matched
-the independently verified source facts. Claude's current answer passed a
+the independently verified source facts. Claude's 6 November web answer passed a
 comparison with full-fidelity source snapshots and a renewed schema/release-link
 check. The earlier direct remote-agent query also passed field-by-field review,
 including attachment filenames and source disclosure. These are bounded checks

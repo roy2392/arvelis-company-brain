@@ -48,10 +48,12 @@ A release tag does not establish continuous service availability.
 
 On 7 November, the first native Claude Desktop attempt failed while the shared
 Fabric capacity was paused. The existing capacity was resumed, but Desktop
-required renewed sign-in before the recovery query could be completed. An
-initialize-only operator CLI control passed through the current upstream client;
-this does not establish delegated ontology success. See the dated follow-up in
-`docs/LIVE_STATUS.md`.
+required renewed sign-in. A fresh native Desktop agent query then completed in
+57.33 seconds with independently checked core facts. Its paraphrase incorrectly
+applied a Snowflake scenario label to GitHub; explicit feedback corrected the
+displayed summary without a new query. This is not an unguided presentation pass.
+The separate ontology call still returned HTTP 401 despite a successful local
+CLI initialization control. See the dated follow-up in `docs/LIVE_STATUS.md`.
 
 The isolated Fabric environment completed refresh, source-fidelity checks,
 ontology/agent publication, and adoption of all 11 authored items. Its inventory
@@ -61,8 +63,9 @@ the environment, and the post-adoption Fabric plan exited 0 with no changes.
 Ready Azure revision `0000007` uses source `4f71fad`. Health and boundary checks
 passed; the final Azure plan exited 0 with no changes or drift after synchronizing
 only the computed revision output. A fresh Claude web three-source answer passed
-source/provenance review on this revision. The reviewed example does not establish
-general answer accuracy or native Claude Desktop verification.
+source/provenance review on this revision on 6 November. That web example does
+not establish general answer accuracy; the separate Desktop follow-up above
+has its own evidence and limits.
 
 A remote-agent query completed across a rolling restart on revision `0000003`
 and retained the same result. A separate compatible-image rollback to `8e01fb7`
