@@ -16,6 +16,17 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python -m compileall -q scripts integrations
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: integrations/remote-mcp/ui/package-lock.json
+      - name: Verify the self-contained evidence view
+        working-directory: integrations/remote-mcp/ui
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run check
   terraform-validation:
     runs-on: ubuntu-latest
     steps:

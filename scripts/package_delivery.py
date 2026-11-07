@@ -35,6 +35,7 @@ SOURCE_FILES = tuple(sorted({
     "tests/test_validate_mcp_client_policy.py",
     "tests/test_validate_mcp_absent_scope.py",
     "tests/test_evidence_synthesis.py",
+    "tests/test_mcp_evidence_ui.py",
     "tests/test_upstream_auth_diagnostics.py",
     "tests/test_ontology_refresh_diagnostic.py",
     "tests/test_deploy_remote_mcp.py", "tests/test_remote_mcp.py", "tests/test_client_deployment.py",
@@ -62,6 +63,10 @@ SOURCE_FILES = tuple(sorted({
     *["integrations/remote-mcp/" + name for name in (
         "app.py", "auth.py", "jobs.py", "settings.py", "upstream.py",
         "requirements.txt", "Dockerfile")],
+    *["integrations/remote-mcp/ui/" + name for name in (
+        ".gitignore", "README.md", "template.html", "main.mjs", "render.mjs",
+        "evidence-data.mjs", "evidence-data.test.mjs", "build.mjs",
+        "package.json", "package-lock.json", "evidence.html", "third-party-licenses.txt")],
     *["scripts/" + name + ".py" for name in (
         "package_delivery", "deploy_remote_mcp", "azure_prerequisites", "validate_remote_mcp", "validate_remote_mcp_access", "validate_mcp_client_policy", "validate_mcp_absent_scope", "deploy_fabric_solution",
         "fabric_api", "ontology_api", "extend_snowflake_ontology",
@@ -105,7 +110,8 @@ GENERATED_FILES = {"README.md", "config/demo.json",
                    "infra/fabric/terraform.tfvars.example",
                    "infra/snowflake/terraform.tfvars.example"}
 FORBIDDEN_PARTS = {"data", "evidence", "history", "deployed", ".git", ".terraform",
-                   ".azure", ".snowflake", "work", "outputs", "secrets", "credentials"}
+                   ".azure", ".snowflake", "work", "outputs", "secrets", "credentials",
+                   "node_modules"}
 SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{16,}"),

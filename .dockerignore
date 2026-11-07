@@ -4,6 +4,9 @@
 !integrations/remote-mcp/*.py
 !integrations/remote-mcp/requirements.txt
 !integrations/remote-mcp/Dockerfile
+!integrations/remote-mcp/ui/
+!integrations/remote-mcp/ui/evidence.html
+!integrations/remote-mcp/ui/third-party-licenses.txt
 !integrations/claude-fabric-mcp/
 !integrations/claude-fabric-mcp/presentation.py
 !config/

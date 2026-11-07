@@ -8,10 +8,12 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 import logging
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from mcp import types
 from mcp.server.lowlevel import Server
+from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
@@ -26,6 +28,13 @@ from upstream import MAX_QUESTION_CHARS, FabricUpstream, agent_question_limit, a
 
 VERSION = "2.0.0"
 PRINCIPAL = ContextVar("company_brain_principal", default=None)
+EVIDENCE_UI_URI = "ui://company-brain/evidence.html"
+EVIDENCE_UI_MIME = "text/html;profile=mcp-app"
+EVIDENCE_UI_PATH = Path(__file__).resolve().parent / "ui" / "evidence.html"
+EVIDENCE_UI_META = {"ui": {
+    "csp": {"connectDomains": [], "resourceDomains": [], "frameDomains": [], "baseUriDomains": []},
+    "permissions": {}, "prefersBorder": True,
+}}
 
 
 class AuthenticatedMCP:
@@ -77,10 +86,13 @@ def tools(*, demo_provenance=False):
             name="get_query_result",
             description=("Retrieve a cloud query owned by the signed-in user. A running result is not an answer. "
                          "Call again with the same ID until completed. An interrupted/expired query is an explicit failure; "
-                         "submit it again only when a new query is wanted. " + policy),
+                         "submit it again only when a new query is wanted. "
+                         "The attached read-only evidence view displays exact source field names and values; "
+                         "use it for record details rather than generating a replacement source-record artifact. " + policy),
             inputSchema={"type": "object", "properties": {"queryId": {
                 "type": "string", "pattern": "^[a-f0-9]{32}$"}}, "required": ["queryId"], "additionalProperties": False},
             annotations=read_only,
+            _meta={"ui": {"resourceUri": EVIDENCE_UI_URI}},
         ),
         types.Tool(name="list_ontology_entities", description="Start a query listing the configured ontology entities. Retrieve its queryId with get_query_result.",
                    inputSchema={"type": "object", "properties": {"entityName": {"type": "string", "minLength": 1, "maxLength": 512, "pattern": "\\S"}},
@@ -116,6 +128,27 @@ def create_app(settings=None, *, verifier=None, jobs=None, upstream=None):
     @server.list_tools()
     async def list_tools():
         return tools(demo_provenance=settings.demo_provenance)
+
+    # MCP Apps uses standard resources and tool metadata, supported by mcp 1.30.
+    # https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
+    # Non-App clients retain the original tool content; no query results go into this resource.
+    @server.list_resources()
+    async def list_resources():
+        return [types.Resource(uri=EVIDENCE_UI_URI, name="Company Brain source evidence",
+                               description="Display original query results and source field labels.",
+                               mimeType=EVIDENCE_UI_MIME, _meta=EVIDENCE_UI_META)]
+
+    @server.read_resource()
+    async def read_resource(uri):
+        if str(uri) != EVIDENCE_UI_URI:
+            raise ValueError("Unknown resource")
+        try:
+            html = EVIDENCE_UI_PATH.read_text(encoding="utf-8")
+        except OSError:
+            raise ValueError("Evidence view is unavailable") from None
+        # Only a deployment profile flag is substituted, never principal or query data.
+        html = html.replace("__COMPANY_BRAIN_DEMO_PROFILE__", "true" if settings.demo_provenance else "false")
+        return [ReadResourceContents(content=html, mime_type=EVIDENCE_UI_MIME, meta=EVIDENCE_UI_META)]
 
     @server.call_tool()
     async def call_tool(name, arguments):

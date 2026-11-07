@@ -36,7 +36,8 @@ class DeliveryTests(unittest.TestCase):
     def test_exact_allowlist_excludes_records_evidence_secrets_and_state(self):
         self.write_inputs()
         for name in ("data/customer.csv", "evidence/query.json", "fabric/deployed/export.json",
-                     "infra/azure/current.tfstate", ".env", "work/private.p8"):
+                     "infra/azure/current.tfstate", ".env", "work/private.p8",
+                     "integrations/remote-mcp/ui/node_modules/unreviewed.js"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("must not ship")
@@ -149,7 +150,8 @@ class DeliveryTests(unittest.TestCase):
 
     def test_outside_paths_and_unreviewed_files_are_rejected(self):
         for name in ("../LICENSE", "/LICENSE", "data/example.csv", "evidence/answer.json",
-                     "infra/azure/current.tfstate", "scripts/unreviewed.py"):
+                     "infra/azure/current.tfstate", "scripts/unreviewed.py",
+                     "integrations/remote-mcp/ui/node_modules/unreviewed.js"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 package.validate_entry(name, b"safe")
         with self.assertRaises(ValueError):

@@ -1,0 +1,51 @@
+# Company Brain evidence view
+
+This MCP App displays the existing `get_query_result` response. CSV source
+fields and values use text nodes and retain their original labels. No model
+generates the table or derives closure dates, inactivity, current impact, or
+release conclusions. Returned explanation text remains separately labeled and
+requires review; the view does not control Claude's accompanying prose.
+Literal rendering does not validate the source data or make generated
+explanations authoritative.
+
+The host delivers the owner-bound tool result through the official MCP Apps
+bridge. The app invokes no tools, fetches no URLs, opens no links and requests no
+permissions. All scripts and styles are bundled inline. The resource declares
+no external CSP domains. Other MCP clients retain the original text response.
+
+The static resource receives only a deployment-level demo-profile boolean.
+Neutral deployments do not assert that their data is simulated. Business
+records and credentials are never embedded in the HTML asset.
+
+Build with Node 20 or later from this directory:
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run build
+npm run check
+```
+
+`package-lock.json` pins the SDK and bundler dependency tree. Commit the generated
+`evidence.html` and `third-party-licenses.txt`; the Python container serves those
+files without installing Node. `npm run check` rejects a bundle or license file
+that differs from the locked source build.
+The build removes SDK console calls without removing argument side effects and
+rejects a generated script that still contains a console call. Full bundled
+dependency licenses are retained in `third-party-licenses.txt`; installed
+`node_modules` are excluded from the curated implementation package and image.
+
+Only the first 20 returned rows of each CSV receive table previews, explicitly
+labeled when more rows exist. The complete returned CSV text is separately
+available up to the one-MiB per-attachment view bound. Larger or malformed inputs show a clear
+fallback notice and remain in the unchanged original tool response.
+
+Local browser checks with a mock host cover the SDK handshake, literal field
+display and absence of logged evidence or unexpected host requests. Deployed
+Claude rendering has not yet been verified. Correct evidence display
+does not establish model prose accuracy or complete the separate release gates.
+
+References:
+
+- [MCP Apps build guide](https://modelcontextprotocol.io/extensions/apps/build)
+- [MCP Apps specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)

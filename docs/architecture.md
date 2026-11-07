@@ -74,6 +74,29 @@ Offline request/persistence checks establish this behavior, not faithful model
 synthesis or live client compatibility. A fresh ordinary client question and
 independent answer review remain required before claiming demonstration success.
 
+### Literal evidence view
+
+An MCP Apps resource is attached to `get_query_result` for compatible hosts.
+The host supplies that caller's existing, owner-bound result to the view; the
+view makes no tool calls or external requests. CSV field labels and values are
+rendered as text nodes, without model-generated labels, inferred dates or
+business conclusions. Returned explanations remain separately labeled generated
+text and require review, as does Claude's accompanying prose. Deterministic
+display of a returned value does not validate its source or interpretation.
+
+Each CSV previews at most 20 rows and retains a separate literal text view up to
+one MiB per attachment. Malformed or larger inputs produce a fallback notice;
+the original tool response remains unchanged. The display's demo notice is
+enabled only by the deployment profile. Neutral deployments make no assertion
+that their source data is simulated.
+
+The [evidence-view build](../integrations/remote-mcp/ui/README.md) bundles scripts,
+styles and dependency license notices. The resource requests no browser
+permissions or external CSP domains, and SDK console logging is removed from
+the generated asset. Local browser checks with a mock host establish the bridge
+and literal rendering only. Rendering in the deployed Claude host is still
+pending; this view does not complete the business-answer or release gates.
+
 ```mermaid
 sequenceDiagram
     actor User

@@ -20,3 +20,13 @@ under Microsoft's published icon terms. The original icon sources and hashes
 are recorded in [the icon manifest](docs/assets/icons/sources.json), with
 [attribution and terms](docs/assets/icons/NOTICE.md). The reference architecture
 is authored by this project and is not an official Microsoft architecture.
+
+## Bundled evidence-view dependencies
+
+The optional MCP Apps evidence view bundles the official MCP Apps SDK and its
+runtime dependencies. Their MIT and Apache-2.0 license texts are included in
+[the generated third-party notices](integrations/remote-mcp/ui/third-party-licenses.txt).
+The [locked build](integrations/remote-mcp/ui/README.md) records dependency
+versions and regenerates those notices alongside the HTML asset. These
+dependencies retain their own licenses; this project's MIT license does not
+replace them.

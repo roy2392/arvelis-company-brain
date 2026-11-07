@@ -7,6 +7,11 @@ A release tag does not establish continuous service availability.
 
 ### Added
 
+- A read-only MCP Apps evidence view for exact returned CSV field names and
+  values, with original text fallback, deployment-specific demo labeling and
+  no external requests or actions. The self-contained, licensed bundle and
+  parser checks are reproducible. Local host checks pass; deployed Claude
+  verification is pending, and generated prose remains a separate review gate.
 - A narrowly scoped app-only/absent-`scp` validator with signed delegated positive
   controls before credential loading, bounded in-memory token handling and
   unchanged-configuration checks. Its CLI is offline-only. Live execution is
