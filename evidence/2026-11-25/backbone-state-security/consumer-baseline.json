@@ -1,0 +1,48 @@
+{
+  "status": "independent-facts-read",
+  "snapshots": {
+    "landing.CUSTOMER_CONTRACTS": {
+      "deltaVersion": 12,
+      "activeFileCount": 1
+    },
+    "landing.CUSTOMER_HEALTH_DAILY": {
+      "deltaVersion": 12,
+      "activeFileCount": 1
+    },
+    "landing.PRODUCT_FEATURES": {
+      "deltaVersion": 12,
+      "activeFileCount": 1
+    },
+    "landing.FEATURE_DEMAND": {
+      "deltaVersion": 12,
+      "activeFileCount": 1
+    },
+    "engineering.jira_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 8
+    },
+    "engineering.support_cases": {
+      "deltaVersion": 0,
+      "activeFileCount": 8
+    },
+    "engineering.case_issues": {
+      "deltaVersion": 0,
+      "activeFileCount": 8
+    }
+  },
+  "cases": [
+    {
+      "caseId": "ainsley",
+      "expectedRowCount": 2
+    },
+    {
+      "caseId": "ainsley-paraphrase",
+      "expectedRowCount": 2
+    },
+    {
+      "caseId": "second-account",
+      "expectedRowCount": 1
+    }
+  ],
+  "published_agent_evaluated": false
+}

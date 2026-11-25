@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "observed": {
+    "latest_count": 1,
+    "active_newest": 1,
+    "revoked_history": 0,
+    "unresolved_history": 0
+  },
+  "persistent_test_data": false,
+  "end_user_access_verified": false,
+  "method": "Synthetic datatable with explicit simulated principal"
+}

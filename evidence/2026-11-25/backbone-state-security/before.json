@@ -1,0 +1,17 @@
+{
+  "schema_verified": true,
+  "row_level_security": null,
+  "mirroring_enabled": false,
+  "functions": [
+    {
+      "Name": "BrainEntityLatest",
+      "Parameters": "()",
+      "Body": "{ BrainEvents | summarize arg_max(occurred_at, *) by source, entity_type, entity_id | where operation != 'deleted' }"
+    },
+    {
+      "Name": "BrainBackboneHealth",
+      "Parameters": "()",
+      "Body": "{ BrainEvents | where ingestion_time() > ago(1h) | summarize events=count(), last_event=max(occurred_at) by source, entity_type }"
+    }
+  ]
+}

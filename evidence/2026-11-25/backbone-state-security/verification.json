@@ -1,0 +1,65 @@
+{
+  "state": {
+    "schema_verified": true,
+    "row_level_security": {
+      "IsEnabled": true,
+      "Query": "BrainEventsAccess()"
+    },
+    "mirroring_enabled": false,
+    "functions": [
+      {
+        "Name": "BrainEntityLatest",
+        "Parameters": "()",
+        "Body": "{\nBrainEntityState()\n| where tolower(operation) !in (\"deleted\", \"removed\", \"delete\")\n| where coalesce(tobool(payload.partial_update), false) == false\n}"
+      },
+      {
+        "Name": "BrainBackboneHealth",
+        "Parameters": "()",
+        "Body": "{\nBrainEvents\n| where ingestion_time() > ago(1h)\n| summarize events=count(), unique_events=dcount(tostring(payload.event_id)),\n    last_event=max(occurred_at), unresolved_acl=countif(tobool(acl.resolved) != true or isnull(acl.resolved)),\n    pending_hydration=countif(tobool(payload.partial_update) == true) by source, entity_type\n}"
+      },
+      {
+        "Name": "BrainEventsAccess",
+        "Parameters": "()",
+        "Body": "{\nlet Ranked = BrainEvents\n| where isnotempty(source) and isnotempty(entity_type) and isnotempty(entity_id) and isnotnull(occurred_at)\n| extend _brain_order = strcat(tostring(occurred_at), \"|\",\n    iff(tolower(operation) in (\"deleted\", \"removed\", \"delete\"), \"1\", \"0\"), \"|\",\n    tostring(payload.event_id), \"|\", hash_sha256(tostring(pack_array(operation, actor, ['title'], acl, payload, schema_version))))\n;\nlet Superseded = Ranked\n| project source, entity_type, entity_id, _brain_order\n| join kind=inner (Ranked | project source, entity_type, entity_id, _newer_order=_brain_order) on source, entity_type, entity_id\n| where strcmp(_newer_order, _brain_order) > 0\n| project source, entity_type, entity_id, _brain_order;\nlet LatestAcl = Ranked\n| join kind=leftanti Superseded on source, entity_type, entity_id, _brain_order;\nlet AllowedEntities = LatestAcl\n| where (tostring(current_principal_details().Authority) == \"6727d7bc-8242-4a79-84c9-3822e01d2d4b\" and\n    (tostring(current_principal_details().ObjectId) in (\"8490fec1-a895-4cf1-8a02-5d51fda72ac3\", \"b6f82b7b-140b-4a12-a37f-63c174406b12\") or\n     (tobool(acl.resolved) == true and (set_has_element(acl.users, tostring(current_principal_details().ObjectId))))))\n| project source, entity_type, entity_id;\nBrainEvents\n| join kind=leftsemi AllowedEntities on source, entity_type, entity_id\n| project ['source'], ['entity_type'], ['entity_id'], ['operation'], ['occurred_at'], ['actor'], ['title'], ['acl'], ['payload'], ['schema_version']\n}"
+      },
+      {
+        "Name": "BrainEntityState",
+        "Parameters": "()",
+        "Body": "{\nBrainEvents\n| where isnotempty(source) and isnotempty(entity_type) and isnotempty(entity_id) and isnotnull(occurred_at)\n| extend _brain_order = strcat(tostring(occurred_at), \"|\",\n    iff(tolower(operation) in (\"deleted\", \"removed\", \"delete\"), \"1\", \"0\"), \"|\",\n    tostring(payload.event_id), \"|\", hash_sha256(tostring(pack_array(operation, actor, ['title'], acl, payload, schema_version))))\n| summarize arg_max(_brain_order, *) by source, entity_type, entity_id\n| project ['source'], ['entity_type'], ['entity_id'], ['operation'], ['occurred_at'], ['actor'], ['title'], ['acl'], ['payload'], ['schema_version']\n}"
+      }
+    ]
+  },
+  "latest_by_source": [
+    {
+      "source": "jira",
+      "entities": 5,
+      "unresolved_acl": 5
+    },
+    {
+      "source": "confluence",
+      "entities": 6,
+      "unresolved_acl": 6
+    },
+    {
+      "source": "github",
+      "entities": 4,
+      "unresolved_acl": 4
+    },
+    {
+      "source": "sharepoint",
+      "entities": 4,
+      "unresolved_acl": 4
+    },
+    {
+      "source": "dynamics365",
+      "entities": 6,
+      "unresolved_acl": 6
+    },
+    {
+      "source": "azure_monitor",
+      "entities": 2,
+      "unresolved_acl": 2
+    }
+  ],
+  "end_user_access_verified": false
+}

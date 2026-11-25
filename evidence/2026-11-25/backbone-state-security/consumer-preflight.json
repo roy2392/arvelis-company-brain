@@ -1,0 +1,267 @@
+{
+  "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+  "status": "blocked",
+  "mutations": [],
+  "kql_rls_enabled": true,
+  "raw_mirroring_enabled": false,
+  "wildcard_read_roles": [
+    "DefaultReader"
+  ],
+  "existing_table_contract": {
+    "projects": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "projects",
+      "storage_mode": "managed_delta"
+    },
+    "jira_issues": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "jira_issues",
+      "storage_mode": "managed_delta"
+    },
+    "epics": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "epics",
+      "storage_mode": "managed_delta"
+    },
+    "releases": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "releases",
+      "storage_mode": "managed_delta"
+    },
+    "issue_releases": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "issue_releases",
+      "storage_mode": "managed_delta"
+    },
+    "repositories": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "repositories",
+      "storage_mode": "managed_delta"
+    },
+    "pull_requests": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "pull_requests",
+      "storage_mode": "managed_delta"
+    },
+    "commits": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "commits",
+      "storage_mode": "managed_delta"
+    },
+    "customer_accounts": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "customer_accounts",
+      "storage_mode": "managed_delta"
+    },
+    "support_cases": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "support_cases",
+      "storage_mode": "managed_delta"
+    },
+    "case_issues": {
+      "source_system": "engineering",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "dbo",
+      "table": "case_issues",
+      "storage_mode": "managed_delta"
+    },
+    "CUSTOMER_CONTRACTS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "CUSTOMER_CONTRACTS",
+      "storage_mode": "internal_shortcut"
+    },
+    "CUSTOMER_HEALTH_DAILY": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "CUSTOMER_HEALTH_DAILY",
+      "storage_mode": "internal_shortcut"
+    },
+    "RETENTION_SIGNALS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "RETENTION_SIGNALS",
+      "storage_mode": "internal_shortcut"
+    },
+    "PRODUCT_FEATURES": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "PRODUCT_FEATURES",
+      "storage_mode": "internal_shortcut"
+    },
+    "ISSUE_FEATURE_LINKS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "ISSUE_FEATURE_LINKS",
+      "storage_mode": "internal_shortcut"
+    },
+    "FEATURE_DEMAND": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "FEATURE_DEMAND",
+      "storage_mode": "internal_shortcut"
+    },
+    "PAYMENT_PROVIDERS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "PAYMENT_PROVIDERS",
+      "storage_mode": "internal_shortcut"
+    },
+    "PROVIDER_COVERAGE": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "PROVIDER_COVERAGE",
+      "storage_mode": "internal_shortcut"
+    },
+    "MERCHANT_MARKETS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "MERCHANT_MARKETS",
+      "storage_mode": "internal_shortcut"
+    },
+    "PAYMENT_TRANSACTIONS": {
+      "source_system": "snowflake",
+      "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+      "item_id": "4195b1c7-716c-4a44-bb03-a6992ba5bc8e",
+      "schema": "snowflake",
+      "table": "PAYMENT_TRANSACTIONS",
+      "storage_mode": "internal_shortcut"
+    }
+  },
+  "ontology": {
+    "part_count": 57,
+    "sha256_by_part": {
+      "tables/projects.tmdl": "22dd4c3098b90848c24376ade6c6d069779f7fbe1ba15c9824eee29a5b2725e9",
+      "tables/jira_issues.tmdl": "546fbfcc8b272c123c2e40460d7febf258b4c5f8f1b97dafe0307e5c20fb67e5",
+      "tables/epics.tmdl": "0c46ebfa9c65a8e8b8139e0e4f51507521107b3d249ea59cccab6674f7b2c97b",
+      "tables/releases.tmdl": "8e2f394a5d17d740bb8e960806e9b8de0fb074af21b025b4b8fcb8b890f74579",
+      "tables/issue_releases.tmdl": "a142e4532332cd53b713a7eaa3e244fe25cea2d9aa4c44b1fd0a63e91f5ba801",
+      "tables/repositories.tmdl": "7d4b69d7b2c52dac35b0e19ba64c345452dd67027f326ec10ba2c3fc59a7943c",
+      "tables/pull_requests.tmdl": "f16a047f3c3f10fe3d304448e6618a1517b59560673acbbdffe30854e1341af2",
+      "tables/commits.tmdl": "0d540e86466c14ab77190ab2b2d7342e041dc398b5b0d38bf3329207fc296eea",
+      "tables/customer_accounts.tmdl": "661a2878e60ee152202031b557794d62d5177903dffe921a69a7c53f2dada34b",
+      "tables/support_cases.tmdl": "cb590f26b45d3047c4f3b3e3bf3f021e323964718f25ce1b11ecae1a60654e7e",
+      "tables/case_issues.tmdl": "718bfefa6a9f21f19feba025bdff0d064a3e933aca290a9344cda6e550c7b237",
+      "tables/CUSTOMER_CONTRACTS.tmdl": "c8b0e692459fb6ebf341300e84f7a72b3ac95e9ee5367a846c8be58d0bfb1eb3",
+      "tables/CUSTOMER_HEALTH_DAILY.tmdl": "56a7efab5149c193698917c50c7ed0be130d8f0abb18f17a112409550add1e9b",
+      "tables/RETENTION_SIGNALS.tmdl": "901341274ea14474e589a13ff3d09482bc5b68f6952dc4d82d108a765f66d122",
+      "tables/PRODUCT_FEATURES.tmdl": "4ce7c13c7dcf5d5d1ca9ef2ca8754416fef7e2301b573f4011b33d04bd6193e6",
+      "tables/ISSUE_FEATURE_LINKS.tmdl": "e3e6070b78a0d6578fd7b59440e9a2760c6d62a3cae5abe06f08978a162dbe0e",
+      "tables/FEATURE_DEMAND.tmdl": "27d5081ed357c585645cbf12b11b05cc701e60eee59d759d8c2a82bf344240c4",
+      "tables/PAYMENT_PROVIDERS.tmdl": "46ecebeaeeed21062ffb42a875beb6007287a2cc0f947e5d735cd19dd39bb48c",
+      "tables/PROVIDER_COVERAGE.tmdl": "cedb3db807d5dda5d7a8cd8d06c2f4304102ea8d955f72fcdcf6b88b5519fa69",
+      "tables/MERCHANT_MARKETS.tmdl": "0cf178ee775a8ab4652d950c70c843099f59043b3c5546357c9b20dc4c44c739",
+      "tables/PAYMENT_TRANSACTIONS.tmdl": "ed953dae6b343278a855b2d8948649d3d543cf7ba8a19aeb340d2328008c98aa",
+      "relationships.tmdl": "72ff0fd5fe597144b6997e96d5221e1b49ddc10630cca76467f8d1b871d68aa6",
+      "expressions.tmdl": "61b3bba5631942fe0ee57072df51bcba8dd453d34815106943515f2d5a701025",
+      "entities/Repository.tmdl": "83dee0cc6f40641f667f1d9a734b464eacff77823e58be786f2797917846acb8",
+      "entities/Project.tmdl": "da57a403db23e5bb3b4cd0c0e0f93caaeb0ae76a1e4b76d2e28dc612ed5c51e2",
+      "entities/JiraIssue.tmdl": "2ad52babc0dd1a578d24d0e517edd16c994ac0ff7f37b6e3276fb2ee4e37aa98",
+      "entities/Epic.tmdl": "f05c40c53ce8762ad0c79a915d9c1c009d2735184f23ec8ac1e392933125ceeb",
+      "entities/Release.tmdl": "98f35eb3af5eca462528ae37e2abd6b238d43c14f988eb0b47fcc626eb8a51fd",
+      "entities/PullRequest.tmdl": "ae713c5fa4a62909d3200c8e557154760af886d7b3db7a30c55c4172ca398548",
+      "entities/Commit.tmdl": "3749bae62679aef23e6b12503059dc35f103c4ef505fe9594fa9eb6c6d9e0e0d",
+      "entities/CustomerAccount.tmdl": "951411b8258f8f4d2e4ec208dc25b3f7074d312d01c822de9e479befa31821ee",
+      "entities/SupportCase.tmdl": "b786091680cf488f7c6d4f26a0ec40f5e1347cb07bdb41704e6d3b300b6a8b85",
+      "entities/CustomerContract.tmdl": "1790ad6cbf48ca65db689b5a944c738796f6659d1879906cee0184b8fb877ac3",
+      "entities/CustomerHealthObservation.tmdl": "a950484092d9fb9db5c271ba5008a2c7be2eaa2f762711b1b3f635f6cd70062a",
+      "entities/RetentionSignal.tmdl": "19998b769137d8f1f8117a0acc05b4c56985818344f7901ca71ec166db224f62",
+      "entities/ProductFeature.tmdl": "3a938ee43804b2ba501ff70e9b43f61557738ea237a221df4fec4fdef1e8455b",
+      "entities/IssueFeatureLink.tmdl": "de49206cb54921433d87b7db6556d2d95cd3de29473203db7411564006f01748",
+      "entities/FeatureDemand.tmdl": "d2ad2816b80b43f20c7fef44ad96723b4d97b107fac41d5e9d66dc382af5a8be",
+      "entities/PaymentProvider.tmdl": "0f7b36359cc6c993967060099aebb03978edc7b941b8b092b0ced8d15d6f2a5a",
+      "entities/ProviderCoverage.tmdl": "0a49cc09df66d243f0be6398de96d50e36783795640e75e33c56e5d9408cfe2e",
+      "entities/MerchantMarket.tmdl": "90993b5a6488f71a71a144b6cc17688d8f788caa8f8bbac3396a4a30d1bc7e48",
+      "entities/PaymentTransaction.tmdl": "03542c9a7e5a867e3acefa68d527df1ba7ef1510f4c161900ed0533df2f20600",
+      "entityRelationships.tmdl": "9eaade213c2f8eb12d0e287a0a0620920d6e7e4b0d5d681a5280d4e4d0162f4b",
+      "namespaces/default.tmdl": "8b8c218721d8403ea8f2b504ae984dbc038a87e764cc448db4332cb10f33cb7e",
+      "rules/SyntheticGitHub.tmdl": "124e014c7c61afdffa14cd433577dd992b1f73e9a420a2b7987a61b265bc6a2e",
+      "rules/StatusSemantics.tmdl": "d07e1a97289d8ab8d43e8cd2dbd8571fd0a8182eb1c09ea2237a0be75451f95f",
+      "rules/CustomerImpactEvidence.tmdl": "7e63db8fd24e26e713e65ffbddb3594a541f22030ea6c45d1837bb10eeab624a",
+      "rules/RoadmapEvidence.tmdl": "4f169b04a697d82eafdbdd44a7f74131a7e3ea3a0af87838da11ff9a9d432647",
+      "rules/SyntheticSnowflake.tmdl": "84d9d13903437eca8753023876a193260f632d8b149620097c0eb49645776588",
+      "rules/RenewalEvidence.tmdl": "c0227410bd9cf349a07f22be4e7b431bbda9f4791c701d2e341c78a4815cb25b",
+      "rules/FeaturePlanningEvidence.tmdl": "a50a8c294c689951e9a79f45008ed43901eda70e28b2449b5b6cb8e88a7dab97",
+      "rules/CrossSourceJoinEvidence.tmdl": "70116f1a1f510fe31c97d1592cb79ec682f6a162840668c15b6f11c1874819bd",
+      "rules/SyntheticPayments.tmdl": "47212fe82d170c1ecabe2cfc7910ef57d884096b4eb0d0047815067fe53a921a",
+      "rules/PaymentCoverageEvidence.tmdl": "c307918e2c4c0b174a46bff90695be9f186a1e191701058ff2c925cb51e77901",
+      "model.tmdl": "d73f3e22a3e7c4b0f49414e59ceb357fe422081e345a1f73bb653b97fb8fc33e",
+      "database.tmdl": "108e3a087aa008d051691b35b7c000be1f6e67d7dabf86db21ee730137df81da",
+      ".platform": "37a2096cc6e9c9dafafd0eb1d584d0276ac3015beef239890dcd3683919d69c8"
+    },
+    "backbone_bindings": []
+  },
+  "data_agent": {
+    "part_count": 9,
+    "sha256_by_part": {
+      "Files/Config/data_agent.json": "05ac6b0e9f013a3029f86ea934daffaf001bc14872093910cb62011aa9d1a59e",
+      "Files/Config/draft/stage_config.json": "edf93847b2155145e354435dd24e5575eb2044d7b4e3d66ab18b54a477e3d3b4",
+      "Files/Config/draft/lakehouse-tables-ArvelisBrainEngineeringData/datasource.json": "9e8c412aec2608fb639827c29ab7923f3254153cf9f50ca0015ac5b066e5c9e6",
+      "Files/Config/draft/ontologies/ArvelisBrainEngineeringOntology/ontology.json": "826bdf5c2164838d4da74b76f1dbe00a7e237a4f0196206b97193ac9841c8ad6",
+      "Files/Config/publish_info.json": "517ac8c192028c52981e8a28918761eaa908de7b3fb9a96523cc834d880afee5",
+      "Files/Config/published/stage_config.json": "edf93847b2155145e354435dd24e5575eb2044d7b4e3d66ab18b54a477e3d3b4",
+      "Files/Config/published/lakehouse-tables-ArvelisBrainEngineeringData/datasource.json": "9e8c412aec2608fb639827c29ab7923f3254153cf9f50ca0015ac5b066e5c9e6",
+      "Files/Config/published/ontologies/ArvelisBrainEngineeringOntology/ontology.json": "826bdf5c2164838d4da74b76f1dbe00a7e237a4f0196206b97193ac9841c8ad6",
+      ".platform": "006f05ef63c203c11a563bf280d6a2cca97e1697cc404197553c63441a634981"
+    },
+    "backbone_bindings": []
+  },
+  "required_before_cutover": [
+    "Approved source-to-Entra ACL mappings and two distinct consumer sign-ins",
+    "A separately secured snapshot destination; KQL RLS cannot protect exported OneLake files",
+    "Full source hydration and exact per-table schema projections preserving keys and relationships",
+    "Fresh same-workspace Snowflake/Fabric comparison required by evaluate_company_brain_e2e.py",
+    "Allow/deny/revocation tests through OneLake, ontology, and published Data Agent before switching bindings",
+    "Reconciliation refresh, lag/duplicate/deletion checks, and reviewed rollback after parallel validation"
+  ],
+  "end_user_access_verified": false
+}
