@@ -13,6 +13,12 @@ health probe. Its initial Storage 403 was resolved after private connectivity wa
 configured and the new Function restarted. Real source delivery is assessed
 separately from deployment.
 
+The live repository PR #12 update arrived in `BrainEntityLatest()` within 11.954
+seconds of GitHub's source timestamp. GitHub recorded HTTP 202. Redelivery
+increased raw rows from one to two for that event ID while preserving one latest
+entity. Unsigned requests were rejected with HTTP 401. These are operator
+read-backs of a real source event, not consumer-authorization proof.
+
 A fresh Custom Endpoint check passed at 12:36 UTC: three deliberately replayed
 and out-of-order synthetic events produced one correct latest row in 12.703
 seconds from send start to query read-back. This satisfies #2's shared-intake
@@ -22,14 +28,14 @@ acceptance with the latest-state function already accepted in its issue comment.
 | --- | --- | --- |
 | #1 shared backbone epic | Running backbone, shared source envelope, adapters, deployment scripts and evidence | Complete all source and consumer gates below; measure real end-to-end freshness |
 | #2 Eventstream/latest state | Custom Endpoint fresh delivery/replay in 12.703 seconds; managed-identity hub source, processed ingestion, 7-day retention, deterministic latest-state function and live query regressions | Shared-intake acceptance complete; raw-to-OneLake export belongs to #5/#11 and remains gated |
-| #3 GitHub relay | HMAC/allowlist validation, push/PR/issue normalization, Key Vault secret, exact repository hook, deployed Function with private dependencies | Prove real PR/change delivery and replay |
+| #3 GitHub relay | Deployed private-dependency Function, Key Vault HMAC, exact repository hook, real PR update in 11.954 seconds, successful redelivery dedup and unsigned HTTP 401 | Connector acceptance complete; end-user authorization remains under #11 |
 | #4 Jira | Minute poller with leased cursor/overlap, scoped webhook, renewable OAuth client path | Registered Era service credential/project, live update latency and nightly reconciliation |
 | #5 OneLake/latest tables | Consumer definition preflight and independent 7-table business baseline | Separately secured hydrated destination, exact semantic schemas, fresh same-workspace source comparison, bindings and no-regression E2E |
 | #6 Activator | Disabled rule builder and structure tests using real sink readback | Recipient email, actual sink/source mappings, key-customer mapping and qualifying simulated created-P1 event; live delivery measurement |
 | #7 Confluence | Bounded scoped polling/webhook, version/restriction invalidation semantics | Era credential/space, real permission hierarchy, content hydration, create/update/delete/permission E2E |
 | #8 SharePoint | Graph validation/client-state checks, delta/renewal, versioned bytes-to-OneLake adapter | Site/library, Graph app grants/subscription, secured destination, source ACL resolution, actual content/deletion/revocation E2E |
 | #9 Dataverse | Organization-scoped account/case webhook and explicit partial-update handling | Environment ID, registered steps/service endpoint, full snapshot hydration and permissions, live create/update/delete |
-| #10 Azure Monitor | Scoped common-alert adapter and action-group provisioning command | Running Function, selected alert rule, fired/resolved proof and selected App Insights telemetry export |
+| #10 Azure Monitor | Deployed scoped common-alert adapter, action group, real validation metric-alert delivery through Eventstream | Complete lifecycle evidence and selected App Insights telemetry export |
 | #11 governed ontology | Latest-ACL KQL policy, unresolved-deny behavior, engine regression and binding/access preflight | Real consumer identities, permission mappings, OneLake/ontology/agent policies and two-user revocation proof |
 
 ## Evidence and limits
@@ -38,6 +44,7 @@ acceptance with the latest-state function already accepted in its issue comment.
 - [State/security evidence](../evidence/2026-11-25/backbone-state-security/README.md).
 - [Governance design and cutover gates](backbone-state-and-governance.md).
 - [Relay operation and source setup](../integrations/event-relay/README.md).
+- [Real GitHub delivery and replay](../evidence/2026-11-25/event-relay/github-live-delivery.json).
 
 The current lakehouse's `DefaultReader` grants `Read` on `*` to item `ReadAll`
 members. Copying restricted raw events there would bypass KQL RLS. No raw export,

@@ -1,0 +1,25 @@
+{
+  "verified_at_utc": "2026-11-25T12:48:35.049821+00:00",
+  "rule_disabled_after_test": true,
+  "events": [
+    {
+      "entity_id": "/subscriptions/0a1c7016-102c-4d54-a8e6-f07bee047531/providers/Microsoft.AlertsManagement/alerts/84a12a4d-5e87-425d-a733-fc5b66cef000",
+      "operation": "fired",
+      "occurred_at": "2026-11-25T12:42:44.082Z",
+      "payload": {
+        "severity": "Sev3",
+        "targets": [
+          "/subscriptions/0a1c7016-102c-4d54-a8e6-f07bee047531/resourcegroups/rg-fabric-team-brain-westus/providers/microsoft.web/sites/func-arvelis-relay-0a1c"
+        ],
+        "monitor_condition": "Fired",
+        "signal_type": "Metric",
+        "description": "SYNTHETIC VALIDATION: relay execution triggers an actual Azure Monitor alert; disable after transport proof.",
+        "simulation": false,
+        "event_id": "4caa016c8425ddfb67c7cdda90292e25bd8c256a72fe54d3424cc6f3d377bc61"
+      }
+    }
+  ],
+  "fired_verified": true,
+  "resolved_verified": false,
+  "limitations": "Actual Azure Monitor metric alert caused by deliberate validation traffic. Does not prove selected App Insights telemetry export or a production alert rule."
+}
