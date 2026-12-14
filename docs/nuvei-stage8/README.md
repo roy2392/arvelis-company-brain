@@ -8,7 +8,16 @@
 | [Sales #41](https://github.com/roy2392/arvelis-company-brain/issues/41) | Compare regional totals and replay a document revocation. Keep unsupported causes unknown. | Reconcile booking and target grain, obtain actual stage history and prove delegated retrieval, link access and revocation. |
 | [Partner #42](https://github.com/roy2392/arvelis-company-brain/issues/42) | Show permitted values, deny margin and intersect current access on the next turn. Use explicit synthetic P1 cases only. | Confirm the Finance rule, exact partner keys, P1 and open-state definitions, case owners, source links and independent downstream audit. |
 
-Read the [aggregate verification record](verification.md) and the [proposed renewal change](proposal.md) before deciding. The application runs a local gateway and grants no end user access. The scope excludes notification work in #6 and unrelated sources.
+Read the [aggregate verification record](verification.md) and the [proposed renewal change](proposal.md) before deciding. The local gateway and the native Fabric chat are separate tests. Neither grants end users access. The scope excludes notification work in #6 and unrelated sources.
+
+## Native Fabric demonstration
+
+Follow the [renewal walkthrough and metadata comparison](architecture.md).
+Check the workspace, draft agent, ontology, selected tables and synthetic data before
+each run. Use the approved operator session only. If a source changes, the owner
+filter is missing, or totals differ, stop the demonstration and inspect the
+generated SQL. Stop native testing in Fabric separately from stopping the local
+gateway. Keep the agent in draft and leave permissions unchanged.
 
 ## Accountability
 
@@ -29,7 +38,7 @@ During the supervised demo the operator may stop the local client immediately. D
 - The existing GPT-5.2 deployment in Sweden Central used the [Copilot harness preview](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/use-tools-skills-copilot-harness). Stored conversations and cross-region data handling need retention and residency review. No additional model usage is budgeted for this review.
 - Keep [Work IQ retrieval](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/retrieve) off. The last check found no delegated grant for the four applications examined. Confirm tenant policy, delegated consent, spending policy, credits, latency and revocation before enablement.
 - Proposed stop conditions for evaluation are any unauthorized field or forbidden call, any missing required citation, a changed scope or an unavailable authoritative source. The local gateway uses a 90-second response deadline, one in-flight call per profile and no automatic tool retries. Production p95, cost per request, capacity utilization and source-specific lag thresholds require owner approval. With no approved freshness window, do not serve live customer data. The simulation is fixed at 4 November 2026.
-- The sales path uses KQL and checked OneLake bindings. Hold graph-dependent changes until access parity and benefit are demonstrated. A graph item alone is insufficient evidence of queryability.
+- The local sales gateway uses KQL and checked OneLake bindings. Native Fabric chat uses Lakehouse SQL. Hold graph-dependent changes until access parity and benefit are demonstrated. A graph item alone is insufficient evidence of queryability.
 
 ## Operate and recover
 

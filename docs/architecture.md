@@ -1,5 +1,25 @@
 # Architecture
 
+## Nuvei renewal pilot in Arvelis
+
+On 14 December 2026 we verified two paths over a separate synthetic Lakehouse.
+Only the first runs directly in Fabric chat.
+
+| Entry point | How a renewal answer is produced | What was verified |
+| --- | --- | --- |
+| Fabric **Test data agent** | Draft `NuveiRenewalAgent` uses `NuveiBrainPilotOntology` as context and generates SQL against `NuveiBrainPilotData`. | Two simulated portfolios, executed SQL, returned rows and ontology citations. |
+| Local MCP gateway | The client handles a Foundry tool call. The gateway checks the dated Eventhouse scope, validates the ontology and reads pinned OneLake files. | Synthetic decisions and evidence checks. No deployed API Management gateway or delegated external reads. |
+
+The Eventhouse index does **not** filter the native chat query. A simulated owner
+in SQL cannot establish who signed in. Neither path requires a materialized
+sales graph. The existing engineering deployment remains separate.
+
+See the [pilot diagram and metadata comparison](nuvei-stage8/architecture.md)
+and [operator checks](nuvei-stage8/README.md). The remaining sections describe
+the engineering reference and its original deployment.
+
+## Published engineering reference
+
 Arvelis Company Brain connects customer context, engineering work, and commercial
 signals through Microsoft Fabric. All curated and mirrored data sits in one
 Lakehouse. A Fabric IQ ontology and a published data agent sit on top of it.
