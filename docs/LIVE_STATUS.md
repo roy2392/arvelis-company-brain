@@ -1,11 +1,21 @@
 # Live integration status
 
-Updated on **7 November 2026**. The cloud deployment and isolated validation
+## Nuvei renewal pilot · 14 December 2026
+
+In the Arvelis workspace the **draft** Fabric data agent returned two verified
+synthetic renewal answers. Both cited the pilot ontology and ran Lakehouse SQL.
+The sales graph returned `GraphNotQueryable`. The engineering graph and its
+published agent have separate evidence. See the [pilot verification steps and
+metadata gaps](nuvei-stage8/architecture.md). Production approval is open.
+
+## Engineering deployment history
+
+Recorded on **7 November 2026**. The cloud deployment and isolated validation
 environment below are separate from the original **Fabric Team Brain - Roey**
 demonstration. These are dated observations, not continuous availability or
 production-readiness guarantees.
 
-## Current status — 7 November 2026, 19:35 UTC
+### Engineering status — 7 November 2026, 19:35 UTC
 
 **Consumer path: Claude → Claude bridge → Fabric IQ MCP endpoints.** The Azure
 remote MCP service was retired on request: resource group
@@ -420,9 +430,8 @@ At this 6 November baseline, no automated alert rules, cost budget or scheduled
 refresh had been deployed. The current 7 November monitoring observations above
 supersede that earlier absence of alert rules; no budget or refresh schedule was added.
 GitHub deployment identity remains disabled. Azure application credentials have
-180-day lifetimes and require operator-led rotation. See the
-[cloud operator handoff](cloud-operations.md) before assigning this
-deployment to a client.
+180-day lifetimes and require operator-led rotation. The historical cloud operator handoff has been retired.
+See the [operations runbook](RUNBOOK.md) for current procedures.
 
 ## Original demonstration: historical baseline
 

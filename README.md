@@ -28,7 +28,7 @@
 
 Arvelis Company Brain is an independent reference solution for asking business
 questions across Jira, GitHub, Snowflake, and linked customer/support records.
-Everything lives in **one Fabric Lakehouse**. A Fabric IQ ontology defines the
+The engineering reference uses **one consumer Lakehouse**. A Fabric IQ ontology defines the
 entities, relationships, and evidence rules. A published Fabric data agent
 answers questions over that model. AI clients such as Claude reach it only
 through Microsoft's **Fabric IQ MCP endpoints**, signed in as the user. No
@@ -39,6 +39,11 @@ Microsoft service icons identify the services used. The included business data
 is demonstration data: Jira and Salesforce come from Era's simulated enterprise
 environment; GitHub activity and Snowflake facts are authored synthetic
 scenarios. See [data and trademark notices](NOTICE.md).
+
+**Nuvei renewal pilot · 14 December 2026.** A separate draft Fabric Data Agent
+answered the renewal question in Arvelis using ontology context and SQL over
+synthetic data. See the [pilot architecture and draw.io comparison](docs/nuvei-stage8/architecture.md)
+for the query path, the seven source mappings and the remaining identity checks.
 
 ## What the solution demonstrates
 
@@ -79,6 +84,10 @@ requirements, and support terms. This repository does not supply a production
 SLA or turn an upstream preview into a generally available service.
 
 ## Architecture
+
+The diagram below covers the published engineering reference. The
+[Nuvei pilot diagram](docs/nuvei-stage8/architecture.svg) shows the separate
+Fabric chat and local gateway tests.
 
 ![Arvelis Company Brain reference architecture](docs/assets/architecture.svg)
 

@@ -1,5 +1,8 @@
 # Operations runbook
 
+For the separate Nuvei pilot, use the [native Fabric demonstration checklist](nuvei-stage8/README.md#native-fabric-demonstration).
+The engineering deployment and refresh procedures below do not provision the draft renewal agent.
+
 ## Existing resources
 
 `config/demo.json` identifies the existing Fabric Team Brain workspace, TeamBrainEvents KQL database, engineering and Snowflake lakehouses, ontology, data agent, and pipelines. IDs and service endpoints are configuration, not credentials. Historical source counts are under `evidence/2026-11-01` and `evidence/2026-11-04`.
