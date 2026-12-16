@@ -1,0 +1,88 @@
+;FFMETADATA1
+title=Caldova | Can we ship Checkout?
+comment=Synthetic Caldova proof of concept. Filaments by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au. Mixed, trimmed and faded.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=22600
+title=Caldova and the duplicate receipt
+[CHAPTER]
+TIMEBASE=1/1000
+START=22600
+END=39000
+title=Aisha and Kim need a release decision
+[CHAPTER]
+TIMEBASE=1/1000
+START=39000
+END=62400
+title=Personal agents and the shared Copilot Harness
+[CHAPTER]
+TIMEBASE=1/1000
+START=62400
+END=82333
+title=Aisha approves a read
+[CHAPTER]
+TIMEBASE=1/1000
+START=82333
+END=100733
+title=Fabric Lakehouse and release metadata
+[CHAPTER]
+TIMEBASE=1/1000
+START=100733
+END=120333
+title=Fabric IQ ontology and relationships
+[CHAPTER]
+TIMEBASE=1/1000
+START=120333
+END=143233
+title=Eventhouse and role-specific routes
+[CHAPTER]
+TIMEBASE=1/1000
+START=143233
+END=165033
+title=Aisha checks the proposed fix in Azure DevOps
+[CHAPTER]
+TIMEBASE=1/1000
+START=165033
+END=183233
+title=Kim reviews product acceptance
+[CHAPTER]
+TIMEBASE=1/1000
+START=183233
+END=188833
+title=Scope of the Confluence examples
+[CHAPTER]
+TIMEBASE=1/1000
+START=188833
+END=197133
+title=Can the team improve the next review?
+[CHAPTER]
+TIMEBASE=1/1000
+START=197133
+END=212033
+title=Foundry Agent Optimizer on Checkout traces
+[CHAPTER]
+TIMEBASE=1/1000
+START=212033
+END=219633
+title=Findings from the developer review
+[CHAPTER]
+TIMEBASE=1/1000
+START=219633
+END=248533
+title=Active skill and proposed changes
+[CHAPTER]
+TIMEBASE=1/1000
+START=248533
+END=263933
+title=Security checks and the scope conflict
+[CHAPTER]
+TIMEBASE=1/1000
+START=263933
+END=281533
+title=The human decision in GitHub and Foundry
+[CHAPTER]
+TIMEBASE=1/1000
+START=281533
+END=298533
+title=What Aisha and Kim still need to do

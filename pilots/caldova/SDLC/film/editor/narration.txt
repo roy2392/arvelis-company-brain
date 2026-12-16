@@ -1,0 +1,79 @@
+At Caldova, the Checkout team is getting ready to ship a new release. Then a refund test goes wrong.
+
+Imagine you ask for a refund. The service issues a receipt, but the connection drops before your app sees it.
+
+Your app tries again. Same order. Same request. Now you have another receipt. Did the refund happen twice?
+
+Aisha, the developer, has a proposed fix. Kim, the product owner, needs proof that a retry leaves a single entry in the ledger.
+
+Before they can ship, they need a decision they can defend. Can we ship Checkout?
+
+At Caldova, the idea is to let each person ask through their own agent, in the harness they already use.
+
+Those agents connect over MCP to a shared Microsoft Copilot harness in Foundry. Microsoft Entra identifies the caller.
+
+The shared harness selects a release review skill. It knows where to look for evidence and how to cite it.
+
+In this pilot, we follow each person in a private Foundry Playground. Aisha asks the question. She can see what the agent wants to read before she approves.
+
+That approval covers a read of the release metadata, the bug, and the proposed fix. Azure API Management checks her access.
+
+How did the agent find the right fix? Let’s open Microsoft Fabric.
+
+The Lakehouse groups the bug, the story, and the acceptance task under the same release.
+
+The pull request points back to that bug through its work item key.
+
+Here’s the model in Fabric IQ, as an administrator sees it.
+
+Select the pull request. It targets a repository, includes code changes, and fixes the bug.
+
+The properties come from the Lakehouse. The record tells us which role and read operation apply.
+
+For the pilot, the gateway looks up live metadata in Eventhouse.
+
+Expand the record. There’s the source version, the relationship to the bug, and the expiry time.
+
+Run the query. Aisha’s route leads to the bug and the draft fix. Kim’s leads to the story and the acceptance task.
+
+The code stays in Azure DevOps. The gateway fetches evidence over MCP using Aisha’s delegated access.
+
+Aisha’s answer is hold. The bug confirms a duplicate receipt. It doesn’t prove that money moved twice.
+
+The proposed fix reuses the original receipt. It still needs code review.
+
+Kim asks the same question. Her agent requests the story and the acceptance task.
+
+Kim also gets a hold. A retry must leave a single ledger entry. Separate partial refunds must still work.
+
+She needs to record that acceptance decision.
+
+The Confluence pages are examples. Both answers here rely on Azure DevOps.
+
+Checkout is still on hold. But can Caldova make the next review clearer? That’s the idea behind nightly dreaming.
+
+For this pilot, we started Agent Optimizer in Microsoft Foundry, separately for each person’s project.
+
+It analyzed traces from fresh Checkout reviews, including what happened when each person declined the read.
+
+Here’s what Foundry noticed. Some replies started with a plan. The wording after a denial varied.
+
+The original skill asks for fresh evidence and says to withhold the answer when a read fails.
+
+The proposed version spells out what to do. Wait for the authorized read. If it fails, give one short refusal and stop.
+
+For Aisha, it separates a duplicate receipt from any financial impact that hasn’t been verified.
+
+For Kim, it keeps the answer focused on the story and the acceptance decision.
+
+Now look at the checks. The developer security scan was incomplete. The product owner’s proposal raised a warning.
+
+There’s another problem. One example expects an acceptance record that Aisha’s review never receives.
+
+So the team can inspect both changes in a draft pull request. Resolve the findings, then replay each role before asking for approval.
+
+Promotion is a separate decision in Foundry. Both agents still use the original skill.
+
+And the release? Aisha still needs a code review. Kim still needs to verify the retry and record her decision.
+
+That’s Caldova’s Checkout review. Each person can see why the release is on hold, and who can move it forward.

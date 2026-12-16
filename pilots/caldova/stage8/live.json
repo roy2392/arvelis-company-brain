@@ -1,0 +1,32 @@
+{
+  "engineering": {
+    "paths": 36,
+    "sha256": "7c950ca16bc42d5394e1b8f48e9526bb34db275e6a74b48971e71c3b2a5f9c22",
+    "exactMatch": true,
+    "refresh": [
+      {
+        "state": "Completed",
+        "end": "2026-11-29T15:00:38.0407442"
+      }
+    ]
+  },
+  "projection": {
+    "refresh": [],
+    "state": "GraphNotQueryable"
+  },
+  "verify": {
+    "sha256": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+    "bindings": 8,
+    "joins": 5
+  },
+  "metadata": {
+    "events": 45,
+    "scopesMatched": 2,
+    "unknownRows": 0
+  },
+  "foundry": {
+    "version": "1",
+    "matches": true
+  },
+  "checkedAt": "2026-12-14T10:11:49.568915+00:00"
+}

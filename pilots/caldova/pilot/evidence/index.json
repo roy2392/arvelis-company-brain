@@ -1,0 +1,36 @@
+{
+  "index": [
+    {
+      "Kind": "account",
+      "Total": 38,
+      "UniqueKeys": 31,
+      "Highest": 2
+    },
+    {
+      "Kind": "route",
+      "Total": 7,
+      "UniqueKeys": 7,
+      "Highest": 1
+    }
+  ],
+  "readback": {
+    "A": {
+      "accounts": 10,
+      "routes": 4,
+      "leakedProbes": 0
+    },
+    "B": {
+      "accounts": 10,
+      "routes": 4,
+      "leakedProbes": 0
+    },
+    "X": {
+      "accounts": 0,
+      "routes": 0,
+      "leakedProbes": 0
+    }
+  },
+  "asOf": "2026-11-04",
+  "simulated": true,
+  "realEntraChecked": false
+}

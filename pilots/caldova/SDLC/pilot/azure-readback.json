@@ -1,0 +1,26 @@
+{
+  "1": {
+    "version": 1,
+    "title": "Checkout 4.2 | One refund per customer request",
+    "state": "New",
+    "url": "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/1"
+  },
+  "2": {
+    "version": 4,
+    "title": "A timeout can trigger a duplicate refund",
+    "state": "New",
+    "url": "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/2"
+  },
+  "3": {
+    "version": 1,
+    "title": "Verify one receipt after retry and record product acceptance",
+    "state": "New",
+    "url": "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/3"
+  },
+  "pr": {
+    "version": "7e13ca0a4088d1b1a8bc776e3bfc8b183ea91529",
+    "title": "Reuse the original refund receipt on retry",
+    "state": "Draft",
+    "url": "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_git/refunds-api/pullrequest/1"
+  }
+}

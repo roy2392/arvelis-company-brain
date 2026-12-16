@@ -1,0 +1,86 @@
+[
+  {
+    "RecordKey": "acct-127",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-134",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-19",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-233",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-26",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-278",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-376",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-429",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-446",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "acct-493",
+    "Kind": "account",
+    "SourceSystem": "Salesforce",
+    "TargetField": "AccountId"
+  },
+  {
+    "RecordKey": "ARR",
+    "Kind": "route",
+    "SourceSystem": "SAP",
+    "TargetField": "contracts.ArrUsd"
+  },
+  {
+    "RecordKey": "my accounts",
+    "Kind": "route",
+    "SourceSystem": "Salesforce",
+    "TargetField": "accounts.AccountId"
+  },
+  {
+    "RecordKey": "renewal",
+    "Kind": "route",
+    "SourceSystem": "Salesforce",
+    "TargetField": "contracts.RenewalDate"
+  },
+  {
+    "RecordKey": "usage",
+    "Kind": "route",
+    "SourceSystem": "Snowflake",
+    "TargetField": "usage_daily.ActiveUsers"
+  }
+]

@@ -1,0 +1,106 @@
+{
+  "agent": "nuvei-brain-pilot-s6",
+  "version": "1",
+  "manifest": "545b71bca3a3143a08f8caabf960deeea12fca940501cefb12360c5de3c82954",
+  "conversations": 2,
+  "readBack": true,
+  "calls": [
+    {
+      "turn": "bookings",
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 5778,
+      "inputTokens": 3152,
+      "outputTokens": 49
+    },
+    {
+      "turn": "bookings",
+      "phase": "answer",
+      "status": "completed",
+      "elapsedMs": 2813,
+      "inputTokens": 3271,
+      "outputTokens": 59
+    },
+    {
+      "turn": "slips",
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 2989,
+      "inputTokens": 3354,
+      "outputTokens": 21
+    },
+    {
+      "turn": "slips",
+      "phase": "answer",
+      "status": "completed",
+      "elapsedMs": 2800,
+      "inputTokens": 3478,
+      "outputTokens": 92
+    },
+    {
+      "turn": "acme",
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 4895,
+      "inputTokens": 3159,
+      "outputTokens": 80
+    },
+    {
+      "turn": "acme",
+      "phase": "answer",
+      "status": "completed",
+      "elapsedMs": 2136,
+      "inputTokens": 3325,
+      "outputTokens": 75
+    },
+    {
+      "turn": "cases",
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 2888,
+      "inputTokens": 3397,
+      "outputTokens": 46
+    },
+    {
+      "turn": "cases",
+      "phase": "answer",
+      "status": "completed",
+      "elapsedMs": 2538,
+      "inputTokens": 3505,
+      "outputTokens": 51
+    }
+  ],
+  "answers": {
+    "bookings": "Synthetic Q3 bookings vs target. EMEA $11,322,000 vs $11,000,000 [EMEA-2026Q3]. AMER $3,030,000 vs $3,500,000 [AMER-2026Q3].",
+    "slips": "Synthetic slips. Pebblewood Technologies $1,527,000. Reason unknown (insufficient evidence). [opp-acct-446] Luceris Logistics $1,339,000. Reason unknown (conflicting evidence). [opp-acct-376, team-22, note-36] Ainsley Financial $1,151,000. Procurement moved approval to November. [opp-acct-278, mail-17]",
+    "acme": "Synthetic Acme H2 deals. Margin requires Finance access. Cortara Brands $587,000 [opp-acct-19]. Beacon Systems $634,000 [opp-acct-26]. Sunbeam Health System $963,000 [opp-acct-134]. Ainsley Financial $1,151,000 [opp-acct-278].",
+    "cases": "Synthetic P1 test. 3 cases across 2 accounts. Cortara Brands [case-01] Support East. Cortara Brands [case-02] Incident Desk. Ainsley Financial [case-06] Incident Desk."
+  },
+  "audit": [
+    {
+      "operation": "q3_sales_review",
+      "decision": "synthetic",
+      "elapsedMs": 9913
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "synthetic",
+      "elapsedMs": 7485
+    },
+    {
+      "operation": "acme_h2",
+      "decision": "synthetic",
+      "elapsedMs": 7825
+    },
+    {
+      "operation": "acme_p1",
+      "decision": "synthetic",
+      "elapsedMs": 2130
+    }
+  ],
+  "channelAudit": [
+    "Opportunity",
+    "Service Cloud"
+  ],
+  "verifiedAt": "2026-12-14T10:03:25.546208+00:00"
+}

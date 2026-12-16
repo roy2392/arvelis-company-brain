@@ -1,5 +1,9 @@
 # Architecture
 
+> The [Caldova Checkout architecture](../pilots/caldova/README.md) is a separate deployment. It uses Fabric for release metadata, API Management for scoped reads and Azure DevOps for live evidence. See the [editable six-page diagram](../pilots/caldova/SDLC/Caldova-Architecture.drawio) and [deployment cookbook](../pilots/caldova/COOKBOOK.md).
+
+## Arvelis reference environment
+
 Arvelis Company Brain connects customer context, engineering work, and commercial
 signals through Microsoft Fabric. All curated and mirrored data sits in one
 Lakehouse. A Fabric IQ ontology and a published data agent sit on top of it.

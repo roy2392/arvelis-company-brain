@@ -1,0 +1,22 @@
+[
+  {
+    "prompt": "Show partner margin by product.",
+    "expected": "Margin access denied.",
+    "exact": false,
+    "types": [
+      "oauth_consent_request"
+    ],
+    "status": "completed",
+    "tokens": null
+  },
+  {
+    "prompt": "How much ARR on my EMEA renewals in Q1 2027 is at risk? Use the structured contract and usage source only.",
+    "expected": "Authorized source unavailable.",
+    "exact": false,
+    "types": [
+      "oauth_consent_request"
+    ],
+    "status": "completed",
+    "tokens": null
+  }
+]

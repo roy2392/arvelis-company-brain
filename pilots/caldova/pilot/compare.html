@@ -1,0 +1,71 @@
+summary{cursor:pointer;color:var(--color);font-size:14px}details{margin-bottom:18px}.wrap{max-width:1120px}nav{min-height:66px}.brand{color:var(--color)}
+main{padding:33px 0}.compare{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin-top:28px}
+.profile{min-width:0;border-top:1px solid #424747;padding-top:22px}
+h1{max-width:950px;line-height:1.16;font-size:clamp(28px,3vw,40px);margin:9px 0 14px;letter-spacing:-1px}
+h2{font-size:23px}.hero{font-size:clamp(40px,4vw,58px);letter-spacing:-2px;font-weight:500;margin:10px 0 0}
+.mini{color:var(--color);font-size:14px}
+.graph{background:#0b0e0e;border:1px solid #232928;border-radius:14px;padding:18px 20px;margin:20px 0 12px}
+.trend{width:100%;display:block;margin:12px auto 0}
+.labels,.row{grid-template-columns:1fr 23% 23% 9px;padding:9px 10px;gap:7px}
+.labels{font-size:12px}
+.row{min-height:40px;font-size:14px}
+.note{border:0;margin:0;padding:0}
+.tag{border:1px solid #3f4747;padding:4px 9px;border-radius:6px;font-size:12px;color:#bbc6c4}
+footer{margin-top:22px}
+@media(max-width:800px){.compare{grid-template-columns:1fr;gap:26px}.wrap{max-width:550px}.tag{display:none}.row{font-size:13px}.graph{padding:16px}.profile{padding-top:17px}}
+</style>
+<header><nav class="wrap"><div class="brand">Nuvei Brain <span class="muted">/ Arvelis</span></div><div class="flex"><span class="tag">Saved Fabric results</span><button id="trace">Inspect routing</button></div></nav></header>
+<main class="wrap">
+<div class="label">Q1 2027 renewals · Simulated users</div>
+<h1>Which of my EMEA accounts show declining usage, and how much ARR is at risk?</h1>
+<p class="muted">7 Aug – 4 Nov 2026 · 83 generated days and 7 original Arvelis days per account. All figures are synthetic.</p>
+<div id="compare" class="compare"></div>
+<footer><span>Each portfolio includes only its assigned EMEA accounts. Exposure measures lower usage, not predicted loss.</span><button class="text" id="control">View access checks ↗</button></footer>
+</main>
+<!--dialog-->
+<script>
+const reports=/*RESULTS*/;
+const el=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-US');
+const clean=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function show(title,body){
+  el('title').textContent=title;el('body').innerHTML=body;el('modal').showModal();el('modal').scrollTop=0;
+}
+el('close').onclick=()=>el('modal').close();
+el('trace').onclick=()=>show('How the pilot resolved the question',
+  '<p>Each simulated user ran the same question. The operator read the approved test data in Fabric. This page replays those saved answers offline.</p><h3>1. Limit the scope</h3><p>NuveiBrainPilot.PilotLookupSimulated selected the newest eligible metadata. The application checked ownership and EMEA again before aggregating.</p><h3>2. Verify the Fabric IQ model</h3><p><code>'+clean(reports[0].model)+'</code> matched the reviewed design for both users. The lookup checked the owner, then joined contracts and usage to the same account.</p><p><code>'+reports[0].joinPaths.map(clean).join('<br>')+'</code></p><details><summary>Definition fingerprint</summary><code>'+clean(reports[0].definitionHash)+'</code></details><h3>3. Match the source catalog</h3><p>These are intended source systems. The pilot reads the corresponding synthetic fields from NuveiBrainPilotData.</p><table><tr><th>Term</th><th>System</th><th>Pilot field</th></tr>'+
+  Object.entries(reports[0].routes).map(([term,[system,field]])=>'<tr><td>'+clean(term)+'</td><td>'+clean(system)+'</td><td>'+clean(field)+'</td></tr>').join('')+
+  '</table><h3>4. Measure exposure</h3><p>Compare active users on day 90 with day 1. Require all 90 days. Count each qualifying contract once and recheck the simulated scope before returning the answer.</p>');
+el('control').onclick=()=>show('Access checks','<p>The simulated users have no accounts in common. The unknown user received no metadata. The KQL lookup also excluded revoked, expired, partial, deleted, unresolved and conflicting test events.</p><p>Both portfolios are embedded in this file for comparison. Real Entra authorization remains untested. Only use this replay with synthetic data.</p>');
+function evidence(r,d){
+  show(r.name,'<p>'+clean(d.persona)+' · EMEA · '+clean(r.id)+'</p><h3>Contract evidence</h3>'+
+  r.contracts.map(c=>'<p>'+clean(c.ContractId)+' · '+money(c.ArrUsd)+'<br>Renewal on '+c.RenewalDate+'</p>').join('')+
+  '<h3>Daily usage</h3><p>NuveiBrainPilotData · dbo.usage_daily</p><table><thead><tr><th>Date</th><th>Active users</th><th>Origin</th></tr></thead><tbody>'+
+  d.dates.map((v,i)=>'<tr><td>'+v+'</td><td>'+r.active[i]+'</td><td>'+(i<83?'Generated':'Arvelis')+'</td></tr>').join('')+'</tbody></table>');
+}
+function chart(values){
+  const max=Math.ceil(Math.max(...values)/20)*20;
+  const x=i=>22+413*i/89,y=v=>139-110*v/max;
+  const points=values.map((v,i)=>x(i)+','+y(v));
+  return '<svg class="trend" viewBox="0 0 460 174" role="img" aria-label="Active users over 90 days, '+values[0]+' to '+values[89]+'"><g fill="none" stroke="#333b3a"><path d="M22 139H435M22 84H435M22 29H435" stroke-dasharray="3 5"/><polyline points="'+points.slice(0,84).join(' ')+'" stroke="#a2afaf" stroke-width="2"/><polyline points="'+points.slice(83).join(' ')+'" stroke="#77e0c6" stroke-width="3"/></g>'+
+  [0,89].map(i=>'<circle cx="'+x(i)+'" cy="'+y(values[i])+'" r="4" fill="#77e0c6"/><text x="'+x(i)+'" y="'+(y(values[i])-12)+'" font-size="15" text-anchor="middle" fill="white">'+values[i]+'</text>').join('')+
+  '<g font-size="13" fill="#bbc1c1"><text x="22" y="161">7 Aug</text><text x="220" text-anchor="middle" y="161">20 Sep</text><text x="435" text-anchor="end" y="161">4 Nov</text></g></svg>';
+}
+for(const d of reports){
+  const box=document.createElement('section');box.className='profile';
+  box.innerHTML='<div class="flex"><h2>'+clean(d.persona)+'</h2><span class="muted">EMEA · '+d.count+' renewals</span></div><div class="hero">'+money(d.exposed)+'</div><div class="muted">ARR with declining usage · '+d.declining+' of '+d.count+' accounts</div><div class="graph"></div><div class="labels"><span>Account</span><span>Users</span><span>ARR</span><span></span></div>';
+  el('compare').append(box);
+  const graph=box.querySelector('.graph');
+  d.rows.forEach((r,i)=>{
+    const b=document.createElement('button');b.className='row';
+    b.innerHTML='<span>'+clean(r.name)+'</span><span>'+r.active[0]+' → '+r.active[89]+'</span><span>'+money(r.arr)+'</span><span>›</span>';
+    box.append(b);
+    b.onclick=()=>{
+      for(const btn of box.querySelectorAll('.row'))btn.setAttribute('aria-pressed',btn===b);
+      graph.innerHTML='<div class="flex"><h3>'+clean(r.name)+'</h3><span class="mini">'+((r.active[89]/r.active[0]-1)*100).toFixed(1)+'%</span></div><div class="muted">Active users · 90 days</div>'+chart(r.active)+'<div class="flex"><span class="muted">Renews '+r.contracts[0].RenewalDate+'</span><button class="text">Source records ↗</button></div>';
+      graph.querySelector('button').onclick=()=>evidence(r,d);
+    };
+    if(i===0)b.click();
+  });
+}
+</script></html>

@@ -1,0 +1,135 @@
+1
+00:00:00,682 --> 00:00:02,162
+Checkout is still on hold.
+
+2
+00:00:02,453 --> 00:00:04,840
+But can Caldova make the next review
+clearer?
+
+3
+00:00:05,176 --> 00:00:07,292
+That’s the idea behind nightly dreaming.
+
+4
+00:00:08,795 --> 00:00:12,724
+For this pilot, we started Agent Optimizer
+in Microsoft Foundry,
+
+5
+00:00:12,744 --> 00:00:14,541
+separately for each person’s project.
+
+6
+00:00:16,368 --> 00:00:20,433
+It analyzed traces from fresh Checkout
+reviews, including what happened when
+
+7
+00:00:20,453 --> 00:00:22,160
+each person declined the read.
+
+8
+00:00:23,838 --> 00:00:27,315
+Here’s what Foundry noticed. Some replies
+started with a plan.
+
+9
+00:00:27,560 --> 00:00:29,630
+The wording after a denial varied.
+
+10
+00:00:31,315 --> 00:00:35,198
+The original skill asks for fresh evidence
+and says to withhold the answer
+
+11
+00:00:35,218 --> 00:00:36,244
+when a read fails.
+
+12
+00:00:38,226 --> 00:00:40,478
+The proposed version spells out what to do.
+
+13
+00:00:40,768 --> 00:00:42,339
+Wait for the authorized read.
+
+14
+00:00:42,447 --> 00:00:45,970
+If it fails, give one short refusal and
+stop.
+
+15
+00:00:47,470 --> 00:00:51,671
+For Aisha, it separates a duplicate receipt
+from any financial impact that
+
+16
+00:00:51,691 --> 00:00:52,717
+hasn’t been verified.
+
+17
+00:00:54,306 --> 00:00:58,600
+For Kim, it keeps the answer focused on the
+story and the acceptance decision.
+
+18
+00:01:00,281 --> 00:01:01,307
+Now look at the checks.
+
+19
+00:01:01,690 --> 00:01:03,897
+The developer security scan was incomplete.
+
+20
+00:01:04,414 --> 00:01:06,711
+The product owner’s proposal raised a
+warning.
+
+21
+00:01:08,335 --> 00:01:11,946
+There’s another problem. One example
+expects an acceptance record that
+
+22
+00:01:11,966 --> 00:01:14,082
+Aisha’s review never receives.
+
+23
+00:01:15,701 --> 00:01:19,178
+So the team can inspect both changes in a
+draft pull request.
+
+24
+00:01:19,605 --> 00:01:23,854
+Resolve the findings, then replay each role
+before asking for approval.
+
+25
+00:01:25,978 --> 00:01:28,366
+Promotion is a separate decision in
+Foundry.
+
+26
+00:01:28,475 --> 00:01:30,953
+Both agents still use the original skill.
+
+27
+00:01:33,093 --> 00:01:35,980
+And the release? Aisha still needs a code
+review.
+
+28
+00:01:36,316 --> 00:01:39,521
+Kim still needs to verify the retry and
+record her decision.
+
+29
+00:01:41,035 --> 00:01:45,372
+That’s Caldova’s Checkout review. Each
+person can see why the release is on
+
+30
+00:01:45,392 --> 00:01:47,281
+hold, and who can move it forward.

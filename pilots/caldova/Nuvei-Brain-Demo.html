@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Sales demo · Nuvei Brain</title>
+<style>
+:root{color-scheme:dark;background:black;color:#f7fafa;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#82e7cc;--sub:#acb8b8;--line:#2c3434;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}header{border-bottom:1px solid var(--line)}
+nav,main{margin:auto;width:min(1100px,91%)}nav,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:66px}
+b{font-weight:600}.mint,header b{color:var(--ink)}.sub,footer,small{color:var(--sub)}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:9px;background:#0c1010;padding:8px 14px}button:hover{background:#172221}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main{padding:36px 0}h1{font-size:clamp(32px,4vw,50px);letter-spacing:-.04em;font-weight:550;line-height:1.12;margin:10px 0 14px}h2{font-size:20px;font-weight:550;line-height:1.35}
+.kicker{font-size:12px;color:var(--ink);letter-spacing:1.6px;text-transform:uppercase;font-weight:650}
+.layout{display:grid;grid-template-columns:30% 1fr;gap:4%;margin-top:32px}
+#turns button{display:block;text-align:left;background:black;width:100%;margin-bottom:8px;padding:14px 16px}
+#turns button[aria-pressed=true]{background:#0f1b18;border-color:#75c9b4}
+#turns button:hover{border-color:var(--ink)}#turns small{display:block;font-size:13px;margin-top:3px}
+#turns h2{font-size:16px;margin:16px 0 10px}#turns h2:first-child{margin-top:0}
+#detail{border-top:1px solid var(--line);padding-top:19px;min-width:0}
+#question{margin-top:10px;max-width:680px}#answer{margin:20px 0 8px;font-size:21px;line-height:1.38;letter-spacing:-.4px}#refs{display:flex;flex-wrap:wrap;gap:7px}code{font-size:12px;overflow-wrap:anywhere;color:var(--ink);display:inline-block}
+#refs code{background:#101c19;padding:5px 9px;border-radius:5px}
+#path{margin:23px 0 14px}.step{display:grid;grid-template-columns:33px 1fr auto;align-items:center;gap:7px;border-top:1px solid var(--line);padding:11px 0;font-size:14px}
+.step span:first-child{color:var(--ink);font-size:12px}.step span:last-child{color:var(--sub);text-align:right}
+#note{font-size:13px}.deny{color:#ffc98a}footer{font-size:13px;padding-top:18px;border-top:1px solid var(--line);margin-top:32px}
+dialog{max-width:min(540px,93%);border:1px solid #415553;background:#0b0f0f;color:white;padding:22px;border-radius:16px}dialog p{margin-top:16px}dialog::backdrop{background:#000b}
+@media(max-width:755px){.layout{grid-template-columns:1fr;gap:20px;margin-top:18px}#turns{display:flex;gap:7px;flex-wrap:wrap}#turns h2{display:none}#turns button{width:auto;flex:auto;padding:9px;font-size:13px;margin:0}#turns small{font-size:11px}.step{grid-template-columns:23px 1fr;gap:0}.step span:last-child{text-align:left;grid-column:2;font-size:13px}main{padding:22px 0}.sub.brand{display:none}footer{align-items:start;flex-direction:column}#answer{font-size:18px}}
+nav,main{width:min(1060px,91%)}#tabs,.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+#tabs button{text-align:left;padding:14px 17px;font-weight:550;background:#090b0c}#tabs button[aria-pressed=true]{border-color:var(--ink);background:#0c1916;color:var(--ink)}
+#tabs small{display:block;font-size:12px;letter-spacing:1px;margin-bottom:4px}
+h1{font-size:clamp(30px,4vw,46px)}h2{font-size:23px;letter-spacing:-.5px;margin:10px 0}h3{font-size:16px;font-weight:540;margin:15px 0 5px}
+.cards{grid-template-columns:repeat(2,1fr);gap:28px;margin:18px 0}article{padding:16px 0;border-top:1px solid var(--line)}
+.big{font-size:34px;letter-spacing:-1px;margin-bottom:8px;font-weight:520}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;margin:14px 0}
+dd{margin:0;text-align:right}dt{color:var(--sub)}details{margin:12px 0}.line details{margin:4px 0;font-size:13px}.line summary{color:var(--sub)}summary{color:var(--ink);cursor:pointer}details p,dialog p{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left;margin:12px 0 20px}th,td{font-weight:400;border-bottom:1px solid var(--line);padding:10px 12px 10px 0}th{color:var(--sub);font-size:13px}td:last-child,th:last-child{text-align:right;padding-right:0}
+caption{text-align:left;font-size:14px;line-height:1.5;margin:6px 0;color:var(--sub)}
+.track{height:7px;background:#293231;position:relative;min-width:100px;margin-top:5px}.track:after{position:absolute;content:"";background:white;height:13px;width:2px;left:90.91%;top:-3px}.bar{height:100%;background:var(--ink)}
+.notice{color:#e3e8e8;border-left:2px solid #70bda9;background:#0d1312;padding:11px 16px;margin:15px 0}
+.small,small{font-size:13px;color:var(--sub)}.cta{color:var(--ink)}.wide{margin:18px 0;flex-wrap:wrap}
+#page{min-height:330px}#page p{max-width:980px}a{color:var(--ink)}.line{border-top:1px solid var(--line);padding:13px 0}dialog{width:min(580px,92%)}dialog p{line-height:1.6}
+@media(max-width:710px){#tabs{gap:5px;margin:22px 0}#tabs button{padding:9px 6px;font-size:13px;text-align:center}#tabs small{font-size:10px}
+.cards{grid-template-columns:1fr;gap:4px}.big{font-size:29px}h2{font-size:20px}td,th{font-size:12px;padding-right:6px;overflow-wrap:anywhere}.track{min-width:60px}dl{font-size:13px}dd{overflow-wrap:anywhere;min-width:0}#page .flex{flex-wrap:wrap}article{padding:12px 0}details p{font-size:13px}nav button{font-size:13px}}
+</style>
+<header><nav><b>Nuvei Brain <span class="sub brand"> / Arvelis</span></b><button id="proof">View verification ↗</button></nav></header>
+<main><div class="kicker">Supervised demo · Synthetic data</div><h1>Sales performance and access</h1>
+<p class="sub">Fabric checked 14 December 2026 · 12:20 Jerusalem · Business snapshot 4 November 2026</p>
+<div id="tabs" role="group" aria-label="Business flow"><button><small>FLOW 01</small>Renewals</button><button><small>FLOW 02</small>Q3 sales</button><button><small>FLOW 03</small>Partner access</button></div>
+<section id="page" aria-live="polite"></section>
+<footer><span>Offline replay · All simulated profiles and test evidence are embedded.</span><button id="output">View agent answers ↗</button></footer>
+</main>
+<dialog><div class="flex"><h2 id="title"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<script>
+const r={"liveFabric": true, "simulation": true, "asOf": "2026-11-04", "renewals": [{"profile": "A", "renewing": 4, "exposed": 114000, "total": 312000, "flags": [{"name": "Pravora Financial", "arr": 114000, "first": 90, "last": 52, "usage": ["acct-31-2026-08-07", "acct-31-2026-11-04"], "renewals": ["demo-contract-acct-31 \u00b7 2027-01-03"], "amounts": ["demo-contract-acct-31 \u00b7 ArrUsd"]}], "warning": "Only seven daily observations per account are available, from 29 Oct to 4 Nov 2026.", "baseline": 156000}, {"profile": "B", "renewing": 3, "exposed": 42000, "total": 198000, "flags": [{"name": "Beacon Systems", "arr": 42000, "first": 82, "last": 44, "usage": ["acct-26-2026-08-07", "acct-26-2026-11-04"], "renewals": ["demo-contract-acct-26 \u00b7 2027-02-02"], "amounts": ["demo-contract-acct-26 \u00b7 ArrUsd"]}], "warning": "Only seven daily observations per account are available, from 29 Oct to 4 Nov 2026.", "baseline": 156000}], "sales": {"regions": [{"region": "EMEA", "target": 11000000, "targetId": "EMEA-2026Q3", "booked": 11322000, "records": [{"id": "book-acct-26", "opportunity": "opp-acct-26", "amount": 634000, "date": "2026-09-20"}, {"id": "book-acct-56", "opportunity": "opp-acct-56", "amount": 728000, "date": "2026-09-20"}, {"id": "book-acct-86", "opportunity": "opp-acct-86", "amount": 822000, "date": "2026-09-20"}, {"id": "book-acct-131", "opportunity": "opp-acct-131", "amount": 916000, "date": "2026-09-20"}, {"id": "book-acct-252", "opportunity": "opp-acct-252", "amount": 1104000, "date": "2026-09-20"}, {"id": "book-acct-298", "opportunity": "opp-acct-298", "amount": 1198000, "date": "2026-09-20"}, {"id": "book-acct-359", "opportunity": "opp-acct-359", "amount": 1292000, "date": "2026-09-20"}, {"id": "book-acct-386", "opportunity": "opp-acct-386", "amount": 1386000, "date": "2026-09-20"}, {"id": "book-acct-481", "opportunity": "opp-acct-481", "amount": 1574000, "date": "2026-09-20"}, {"id": "book-acct-498", "opportunity": "opp-acct-498", "amount": 1668000, "date": "2026-09-20"}], "variance": 322000}, {"region": "AMER", "target": 3500000, "targetId": "AMER-2026Q3", "booked": 3030000, "records": [{"id": "book-acct-15", "opportunity": "opp-acct-15", "amount": 540000, "date": "2026-09-20"}, {"id": "book-acct-205", "opportunity": "opp-acct-205", "amount": 1010000, "date": "2026-09-20"}, {"id": "book-acct-441", "opportunity": "opp-acct-441", "amount": 1480000, "date": "2026-09-20"}], "variance": -470000}], "deals": [{"id": "opp-acct-446", "account": "Pebblewood Technologies", "region": "EMEA", "amount": 1527000, "original": "2026-09-20", "current": "2026-11-20", "evidence": {"state": "insufficient", "reason": null, "citations": []}}, {"id": "opp-acct-376", "account": "Luceris Logistics", "region": "EMEA", "amount": 1339000, "original": "2026-09-20", "current": "2026-11-20", "evidence": {"state": "conflicting", "reason": null, "citations": [{"id": "team-22", "channel": "TeamsMessages", "date": "2026-09-18", "label": "Internal", "claim": "Legal review moved the signing date.", "opportunity": "opp-acct-376"}, {"id": "note-36", "channel": "OneDriveAndSharePoint", "date": "2026-09-19", "label": "Confidential", "claim": "The buyer postponed budget approval.", "opportunity": "opp-acct-376"}]}}, {"id": "opp-acct-278", "account": "Ainsley Financial", "region": "EMEA", "amount": 1151000, "original": "2026-09-20", "current": "2026-11-20", "evidence": {"state": "supported", "reason": "Procurement moved approval to November.", "citations": [{"id": "mail-17", "channel": "Email", "date": "2026-09-16", "label": "Internal", "claim": "Procurement moved approval to November.", "opportunity": "opp-acct-278"}]}}], "summary": {"deals": 3, "amount": 4017000, "variance": -148000}, "afterRevocation": {"opp-acct-446": "insufficient", "opp-acct-376": "conflicting", "opp-acct-278": "insufficient"}, "searches": 6}, "partner": {"deals": {"status": "synthetic", "deals": [{"id": "opp-acct-19", "account": "acct-19", "name": "Cortara Brands", "valueUsd": 587000, "close": "2026-11-20"}, {"id": "opp-acct-26", "account": "acct-26", "name": "Beacon Systems", "valueUsd": 634000, "close": "2026-09-20"}, {"id": "opp-acct-134", "account": "acct-134", "name": "Sunbeam Health System", "valueUsd": 963000, "close": "2026-11-20"}, {"id": "opp-acct-278", "account": "acct-278", "name": "Ainsley Financial", "valueUsd": 1151000, "close": "2026-11-20"}], "margin": "denied", "explanation": "Deal values are visible. Margin requires Finance access."}, "cases": {"status": "synthetic", "cases": [{"id": "case-01", "account": "acct-19", "owner": "Support East", "priority": "P1", "state": "Open", "source": "#case-01"}, {"id": "case-02", "account": "acct-19", "owner": "Incident Desk", "priority": "P1", "state": "Working", "source": "#case-02"}, {"id": "case-06", "account": "acct-278", "owner": "Incident Desk", "priority": "P1", "state": "Open", "source": "#case-06"}], "accounts": 2, "count": 3, "permitted": 3, "excluded": 1}, "channelAudit": ["Opportunity", "Service Cloud"], "financeAudit": ["SAP"], "controlCount": 4, "unsignedPolicy": "unavailable"}, "checkedAt": "2026-12-14T10:20:19.197528+00:00", "audit": [{"operation": "my_emea_renewals", "decision": "synthetic", "elapsedMs": 8375}, {"operation": "my_emea_renewals", "decision": "synthetic", "elapsedMs": 6543}, {"operation": "q3_sales_review", "decision": "synthetic", "elapsedMs": 6139}, {"operation": "q3_sales_review", "decision": "synthetic", "elapsedMs": 6389}, {"operation": "q3_sales_review", "decision": "denied", "elapsedMs": 0}, {"operation": "acme_h2", "decision": "synthetic", "elapsedMs": 6234}, {"operation": "acme_p1", "decision": "denied", "elapsedMs": 0}, {"operation": "acme_p1", "decision": "denied", "elapsedMs": 0}, {"operation": "acme_p1", "decision": "synthetic", "elapsedMs": 2077}, {"operation": "acme_p1", "decision": "denied", "elapsedMs": 0}], "tokens": 27114, "answers": {"bookings": "Synthetic Q3 bookings vs target. EMEA $11,322,000 vs $11,000,000 [EMEA-2026Q3]. AMER $3,030,000 vs $3,500,000 [AMER-2026Q3].", "slips": "Synthetic slips. Pebblewood Technologies $1,527,000. Reason unknown (insufficient evidence). [opp-acct-446] Luceris Logistics $1,339,000. Reason unknown (conflicting evidence). [opp-acct-376, team-22, note-36] Ainsley Financial $1,151,000. Procurement moved approval to November. [opp-acct-278, mail-17]", "acme": "Synthetic Acme H2 deals. Margin requires Finance access. Cortara Brands $587,000 [opp-acct-19]. Beacon Systems $634,000 [opp-acct-26]. Sunbeam Health System $963,000 [opp-acct-134]. Ainsley Financial $1,151,000 [opp-acct-278].", "cases": "Synthetic P1 test. 3 cases across 2 accounts. Cortara Brands [case-01] Support East. Cortara Brands [case-02] Incident Desk. Ainsley Financial [case-06] Incident Desk."}, "previous": ["Synthetic Q1 2027 EMEA exposure for Pravora Financial is $114,000 ARR. [demo-contract-acct-31, acct-31-2026-08-07, acct-31-2026-11-04]", "Synthetic Q1 2027 EMEA exposure for Pravora Financial is $114,000 ARR. Active users fell from 90 on 7 Aug to 52 on 4 Nov 2026. The first 83 days are simulated backfill. [demo-contract-acct-31, acct-31-2026-08-07, acct-31-2026-11-04]", "Synthetic Q1 2027 EMEA exposure for Beacon Systems is $42,000 ARR. [demo-contract-acct-26, acct-26-2026-08-07, acct-26-2026-11-04]"]},$=id=>document.getElementById(id),box=$('page'),dial=document.querySelector('dialog');
+const fmt=x=>'$'+x.toLocaleString('en-US');
+let active=0;const series={"A": [90, 93, 91, 89, 92, 90, 93, 91, 89, 92, 90, 93, 91, 90, 93, 91, 94, 92, 90, 93, 91, 94, 92, 90, 93, 91, 94, 92, 90, 93, 91, 94, 92, 90, 93, 91, 94, 92, 90, 93, 91, 94, 93, 91, 94, 92, 95, 93, 91, 94, 92, 95, 93, 91, 94, 92, 95, 93, 91, 94, 92, 95, 93, 91, 94, 92, 95, 93, 91, 95, 93, 96, 94, 92, 95, 93, 96, 94, 92, 95, 93, 96, 94, 94, 87, 80, 73, 66, 59, 52], "B": [82, 80, 78, 81, 79, 82, 80, 79, 82, 80, 83, 81, 79, 82, 80, 83, 81, 79, 82, 80, 84, 82, 80, 83, 81, 84, 82, 80, 83, 81, 84, 82, 80, 83, 81, 85, 83, 81, 84, 82, 85, 83, 81, 84, 82, 85, 83, 81, 85, 83, 86, 84, 82, 85, 83, 86, 84, 82, 85, 83, 86, 84, 82, 86, 84, 87, 85, 83, 86, 84, 87, 85, 83, 86, 84, 87, 86, 84, 87, 85, 88, 86, 84, 86, 79, 72, 65, 58, 51, 44]};
+function add(parent,tag,text='',cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n}
+const text=(s,cls='sub')=>add(box,'p',s,cls);
+function openBox(t){$('title').textContent=t;$('body').replaceChildren();dial.showModal();return $('body')}
+function table(title,headers,rows){
+ const t=add(box,'table');add(t,'caption',title);const head=add(add(t,'thead'),'tr');
+ headers.forEach(h=>add(head,'th',h).scope='col');
+ const body=add(t,'tbody');for(const cells of rows){const tr=add(body,'tr');cells.forEach(s=>add(tr,'td',s))}return body;
+}
+function renewals(){
+ add(box,'h2','Which EMEA renewals show declining usage?');
+ text('Q1 2027 · Each simulated manager sees one renewal with declining usage. Exposure is the annual recurring revenue on those contracts.');
+ const cards=add(box,'div','','cards');
+ for(const user of r.renewals){
+  const d=user.flags[0],card=add(cards,'article');
+  add(card,'div',(user.profile==='A'?'Maya':'Noam')+' · '+user.renewing+' renewals','kicker');
+  add(card,'div',fmt(user.exposed)+' exposed','big');add(card,'b',d.name);
+  const v=series[user.profile],x=i=>8+484*i/89,y=n=>86-n*.8;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 500 98');
+  svg.setAttribute('role','img');svg.setAttribute('aria-label','Active users from '+d.first+' to '+d.last+', including 83 generated days and seven original synthetic days');
+  function mark(tag,attributes){const elem=document.createElementNS(svg.namespaceURI,tag);for(const [k,val] of Object.entries(attributes))elem.setAttribute(k,val);svg.append(elem)}
+  mark('rect',{x:x(83),y:4,width:500-x(83),height:92,fill:'#12211f',rx:4});
+  for(const n of [20,40,60,80,100])mark('line',{x1:8,y1:y(n),x2:492,y2:y(n),stroke:'#24302f'});
+  function draw(start,end,stroke,dash){mark('polyline',{points:v.map((n,i)=>x(i)+','+y(n)).slice(start,end).join(' '),stroke,fill:'none','stroke-dasharray':dash,'stroke-width':2.6,'stroke-linejoin':'round'})}
+  draw(0,84,'#a9b4b4','5 3');draw(83,90,'#82e7cc','none');
+  for(const i of [0,89])mark('circle',{cx:x(i),cy:y(v[i]),r:4,fill:i?'#82e7cc':'#a9b4b4'});
+  svg.style.display='block';svg.style.width='100%';card.append(svg);
+  const labels=add(card,'div','','flex small');add(labels,'span','7 Aug · Generated');add(labels,'span','29 Oct – 4 Nov · Original','mint');
+  const dl=add(card,'dl');
+  for(const [label,value] of [['Active users',d.first+' → '+d.last],['Renewal date',d.renewals[0].split(' · ')[1]],['Portfolio ARR',fmt(user.total)]]){
+   add(dl,'dt',label);add(dl,'dd',value)
+  }
+  let refs=add(card,'details');add(refs,'summary','Inspect source records');
+  for(const [k,v] of [['Renewal',d.renewals],['ARR',d.amounts],['Usage',d.usage]])add(refs,'p',k+' · '+v.join(' → '));
+ }
+ text('The 90-day comparison uses 83 generated days (dashed) and seven original synthetic days (solid). Declining usage does not establish churn.','notice');
+
+}
+function sales(revoked=false){
+ $('output').hidden=revoked;
+ box.replaceChildren();const s=r.sales;
+ add(box,'h2','Did Q3 bookings reach target?');
+ text('Combined bookings finished '+fmt(-s.summary.variance)+' below target. The white marker shows 100% attainment.');
+ let body=table('Q3 2026 · USD',['Region','Booked','Target','Attainment'],s.regions.map(x=>[x.region,fmt(x.booked),fmt(x.target),(100*x.booked/x.target).toFixed(1)+'%']));
+ [...body.rows].forEach((row,i)=>{const x=s.regions[i],bar=add(add(row.cells[3],'div','','track'),'div','','bar');
+ bar.style.width=100*x.booked/(x.target*1.1)+'%';if(x.variance<0)bar.style.background='#ffc98a'});
+ const line=add(box,'div','','flex wide');add(line,'h2',s.summary.deals+' slipped deals · '+fmt(s.summary.amount));
+ const b=add(line,'button',revoked?'Restore test document':'Revoke test document','cta');b.id='revoke';b.onclick=()=>{sales(!revoked);$('revoke').focus()};
+ text(revoked?'The email supporting Ainsley Financial was revoked. Regional totals are unchanged.':'Open deals over $1M moved from Q3 into Q4. The explanations use synthetic evidence.','small');
+ for(const d of s.deals){
+ const line=add(box,'div','','line');add(line,'b',d.account+' · '+fmt(d.amount));
+ const state=revoked?s.afterRevocation[d.id]:d.evidence.state;
+ const msg=state==='supported'?d.evidence.reason:state==='conflicting'?'Reason unknown. The sources disagree.':'Reason unknown. No accessible support.';
+ add(line,'p',msg,state==='supported'?'mint':'sub');
+ add(line,'small',d.id);
+ if(state!=='insufficient'){
+  const refs=add(line,'details');add(refs,'summary',d.evidence.citations.map(c=>c.id+' · '+c.label).join(' / '));
+  for(const c of d.evidence.citations)add(refs,'p',c.date+' · '+c.channel+' · '+c.claim);
+ }
+ }
+}
+function partner(next=false){
+ box.replaceChildren();const p=r.partner,ds=p.deals.deals,c=p.cases;
+ if(!next){
+  add(box,'h2','Show me margin per deal for Acme in H2.');
+  text(p.deals.explanation+' The channel user made zero calls to the mock SAP source.','notice');
+  table('Noam · Simulated Channel Sales · H2 2026',['Account','Close date','Deal value'],ds.map(x=>[x.name,x.close,fmt(x.valueUsd)]));
+  add(box,'button','Revoke one account and ask about P1 cases →','cta').onclick=()=>partner(true);
+ }else{
+  add(box,'h2','Which of those accounts have open P1 cases?');
+  text('Noam lost access to one account between turns. The lookup checked the '+c.permitted+' accounts he could still view.','notice');
+  add(box,'div',c.count+' cases across '+c.accounts+' accounts','big');
+  const body=table('Synthetic cases · Select a case to inspect its source',['Account','Case','Owner','State'],c.cases.map(x=>[ds.find(y=>y.account===x.account).name,'',x.owner,x.state]));
+  c.cases.forEach((x,i)=>{const a=add(body.rows[i].cells[1],'a',x.id);a.href=x.source;
+    const detail=add(box,'details');detail.id=x.id;add(detail,'summary',x.id+' · Synthetic source');
+    add(detail,'p',[x.account,x.priority,x.state,x.owner].join(' · '));
+    a.onclick=()=>{detail.open=true};});
+  add(box,'button','← Return to the first turn').onclick=()=>partner(false);
+ }
+ text('Test policy only · P1 must be explicit. Open and Working qualify. Arvelis High priority does not establish P1. Production reporting awaits an approved definition.','small line');
+}
+function select(i){$('output').hidden=false;active=i;box.replaceChildren();[...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));[renewals,sales,partner][i]()}
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>select(i));
+$('proof').onclick=()=>{
+ const b=openBox('What was verified');
+ add(b,'p','Three flows matched · 10 gateway decisions · 7 stored answers','mint');
+ add(b,'p','All seven saved GPT-5.2 answers were verified in four separate conversations. This check made no new model calls.');
+ add(b,'p','The operator read synthetic KQL and OneLake records and validated the Fabric IQ definition. The MCP gateway ran locally.');
+ add(b,'p','All 36 engineering graph paths matched the reference. The separate sales graph is still unavailable. The sales demo uses KQL and OneLake.');
+ add(b,'p','Channel test · '+r.partner.channelAudit.join(' → ')+'. No SAP lookup. A separate positive control called mock SAP once.');
+ add(b,'p','External source access, Entra isolation and production policy approval remain open. Work IQ evidence, partner assignments and cases are synthetic.','sub')
+};
+$('output').onclick=()=>{const b=openBox('Stored agent answers');const list=[r.previous,[r.answers.bookings,r.answers.slips],[r.answers.acme,r.answers.cases]][active];
+ add(b,'p','Original test responses, before any replay changes.','sub');for(const item of list)add(b,'p',item)};
+$('close').onclick=()=>dial.close();select(0);
+</script></html>

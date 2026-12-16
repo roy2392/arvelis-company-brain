@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Q3 sales review · Nuvei Brain</title>
+<style>
+:root{color-scheme:dark;--mint:#81e7cc;--sub:#aab5b6;--line:#282e30;--amber:#ffc382;background:#000;color:#f7f8f8;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,select{font:inherit;background:#0d1011;color:inherit;border:1px solid #354043;border-radius:9px;cursor:pointer;padding:8px 13px}button:hover,select:hover{background:#172322}button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}nav,main{width:min(1100px,91%);margin:auto}nav,.flex,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{padding:15px 0}.brand{font-weight:650;font-size:17px;color:var(--mint)}.brand span,small,p,footer{color:var(--sub);font-weight:400}main{padding:34px 0 24px}
+.kicker{color:var(--mint);letter-spacing:1.6px;font-size:12px;text-transform:uppercase;font-weight:650}
+h1{font-size:clamp(32px,4vw,50px);font-weight:570;letter-spacing:-.04em;line-height:1.13;margin:10px 0}
+h2{font-weight:530;font-size:23px;letter-spacing:-.02em}h3{font-size:18px;font-weight:540}small,footer{font-size:13px}
+#summary{margin:28px 0 35px;display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.region{background:#000;text-align:left;display:block;padding:18px 0;border:none;border-top:1px solid #42504e;border-bottom:1px solid var(--line);border-radius:0}
+.region .money{font-size:clamp(25px,3vw,35px);font-weight:500;letter-spacing:-1px}
+.up,.supported{color:var(--mint)}.down,.conflicting{color:var(--amber)}.insufficient{color:var(--sub)}
+.track{background:#22292b;height:9px;border-radius:4px;display:block;position:relative;margin:15px 0}
+.bar{background:currentColor;display:block;height:100%;border-radius:4px}
+.track:after{position:absolute;content:"";width:2px;height:19px;background:white;top:-5px;left:90.91%}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:4%;margin-top:20px}
+.deal{text-align:left;display:block;width:100%;background:#000;padding:14px 16px;margin-bottom:8px;border-color:var(--line)}
+.deal[aria-pressed=true]{border-color:#639b90;background:#0e1a18}.deal small{display:block;margin-top:6px}.deal .flex{font-size:16px}
+#evidence{padding:18px 22px;background:#0c0f10;border-radius:12px;border:1px solid var(--line)}
+#evidence h3{margin:6px 0}article{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+article small{display:block;margin-bottom:3px}footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px}
+dialog{background:#0b0e0f;color:inherit;max-width:min(92%,570px);max-height:80vh;border:1px solid #394744;border-radius:15px;padding:24px}dialog::backdrop{background:#000b}dialog p{margin:12px 0}dialog .flex{flex-wrap:wrap}dialog code{overflow-wrap:anywhere;font-size:12px;color:var(--mint)}
+#denied{padding:34px 0;min-height:250px}#denied p{margin:12px 0}#denied h2{color:var(--amber)}
+@media(max-width:760px){nav,main{width:90%}nav,.flex,footer{gap:7px}.brand{font-size:15px}.brand span{display:none}select{font-size:13px;max-width:63%}main{padding-top:22px}.grid,#summary{grid-template-columns:1fr;gap:10px}#summary{margin:23px 0}#evidence{padding:16px}.region{padding:12px 0}.deal{padding:12px}.deal .flex{font-size:14px}footer{align-items:start;flex-direction:column}dialog{padding:17px}h2{font-size:21px}}
+</style>
+<header><nav><div class="brand">Nuvei Brain <span> / Arvelis</span></div>
+<select aria-label="Simulated user" id="user"><option value="A">Maya · Sales Ops + Finance</option><option value="B">Noam · EMEA sales</option></select></nav></header>
+<main>
+<div class="kicker">Q3 2026 · Sales review</div>
+<h1>Did we hit our regional targets?</h1>
+<p>Saved Fabric results as of 4 November 2026. All records, evidence and roles are synthetic.</p>
+<section id="report">
+<div id="summary"></div>
+<h2>Which deals over $1M moved into Q4?</h2>
+<p id="intro"></p>
+<div class="grid"><div id="list"></div><div id="evidence" aria-live="polite"></div></div>
+</section>
+<section hidden id="denied"><h2>Regional review denied</h2><p>Noam’s simulated role covers assigned EMEA accounts. Regional bookings require Sales Ops and Finance access. The gateway stopped before querying sales records or evidence.</p><h3 id="own"></h3></section>
+<footer><span>Offline replay · Both simulated users are included in this file. Work IQ is disconnected.</span><button id="checks">Inspect access checks ↗</button></footer>
+</main>
+<dialog><div class="flex"><h2 id="heading"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<script>
+const data=/*DATA*/,r=data.review,$=id=>document.getElementById(id);
+const usd=n=>'$'+n.toLocaleString('en-US'), dialog=document.querySelector('dialog');
+function el(parent,tag,str='',cls=''){const n=document.createElement(tag);n.textContent=str;n.className=cls;parent.append(n);return n}
+function pair(parent,a,b,cls=''){const line=el(parent,'div','','flex');el(line,'span',a);el(line,'span',b,cls);return line}
+function show(title){$('heading').textContent=title;$('body').replaceChildren();dialog.showModal();return $('body')}
+$('close').onclick=()=>dialog.close();
+function region(row){
+ const box=el($('summary'),'button','','region'),c=row.variance>=0?'up':'down';
+ pair(box,row.region,(row.booked*100/row.target).toFixed(1)+'% attained',c);
+ const value=pair(box,usd(row.booked),(row.variance<0?'−':'+')+usd(Math.abs(row.variance)),c);
+ value.firstChild.className='money';
+ const track=el(box,'span','','track');el(track,'span','','bar '+c).style.width=row.booked*100/(1.1*row.target)+'%';
+ pair(box,'Target '+usd(row.target),row.records.length+' bookings ↗').style.color='var(--sub)';
+ box.onclick=()=>{const body=show(row.region+' bookings');el(body,'p',row.targetId+' · Target '+usd(row.target));
+ for(const rec of row.records){const a=el(body,'article');pair(a,rec.id,usd(rec.amount));el(a,'small',rec.opportunity+' · '+rec.date)}
+ el(body,'article','Booked '+usd(row.booked))};
+}
+const states={supported:'Supported',conflicting:'Conflicting',insufficient:'Insufficient'};
+const names={Email:'Email',TeamsMessages:'Teams',OneDriveAndSharePoint:'Notes'};
+function selectDeal(d,index){
+ [...$('list').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ const box=$('evidence'),e=d.evidence;box.replaceChildren();
+ el(box,'div','Synthetic evidence · '+states[e.state],'kicker '+e.state);
+ el(box,'h3',d.account);el(box,'small',d.id+' · '+d.original+' → '+d.current);
+ if(e.state!=='supported')el(box,'article',e.state==='conflicting'?'Sources give different explanations. No single cause is established.':'No accessible evidence supports a reason for the change.');
+ for(const c of e.citations){const a=el(box,'article');el(a,'small',[names[c.channel],c.id,c.date,c.label].join(' · '));el(a,'div',c.claim)}
+}
+function render(){
+ const allowed=$('user').value==='A';
+ $('report').hidden=!allowed;$('denied').hidden=allowed;
+ for(const id of ['list','evidence','summary'])$(id).replaceChildren();
+ $('intro').textContent='';$('own').textContent='';
+ if(!allowed){$('own').textContent='My Q1 renewal exposure · '+usd(data.renewals[1]);return}
+ r.regions.forEach(region);
+ $('intro').textContent=r.deals.length+' open deals worth '+usd(r.deals.reduce((a,d)=>a+d.amount,0))+'. Select a deal to inspect the evidence.';
+ r.deals.forEach((d,i)=>{const b=el($('list'),'button','','deal');pair(b,d.account,usd(d.amount));el(b,'small',d.region+' · '+states[d.evidence.state]+' evidence',d.evidence.state);b.onclick=()=>selectDeal(d,i)});
+ selectDeal(r.deals[0],0)
+}
+$('user').onchange=render;
+$('checks').onclick=()=>{
+ const b=show('Access checks'),a=$('user').value==='A';
+ el(b,'p','Local HTTP MCP · Simulated identity · '+(a?'Maya':'Noam'));
+ pair(b,'Regional review',a?'Allowed':data.control.status,a?'up':'down');
+ pair(b,'Restricted margin',data.margin[a?0:1],'down');
+ pair(b,'My Q1 renewal exposure',usd(data.renewals[a?0:1]));
+ el(b,'article','Fabric · Operator credentials');
+ el(b,'p',a?'The gateway checked the fixed KQL scope, validated the ontology, read five pinned OneLake tables and checked the scope again.':'The regional role check stopped this request before any Fabric read.');
+ if(a)el(b,'code','Ontology SHA-256 · '+r.definitionHash);
+ el(b,'article','Work IQ · Disabled');
+ el(b,'p','No delegated Work IQ grant was found for the four Arvelis applications checked. The example explanations are fictional. No Microsoft 365 content was read.');
+};
+render()
+</script></html>

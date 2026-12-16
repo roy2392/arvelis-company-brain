@@ -1,0 +1,15 @@
+{
+  "workspace": "3ec20a36-4a54-4c7a-b7f8-b9faf023d49f",
+  "lakehouse": "696d337b-1407-4c1d-ac42-409e66b71398",
+  "kqlDatabase": "55c4d1e6-6395-473d-8fe8-74f3241e7532",
+  "counts": {
+    "releases": 1,
+    "repositories": 2,
+    "work_items": 3,
+    "pull_requests": 1,
+    "changes": 2,
+    "pages": 2
+  },
+  "metadata": 11,
+  "snapshot": "0e45ab0add04944db422fa36920aaa23a27973cead00e24c9980ed19a758b281"
+}

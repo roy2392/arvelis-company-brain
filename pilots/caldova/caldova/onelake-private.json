@@ -1,0 +1,18 @@
+{
+  "lakehouse": "a2759026-0b65-4a32-865e-c64823ac3f57",
+  "workspace": "3ec20a36-4a54-4c7a-b7f8-b9faf023d49f",
+  "counts": {
+    "owners": 2,
+    "accounts": 25,
+    "contracts": 25,
+    "usage_daily": 2250,
+    "opportunities": 25,
+    "bookings": 13,
+    "targets": 2,
+    "routes": 7
+  },
+  "amounts": {
+    "A": 114000,
+    "B": 42000
+  }
+}

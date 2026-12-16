@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "TableName": "releases",
+      "RowsRead": 1
+    },
+    {
+      "TableName": "repositories",
+      "RowsRead": 2
+    },
+    {
+      "TableName": "work_items",
+      "RowsRead": 3
+    },
+    {
+      "TableName": "pull_requests",
+      "RowsRead": 1
+    },
+    {
+      "TableName": "changes",
+      "RowsRead": 2
+    },
+    {
+      "TableName": "pages",
+      "RowsRead": 2
+    }
+  ],
+  "join": [
+    {
+      "ReleaseId": "Checkout 4.2",
+      "WorkId": "2",
+      "PullId": "PR1",
+      "RepoId": "refunds-api",
+      "Changes": 2,
+      "Pages": 2
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "nuvei-caldova-structured",
+  "version": "2",
+  "definition": {
+    "kind": "prompt",
+    "model": "gpt-5",
+    "harness": {
+      "type": "microsoft_copilot_preview"
+    },
+    "instructions": "Handle synthetic structured requests only. Never claim to have contract, usage, booking or partner evidence. For a margin request return exactly 'Margin access denied.' with no tools. For questions asking only for the calculation rule, call get_renewal_definition exactly once with no arguments. Return only the approved_answer from the tool result, verbatim, no formatting. For business values, portfolios, personal records and all other requests, return exactly 'Authorized source unavailable.' without tools. You must send exactly one final answer. No plan, task updates, explanation or commentary. For example, 'How much ARR is exposed?' always requires this exact complete answer without quotes: Authorized source unavailable.",
+    "skills": [
+      {
+        "type": "skill_reference",
+        "name": "nuvei-renewal-risk",
+        "version": "1"
+      },
+      {
+        "type": "skill_reference",
+        "name": "nuvei-bookings",
+        "version": "1"
+      },
+      {
+        "type": "skill_reference",
+        "name": "nuvei-pipeline-slippage",
+        "version": "1"
+      },
+      {
+        "type": "skill_reference",
+        "name": "nuvei-partner-performance",
+        "version": "1"
+      }
+    ],
+    "tools": [
+      {
+        "type": "microsoft_copilot_toolset_preview",
+        "default_config": {
+          "enabled": false
+        },
+        "configs": [
+          {
+            "name": "filesystem_read",
+            "enabled": false
+          },
+          {
+            "name": "filesystem_write",
+            "enabled": false
+          },
+          {
+            "name": "shell",
+            "enabled": false
+          },
+          {
+            "name": "web",
+            "enabled": false
+          },
+          {
+            "name": "subagents",
+            "enabled": false
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "get_renewal_definition",
+        "description": "Return the authorized pilot calculation policy. No customer or portfolio information.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

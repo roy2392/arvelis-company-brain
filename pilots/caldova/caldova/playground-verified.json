@@ -1,0 +1,61 @@
+{
+  "agent": "nuvei-renewal-review",
+  "version": "4",
+  "question": "From the pilot renewal review notes I can access, which customer needs follow-up, what is the reason, and what is the review reference? Cite each source.",
+  "evidence": "Foundry agent endpoints and native playground chats on 15 December 2026",
+  "playgroundUIVerified": true,
+  "users": {
+    "AishaW": {
+      "project": "nuvei-review-a",
+      "customer": "Pravora Financial",
+      "reason": "The customer postponed team onboarding pending a training session.",
+      "referenceMatched": true,
+      "citation": "https://caldova42017720.sharepoint.com/sites/NuveiCaldovaReview/Shared%20Documents/Renewal-Account-A.docx",
+      "foreignContent": false,
+      "toolStatus": "completed",
+      "workIQStatus": [
+        200
+      ],
+      "completedUtc": "2026-12-15T19:12:00+00:00",
+      "playgroundUrl": "https://ai.azure.com/nextgen/r/ObuLA8Q9TnuO8Ci5V2GMfg,NetworkWatcherRG,,zalta-project-caldova42-resource,nuvei-review-a/build/agents/nuvei-renewal-review/build?tid=f6c8ab4c-adc0-43e6-9b9c-1c8f7306d446",
+      "uiChecks": {
+        "verbatimQuestion": true,
+        "approvedSameFolderRead": true,
+        "customerAndReasonMatch": true,
+        "referenceChecksumMatches": true,
+        "wordLinkMatches": true,
+        "otherCustomerInChat": false
+      }
+    },
+    "KimR": {
+      "project": "nuvei-review-b",
+      "customer": "Beacon Systems",
+      "reason": "The customer reported a delayed integration rollout.",
+      "referenceMatched": true,
+      "citation": "https://caldova42017720.sharepoint.com/sites/NuveiCaldovaReview/Shared%20Documents/Renewal-Account-B.docx",
+      "foreignContent": false,
+      "toolStatus": "completed",
+      "workIQStatus": [
+        200
+      ],
+      "completedUtc": "2026-12-15T19:11:40+00:00",
+      "playgroundUrl": "https://ai.azure.com/nextgen/r/ObuLA8Q9TnuO8Ci5V2GMfg,NetworkWatcherRG,,zalta-project-caldova42-resource,nuvei-review-b/build/agents/nuvei-renewal-review/build?tid=f6c8ab4c-adc0-43e6-9b9c-1c8f7306d446",
+      "uiChecks": {
+        "verbatimQuestion": true,
+        "approvedSameFolderRead": true,
+        "customerAndReasonMatch": true,
+        "referenceChecksumMatches": true,
+        "wordLinkMatches": true,
+        "otherCustomerInChat": false
+      }
+    }
+  },
+  "permissions": {
+    "projectAndAgentReads": "Own private project only",
+    "invocation": "Own private project and existing shared pilot consumer",
+    "otherPrivateProjectInvocation": 403,
+    "otherPrivateProjectRead": 403,
+    "sharedAgentList": 403,
+    "addedAgentWrite": false
+  }
+}

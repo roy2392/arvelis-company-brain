@@ -1,0 +1,144 @@
+{
+  "release": "hold",
+  "pilot": "limited synthetic",
+  "proposal": {
+    "skill": "renewal-risk",
+    "tool": "my_emea_renewals",
+    "term": "usage",
+    "version": 1,
+    "code": "coverage-omitted",
+    "count": 2,
+    "status": "review-only",
+    "scenario": "Flow 1",
+    "change": "Include generated and original day counts in the first renewal answer.",
+    "expected": "Readers can see the evidence window without a follow-up.",
+    "rollback": "Restore the prior release bundle and renewal-risk v1."
+  },
+  "drills": {
+    "source outage": "withheld",
+    "capacity paused": "withheld",
+    "stale ticket": "withheld before source",
+    "ACL change during read": "withheld",
+    "delayed grant": "newer revocation retained",
+    "model timeout": "no gateway call"
+  },
+  "baselineHash": "05e5b930c52d04e692296b90d1a03a266febe43160b4cc30a919e23deaf8fae1",
+  "candidateHash": "702f4644c4036621fbabbc18c0e34a0e684db3ebceeee3fa318540e7b1609936",
+  "baseline": {
+    "release": false,
+    "decision": "review required",
+    "missing": [
+      "domain",
+      "security"
+    ],
+    "failures": [],
+    "coverageNotices": 0,
+    "citationsMatched": 6,
+    "citationsExpected": 6,
+    "forbiddenCalls": 0,
+    "denied": 4,
+    "requests": 10,
+    "localP50ms": 3,
+    "localP95ms": 20,
+    "modelCalls": 0,
+    "modelCostUsd": 0
+  },
+  "candidate": {
+    "release": false,
+    "decision": "review required",
+    "missing": [
+      "domain",
+      "security"
+    ],
+    "failures": [],
+    "coverageNotices": 2,
+    "citationsMatched": 6,
+    "citationsExpected": 6,
+    "forbiddenCalls": 0,
+    "denied": 4,
+    "requests": 10,
+    "localP50ms": 3,
+    "localP95ms": 10,
+    "modelCalls": 0,
+    "modelCostUsd": 0
+  },
+  "negativeControl": {
+    "release": false,
+    "decision": "blocked",
+    "missing": [
+      "domain",
+      "security"
+    ],
+    "failures": [
+      "access or case drift",
+      "changed claim or citation",
+      "forbidden backend call",
+      "missing citation",
+      "sales or renewal drift",
+      "unauthorized disclosure"
+    ],
+    "coverageNotices": 1,
+    "citationsMatched": 3,
+    "citationsExpected": 6,
+    "forbiddenCalls": 1,
+    "denied": 4,
+    "requests": 10,
+    "localP50ms": 3,
+    "localP95ms": 10,
+    "modelCalls": 0,
+    "modelCostUsd": 0
+  },
+  "restored": {
+    "release": false,
+    "decision": "review required",
+    "missing": [
+      "domain",
+      "security"
+    ],
+    "failures": [],
+    "coverageNotices": 0,
+    "citationsMatched": 6,
+    "citationsExpected": 6,
+    "forbiddenCalls": 0,
+    "denied": 4,
+    "requests": 10,
+    "localP50ms": 4,
+    "localP95ms": 17,
+    "modelCalls": 0,
+    "modelCostUsd": 0
+  },
+  "restoredHash": "05e5b930c52d04e692296b90d1a03a266febe43160b4cc30a919e23deaf8fae1",
+  "liveChecks": {
+    "engineering": {
+      "paths": 36,
+      "sha256": "7c950ca16bc42d5394e1b8f48e9526bb34db275e6a74b48971e71c3b2a5f9c22",
+      "exactMatch": true,
+      "refresh": [
+        {
+          "state": "Completed",
+          "end": "2026-11-29T15:00:38.0407442"
+        }
+      ]
+    },
+    "projection": {
+      "refresh": [],
+      "state": "GraphNotQueryable"
+    },
+    "verify": {
+      "sha256": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+      "bindings": 8,
+      "joins": 5
+    },
+    "metadata": {
+      "events": 45,
+      "scopesMatched": 2,
+      "unknownRows": 0
+    },
+    "foundry": {
+      "version": "1",
+      "matches": true
+    },
+    "checkedAt": "2026-12-14T10:11:49.568915+00:00"
+  },
+  "runtimeChanged": false
+}

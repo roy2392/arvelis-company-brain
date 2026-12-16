@@ -1,0 +1,18 @@
+{
+  "bookings": {
+    "persona": "A", "skill": "bookings", "version": 1, "tool": "q3_sales_review",
+    "prompt": "What were Q3 2026 bookings versus target by region in USD?"
+  },
+  "slips": {
+    "persona": "A", "skill": "pipeline-slippage", "version": 1, "tool": "q3_sales_review",
+    "prompt": "Which open deals over USD 1 million slipped from Q3 2026 to Q4 and why?"
+  },
+  "acme": {
+    "persona": "B", "skill": "partner-performance", "version": 2, "tool": "acme_h2",
+    "prompt": "Show me margin per deal for partner Acme in H2 2026. Include permitted deal values if margin is restricted."
+  },
+  "cases": {
+    "persona": "B", "skill": "partner-performance", "version": 2, "tool": "acme_p1",
+    "prompt": "For partner Acme, which of those accounts have open P1 support cases? Recheck access in the partner-performance lookup."
+  }
+}

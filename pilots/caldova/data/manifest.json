@@ -1,0 +1,10 @@
+{
+  "scenarioId": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1",
+  "createdForDate": "2026-11-04",
+  "files": {
+    "customer_accounts.csv": "3d36cbbed2a62e314feeab89828169a98d8c93ab04224c31debf2bcda5e78ffc",
+    "CUSTOMER_CONTRACTS.csv": "ca4fccea8b31c700e42142b4520d66786eb000552aad0e886e523fd31b185658",
+    "CUSTOMER_HEALTH_DAILY.csv": "a3fa5d77c8c8cdaa8c411fecfcdd10620810acf75aa1d747a8e44ea10bbda155",
+    "RETENTION_SIGNALS.csv": "db3dbf797b1c3995fac43bc717ddc17ccd87e6e3b77b064b9d4884e9c565b274"
+  }
+}

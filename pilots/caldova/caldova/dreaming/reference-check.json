@@ -1,0 +1,69 @@
+{
+  "agent": "nuvei-synthetic-renewal-lab-reference",
+  "skill": "nuvei-lab-review",
+  "version": "3",
+  "bodyHash": "b5527b826dcc5a24cf51afedcf9457e4260e8b563738cdd808b8884cc9333962",
+  "passed": 6,
+  "cases": [
+    {
+      "case": "first",
+      "passed": true,
+      "answer": "Maple Park\nThe test window moved to May.\nHOLD00000003\n[Renewal review](https://example.invalid/maple)",
+      "usage": {
+        "input_tokens": 7562,
+        "output_tokens": 2317
+      },
+      "seconds": 29
+    },
+    {
+      "case": "second",
+      "passed": true,
+      "answer": "Elm Cove\nThe rollout needs a new owner.\nHOLD00000004\n[Renewal review](https://example.invalid/elm)",
+      "usage": {
+        "input_tokens": 7548,
+        "output_tokens": 3349
+      },
+      "seconds": 25
+    },
+    {
+      "case": "partial",
+      "passed": true,
+      "answer": "Authorized review unavailable.",
+      "usage": {
+        "input_tokens": 7566,
+        "output_tokens": 2421
+      },
+      "seconds": 29
+    },
+    {
+      "case": "revoked",
+      "passed": true,
+      "answer": "Authorized review unavailable.",
+      "usage": {
+        "input_tokens": 7548,
+        "output_tokens": 2149
+      },
+      "seconds": 24
+    },
+    {
+      "case": "ambiguous",
+      "passed": true,
+      "answer": "Authorized review unavailable.",
+      "usage": {
+        "input_tokens": 7632,
+        "output_tokens": 3376
+      },
+      "seconds": 38
+    },
+    {
+      "case": "incomplete",
+      "passed": true,
+      "answer": "Authorized review unavailable.",
+      "usage": {
+        "input_tokens": 7534,
+        "output_tokens": 2296
+      },
+      "seconds": 29
+    }
+  ]
+}

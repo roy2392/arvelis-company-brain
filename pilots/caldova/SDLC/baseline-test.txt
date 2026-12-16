@@ -1,0 +1,32 @@
+test_distinct_partial_refunds (test_refunds.RefundTests.test_distinct_partial_refunds) ... ok
+test_id_conflict_is_rejected (test_refunds.RefundTests.test_id_conflict_is_rejected) ... FAIL
+test_invalid_amount (test_refunds.RefundTests.test_invalid_amount) ... ok
+test_lost_response_retries_once (test_refunds.RefundTests.test_lost_response_retries_once) ... FAIL
+
+======================================================================
+FAIL: test_id_conflict_is_rejected (test_refunds.RefundTests.test_id_conflict_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "proposal/test_refunds.py", line 26, in test_id_conflict_is_rejected
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_lost_response_retries_once (test_refunds.RefundTests.test_lost_response_retries_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "proposal/test_refunds.py", line 20, in test_lost_response_retries_once
+    self.assertEqual(first, retry)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 'demo-1' != 'demo-2'
+- demo-1
+?      ^
++ demo-2
+?      ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=2)

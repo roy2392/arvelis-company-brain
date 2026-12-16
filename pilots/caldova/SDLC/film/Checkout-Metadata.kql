@@ -1,0 +1,22 @@
+// Recorded administrator comparisons in CheckoutSDLC. Each review at runtime reads one authorized pair.
+ReleaseMetadata
+| where ReleaseKey == 'Checkout 4.2' and SourceSystem == 'AzureDevOps'
+| where Term in ('bug', 'fix', 'story', 'acceptance')
+| where todatetime(CapturedUtc) <= now() and todatetime(ExpiresUtc) > now()
+| project AccessTag, Term, RecordKey, ToolRoute
+| order by AccessTag asc, Term asc
+
+ReleaseMetadata
+| where ReleaseKey == 'Checkout 4.2' and SourceSystem == 'AzureDevOps'
+| where Term in ('bug', 'fix', 'story', 'acceptance')
+| where todatetime(CapturedUtc) <= now() and todatetime(ExpiresUtc) > now()
+| project AccessTag, Term, RecordKey, Version = substring(SourceVersion, 0, 8),
+    CapturedUtc, ExpiresUtc
+| order by AccessTag asc, Term asc
+
+// The last two rows are offline page references. They do not participate in either live answer.
+ReleaseMetadata
+| where ReleaseKey == 'Checkout 4.2'
+| where Term in ('bug', 'fix', 'story', 'acceptance', 'runbook', 'checklist')
+| project SourceSystem, Term, RecordKey, AccessTag, ToolRoute, Relationships
+| order by SourceSystem asc, AccessTag asc, Term asc

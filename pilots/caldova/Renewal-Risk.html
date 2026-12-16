@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Renewal risk · Nuvei Brain</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f7f8;--sub:#a6adb2;--line:#26292b;--color:#77e0c6;--panel:#0c0e0f;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:#000;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,select{font:inherit;color:inherit;border:1px solid #343839;background:#101112;padding:8px 14px;border-radius:9px;cursor:pointer;transition:background .18s,transform .18s}
+button:hover,select:hover{background:#1b2020}
+button:active{transform:scale(.982)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--color);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}
+.wrap{width:min(1180px,91%);margin:auto}
+.flex,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{min-height:76px}
+.brand{display:flex;gap:11px;align-items:center;font-size:19px;letter-spacing:-.65px;font-weight:620}
+.label,small,.muted,footer{color:var(--sub);font-size:13px}
+.label{font-size:11px;font-weight:560;letter-spacing:1.45px;text-transform:uppercase}
+.text{background:none;border:0;color:var(--color);padding:6px 0;border-radius:2px;font-size:14px}
+.text:hover{background:none;text-decoration:underline}
+#how{font-size:14px}
+main{padding:43px 0 22px}
+h1{font-size:clamp(34px,3vw,46px);letter-spacing:-1.8px;line-height:1.22;font-weight:550}
+h2{font-size:25px;letter-spacing:-.85px;line-height:1.3;font-weight:550}
+h3{font-size:17px;letter-spacing:-.35px;font-weight:550}
+select{padding-right:28px;font-size:16px;font-weight:520}
+#intro{font-size:17px;margin-top:10px;color:#c0c5c7}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5.5%;margin-top:36px;align-items:start}
+#amount{font-size:clamp(54px,5vw,78px);letter-spacing:-3.6px;font-weight:500;line-height:1.2}
+#explain{color:#ccd1d4;margin:8px 0 24px;font-size:16px}
+strong{font-weight:580}
+#fraction{color:var(--color)}
+.track{background:#26292b;height:7px;border-radius:4px;overflow:hidden}
+#bar{height:100%;background:var(--color);border-radius:inherit}
+.tabs{margin:33px 0 8px;border-bottom:1px solid var(--line);display:flex;gap:27px}
+.tabs button{font-size:14px;background:none;border:0;border-radius:0;border-bottom:2px solid transparent;padding:11px 0;color:var(--sub)}
+.tabs button[aria-pressed=true]{border-color:var(--color);color:var(--ink)}
+.row,.labels{display:grid;grid-template-columns:minmax(0,1fr) 21% 21% 14px;gap:10px;align-items:center;width:100%;text-align:right;padding:17px 14px;font-size:15px}
+.row{background:none;border:1px solid transparent;margin:2px 0}
+.row:hover{background:#101212}
+.row[aria-pressed=true]{border-color:#30534b;background:#0c1b17}
+.row span:first-child,.labels span:first-child{text-align:left;overflow-wrap:anywhere}
+.row small{display:block;margin-top:3px;font-size:12px}
+.row b{font-weight:530}
+.row span:last-child{font-size:20px;color:var(--sub)}
+.down,.row[aria-pressed=true] span:last-child{color:var(--color)}
+.labels{color:var(--sub);font-size:12px;padding-block:10px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:27px 30px;min-width:0;position:sticky;top:18px}
+aside h2{margin:8px 0 4px}
+.graph-title{margin:28px 0 0}
+.chart{display:block;width:100%;margin:6px 0 19px;overflow:visible}
+.caption{color:var(--sub);font-size:13px;margin-top:5px}
+.note{border-top:1px solid var(--line);padding:19px 0 10px}
+.note p{margin-top:6px;color:#c7cccf;font-size:14px}
+footer{margin:32px 0 0;padding:18px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+dialog{width:min(570px,93%);border:1px solid #363b3b;color:var(--ink);border-radius:18px;background:#101213;padding:26px 30px;max-height:88dvh}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+dialog p{font-size:15px;color:#c8ced0;margin:8px 0 18px}
+dialog h3{margin-top:20px}
+dialog button{font-size:13px}
+code{font-size:12px;color:var(--color);overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{text-align:left;font-size:13px;padding:8px 3px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+#body button{background:var(--color);color:#061611;margin:8px 0 0;font-weight:600}
+@media(max-width:880px){.grid{grid-template-columns:1fr;gap:26px}aside{position:static}.wrap{width:min(92%,660px)}main{padding-top:26px}.row{padding-block:12px}}
+@media(max-width:560px){.stamp{display:none}nav{min-height:64px}#intro{font-size:15px}.grid{margin-top:25px}#amount{font-size:52px}.labels,.row{grid-template-columns:minmax(0,1fr) 20% 22% 8px;font-size:13px;padding-inline:8px;gap:6px}.labels{font-size:11px}.row small{font-size:11px}aside,dialog{padding:20px}#explain{font-size:14px}#how,select{font-size:13px;padding:8px 10px}h1{font-size:30px}.tabs{margin-top:19px}.tabs button{font-size:13px}.brand{font-size:17px}footer{gap:5px}h2{font-size:21px}.graph-title{margin-top:22px}}
+</style>
+<header><nav class="wrap">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#77e0c6" stroke-width="2.2" fill="none" stroke-linejoin="round"><path d="m3 10 13-7 13 7-13 7zM3 16l13 7 13-7M3 22l13 7 13-7"/></g></svg>Nuvei Brain</div>
+<div class="flex"><span class="muted stamp">Arvelis · Synthetic snapshot</span><button id="how">How it works</button></div>
+</nav></header>
+<main class="wrap">
+<div class="flex"><h1>Renewal risk</h1><select id="period" aria-label="Renewal quarter"></select></div>
+<p id="intro">Which renewing accounts had fewer active users on 4 Nov than on 29 Oct?</p>
+<div class="grid">
+<section aria-label="Portfolio">
+<div aria-live="polite"><div class="label">Synthetic ARR with declining usage</div>
+<div id="amount"></div>
+<p id="explain"></p></div>
+<div class="track"><div id="bar"></div></div>
+<div class="tabs"><button id="down"></button><button id="all"></button></div>
+<div class="labels"><span>Account / renewal</span><span>Usage</span><span>ARR</span><span></span></div>
+<div id="list"></div>
+</section>
+<aside id="detail" tabindex="-1" aria-live="polite"></aside>
+</div>
+<footer><span>Arvelis · Synthetic data as of 4 Nov 2026 · No regional filter</span><button class="text" id="scope">Can I see my EMEA accounts over 90 days? ↗</button></footer>
+</main>
+<dialog id="modal" aria-labelledby="title"><div class="flex"><h2 id="title"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<script>
+const data={"quarters": {"Q1 2027": {"quarter": "Q1 2027", "asOf": "2026-11-04", "scenario": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1", "scope": "all", "requestedDays": 7, "availableDays": 7, "status": "synthetic", "dates": ["2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"], "rows": [{"id": "acct-31", "name": "Pravora Financial", "accountRef": "customer_accounts.csv#L14", "contracts": [{"id": "demo-contract-acct-31", "renewal": "2027-01-03", "arr": 114000, "ref": "CUSTOMER_CONTRACTS.csv#L14"}], "arr": 114000, "active": [94, 87, 80, 73, 66, 59, 52], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L86", "CUSTOMER_HEALTH_DAILY.csv#L87", "CUSTOMER_HEALTH_DAILY.csv#L88", "CUSTOMER_HEALTH_DAILY.csv#L89", "CUSTOMER_HEALTH_DAILY.csv#L90", "CUSTOMER_HEALTH_DAILY.csv#L91", "CUSTOMER_HEALTH_DAILY.csv#L92"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L14"}, "change": -42, "declining": true}, {"id": "acct-26", "name": "Beacon Systems", "accountRef": "customer_accounts.csv#L10", "contracts": [{"id": "demo-contract-acct-26", "renewal": "2027-02-02", "arr": 42000, "ref": "CUSTOMER_CONTRACTS.csv#L10"}], "arr": 42000, "active": [86, 79, 72, 65, 58, 51, 44], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L58", "CUSTOMER_HEALTH_DAILY.csv#L59", "CUSTOMER_HEALTH_DAILY.csv#L60", "CUSTOMER_HEALTH_DAILY.csv#L61", "CUSTOMER_HEALTH_DAILY.csv#L62", "CUSTOMER_HEALTH_DAILY.csv#L63", "CUSTOMER_HEALTH_DAILY.csv#L64"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L10"}, "change": -42, "declining": true}, {"id": "acct-359", "name": "Weathered Cloud", "accountRef": "customer_accounts.csv#L15", "contracts": [{"id": "demo-contract-acct-359", "renewal": "2027-02-02", "arr": 132000, "ref": "CUSTOMER_CONTRACTS.csv#L15"}], "arr": 132000, "active": [96, 98, 100, 102, 104, 106, 108], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L93", "CUSTOMER_HEALTH_DAILY.csv#L94", "CUSTOMER_HEALTH_DAILY.csv#L95", "CUSTOMER_HEALTH_DAILY.csv#L96", "CUSTOMER_HEALTH_DAILY.csv#L97", "CUSTOMER_HEALTH_DAILY.csv#L98", "CUSTOMER_HEALTH_DAILY.csv#L99"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L15"}, "change": 12, "declining": false}, {"id": "acct-446", "name": "Pebblewood Technologies", "accountRef": "customer_accounts.csv#L20", "contracts": [{"id": "demo-contract-acct-446", "renewal": "2027-02-02", "arr": 96000, "ref": "CUSTOMER_CONTRACTS.csv#L20"}], "arr": 96000, "active": [106, 108, 110, 112, 114, 116, 118], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L128", "CUSTOMER_HEALTH_DAILY.csv#L129", "CUSTOMER_HEALTH_DAILY.csv#L130", "CUSTOMER_HEALTH_DAILY.csv#L131", "CUSTOMER_HEALTH_DAILY.csv#L132", "CUSTOMER_HEALTH_DAILY.csv#L133", "CUSTOMER_HEALTH_DAILY.csv#L134"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L20"}, "change": 12, "declining": false}, {"id": "acct-441", "name": "Basaltpeak Holdings", "accountRef": "customer_accounts.csv#L19", "contracts": [{"id": "demo-contract-acct-441", "renewal": "2027-01-03", "arr": 78000, "ref": "CUSTOMER_CONTRACTS.csv#L19"}], "arr": 78000, "active": [104, 106, 108, 110, 112, 114, 116], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L121", "CUSTOMER_HEALTH_DAILY.csv#L122", "CUSTOMER_HEALTH_DAILY.csv#L123", "CUSTOMER_HEALTH_DAILY.csv#L124", "CUSTOMER_HEALTH_DAILY.csv#L125", "CUSTOMER_HEALTH_DAILY.csv#L126", "CUSTOMER_HEALTH_DAILY.csv#L127"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L19"}, "change": 12, "declining": false}, {"id": "acct-15", "name": "Mosswood Capital", "accountRef": "customer_accounts.csv#L5", "contracts": [{"id": "demo-contract-acct-15", "renewal": "2027-02-02", "arr": 78000, "ref": "CUSTOMER_CONTRACTS.csv#L5"}], "arr": 78000, "active": [76, 78, 80, 82, 84, 86, 88], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L23", "CUSTOMER_HEALTH_DAILY.csv#L24", "CUSTOMER_HEALTH_DAILY.csv#L25", "CUSTOMER_HEALTH_DAILY.csv#L26", "CUSTOMER_HEALTH_DAILY.csv#L27", "CUSTOMER_HEALTH_DAILY.csv#L28", "CUSTOMER_HEALTH_DAILY.csv#L29"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L5"}, "change": 12, "declining": false}, {"id": "acct-76", "name": "Reedglen Credit Union", "accountRef": "customer_accounts.csv#L25", "contracts": [{"id": "demo-contract-acct-76", "renewal": "2027-02-02", "arr": 60000, "ref": "CUSTOMER_CONTRACTS.csv#L25"}], "arr": 60000, "active": [116, 118, 120, 122, 124, 126, 128], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L163", "CUSTOMER_HEALTH_DAILY.csv#L164", "CUSTOMER_HEALTH_DAILY.csv#L165", "CUSTOMER_HEALTH_DAILY.csv#L166", "CUSTOMER_HEALTH_DAILY.csv#L167", "CUSTOMER_HEALTH_DAILY.csv#L168", "CUSTOMER_HEALTH_DAILY.csv#L169"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L25"}, "change": 12, "declining": false}, {"id": "acct-134", "name": "Sunbeam Health System", "accountRef": "customer_accounts.csv#L4", "contracts": [{"id": "demo-contract-acct-134", "renewal": "2027-01-03", "arr": 60000, "ref": "CUSTOMER_CONTRACTS.csv#L4"}], "arr": 60000, "active": [74, 76, 78, 80, 82, 84, 86], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L16", "CUSTOMER_HEALTH_DAILY.csv#L17", "CUSTOMER_HEALTH_DAILY.csv#L18", "CUSTOMER_HEALTH_DAILY.csv#L19", "CUSTOMER_HEALTH_DAILY.csv#L20", "CUSTOMER_HEALTH_DAILY.csv#L21", "CUSTOMER_HEALTH_DAILY.csv#L22"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L4"}, "change": 12, "declining": false}, {"id": "acct-56", "name": "Lumaris Bank", "accountRef": "customer_accounts.csv#L24", "contracts": [{"id": "demo-contract-acct-56", "renewal": "2027-01-03", "arr": 42000, "ref": "CUSTOMER_CONTRACTS.csv#L24"}], "arr": 42000, "active": [114, 116, 118, 120, 122, 124, 126], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L156", "CUSTOMER_HEALTH_DAILY.csv#L157", "CUSTOMER_HEALTH_DAILY.csv#L158", "CUSTOMER_HEALTH_DAILY.csv#L159", "CUSTOMER_HEALTH_DAILY.csv#L160", "CUSTOMER_HEALTH_DAILY.csv#L161", "CUSTOMER_HEALTH_DAILY.csv#L162"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L24"}, "change": 12, "declining": false}, {"id": "acct-252", "name": "Windward Financial", "accountRef": "customer_accounts.csv#L9", "contracts": [{"id": "demo-contract-acct-252", "renewal": "2027-01-03", "arr": 24000, "ref": "CUSTOMER_CONTRACTS.csv#L9"}], "arr": 24000, "active": [84, 86, 88, 90, 92, 94, 96], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L51", "CUSTOMER_HEALTH_DAILY.csv#L52", "CUSTOMER_HEALTH_DAILY.csv#L53", "CUSTOMER_HEALTH_DAILY.csv#L54", "CUSTOMER_HEALTH_DAILY.csv#L55", "CUSTOMER_HEALTH_DAILY.csv#L56", "CUSTOMER_HEALTH_DAILY.csv#L57"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L9"}, "change": 12, "declining": false}], "count": 10, "declining": 2, "exposed": 156000, "total": 726000}, "Q2 2027": {"quarter": "Q2 2027", "asOf": "2026-11-04", "scenario": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1", "scope": "all", "requestedDays": 7, "availableDays": 7, "status": "synthetic", "dates": ["2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"], "rows": [{"id": "acct-19", "name": "Cortara Brands", "accountRef": "customer_accounts.csv#L6", "contracts": [{"id": "demo-contract-acct-19", "renewal": "2027-05-03", "arr": 96000, "ref": "CUSTOMER_CONTRACTS.csv#L6"}], "arr": 96000, "active": [78, 71, 64, 57, 50, 43, 36], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L30", "CUSTOMER_HEALTH_DAILY.csv#L31", "CUSTOMER_HEALTH_DAILY.csv#L32", "CUSTOMER_HEALTH_DAILY.csv#L33", "CUSTOMER_HEALTH_DAILY.csv#L34", "CUSTOMER_HEALTH_DAILY.csv#L35", "CUSTOMER_HEALTH_DAILY.csv#L36"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L6"}, "change": -42, "declining": true}, {"id": "acct-86", "name": "Summit Payments", "accountRef": "customer_accounts.csv#L26", "contracts": [{"id": "demo-contract-acct-86", "renewal": "2027-05-03", "arr": 78000, "ref": "CUSTOMER_CONTRACTS.csv#L26"}], "arr": 78000, "active": [118, 111, 104, 97, 90, 83, 76], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L170", "CUSTOMER_HEALTH_DAILY.csv#L171", "CUSTOMER_HEALTH_DAILY.csv#L172", "CUSTOMER_HEALTH_DAILY.csv#L173", "CUSTOMER_HEALTH_DAILY.csv#L174", "CUSTOMER_HEALTH_DAILY.csv#L175", "CUSTOMER_HEALTH_DAILY.csv#L176"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L26"}, "change": -42, "declining": true}, {"id": "acct-481", "name": "Bright Health", "accountRef": "customer_accounts.csv#L21", "contracts": [{"id": "demo-contract-acct-481", "renewal": "2027-05-03", "arr": 114000, "ref": "CUSTOMER_CONTRACTS.csv#L21"}], "arr": 114000, "active": [108, 110, 112, 114, 116, 118, 120], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L135", "CUSTOMER_HEALTH_DAILY.csv#L136", "CUSTOMER_HEALTH_DAILY.csv#L137", "CUSTOMER_HEALTH_DAILY.csv#L138", "CUSTOMER_HEALTH_DAILY.csv#L139", "CUSTOMER_HEALTH_DAILY.csv#L140", "CUSTOMER_HEALTH_DAILY.csv#L141"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L21"}, "change": 12, "declining": false}, {"id": "acct-278", "name": "Ainsley Financial", "accountRef": "customer_accounts.csv#L11", "contracts": [{"id": "demo-contract-acct-278", "renewal": "2027-05-03", "arr": 60000, "ref": "CUSTOMER_CONTRACTS.csv#L11"}], "arr": 60000, "active": [88, 90, 92, 94, 96, 98, 100], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L65", "CUSTOMER_HEALTH_DAILY.csv#L66", "CUSTOMER_HEALTH_DAILY.csv#L67", "CUSTOMER_HEALTH_DAILY.csv#L68", "CUSTOMER_HEALTH_DAILY.csv#L69", "CUSTOMER_HEALTH_DAILY.csv#L70", "CUSTOMER_HEALTH_DAILY.csv#L71"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L11"}, "change": 12, "declining": false}, {"id": "acct-376", "name": "Luceris Logistics", "accountRef": "customer_accounts.csv#L16", "contracts": [{"id": "demo-contract-acct-376", "renewal": "2027-05-03", "arr": 24000, "ref": "CUSTOMER_CONTRACTS.csv#L16"}], "arr": 24000, "active": [98, 100, 102, 104, 106, 108, 110], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L100", "CUSTOMER_HEALTH_DAILY.csv#L101", "CUSTOMER_HEALTH_DAILY.csv#L102", "CUSTOMER_HEALTH_DAILY.csv#L103", "CUSTOMER_HEALTH_DAILY.csv#L104", "CUSTOMER_HEALTH_DAILY.csv#L105", "CUSTOMER_HEALTH_DAILY.csv#L106"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L16"}, "change": 12, "declining": false}], "count": 5, "declining": 2, "exposed": 174000, "total": 372000}, "Q4 2026": {"quarter": "Q4 2026", "asOf": "2026-11-04", "scenario": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1", "scope": "all", "requestedDays": 7, "availableDays": 7, "status": "synthetic", "dates": ["2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"], "rows": [{"id": "acct-493", "name": "Cairn Group", "accountRef": "customer_accounts.csv#L22", "contracts": [{"id": "demo-contract-acct-493", "renewal": "2026-11-18", "arr": 132000, "ref": "CUSTOMER_CONTRACTS.csv#L22"}], "arr": 132000, "active": [110, 103, 96, 89, 82, 75, 68], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L142", "CUSTOMER_HEALTH_DAILY.csv#L143", "CUSTOMER_HEALTH_DAILY.csv#L144", "CUSTOMER_HEALTH_DAILY.csv#L145", "CUSTOMER_HEALTH_DAILY.csv#L146", "CUSTOMER_HEALTH_DAILY.csv#L147", "CUSTOMER_HEALTH_DAILY.csv#L148"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L22"}, "change": -42, "declining": true}, {"id": "acct-429", "name": "Allerton Worldwide", "accountRef": "customer_accounts.csv#L18", "contracts": [{"id": "demo-contract-acct-429", "renewal": "2026-12-04", "arr": 60000, "ref": "CUSTOMER_CONTRACTS.csv#L18"}], "arr": 60000, "active": [102, 95, 88, 81, 74, 67, 60], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L114", "CUSTOMER_HEALTH_DAILY.csv#L115", "CUSTOMER_HEALTH_DAILY.csv#L116", "CUSTOMER_HEALTH_DAILY.csv#L117", "CUSTOMER_HEALTH_DAILY.csv#L118", "CUSTOMER_HEALTH_DAILY.csv#L119", "CUSTOMER_HEALTH_DAILY.csv#L120"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L18"}, "change": -42, "declining": true}, {"id": "acct-127", "name": "Modulon Systems", "accountRef": "customer_accounts.csv#L2", "contracts": [{"id": "demo-contract-acct-127", "renewal": "2026-11-18", "arr": 24000, "ref": "CUSTOMER_CONTRACTS.csv#L2"}], "arr": 24000, "active": [70, 63, 56, 49, 42, 35, 28], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L2", "CUSTOMER_HEALTH_DAILY.csv#L3", "CUSTOMER_HEALTH_DAILY.csv#L4", "CUSTOMER_HEALTH_DAILY.csv#L5", "CUSTOMER_HEALTH_DAILY.csv#L6", "CUSTOMER_HEALTH_DAILY.csv#L7", "CUSTOMER_HEALTH_DAILY.csv#L8"], "signal": {"text": "Synthetic scenario: customer asks for a resolution before the next renewal.", "ref": "RETENTION_SIGNALS.csv#L2"}, "change": -42, "declining": true}, {"id": "acct-233", "name": "Fieldcrest Technologies", "accountRef": "customer_accounts.csv#L8", "contracts": [{"id": "demo-contract-acct-233", "renewal": "2026-12-04", "arr": 132000, "ref": "CUSTOMER_CONTRACTS.csv#L8"}], "arr": 132000, "active": [82, 84, 86, 88, 90, 92, 94], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L44", "CUSTOMER_HEALTH_DAILY.csv#L45", "CUSTOMER_HEALTH_DAILY.csv#L46", "CUSTOMER_HEALTH_DAILY.csv#L47", "CUSTOMER_HEALTH_DAILY.csv#L48", "CUSTOMER_HEALTH_DAILY.csv#L49", "CUSTOMER_HEALTH_DAILY.csv#L50"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L8"}, "change": 12, "declining": false}, {"id": "acct-205", "name": "Hartwell Partners", "accountRef": "customer_accounts.csv#L7", "contracts": [{"id": "demo-contract-acct-205", "renewal": "2026-11-18", "arr": 114000, "ref": "CUSTOMER_CONTRACTS.csv#L7"}], "arr": 114000, "active": [80, 82, 84, 86, 88, 90, 92], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L37", "CUSTOMER_HEALTH_DAILY.csv#L38", "CUSTOMER_HEALTH_DAILY.csv#L39", "CUSTOMER_HEALTH_DAILY.csv#L40", "CUSTOMER_HEALTH_DAILY.csv#L41", "CUSTOMER_HEALTH_DAILY.csv#L42", "CUSTOMER_HEALTH_DAILY.csv#L43"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L7"}, "change": 12, "declining": false}, {"id": "acct-309", "name": "Renshaw Market", "accountRef": "customer_accounts.csv#L13", "contracts": [{"id": "demo-contract-acct-309", "renewal": "2026-12-04", "arr": 96000, "ref": "CUSTOMER_CONTRACTS.csv#L13"}], "arr": 96000, "active": [92, 94, 96, 98, 100, 102, 104], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L79", "CUSTOMER_HEALTH_DAILY.csv#L80", "CUSTOMER_HEALTH_DAILY.csv#L81", "CUSTOMER_HEALTH_DAILY.csv#L82", "CUSTOMER_HEALTH_DAILY.csv#L83", "CUSTOMER_HEALTH_DAILY.csv#L84", "CUSTOMER_HEALTH_DAILY.csv#L85"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L13"}, "change": 12, "declining": false}, {"id": "acct-298", "name": "Trefoil Technologies", "accountRef": "customer_accounts.csv#L12", "contracts": [{"id": "demo-contract-acct-298", "renewal": "2026-11-18", "arr": 78000, "ref": "CUSTOMER_CONTRACTS.csv#L12"}], "arr": 78000, "active": [90, 92, 94, 96, 98, 100, 102], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L72", "CUSTOMER_HEALTH_DAILY.csv#L73", "CUSTOMER_HEALTH_DAILY.csv#L74", "CUSTOMER_HEALTH_DAILY.csv#L75", "CUSTOMER_HEALTH_DAILY.csv#L76", "CUSTOMER_HEALTH_DAILY.csv#L77", "CUSTOMER_HEALTH_DAILY.csv#L78"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L12"}, "change": 12, "declining": false}, {"id": "acct-131", "name": "Seraphis Holdings", "accountRef": "customer_accounts.csv#L3", "contracts": [{"id": "demo-contract-acct-131", "renewal": "2026-12-04", "arr": 42000, "ref": "CUSTOMER_CONTRACTS.csv#L3"}], "arr": 42000, "active": [72, 74, 76, 78, 80, 82, 84], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L9", "CUSTOMER_HEALTH_DAILY.csv#L10", "CUSTOMER_HEALTH_DAILY.csv#L11", "CUSTOMER_HEALTH_DAILY.csv#L12", "CUSTOMER_HEALTH_DAILY.csv#L13", "CUSTOMER_HEALTH_DAILY.csv#L14", "CUSTOMER_HEALTH_DAILY.csv#L15"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L3"}, "change": 12, "declining": false}, {"id": "acct-386", "name": "Snowfall Distribution", "accountRef": "customer_accounts.csv#L17", "contracts": [{"id": "demo-contract-acct-386", "renewal": "2026-11-18", "arr": 42000, "ref": "CUSTOMER_CONTRACTS.csv#L17"}], "arr": 42000, "active": [100, 102, 104, 106, 108, 110, 112], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L107", "CUSTOMER_HEALTH_DAILY.csv#L108", "CUSTOMER_HEALTH_DAILY.csv#L109", "CUSTOMER_HEALTH_DAILY.csv#L110", "CUSTOMER_HEALTH_DAILY.csv#L111", "CUSTOMER_HEALTH_DAILY.csv#L112", "CUSTOMER_HEALTH_DAILY.csv#L113"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L17"}, "change": 12, "declining": false}, {"id": "acct-498", "name": "Lucida Software", "accountRef": "customer_accounts.csv#L23", "contracts": [{"id": "demo-contract-acct-498", "renewal": "2026-12-04", "arr": 24000, "ref": "CUSTOMER_CONTRACTS.csv#L23"}], "arr": 24000, "active": [112, 114, 116, 118, 120, 122, 124], "refs": ["CUSTOMER_HEALTH_DAILY.csv#L149", "CUSTOMER_HEALTH_DAILY.csv#L150", "CUSTOMER_HEALTH_DAILY.csv#L151", "CUSTOMER_HEALTH_DAILY.csv#L152", "CUSTOMER_HEALTH_DAILY.csv#L153", "CUSTOMER_HEALTH_DAILY.csv#L154", "CUSTOMER_HEALTH_DAILY.csv#L155"], "signal": {"text": "Synthetic scenario: customer requests product improvements; no cancellation intent assumed.", "ref": "RETENTION_SIGNALS.csv#L23"}, "change": 12, "declining": false}], "count": 10, "declining": 3, "exposed": 216000, "total": 744000}}, "full": {"quarter": "Q1 2027", "asOf": "2026-11-04", "scenario": "ARVELIS_SYNTHETIC_RETENTION_20261104_V1", "scope": "my-emea", "requestedDays": 90, "availableDays": 7, "status": "unavailable", "reasons": ["Account owner and region are unavailable. Personal EMEA scope cannot be verified.", "Only seven daily observations per account are available, from 29 Oct to 4 Nov 2026."]}};
+const el=id=>document.getElementById(id);
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const dateLabel=(s,short=false)=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:short?undefined:'numeric',timeZone:'UTC'});
+const change=r=>r.active[0]===0?'From zero':(r.change<0?'−':r.change>0?'+':'')+Math.abs(100*r.change/r.active[0]).toFixed(1)+'%';
+let report,current,all=false;
+function chart(r){
+  const high=Math.ceil(Math.max(...r.active,1)/20)*20;
+  const x=i=>38+61*i,y=v=>172-138*v/high;
+  return '<svg class="chart" viewBox="0 0 442 210" role="img" aria-label="Daily active users, '+r.active.join(', ')+'">'+
+    [0,high/2,high].map(v=>'<path d="M30 '+y(v)+'H425" stroke="#2c3031" stroke-dasharray="3 4"/><text x="0" y="'+(y(v)+4)+'" font-size="12" fill="#9ca5a8">'+v+'</text>').join('')+
+    '<polyline stroke="#77e0c6" stroke-width="2.6" fill="none" points="'+r.active.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+
+    r.active.map((v,i)=>'<g text-anchor="middle"><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4.3" stroke="#0c0e0f" stroke-width="2" fill="#77e0c6"/><text x="'+x(i)+'" y="'+(y(v)-13)+'" fill="#f8fafb" font-size="14">'+v+'</text><text x="'+x(i)+'" y="197" fill="#abb1b5" font-size="12">'+dateLabel(report.dates[i],true)+'</text></g>').join('')+'</svg>';
+}
+function show(title,body){
+  el('title').textContent=title;
+  el('body').innerHTML=body;
+  el('modal').showModal();
+  el('modal').scrollTop=0;
+}
+function sources(){
+  const r=current;
+  show('Source records','<h3>'+escapeText(r.name)+'</h3><p>'+escapeText(r.id)+' · <code>'+escapeText(r.accountRef)+'</code></p>'+
+    r.contracts.map(c=>'<p>'+escapeText(c.id)+' · '+money(c.arr)+' · '+dateLabel(c.renewal)+'<br><code>'+escapeText(c.ref)+'</code></p>').join('')+
+    '<h3>Daily active users</h3><code>CUSTOMER_HEALTH_DAILY.csv</code><table><thead><tr><th>Date</th><th>Users</th><th>CSV line</th></tr></thead><tbody>'+
+    r.active.map((v,i)=>'<tr><td>'+dateLabel(report.dates[i])+'</td><td>'+v+'</td><td>'+escapeText(r.refs[i].split('#L')[1])+'</td></tr>').join('')+
+    '</tbody></table>'+(r.signal?'<h3>Retention signal</h3><p>'+escapeText(r.signal.text)+'<br><code>'+escapeText(r.signal.ref)+'</code></p>':'')+
+    '<p class="muted">File names refer to the local data folder. Line numbers include the header. All records belong to the synthetic Arvelis replay.</p>');
+}
+function selectRow(r,scroll=false){
+  current=r;
+  for(const b of el('list').children) b.setAttribute('aria-pressed',b.dataset.account===r?.id);
+  const panel=el('detail');
+  if(!r){panel.innerHTML='<h2>No matching accounts</h2><p>Choose another period or show all renewals.</p>';return}
+  panel.innerHTML='<div class="label">Account detail</div><h2>'+escapeText(r.name)+'</h2>'+
+    '<p class="muted">'+r.contracts.map(c=>money(c.arr)+' ARR · Renews '+dateLabel(c.renewal)).join('<br>')+'</p>'+
+    '<div class="flex graph-title"><h3>Active users</h3><strong class="down">'+change(r)+'</strong></div>'+
+    chart(r)+'<div class="note"><h3>'+Math.abs(r.change)+(r.change<0?' fewer':r.change>0?' more':' change in')+' active users</h3>'+
+    '<p>'+escapeText(r.signal?.text.replace('Synthetic scenario: ','The ')||'No retention note is available.')+'</p></div>'+
+    '<button class="text" id="sources">Inspect source records ↗</button>';
+  el('sources').onclick=sources;
+  if(scroll&&matchMedia('(max-width:880px)').matches){panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})}
+}
+function render(){
+  report=data.quarters[el('period').value];
+  const share=report.total?100*report.exposed/report.total:0;
+  el('amount').textContent=money(report.exposed);
+  el('explain').innerHTML='<strong>'+report.declining+' of '+report.count+' accounts</strong> · <span id="fraction">'+share.toFixed(1)+'%</span> of '+money(report.total)+' renewing ARR';
+  el('bar').style.width=share+'%';
+  el('down').textContent='Declining ('+report.declining+')';
+  el('all').textContent='All renewals ('+report.count+')';
+  el('down').setAttribute('aria-pressed',!all);
+  el('all').setAttribute('aria-pressed',all);
+  const rows=report.rows.filter(r=>all||r.declining);
+  el('list').replaceChildren(...rows.map(r=>{
+    const b=document.createElement('button');
+    b.className='row';
+    b.dataset.account=r.id;
+    b.innerHTML='<span><b>'+escapeText(r.name)+'</b><small>'+dateLabel(r.contracts[0].renewal)+'</small></span><span class="'+(r.declining?'down':'')+'">'+change(r)+'</span><b>'+money(r.arr)+'</b><span aria-hidden="true">›</span>';
+    b.onclick=()=>selectRow(r,true);
+    return b;
+  }));
+  selectRow(rows.includes(current)?current:rows[0]);
+}
+for(const q of Object.keys(data.quarters))el('period').add(new Option(q,q));
+el('period').onchange=()=>{all=false;render()};
+el('down').onclick=()=>{all=false;render()};
+el('all').onclick=()=>{all=true;render()};
+el('close').onclick=()=>el('modal').close();
+el('how').onclick=()=>show('How it works','<h3>1. Select renewals</h3><p>Use active USD contracts renewing in the selected calendar quarter. Q4 2026 starts on the snapshot date, 4 November. Match each contract to a verified Arvelis account ID.</p><h3>2. Compare usage</h3><p>Compare daily active users on 29 October and 4 November 2026. Require all seven days. A decline means the last count is lower than the first.</p><h3>3. Rank by annual recurring revenue</h3><p>Sum ARR once per distinct contract on each declining account, then rank by that amount. The total represents revenue associated with lower usage. It does not predict churn or lost revenue.</p><h3>4. Review the evidence</h3><p>Open an account to inspect the records. Retention notes provide context and never affect the ranking. All calculations use an offline synthetic snapshot.</p>');
+el('scope').onclick=()=>show('Personal portfolio unavailable','<p>Which of my EMEA accounts renewing next quarter show declining usage over 90 days?</p>'+data.full.reasons.map(r=>'<p>'+escapeText(r)+'</p>').join('')+'<p>No personal total was calculated. The dashboard covers the full synthetic cohort.</p><button id="back">Return to the seven-day replay</button>');
+el('body').onclick=e=>{if(e.target.id==='back') el('modal').close()};
+render();
+</script>
+</html>

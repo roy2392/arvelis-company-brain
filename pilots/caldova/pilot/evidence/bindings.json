@@ -1,0 +1,47 @@
+{
+  "id": "7c4fd7f4-3787-431d-8e55-025953970842",
+  "name": "NuveiBrainPilotOntology",
+  "sha256": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+  "bindings": {
+    "SalesOwner": "owners",
+    "CustomerAccount": "accounts",
+    "CustomerContract": "contracts",
+    "CustomerHealthObservation": "usage_daily",
+    "Opportunity": "opportunities",
+    "Booking": "bookings",
+    "SalesTarget": "targets",
+    "SourceRoute": "routes"
+  },
+  "joins": {
+    "OwnedBy": [
+      "accounts",
+      "owners",
+      "OwnerId"
+    ],
+    "ContractForCustomer": [
+      "contracts",
+      "accounts",
+      "AccountId"
+    ],
+    "HealthForCustomer": [
+      "usage_daily",
+      "accounts",
+      "AccountId"
+    ],
+    "OpportunityForCustomer": [
+      "opportunities",
+      "accounts",
+      "AccountId"
+    ],
+    "BookingForOpportunity": [
+      "bookings",
+      "opportunities",
+      "OpportunityId"
+    ]
+  },
+  "rules": [
+    "RenewalEvidence",
+    "SimulatedAccess",
+    "SourceRouting"
+  ]
+}

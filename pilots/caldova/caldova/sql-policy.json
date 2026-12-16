@@ -1,0 +1,34 @@
+[
+  {
+    "tbl": "opportunities",
+    "active": true
+  },
+  {
+    "tbl": "routes",
+    "active": true
+  },
+  {
+    "tbl": "accounts",
+    "active": true
+  },
+  {
+    "tbl": "contracts",
+    "active": true
+  },
+  {
+    "tbl": "usage_daily",
+    "active": true
+  },
+  {
+    "tbl": "targets",
+    "active": true
+  },
+  {
+    "tbl": "bookings",
+    "active": true
+  },
+  {
+    "tbl": "owners",
+    "active": true
+  }
+]
