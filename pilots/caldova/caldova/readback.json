@@ -1,0 +1,48 @@
+{
+  "agents": {
+    "nuvei-caldova-note-reader": {
+      "version": "1",
+      "skills": [
+        "nuvei-review-notes"
+      ],
+      "tools": [
+        "mcp",
+        "microsoft_copilot_toolset_preview"
+      ]
+    },
+    "nuvei-caldova-structured": {
+      "version": "2",
+      "skills": [
+        "nuvei-bookings",
+        "nuvei-partner-performance",
+        "nuvei-pipeline-slippage",
+        "nuvei-renewal-risk"
+      ],
+      "tools": [
+        "function",
+        "microsoft_copilot_toolset_preview"
+      ]
+    },
+    "nuvei-caldova": {
+      "version": "2",
+      "skills": [
+        "nuvei-bookings",
+        "nuvei-partner-performance",
+        "nuvei-pipeline-slippage",
+        "nuvei-renewal-risk",
+        "nuvei-review-notes"
+      ],
+      "tools": [
+        "mcp",
+        "microsoft_copilot_toolset_preview"
+      ]
+    }
+  },
+  "skills": [
+    "nuvei-bookings",
+    "nuvei-partner-performance",
+    "nuvei-pipeline-slippage",
+    "nuvei-renewal-risk",
+    "nuvei-review-notes"
+  ]
+}

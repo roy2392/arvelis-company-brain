@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env*
+*.pem
+*.key
+*.log
+*.plist
+**/node_modules/
+SDLC/film/editor/renders/
+*.receipt
+.ruff_cache/
+SDLC/film/editor/index.html
+SDLC/film/*-audio.mp4
+SDLC/film/*-master.mp4
+SDLC/film/*.ffmeta

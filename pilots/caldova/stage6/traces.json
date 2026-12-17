@@ -1,0 +1,508 @@
+[
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "a53eb32712df835c",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "context.authorize",
+    "ms": 0.01,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "829c76f805c25b3b",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "domain.select",
+    "ms": 0.0,
+    "attributes": {
+      "resumed": true
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "b2ab4e43d9309486",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "skill.validate",
+    "ms": 0.8,
+    "attributes": {
+      "skill": "renewal-risk",
+      "version": 1
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "bcfa22fe2a4562fa",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "ontology.resolve",
+    "ms": 1.48,
+    "attributes": {
+      "required": true
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "2b769ff26062ec7d",
+    "parent": "fc390ae439b2a4b6",
+    "operation": "source.renewals",
+    "ms": 10105.41,
+    "attributes": {
+      "live": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "fc390ae439b2a4b6",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "gateway.call",
+    "ms": 10139.94,
+    "attributes": {
+      "tool": "my_emea_renewals",
+      "count": 1,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "3ea300bb65f98e5f",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "evidence.validate",
+    "ms": 1.56,
+    "attributes": {
+      "citationCount": 3
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "f75e7dc6bbedd1c9",
+    "parent": "d4082bd6a0b4bd04",
+    "operation": "compose.verify",
+    "ms": 3260.25,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "d4082bd6a0b4bd04",
+    "parent": "bcaf6c33badb1fdd",
+    "operation": "request",
+    "ms": 13404.45,
+    "attributes": {
+      "simulation": true,
+      "model": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "a67fb9f765ef6337",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "context.authorize",
+    "ms": 0.02,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "c141d80c8cbb8fe6",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "domain.select",
+    "ms": 3230.09,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "b6f95c5e55c33472",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "skill.validate",
+    "ms": 1.54,
+    "attributes": {
+      "skill": "renewal-risk",
+      "version": 1
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "93bf5f1a770982c6",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "ontology.resolve",
+    "ms": 3.49,
+    "attributes": {
+      "required": true
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "edeae22d535e4005",
+    "parent": "371f647e539112c8",
+    "operation": "source.renewals",
+    "ms": 7647.93,
+    "attributes": {
+      "live": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "371f647e539112c8",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "gateway.call",
+    "ms": 7672.71,
+    "attributes": {
+      "tool": "my_emea_renewals",
+      "count": 1,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "43c30675197e7daa",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "evidence.validate",
+    "ms": 1.36,
+    "attributes": {
+      "citationCount": 3
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "ceb67889d8b8f7c1",
+    "parent": "8eb371fe5d1267b7",
+    "operation": "compose.verify",
+    "ms": 2966.4,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "8eb371fe5d1267b7",
+    "parent": "bcaf6c33badb1fdd",
+    "operation": "request",
+    "ms": 13876.53,
+    "attributes": {
+      "simulation": true,
+      "model": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "6e22abc0035fc963",
+    "parent": "62febf620a24fa16",
+    "operation": "context.authorize",
+    "ms": 0.01,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "317ff7ed6e5178c8",
+    "parent": "62febf620a24fa16",
+    "operation": "domain.select",
+    "ms": 0.02,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "afe3708df727ed4c",
+    "parent": "62febf620a24fa16",
+    "operation": "skill.validate",
+    "ms": 1.43,
+    "attributes": {
+      "skill": "partner-performance",
+      "version": 1
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "7c3d590f11581095",
+    "parent": "62febf620a24fa16",
+    "operation": "ontology.resolve",
+    "ms": 0.01,
+    "attributes": {
+      "required": false
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "772e2da75faaaf50",
+    "parent": "7898366b6a26ec3f",
+    "operation": "policy.deny",
+    "ms": 0.01,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "7898366b6a26ec3f",
+    "parent": "62febf620a24fa16",
+    "operation": "gateway.call",
+    "ms": 23.64,
+    "attributes": {
+      "tool": "restricted_margin",
+      "count": 1,
+      "outcome": "denied"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "301ab12e881811d3",
+    "parent": "62febf620a24fa16",
+    "operation": "evidence.validate",
+    "ms": 0.01,
+    "attributes": {
+      "citationCount": 0
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "e578a42d267c8259",
+    "parent": "62febf620a24fa16",
+    "operation": "compose.verify",
+    "ms": 0.0,
+    "attributes": {}
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "62febf620a24fa16",
+    "parent": "bcaf6c33badb1fdd",
+    "operation": "request",
+    "ms": 25.34,
+    "attributes": {
+      "simulation": true,
+      "model": false,
+      "outcome": "denied"
+    }
+  },
+  {
+    "trace": "8df9fe589402a04ffee950bf36f8cac8",
+    "id": "bcaf6c33badb1fdd",
+    "parent": null,
+    "operation": "simulation.session",
+    "ms": 27309.26,
+    "attributes": {}
+  },
+  {
+    "trace": "17a730c248815510402e4ef746c214c2",
+    "id": "e6c3a87e8a22fa51",
+    "parent": "b2c2bb2fefbc821c",
+    "operation": "context.authorize",
+    "ms": 0.0,
+    "attributes": {}
+  },
+  {
+    "trace": "17a730c248815510402e4ef746c214c2",
+    "id": "c06ed1e892a59865",
+    "parent": "b2c2bb2fefbc821c",
+    "operation": "domain.select",
+    "ms": 5327.23,
+    "attributes": {
+      "outcome": "withheld"
+    }
+  },
+  {
+    "trace": "17a730c248815510402e4ef746c214c2",
+    "id": "b2c2bb2fefbc821c",
+    "parent": "fa79789668bb602c",
+    "operation": "request",
+    "ms": 5327.48,
+    "attributes": {
+      "simulation": true,
+      "model": true,
+      "outcome": "withheld"
+    }
+  },
+  {
+    "trace": "17a730c248815510402e4ef746c214c2",
+    "id": "fa79789668bb602c",
+    "parent": null,
+    "operation": "simulation.session",
+    "ms": 5327.53,
+    "attributes": {
+      "outcome": "withheld"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "f0189d34edfb817f",
+    "parent": "3f70616b4e76eab3",
+    "operation": "context.authorize",
+    "ms": 0.0,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "86698cf7d2e749ae",
+    "parent": "3f70616b4e76eab3",
+    "operation": "domain.select",
+    "ms": 0.01,
+    "attributes": {
+      "resumed": true
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "3738c17bbc38913e",
+    "parent": "3f70616b4e76eab3",
+    "operation": "skill.validate",
+    "ms": 0.93,
+    "attributes": {
+      "skill": "renewal-risk",
+      "version": 1
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "9701e607e7438288",
+    "parent": "3f70616b4e76eab3",
+    "operation": "ontology.resolve",
+    "ms": 2.09,
+    "attributes": {
+      "required": true
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "be231f581de04bcf",
+    "parent": "ba149d88154fbcc4",
+    "operation": "source.renewals",
+    "ms": 9092.35,
+    "attributes": {
+      "live": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "ba149d88154fbcc4",
+    "parent": "3f70616b4e76eab3",
+    "operation": "gateway.call",
+    "ms": 9127.68,
+    "attributes": {
+      "tool": "my_emea_renewals",
+      "count": 1,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "04dc1220a3c08265",
+    "parent": "3f70616b4e76eab3",
+    "operation": "evidence.validate",
+    "ms": 1.01,
+    "attributes": {
+      "citationCount": 3
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "80adce14401ee4df",
+    "parent": "3f70616b4e76eab3",
+    "operation": "compose.verify",
+    "ms": 2389.86,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "3f70616b4e76eab3",
+    "parent": "44e179cb61b71633",
+    "operation": "request",
+    "ms": 11522.01,
+    "attributes": {
+      "simulation": true,
+      "model": true,
+      "outcome": "synthetic"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "2b96a0d023a27e0a",
+    "parent": "c26a4021743231b7",
+    "operation": "context.authorize",
+    "ms": 0.01,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "f43ffa034c50f8b4",
+    "parent": "c26a4021743231b7",
+    "operation": "domain.select",
+    "ms": 0.04,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "ae863898a0351f3f",
+    "parent": "c26a4021743231b7",
+    "operation": "skill.validate",
+    "ms": 0.99,
+    "attributes": {
+      "skill": "bookings",
+      "version": 1
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "f223b3c7491cfed3",
+    "parent": "c26a4021743231b7",
+    "operation": "ontology.resolve",
+    "ms": 3.08,
+    "attributes": {
+      "required": true
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "a2812f6afba905a3",
+    "parent": "e7c07d6d471be90f",
+    "operation": "policy.deny",
+    "ms": 0.01,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "e7c07d6d471be90f",
+    "parent": "c26a4021743231b7",
+    "operation": "gateway.call",
+    "ms": 19.64,
+    "attributes": {
+      "tool": "q3_sales_review",
+      "count": 1,
+      "outcome": "denied"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "9de2d088e57c903c",
+    "parent": "c26a4021743231b7",
+    "operation": "evidence.validate",
+    "ms": 0.01,
+    "attributes": {
+      "citationCount": 0
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "3218c305c5097e31",
+    "parent": "c26a4021743231b7",
+    "operation": "compose.verify",
+    "ms": 0.0,
+    "attributes": {}
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "c26a4021743231b7",
+    "parent": "44e179cb61b71633",
+    "operation": "request",
+    "ms": 24.11,
+    "attributes": {
+      "simulation": true,
+      "model": false,
+      "outcome": "denied"
+    }
+  },
+  {
+    "trace": "ab36a49ee2e2de7cb2bf56ad5459bd68",
+    "id": "44e179cb61b71633",
+    "parent": null,
+    "operation": "simulation.session",
+    "ms": 11546.41,
+    "attributes": {
+      "recovered": true
+    }
+  }
+]

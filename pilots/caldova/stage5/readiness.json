@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-14T09:40:36.299884+00:00",
+  "workIQPrincipalEnabled": true,
+  "askScopeListed": true,
+  "clients": [
+    {
+      "client": "arvelis-brain-mcp-api",
+      "delegatedScopes": []
+    },
+    {
+      "client": "arvelis-brain-mcp-claude",
+      "delegatedScopes": []
+    },
+    {
+      "client": "arvelis-brain-mcp-validation",
+      "delegatedScopes": []
+    },
+    {
+      "client": "Arvelis Company Brain",
+      "delegatedScopes": []
+    }
+  ],
+  "contentRetrieval": "disabled",
+  "tenantPolicy": "unverified",
+  "billing": "unverified"
+}

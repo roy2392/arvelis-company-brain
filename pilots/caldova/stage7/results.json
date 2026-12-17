@@ -1,0 +1,369 @@
+{
+  "liveFabric": true,
+  "simulation": true,
+  "asOf": "2026-11-04",
+  "renewals": [
+    {
+      "profile": "A",
+      "renewing": 4,
+      "exposed": 114000,
+      "total": 312000,
+      "flags": [
+        {
+          "name": "Pravora Financial",
+          "arr": 114000,
+          "first": 90,
+          "last": 52,
+          "usage": [
+            "acct-31-2026-08-07",
+            "acct-31-2026-11-04"
+          ],
+          "renewals": [
+            "demo-contract-acct-31 \u00b7 2027-01-03"
+          ],
+          "amounts": [
+            "demo-contract-acct-31 \u00b7 ArrUsd"
+          ]
+        }
+      ],
+      "warning": "Only seven daily observations per account are available, from 29 Oct to 4 Nov 2026.",
+      "baseline": 156000
+    },
+    {
+      "profile": "B",
+      "renewing": 3,
+      "exposed": 42000,
+      "total": 198000,
+      "flags": [
+        {
+          "name": "Beacon Systems",
+          "arr": 42000,
+          "first": 82,
+          "last": 44,
+          "usage": [
+            "acct-26-2026-08-07",
+            "acct-26-2026-11-04"
+          ],
+          "renewals": [
+            "demo-contract-acct-26 \u00b7 2027-02-02"
+          ],
+          "amounts": [
+            "demo-contract-acct-26 \u00b7 ArrUsd"
+          ]
+        }
+      ],
+      "warning": "Only seven daily observations per account are available, from 29 Oct to 4 Nov 2026.",
+      "baseline": 156000
+    }
+  ],
+  "sales": {
+    "regions": [
+      {
+        "region": "EMEA",
+        "target": 11000000,
+        "targetId": "EMEA-2026Q3",
+        "booked": 11322000,
+        "records": [
+          {
+            "id": "book-acct-26",
+            "opportunity": "opp-acct-26",
+            "amount": 634000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-56",
+            "opportunity": "opp-acct-56",
+            "amount": 728000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-86",
+            "opportunity": "opp-acct-86",
+            "amount": 822000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-131",
+            "opportunity": "opp-acct-131",
+            "amount": 916000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-252",
+            "opportunity": "opp-acct-252",
+            "amount": 1104000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-298",
+            "opportunity": "opp-acct-298",
+            "amount": 1198000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-359",
+            "opportunity": "opp-acct-359",
+            "amount": 1292000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-386",
+            "opportunity": "opp-acct-386",
+            "amount": 1386000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-481",
+            "opportunity": "opp-acct-481",
+            "amount": 1574000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-498",
+            "opportunity": "opp-acct-498",
+            "amount": 1668000,
+            "date": "2026-09-20"
+          }
+        ],
+        "variance": 322000
+      },
+      {
+        "region": "AMER",
+        "target": 3500000,
+        "targetId": "AMER-2026Q3",
+        "booked": 3030000,
+        "records": [
+          {
+            "id": "book-acct-15",
+            "opportunity": "opp-acct-15",
+            "amount": 540000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-205",
+            "opportunity": "opp-acct-205",
+            "amount": 1010000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-441",
+            "opportunity": "opp-acct-441",
+            "amount": 1480000,
+            "date": "2026-09-20"
+          }
+        ],
+        "variance": -470000
+      }
+    ],
+    "deals": [
+      {
+        "id": "opp-acct-446",
+        "account": "Pebblewood Technologies",
+        "region": "EMEA",
+        "amount": 1527000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "insufficient",
+          "reason": null,
+          "citations": []
+        }
+      },
+      {
+        "id": "opp-acct-376",
+        "account": "Luceris Logistics",
+        "region": "EMEA",
+        "amount": 1339000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "conflicting",
+          "reason": null,
+          "citations": [
+            {
+              "id": "team-22",
+              "channel": "TeamsMessages",
+              "date": "2026-09-18",
+              "label": "Internal",
+              "claim": "Legal review moved the signing date.",
+              "opportunity": "opp-acct-376"
+            },
+            {
+              "id": "note-36",
+              "channel": "OneDriveAndSharePoint",
+              "date": "2026-09-19",
+              "label": "Confidential",
+              "claim": "The buyer postponed budget approval.",
+              "opportunity": "opp-acct-376"
+            }
+          ]
+        }
+      },
+      {
+        "id": "opp-acct-278",
+        "account": "Ainsley Financial",
+        "region": "EMEA",
+        "amount": 1151000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "supported",
+          "reason": "Procurement moved approval to November.",
+          "citations": [
+            {
+              "id": "mail-17",
+              "channel": "Email",
+              "date": "2026-09-16",
+              "label": "Internal",
+              "claim": "Procurement moved approval to November.",
+              "opportunity": "opp-acct-278"
+            }
+          ]
+        }
+      }
+    ],
+    "summary": {
+      "deals": 3,
+      "amount": 4017000,
+      "variance": -148000
+    },
+    "afterRevocation": {
+      "opp-acct-446": "insufficient",
+      "opp-acct-376": "conflicting",
+      "opp-acct-278": "insufficient"
+    },
+    "searches": 6
+  },
+  "partner": {
+    "deals": {
+      "status": "synthetic",
+      "deals": [
+        {
+          "id": "opp-acct-19",
+          "account": "acct-19",
+          "name": "Cortara Brands",
+          "valueUsd": 587000,
+          "close": "2026-11-20"
+        },
+        {
+          "id": "opp-acct-26",
+          "account": "acct-26",
+          "name": "Beacon Systems",
+          "valueUsd": 634000,
+          "close": "2026-09-20"
+        },
+        {
+          "id": "opp-acct-134",
+          "account": "acct-134",
+          "name": "Sunbeam Health System",
+          "valueUsd": 963000,
+          "close": "2026-11-20"
+        },
+        {
+          "id": "opp-acct-278",
+          "account": "acct-278",
+          "name": "Ainsley Financial",
+          "valueUsd": 1151000,
+          "close": "2026-11-20"
+        }
+      ],
+      "margin": "denied",
+      "explanation": "Deal values are visible. Margin requires Finance access."
+    },
+    "cases": {
+      "status": "synthetic",
+      "cases": [
+        {
+          "id": "case-01",
+          "account": "acct-19",
+          "owner": "Support East",
+          "priority": "P1",
+          "state": "Open",
+          "source": "#case-01"
+        },
+        {
+          "id": "case-02",
+          "account": "acct-19",
+          "owner": "Incident Desk",
+          "priority": "P1",
+          "state": "Working",
+          "source": "#case-02"
+        },
+        {
+          "id": "case-06",
+          "account": "acct-278",
+          "owner": "Incident Desk",
+          "priority": "P1",
+          "state": "Open",
+          "source": "#case-06"
+        }
+      ],
+      "accounts": 2,
+      "count": 3,
+      "permitted": 3,
+      "excluded": 1
+    },
+    "channelAudit": [
+      "Opportunity",
+      "Service Cloud"
+    ],
+    "financeAudit": [
+      "SAP"
+    ],
+    "controlCount": 4,
+    "unsignedPolicy": "unavailable"
+  },
+  "checkedAt": "2026-12-14T10:00:53.772875+00:00",
+  "audit": [
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 10085
+    },
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 7937
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "synthetic",
+      "elapsedMs": 8155
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "synthetic",
+      "elapsedMs": 7687
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "acme_h2",
+      "decision": "synthetic",
+      "elapsedMs": 5252
+    },
+    {
+      "operation": "acme_p1",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "acme_p1",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "acme_p1",
+      "decision": "synthetic",
+      "elapsedMs": 2400
+    },
+    {
+      "operation": "acme_p1",
+      "decision": "denied",
+      "elapsedMs": 0
+    }
+  ]
+}

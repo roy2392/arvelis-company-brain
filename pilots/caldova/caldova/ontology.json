@@ -1,0 +1,9 @@
+{
+  "id": "bf550136-a9ea-410d-b0b3-1f934c7181e0",
+  "workspace": "3ec20a36-4a54-4c7a-b7f8-b9faf023d49f",
+  "lakehouse": "a2759026-0b65-4a32-865e-c64823ac3f57",
+  "parts": 25,
+  "entities": 8,
+  "relationships": 5,
+  "rules": 3
+}

@@ -1,0 +1,135 @@
+{
+  "releases": [
+    {
+      "ReleaseId": "Checkout 4.2",
+      "Term": "release",
+      "SourceSystem": "Pilot",
+      "SourceVersion": "4.2",
+      "AccessTag": "Both",
+      "ToolRoute": "resolve",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ],
+  "repositories": [
+    {
+      "RepoId": "checkout-web",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "repository",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "0802af69be2adefc38362ef62bcd9d75c4d283d8",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_repository",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    },
+    {
+      "RepoId": "refunds-api",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "repository",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "37bdda42089668b423f22bd76fa1c658a4395d2d",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_repository",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ],
+  "work_items": [
+    {
+      "WorkId": "1",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "story",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "1",
+      "AccessTag": "ProductOwner",
+      "ToolRoute": "read_work_item",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    },
+    {
+      "WorkId": "2",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "bug",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "4",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_work_item",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    },
+    {
+      "WorkId": "3",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "acceptance",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "1",
+      "AccessTag": "ProductOwner",
+      "ToolRoute": "read_work_item",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ],
+  "pull_requests": [
+    {
+      "PullId": "PR1",
+      "RepoId": "refunds-api",
+      "WorkId": "2",
+      "Term": "fix",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "e1a5d364b94a38473da2114e119fdb26a18afce348ee355dffb15afc9b9327f4",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_pull_request",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ],
+  "changes": [
+    {
+      "ChangeId": "7e13ca0a4088d1b1a8bc776e3bfc8b183ea91529",
+      "PullId": "PR1",
+      "Term": "commit",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "7e13ca0a4088d1b1a8bc776e3bfc8b183ea91529",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_change",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    },
+    {
+      "ChangeId": "d7cc28ade0a8369a20362cae24452ffe94b22162",
+      "PullId": "PR1",
+      "Term": "commit",
+      "SourceSystem": "AzureDevOps",
+      "SourceVersion": "d7cc28ade0a8369a20362cae24452ffe94b22162",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_change",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ],
+  "pages": [
+    {
+      "PageId": "eng",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "runbook",
+      "SourceSystem": "ConfluenceFixture",
+      "SourceVersion": "cde31946470a4cb79bbc768161b94f41d2435eef853ff2a31440e28d05186740",
+      "AccessTag": "Developer",
+      "ToolRoute": "read_page",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    },
+    {
+      "PageId": "uat",
+      "ReleaseId": "Checkout 4.2",
+      "Term": "checklist",
+      "SourceSystem": "ConfluenceFixture",
+      "SourceVersion": "dbaf95818c15a828f9158e8189cdce86bb812e6923e3cabde1312b4a28695600",
+      "AccessTag": "ProductOwner",
+      "ToolRoute": "read_page",
+      "CapturedUtc": "2026-12-16T09:47:31+00:00",
+      "ExpiresUtc": "2026-12-23T09:47:31+00:00"
+    }
+  ]
+}

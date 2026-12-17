@@ -1,0 +1,9 @@
+test_distinct_partial_refunds (test_refunds.RefundTests.test_distinct_partial_refunds) ... ok
+test_id_conflict_is_rejected (test_refunds.RefundTests.test_id_conflict_is_rejected) ... ok
+test_invalid_amount (test_refunds.RefundTests.test_invalid_amount) ... ok
+test_lost_response_retries_once (test_refunds.RefundTests.test_lost_response_retries_once) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

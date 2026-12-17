@@ -1,0 +1,20 @@
+[
+  {
+    "OwnerName": "AishaW",
+    "AccountName": "Pravora Financial",
+    "RenewalDate": "2027-01-03",
+    "ArrUsd": 114000,
+    "initial_users": 90,
+    "final_users": 52,
+    "days_seen": 90
+  },
+  {
+    "OwnerName": "KimR",
+    "AccountName": "Beacon Systems",
+    "RenewalDate": "2027-02-02",
+    "ArrUsd": 42000,
+    "initial_users": 82,
+    "final_users": 44,
+    "days_seen": 90
+  }
+]

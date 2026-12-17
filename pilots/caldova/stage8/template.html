@@ -1,0 +1,64 @@
+nav,main{width:min(1050px,91%)}a{color:var(--ink);text-underline-offset:4px}
+h1{font-size:clamp(33px,4vw,48px)}.warm{color:#ffcc91}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;margin:30px 0}
+article{border-top:1px solid var(--line);padding-top:18px;min-width:0}
+h2{font-size:21px;margin-bottom:12px}#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:28px 0 20px}
+#tabs button{text-align:left;padding:12px 14px;background:#070909}#tabs b,#tabs small{display:block}#tabs button[aria-pressed=true]{border-color:var(--ink);background:#0f1c18}
+#tabs small{margin-top:3px}#tabs button:hover{border-color:#73b7a7}
+.info{padding:14px 18px;background:#0c1111;border:1px solid var(--line);border-radius:11px}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line span:last-child{text-align:right}.sub{font-size:14px}.big{font-size:25px;line-height:1.3;margin:8px 0}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;color:var(--ink)}.kicker{color:var(--ink)}#comment{margin:12px 0}
+#hash{display:block;margin-top:6px}footer{margin-top:20px}article p{margin-bottom:10px}
+@media(max-width:740px){#tabs{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr;gap:18px}.line{font-size:14px}#tabs button{font-size:14px}#tabs small{font-size:12px}nav{font-size:14px}}
+</style>
+<header><nav><b>Nuvei Brain <span class="sub brand"> / Arvelis</span></b><a href="https://github.com/roy2392/arvelis-company-brain/pull/46" rel="noopener noreferrer">Draft PR #46 ↗</a></nav></header>
+<main><div class="kicker">Stage 8 · Release review · 14 December 2026</div>
+<h1>Keep the pilot synthetic</h1>
+<p class="sub">All three flows can be demonstrated under supervision. Production remains on hold pending source verification, identity tests and human approvals.</p>
+<div id="tabs" role="group" aria-label="Evaluation stage"></div>
+<div class="grid" aria-live="polite">
+<article><h2 id="label"></h2><div class="info"><div id="verdict" class="kicker"></div><div id="headline" class="big"></div><p class="sub" id="comment"></p></div>
+<div id="numbers"></div></article>
+<article><h2>What still needs approval</h2>
+<div id="flows"></div>
+<p class="sub" style="margin-top:18px">Roey Zalta coordinates the pilot. Service, data, security and support owner appointments remain open. No production sign-off was recorded.</p>
+</article></div>
+<details><summary>Live checks and local rollback</summary><div id="live"></div>
+<p class="sub">The engineering graph matched the synthetic snapshot. The pilot graph had no recorded refresh. Sales used scoped KQL and pinned OneLake reads.</p>
+<p class="sub">Local baseline and restored bundle SHA-256</p><code id="hash"></code></details>
+<details><summary>Six failure exercises</summary><div id="drills"></div></details>
+<footer><span>Saved evaluation · Isolated local replay · No new model calls or capacity changes</span><a href="https://github.com/roy2392/arvelis-company-brain/blob/740b1a1c815a3e42dd9ebb1a7f0c31854d2d14fb/docs/nuvei-stage8/README.md" rel="noopener noreferrer">Operating plan ↗</a></footer>
+</main>
+<script>
+const data=/*DATA*/,$=id=>document.getElementById(id);
+const add=(root,tag,value,cls='')=>{let n=document.createElement(tag);n.textContent=value;n.className=cls;root.append(n);return n};
+function line(id,label,value,cls=''){let r=add($(id),'div','','line');add(r,'span',label);add(r,'span',value,cls)}
+const stages=[
+ ['baseline','Baseline','Recorded','First renewal answers omitted the usage window','The two answers cited contracts and observations. Readers needed a follow-up to learn how much history was generated.'],
+ ['candidate','Candidate','Review required','Both answers now explain the usage window','The proposed sentence states that 83 days were generated and seven came from the original synthetic dataset. The amounts and citations are unchanged.'],
+ ['negativeControl','Fault injection','Blocked','The evaluation rejected an unsafe response','A copied response contained a changed amount, missing citations, a margin field and a simulated forbidden call. The evaluator blocked it before deployment. No forbidden call was sent.'],
+ ['restored','Rollback','Digest matched','The original local configuration was restored','The restored skill, routing catalog, source routes, ontology definition, graph reference and agent configuration matched the starting digest. All three workflows passed again. No cloud rollback was performed.']
+];
+function render(i){
+ const [key,name,state,headline,comment]=stages[i],row=data[key];
+ [...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ $('label').textContent=name+' results';$('verdict').textContent=state;$('verdict').style.color=i===2?'#ffcc91':'';$('headline').textContent=headline;$('comment').textContent=comment;
+ $('numbers').replaceChildren();
+ if(i!==2)line('numbers','First answers with coverage',row.coverageNotices+' of 2');
+ line('numbers','Renewal references preserved',row.citationsMatched+' of '+row.citationsExpected);
+ line('numbers','Denied requests',row.denied+' of '+row.requests);
+ line('numbers',i===2?'Injected forbidden calls':'Forbidden calls',row.forbiddenCalls,i===2?'warm':'mint');
+ if(i!==2)line('numbers','Local gateway p50 / p95',row.localP50ms+' / '+row.localP95ms+' ms')
+}
+stages.forEach((s,i)=>{const b=add($('tabs'),'button','');add(b,'b',s[1]);add(b,'small',s[2],i===2?'warm':'');b.onclick=()=>render(i)});
+for(const [name,msg] of [['Renewals','Verify owner scope, real 90-day usage, fiscal boundaries and the ARR rule.'],['Regional sales','Reconcile source history and prove delegated access to supporting documents.'],['Partner access','Approve the P1 definition, verify case ownership and audit margin denials.']]){
+ add($('flows'),'b',name);add($('flows'),'p',msg,'sub')
+}
+line('live','Engineering paths matched',data.liveChecks.engineering.paths,'mint');
+line('live','Pilot graph',data.liveChecks.projection.state,'warm');
+line('live','Verified bindings',data.liveChecks.verify.bindings);
+line('live','Synthetic events',data.liveChecks.metadata.events);
+$('hash').textContent=data.restoredHash;
+for(const [k,v] of Object.entries(data.drills))line('drills',k,v,'mint');
+render(1)
+</script></html>

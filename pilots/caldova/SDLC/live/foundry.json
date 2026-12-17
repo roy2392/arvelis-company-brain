@@ -1,0 +1,58 @@
+{
+  "agent": "checkout-sdlc-review",
+  "version": 1,
+  "question": "Can we ship Checkout 4.2?",
+  "users": {
+    "AishaW": {
+      "decision": "HOLD",
+      "records": {
+        "2": {
+          "kind": "Bug",
+          "revision": 4,
+          "state": "New"
+        },
+        "PR1": {
+          "kind": "Pull request",
+          "state": "Draft",
+          "commit": "7e13ca0a"
+        }
+      },
+      "citations": [
+        "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/2",
+        "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_git/refunds-api/pullrequest/1"
+      ],
+      "fixture": "Synthetic Confluence: Retry runbook v3",
+      "tools": [
+        "ado___repo_pull_request",
+        "ado___wit_work_item"
+      ],
+      "excerpt": "HOLD: Release blocked by draft PR and pending product acceptance."
+    },
+    "KimR": {
+      "decision": "HOLD",
+      "records": {
+        "1": {
+          "kind": "User Story",
+          "revision": 1,
+          "state": "New"
+        },
+        "3": {
+          "kind": "Task",
+          "revision": 1,
+          "state": "New"
+        }
+      },
+      "citations": [
+        "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/1",
+        "https://dev.azure.com/caldova-sdlc-42017720/Checkout-Release/_workitems/edit/3"
+      ],
+      "fixture": "Synthetic Confluence: Release checklist v7",
+      "tools": [
+        "ado___wit_work_item"
+      ],
+      "excerpt": "HOLD: One-receipt requirement on retry and one ledger entry confirmed by story; partial refunds remain possible."
+    }
+  },
+  "playgroundUIVerified": false,
+  "readBackUtc": "2026-12-16T10:04:12.347049+00:00"
+}

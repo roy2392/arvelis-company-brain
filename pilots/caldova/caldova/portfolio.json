@@ -1,0 +1,7 @@
+{
+  "agent": "0d456686-3289-4f47-9678-da91990328d5",
+  "name": "NuveiPortfolioAgent",
+  "ontology": "NuveiBrainPilotOntology",
+  "lakehouse": "NuveiBrainPilotData",
+  "published": false
+}

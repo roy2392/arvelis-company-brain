@@ -1,0 +1,4 @@
+{
+  "eng": {"version": 3, "title": "Retry runbook", "state":"Review the fix before merge", "url": "confluence.json#eng", "body":"Compare receipt IDs on timeout. The review requires one ledger entry per request. Check conflicting inputs too."},
+  "uat": {"version": 7, "title":"Release checklist", "state":"Product sign-off pending", "url": "confluence.json#uat", "body":"Replay a timeout from checkout. Confirm one receipt and one ledger entry. Record product acceptance before rollout."}
+}

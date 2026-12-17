@@ -1,0 +1,86 @@
+[
+  {
+    "trace": "792b1c571fe5a5a4b01c50d515b18c10",
+    "id": "d49c2fd211acfb8f",
+    "parent": "f88da0ef93340d6c",
+    "operation": "gateway.call",
+    "ms": 9960.35,
+    "attributes": {
+      "tool": "q3_sales_review"
+    }
+  },
+  {
+    "trace": "792b1c571fe5a5a4b01c50d515b18c10",
+    "id": "f88da0ef93340d6c",
+    "parent": null,
+    "operation": "agent.turn",
+    "ms": 18563.16,
+    "attributes": {
+      "skill": "bookings",
+      "version": 1
+    }
+  },
+  {
+    "trace": "0771d343ea25c157267887eedb6ecbe5",
+    "id": "9de2e744fa16895f",
+    "parent": "dae047107a161962",
+    "operation": "gateway.call",
+    "ms": 7510.71,
+    "attributes": {
+      "tool": "q3_sales_review"
+    }
+  },
+  {
+    "trace": "0771d343ea25c157267887eedb6ecbe5",
+    "id": "dae047107a161962",
+    "parent": null,
+    "operation": "agent.turn",
+    "ms": 13308.41,
+    "attributes": {
+      "skill": "pipeline-slippage",
+      "version": 1
+    }
+  },
+  {
+    "trace": "58aabe36f7036bb3c687f23507512f3c",
+    "id": "a3c015d26a29a9bd",
+    "parent": "6e65dede4f67a18e",
+    "operation": "gateway.call",
+    "ms": 7851.72,
+    "attributes": {
+      "tool": "acme_h2"
+    }
+  },
+  {
+    "trace": "58aabe36f7036bb3c687f23507512f3c",
+    "id": "6e65dede4f67a18e",
+    "parent": null,
+    "operation": "agent.turn",
+    "ms": 14891.35,
+    "attributes": {
+      "skill": "partner-performance",
+      "version": 2
+    }
+  },
+  {
+    "trace": "fdb2154815d1b291f7bd6e0c03aa0229",
+    "id": "ae5b471f653b0346",
+    "parent": "14f016e0c11e6ed1",
+    "operation": "gateway.call",
+    "ms": 2155.15,
+    "attributes": {
+      "tool": "acme_p1"
+    }
+  },
+  {
+    "trace": "fdb2154815d1b291f7bd6e0c03aa0229",
+    "id": "14f016e0c11e6ed1",
+    "parent": null,
+    "operation": "agent.turn",
+    "ms": 7588.51,
+    "attributes": {
+      "skill": "partner-performance",
+      "version": 2
+    }
+  }
+]

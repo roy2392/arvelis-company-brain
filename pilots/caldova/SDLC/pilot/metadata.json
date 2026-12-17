@@ -1,0 +1,89 @@
+{
+  "captured": "2026-12-16T07:09:29.972775+00:00",
+  "rows": [
+    {
+      "release": "Checkout 4.2",
+      "id": "1",
+      "entity": "Story 1",
+      "tag": "Product owner",
+      "version": 1,
+      "source": "Azure DevOps",
+      "lineage": "azure-readback.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    },
+    {
+      "release": "Checkout 4.2",
+      "id": "2",
+      "entity": "Bug 2",
+      "tag": "Developer",
+      "version": 4,
+      "source": "Azure DevOps",
+      "lineage": "azure-readback.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    },
+    {
+      "release": "Checkout 4.2",
+      "id": "3",
+      "entity": "Task 3",
+      "tag": "Product owner",
+      "version": 1,
+      "source": "Azure DevOps",
+      "lineage": "azure-readback.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    },
+    {
+      "release": "Checkout 4.2",
+      "id": "pr",
+      "entity": "PR 1",
+      "tag": "Developer",
+      "version": "7e13ca0a4088d1b1a8bc776e3bfc8b183ea91529",
+      "source": "Azure DevOps",
+      "lineage": "azure-readback.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    },
+    {
+      "release": "Checkout 4.2",
+      "id": "eng",
+      "entity": "Runbook",
+      "tag": "Developer",
+      "version": 3,
+      "source": "Confluence",
+      "lineage": "confluence.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    },
+    {
+      "release": "Checkout 4.2",
+      "id": "uat",
+      "entity": "Checklist",
+      "tag": "Product owner",
+      "version": 7,
+      "source": "Confluence",
+      "lineage": "confluence.json",
+      "fields": [
+        "title",
+        "state",
+        "url"
+      ]
+    }
+  ]
+}

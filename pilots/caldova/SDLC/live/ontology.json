@@ -1,0 +1,9 @@
+{
+  "workspace": "3ec20a36-4a54-4c7a-b7f8-b9faf023d49f",
+  "lakehouse": "696d337b-1407-4c1d-ac42-409e66b71398",
+  "ontology": "0944c19e-3870-4b4c-9513-df0aaacecc19",
+  "parts": 20,
+  "entityTypes": 6,
+  "relationships": 6,
+  "rules": 2
+}

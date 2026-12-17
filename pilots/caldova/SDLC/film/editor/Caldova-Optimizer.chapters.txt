@@ -1,0 +1,38 @@
+;FFMETADATA1
+title=Caldova | Checkout traces and skill review
+comment=Synthetic Caldova proof of concept. Filaments by Scott Buckley, CC BY 4.0, www.scottbuckley.com.au. Mixed, trimmed and faded.
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=8300
+title=Can the team improve the next review?
+[CHAPTER]
+TIMEBASE=1/1000
+START=8300
+END=23200
+title=Foundry Agent Optimizer on Checkout traces
+[CHAPTER]
+TIMEBASE=1/1000
+START=23200
+END=30800
+title=Findings from the developer review
+[CHAPTER]
+TIMEBASE=1/1000
+START=30800
+END=59700
+title=Active skill and proposed changes
+[CHAPTER]
+TIMEBASE=1/1000
+START=59700
+END=75100
+title=Security checks and the scope conflict
+[CHAPTER]
+TIMEBASE=1/1000
+START=75100
+END=92700
+title=The human decision in GitHub and Foundry
+[CHAPTER]
+TIMEBASE=1/1000
+START=92700
+END=109700
+title=What Aisha and Kim still need to do

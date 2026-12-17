@@ -18,6 +18,8 @@
 
 <p align="center">
   <a href="docs/architecture.md">Architecture</a> ·
+  <a href="pilots/caldova/README.md">Caldova Checkout</a> ·
+  <a href="pilots/caldova/COOKBOOK.md">Pilot cookbook</a> ·
   <a href="infra/README.md">Deployment</a> ·
   <a href="integrations/claude-fabric-mcp/README.md">Connect Claude</a> ·
   <a href="docs/LIVE_STATUS.md">Verification</a> ·

@@ -1,0 +1,35 @@
+[
+  {
+    "persona": "Maya",
+    "status": "synthetic",
+    "exposed": 114000,
+    "count": 4,
+    "readMode": "live KQL + Fabric IQ definition + OneLake version 0",
+    "ontologyId": "7c4fd7f4-3787-431d-8e55-025953970842",
+    "definitionHash": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+    "joinPaths": [
+      "OwnedBy",
+      "ContractForCustomer",
+      "HealthForCustomer"
+    ]
+  },
+  {
+    "persona": "Noam",
+    "status": "synthetic",
+    "exposed": 42000,
+    "count": 3,
+    "readMode": "live KQL + Fabric IQ definition + OneLake version 0",
+    "ontologyId": "7c4fd7f4-3787-431d-8e55-025953970842",
+    "definitionHash": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+    "joinPaths": [
+      "OwnedBy",
+      "ContractForCustomer",
+      "HealthForCustomer"
+    ]
+  },
+  {
+    "persona": "Unknown",
+    "status": "withheld",
+    "readMode": "live KQL + Fabric IQ definition + OneLake version 0"
+  }
+]

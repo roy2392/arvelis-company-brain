@@ -1,0 +1,111 @@
+nav,main{width:min(1060px,91%)}#tabs,.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+#tabs button{text-align:left;padding:14px 17px;font-weight:550;background:#090b0c}#tabs button[aria-pressed=true]{border-color:var(--ink);background:#0c1916;color:var(--ink)}
+#tabs small{display:block;font-size:12px;letter-spacing:1px;margin-bottom:4px}
+h1{font-size:clamp(30px,4vw,46px)}h2{font-size:23px;letter-spacing:-.5px;margin:10px 0}h3{font-size:16px;font-weight:540;margin:15px 0 5px}
+.cards{grid-template-columns:repeat(2,1fr);gap:28px;margin:18px 0}article{padding:16px 0;border-top:1px solid var(--line)}
+.big{font-size:34px;letter-spacing:-1px;margin-bottom:8px;font-weight:520}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;margin:14px 0}
+dd{margin:0;text-align:right}dt{color:var(--sub)}details{margin:12px 0}.line details{margin:4px 0;font-size:13px}.line summary{color:var(--sub)}summary{color:var(--ink);cursor:pointer}details p,dialog p{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left;margin:12px 0 20px}th,td{font-weight:400;border-bottom:1px solid var(--line);padding:10px 12px 10px 0}th{color:var(--sub);font-size:13px}td:last-child,th:last-child{text-align:right;padding-right:0}
+caption{text-align:left;font-size:14px;line-height:1.5;margin:6px 0;color:var(--sub)}
+.track{height:7px;background:#293231;position:relative;min-width:100px;margin-top:5px}.track:after{position:absolute;content:"";background:white;height:13px;width:2px;left:90.91%;top:-3px}.bar{height:100%;background:var(--ink)}
+.notice{color:#e3e8e8;border-left:2px solid #70bda9;background:#0d1312;padding:11px 16px;margin:15px 0}
+.small,small{font-size:13px;color:var(--sub)}.cta{color:var(--ink)}.wide{margin:18px 0;flex-wrap:wrap}
+#page{min-height:330px}#page p{max-width:980px}a{color:var(--ink)}.line{border-top:1px solid var(--line);padding:13px 0}dialog{width:min(580px,92%)}dialog p{line-height:1.6}
+@media(max-width:710px){#tabs{gap:5px;margin:22px 0}#tabs button{padding:9px 6px;font-size:13px;text-align:center}#tabs small{font-size:10px}
+.cards{grid-template-columns:1fr;gap:4px}.big{font-size:29px}h2{font-size:20px}td,th{font-size:12px;padding-right:6px;overflow-wrap:anywhere}.track{min-width:60px}dl{font-size:13px}dd{overflow-wrap:anywhere;min-width:0}#page .flex{flex-wrap:wrap}article{padding:12px 0}details p{font-size:13px}nav button{font-size:13px}}
+</style>
+<header><nav><b>Nuvei Brain <span class="sub brand"> / Arvelis</span></b><button id="proof">View verification ↗</button></nav></header>
+<main><div class="kicker">Stage 7 · Acceptance results</div><h1>Three sales questions, tested end to end</h1>
+<p class="sub">Saved results from 14 December 2026 · Foundry and Fabric · Synthetic records and simulated access</p>
+<div id="tabs" role="group" aria-label="Business flow"><button><small>FLOW 01</small>Renewals</button><button><small>FLOW 02</small>Q3 sales</button><button><small>FLOW 03</small>Partner access</button></div>
+<section id="page" aria-live="polite"></section>
+<footer><span>Offline replay · All simulated profiles and test evidence are embedded.</span><button id="output">View agent answers ↗</button></footer>
+</main>
+<dialog><div class="flex"><h2 id="title"></h2><button id="close">Close</button></div><div id="body"></div></dialog>
+<script>
+const r=/*REPLAY*/,$=id=>document.getElementById(id),box=$('page'),dial=document.querySelector('dialog');
+const fmt=x=>'$'+x.toLocaleString('en-US');
+let active=0;
+function add(parent,tag,text='',cls=''){let n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n}
+const text=(s,cls='sub')=>add(box,'p',s,cls);
+function openBox(t){$('title').textContent=t;$('body').replaceChildren();dial.showModal();return $('body')}
+function table(title,headers,rows){
+ const t=add(box,'table');add(t,'caption',title);const head=add(add(t,'thead'),'tr');
+ headers.forEach(h=>add(head,'th',h).scope='col');
+ const body=add(t,'tbody');for(const cells of rows){const tr=add(body,'tr');cells.forEach(s=>add(tr,'td',s))}return body;
+}
+function renewals(){
+ add(box,'h2','Which EMEA renewals show declining usage?');
+ text('Each simulated account manager has one flagged account for Q1 2027. Exposure is the ARR on contracts with fewer active users at the end of the period.');
+ const cards=add(box,'div','','cards');
+ for(const user of r.renewals){
+  const d=user.flags[0],card=add(cards,'article');
+  add(card,'div',(user.profile==='A'?'Maya':'Noam')+' · '+user.renewing+' renewals','kicker');
+  add(card,'div',fmt(user.exposed)+' exposed','big');add(card,'b',d.name);
+  const dl=add(card,'dl');
+  for(const [label,value] of [['Active users',d.first+' → '+d.last],['Renewal date',d.renewals[0].split(' · ')[1]],['Portfolio ARR',fmt(user.total)]]){
+   add(dl,'dt',label);add(dl,'dd',value)
+  }
+  let refs=add(card,'details');add(refs,'summary','Inspect source records');
+  for(const [k,v] of [['Renewal',d.renewals],['ARR',d.amounts],['Usage',d.usage]])add(refs,'p',k+' · '+v.join(' → '));
+ }
+ text('Coverage limit · '+r.renewals[0].warning+' The 90-day pilot adds 83 simulated days.','notice');
+ text('The original seven-day cohort showed '+fmt(r.renewals[0].baseline)+' exposed across all accounts. The two scoped results were reconciled separately.','small')
+}
+function sales(revoked=false){
+ $('output').hidden=revoked;
+ box.replaceChildren();const s=r.sales;
+ add(box,'h2','Did Q3 bookings reach target?');
+ text('Combined bookings finished '+fmt(-s.summary.variance)+' below target. The white marker shows 100% attainment.');
+ let body=table('Q3 2026 · USD',['Region','Booked','Target','Attainment'],s.regions.map(x=>[x.region,fmt(x.booked),fmt(x.target),(100*x.booked/x.target).toFixed(1)+'%']));
+ [...body.rows].forEach((row,i)=>{const x=s.regions[i],bar=add(add(row.cells[3],'div','','track'),'div','','bar');
+ bar.style.width=100*x.booked/(x.target*1.1)+'%';if(x.variance<0)bar.style.background='#ffc98a'});
+ const line=add(box,'div','','flex wide');add(line,'h2',s.summary.deals+' slipped deals · '+fmt(s.summary.amount));
+ const b=add(line,'button',revoked?'Restore test document':'Revoke test document','cta');b.id='revoke';b.onclick=()=>{sales(!revoked);$('revoke').focus()};
+ text(revoked?'The email supporting Ainsley Financial was revoked. Regional totals are unchanged.':'Open deals over $1M moved from Q3 into Q4. The explanations use synthetic evidence.','small');
+ for(const d of s.deals){
+ const line=add(box,'div','','line');add(line,'b',d.account+' · '+fmt(d.amount));
+ const state=revoked?s.afterRevocation[d.id]:d.evidence.state;
+ const msg=state==='supported'?d.evidence.reason:state==='conflicting'?'Reason unknown. The sources disagree.':'Reason unknown. No accessible support.';
+ add(line,'p',msg,state==='supported'?'mint':'sub');
+ add(line,'small',d.id);
+ if(state!=='insufficient'){
+  const refs=add(line,'details');add(refs,'summary',d.evidence.citations.map(c=>c.id+' · '+c.label).join(' / '));
+  for(const c of d.evidence.citations)add(refs,'p',c.date+' · '+c.channel+' · '+c.claim);
+ }
+ }
+}
+function partner(next=false){
+ box.replaceChildren();const p=r.partner,ds=p.deals.deals,c=p.cases;
+ if(!next){
+  add(box,'h2','Show me margin per deal for Acme in H2.');
+  text(p.deals.explanation+' The channel user made zero calls to the mock SAP source.','notice');
+  table('Noam · Simulated Channel Sales · H2 2026',['Account','Close date','Deal value'],ds.map(x=>[x.name,x.close,fmt(x.valueUsd)]));
+  add(box,'button','Revoke one account and ask about P1 cases →','cta').onclick=()=>partner(true);
+ }else{
+  add(box,'h2','Which of those accounts have open P1 cases?');
+  text('Noam lost access to one account between turns. The lookup checked the '+c.permitted+' accounts he could still view.','notice');
+  add(box,'div',c.count+' cases across '+c.accounts+' accounts','big');
+  const body=table('Synthetic cases · Select a case to inspect its source',['Account','Case','Owner','State'],c.cases.map(x=>[ds.find(y=>y.account===x.account).name,'',x.owner,x.state]));
+  c.cases.forEach((x,i)=>{const a=add(body.rows[i].cells[1],'a',x.id);a.href=x.source;
+    const detail=add(box,'details');detail.id=x.id;add(detail,'summary',x.id+' · Synthetic source');
+    add(detail,'p',[x.account,x.priority,x.state,x.owner].join(' · '));
+    a.onclick=()=>{detail.open=true};});
+  add(box,'button','← Return to the first turn').onclick=()=>partner(false);
+ }
+ text('Test policy only · P1 must be explicit. Open and Working qualify. Arvelis High priority does not establish P1. Production reporting awaits an approved definition.','small line');
+}
+function select(i){$('output').hidden=false;active=i;box.replaceChildren();[...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));[renewals,sales,partner][i]()}
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>select(i));
+$('proof').onclick=()=>{
+ const b=openBox('What was verified');
+ add(b,'p','Stage 7 · 8 Foundry calls · '+r.tokens.toLocaleString('en-US')+' reported tokens','mint');
+ add(b,'p','Four answers were read back from two new GPT-5.2 conversations. The renewal flow reused Stage 6 conversations and repeated the Fabric reads.');
+ add(b,'p','The operator read synthetic KQL and OneLake records and validated the Fabric IQ definition. The MCP gateway ran locally.');
+ add(b,'p','Channel test · '+r.partner.channelAudit.join(' → ')+'. No SAP lookup. A separate positive control called mock SAP once.');
+ add(b,'p','External source access, Entra isolation and production policy approval remain open. Work IQ evidence, partner assignments and cases are synthetic.','sub')
+};
+$('output').onclick=()=>{const b=openBox('Stored agent answers');const list=[r.previous,[r.answers.bookings,r.answers.slips],[r.answers.acme,r.answers.cases]][active];
+ add(b,'p','Original test responses, before any replay changes.','sub');for(const item of list)add(b,'p',item)};
+$('close').onclick=()=>dial.close();select(0);
+</script></html>

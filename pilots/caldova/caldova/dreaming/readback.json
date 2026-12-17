@@ -1,0 +1,43 @@
+{
+  "checkedUtc": "2026-12-16T04:33:53.878832+00:00",
+  "projects": {
+    "nuvei-caldova-pilot": {
+      "visibleJobsFirstPage": 0,
+      "moreJobs": false,
+      "applicationInsightsLinks": 1,
+      "pilotInsightsLinked": true,
+      "skill": "nuvei-review-notes:1"
+    },
+    "nuvei-review-a": {
+      "visibleJobsFirstPage": 0,
+      "moreJobs": false,
+      "applicationInsightsLinks": 0,
+      "pilotInsightsLinked": false,
+      "skill": "nuvei-review-notes:1"
+    },
+    "nuvei-review-b": {
+      "visibleJobsFirstPage": 0,
+      "moreJobs": false,
+      "applicationInsightsLinks": 0,
+      "pilotInsightsLinked": false,
+      "skill": "nuvei-review-notes:1"
+    }
+  },
+  "historicalEndpointReceiptsByAgentVersion": {
+    "2": {
+      "runs": 2,
+      "answerAndCitationVerified": 2,
+      "successfulSingleRead": 0,
+      "answersDespiteFailedRead": 2,
+      "allChecksPassed": 0
+    },
+    "4": {
+      "runs": 2,
+      "answerAndCitationVerified": 2,
+      "successfulSingleRead": 2,
+      "answersDespiteFailedRead": 0,
+      "allChecksPassed": 2
+    }
+  },
+  "optimizerComparison": false
+}

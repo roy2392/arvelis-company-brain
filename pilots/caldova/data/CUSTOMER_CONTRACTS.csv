@@ -1,0 +1,26 @@
+CONTRACT_ID,ACCOUNT_ID,ACCOUNT_NAME,ARR_USD,CURRENCY,START_DATE,RENEWAL_DATE,CONTRACT_STATUS,SOURCE_SYSTEM,IS_SYNTHETIC,SCENARIO_ID,SNAPSHOT_AT
+demo-contract-acct-127,acct-127,Modulon Systems,24000,USD,2025-11-04,2026-11-18,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-131,acct-131,Seraphis Holdings,42000,USD,2025-11-04,2026-12-04,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-134,acct-134,Sunbeam Health System,60000,USD,2025-11-04,2027-01-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-15,acct-15,Mosswood Capital,78000,USD,2025-11-04,2027-02-02,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-19,acct-19,Cortara Brands,96000,USD,2025-11-04,2027-05-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-205,acct-205,Hartwell Partners,114000,USD,2025-11-04,2026-11-18,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-233,acct-233,Fieldcrest Technologies,132000,USD,2025-11-04,2026-12-04,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-252,acct-252,Windward Financial,24000,USD,2025-11-04,2027-01-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-26,acct-26,Beacon Systems,42000,USD,2025-11-04,2027-02-02,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-278,acct-278,Ainsley Financial,60000,USD,2025-11-04,2027-05-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-298,acct-298,Trefoil Technologies,78000,USD,2025-11-04,2026-11-18,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-309,acct-309,Renshaw Market,96000,USD,2025-11-04,2026-12-04,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-31,acct-31,Pravora Financial,114000,USD,2025-11-04,2027-01-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-359,acct-359,Weathered Cloud,132000,USD,2025-11-04,2027-02-02,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-376,acct-376,Luceris Logistics,24000,USD,2025-11-04,2027-05-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-386,acct-386,Snowfall Distribution,42000,USD,2025-11-04,2026-11-18,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-429,acct-429,Allerton Worldwide,60000,USD,2025-11-04,2026-12-04,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-441,acct-441,Basaltpeak Holdings,78000,USD,2025-11-04,2027-01-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-446,acct-446,Pebblewood Technologies,96000,USD,2025-11-04,2027-02-02,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-481,acct-481,Bright Health,114000,USD,2025-11-04,2027-05-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-493,acct-493,Cairn Group,132000,USD,2025-11-04,2026-11-18,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-498,acct-498,Lucida Software,24000,USD,2025-11-04,2026-12-04,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-56,acct-56,Lumaris Bank,42000,USD,2025-11-04,2027-01-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-76,acct-76,Reedglen Credit Union,60000,USD,2025-11-04,2027-02-02,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00
+demo-contract-acct-86,acct-86,Summit Payments,78000,USD,2025-11-04,2027-05-03,Active,SyntheticSnowflakeDemo,True,ARVELIS_SYNTHETIC_RETENTION_20261104_V1,2026-11-04 00:00:00

@@ -1,0 +1,10 @@
+{
+  "asOfUtc": "2026-12-16T04:52:20.995276+00:00",
+  "postedMonthToDateUSD": {
+    "networkwatcherrg": 0.10284025,
+    "rg-nuvei-caldova-pilot": 1.075761241164
+  },
+  "estimatedModelUsageSinceDec13USD": 1.856559,
+  "pilotLimitUSD": 50,
+  "note": "Account-wide model estimate overlaps posted Azure charges. Reporting can lag. Neither figure is a final invoice or a per-job cost."
+}

@@ -1,0 +1,250 @@
+{
+  "checkedAt": "2026-12-14T09:43:10.123447+00:00",
+  "transport": "MCP Streamable HTTP on loopback",
+  "review": {
+    "status": "synthetic",
+    "simulation": true,
+    "asOf": "2026-11-04",
+    "regions": [
+      {
+        "region": "EMEA",
+        "target": 11000000,
+        "targetId": "EMEA-2026Q3",
+        "booked": 11322000,
+        "records": [
+          {
+            "id": "book-acct-26",
+            "opportunity": "opp-acct-26",
+            "amount": 634000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-56",
+            "opportunity": "opp-acct-56",
+            "amount": 728000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-86",
+            "opportunity": "opp-acct-86",
+            "amount": 822000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-131",
+            "opportunity": "opp-acct-131",
+            "amount": 916000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-252",
+            "opportunity": "opp-acct-252",
+            "amount": 1104000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-298",
+            "opportunity": "opp-acct-298",
+            "amount": 1198000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-359",
+            "opportunity": "opp-acct-359",
+            "amount": 1292000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-386",
+            "opportunity": "opp-acct-386",
+            "amount": 1386000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-481",
+            "opportunity": "opp-acct-481",
+            "amount": 1574000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-498",
+            "opportunity": "opp-acct-498",
+            "amount": 1668000,
+            "date": "2026-09-20"
+          }
+        ],
+        "variance": 322000
+      },
+      {
+        "region": "AMER",
+        "target": 3500000,
+        "targetId": "AMER-2026Q3",
+        "booked": 3030000,
+        "records": [
+          {
+            "id": "book-acct-15",
+            "opportunity": "opp-acct-15",
+            "amount": 540000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-205",
+            "opportunity": "opp-acct-205",
+            "amount": 1010000,
+            "date": "2026-09-20"
+          },
+          {
+            "id": "book-acct-441",
+            "opportunity": "opp-acct-441",
+            "amount": 1480000,
+            "date": "2026-09-20"
+          }
+        ],
+        "variance": -470000
+      }
+    ],
+    "deals": [
+      {
+        "id": "opp-acct-446",
+        "account": "Pebblewood Technologies",
+        "region": "EMEA",
+        "amount": 1527000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "insufficient",
+          "reason": null,
+          "citations": []
+        }
+      },
+      {
+        "id": "opp-acct-376",
+        "account": "Luceris Logistics",
+        "region": "EMEA",
+        "amount": 1339000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "conflicting",
+          "reason": null,
+          "citations": [
+            {
+              "id": "team-22",
+              "channel": "TeamsMessages",
+              "date": "2026-09-18",
+              "label": "Internal",
+              "claim": "Legal review moved the signing date.",
+              "opportunity": "opp-acct-376"
+            },
+            {
+              "id": "note-36",
+              "channel": "OneDriveAndSharePoint",
+              "date": "2026-09-19",
+              "label": "Confidential",
+              "claim": "The buyer postponed budget approval.",
+              "opportunity": "opp-acct-376"
+            }
+          ]
+        }
+      },
+      {
+        "id": "opp-acct-278",
+        "account": "Ainsley Financial",
+        "region": "EMEA",
+        "amount": 1151000,
+        "original": "2026-09-20",
+        "current": "2026-11-20",
+        "evidence": {
+          "state": "supported",
+          "reason": "Procurement moved approval to November.",
+          "citations": [
+            {
+              "id": "mail-17",
+              "channel": "Email",
+              "date": "2026-09-16",
+              "label": "Internal",
+              "claim": "Procurement moved approval to November.",
+              "opportunity": "opp-acct-278"
+            }
+          ]
+        }
+      }
+    ],
+    "ontology": "7c4fd7f4-3787-431d-8e55-025953970842",
+    "definitionHash": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+    "evidenceMode": "synthetic fixtures only",
+    "readMode": "Fabric operator read"
+  },
+  "control": {
+    "status": "denied",
+    "simulation": true
+  },
+  "renewals": [
+    114000,
+    42000
+  ],
+  "margin": [
+    "denied",
+    "denied"
+  ],
+  "audit": [
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 9297
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "restricted_margin",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 9347
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "synthetic",
+      "elapsedMs": 7494
+    },
+    {
+      "operation": "restricted_margin",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "request",
+      "decision": 401
+    },
+    {
+      "operation": "request",
+      "decision": 401
+    },
+    {
+      "operation": "request",
+      "decision": 401
+    },
+    {
+      "operation": "request",
+      "decision": 403
+    },
+    {
+      "operation": "request",
+      "decision": 400
+    },
+    {
+      "operation": "request",
+      "decision": 413
+    },
+    {
+      "operation": "request",
+      "decision": 429
+    }
+  ]
+}

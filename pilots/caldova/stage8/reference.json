@@ -1,0 +1,20 @@
+{
+  "files": {
+    "data/manifest.json": "10942f00044c822d9bd335360ea49c3fa4321b956533325684f70c686b9df353",
+    "pilot/evidence/checksums.json": "3b0db4bfda40d40a75e6c232b57eb292fb26b525eef99304c9d265953f70032a",
+    "pilot/evidence/scope-A.json": "a3b5c6458ddf306b6d54bf2198ad7e086a5be11d656069666281863419a57505",
+    "pilot/evidence/scope-B.json": "fb3842c1d83acc3bee4b0cf8433acb12ca6369c31a51de743f61d6fbd654a461",
+    "pilot/evidence/bindings.json": "bf3b9330558e6bbbefeeab20b2c51cba2a23464f6407cd00429dded70988b113",
+    "stage5/results.json": "87d040b33a741f0c288eb2648504b7e24c858ac9ec968c6488098614f80c9569",
+    "stage6/results.json": "fa06d1a1b2dbc17e8f5ba429bce7c3f43a4bccf4625474becb3560076a7e3f17",
+    "stage7/results.json": "1360a4769c598abff6febdf5ad33360f541ceb269a1ae7c891d179d67c88c4e2",
+    "stage7/foundry.json": "1779b21b5f8bffe6a8310f8d8af153c42855129fe56d04185813661dd9c4809d",
+    "stage6/skills.json": "984574fb9ef5600eaca30e335551d0fdf19a2f0a34853d74d52bd7b4f1ec3397",
+    "stage7/routes.json": "545b71bca3a3143a08f8caabf960deeea12fca940501cefb12360c5de3c82954",
+    "pilot/evidence/ontology.json": "acb34990f622ae4e90a155e4308665e679bac87b142982d35d8b2b9a61e190af",
+    "stage6/agent.json": "e98d08a1e0d208cb5ec1e4725ca99be8214960b1d58d9b21613fdbc402977abd",
+    "stage8/engineering.json": "4114e6ac5c79e4b084e144d16b8e2fe80e090882a73f542ec53c5cac89da04f6"
+  },
+  "dataset": "e57bb78d8bbd349dd776911935945ab81a1b296644af89e1db54128af4cfa51f",
+  "bundle": "05e5b930c52d04e692296b90d1a03a266febe43160b4cc30a919e23deaf8fae1"
+}

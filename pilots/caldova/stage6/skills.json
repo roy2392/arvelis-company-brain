@@ -1,0 +1,26 @@
+{
+  "renewal-risk": {
+    "version": 1, "status": "approved", "owner": "Sales Operations",
+    "terms": ["my accounts","renewal","usage","ARR"], "tool": "my_emea_renewals",
+    "bounds": "Assigned EMEA accounts renewing in Q1 2027. Compare 7 August to 4 November 2026.",
+    "citations": ["ContractId","ObservationId"]
+  },
+  "bookings": {
+    "version": 1, "status": "approved", "owner": "Finance",
+    "terms": ["bookings","target"], "tool": "q3_sales_review",
+    "bounds": "Full Q3 2026 EMEA and AMER coverage. USD only.",
+    "citations": ["BookingId","TargetId"]
+  },
+  "pipeline-slippage": {
+    "version": 1, "status": "approved", "owner": "Sales Operations",
+    "terms": ["slipped"], "tool": "q3_sales_review",
+    "bounds": "Open Q3 to Q4 2026 opportunities strictly above USD 1M. No live Work IQ.",
+    "citations": ["OpportunityId","synthetic reference"]
+  },
+  "partner-performance": {
+    "version": 1, "status": "denial-only", "owner": "Channel Sales",
+    "terms": ["margin"], "tool": "restricted_margin",
+    "bounds": "No margin or partner data. Denial only.",
+    "citations": []
+  }
+}

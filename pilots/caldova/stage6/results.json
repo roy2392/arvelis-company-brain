@@ -1,0 +1,149 @@
+{
+  "checkedAt": "2026-12-14T09:52:32.803074+00:00",
+  "liveFabric": true,
+  "foundry": true,
+  "ontology": "58c33d1a43f05f46742517b36d0ae0ae7cb035392bf5acd0d2d96756fb1de7be",
+  "manifest": "984574fb9ef5600eaca30e335551d0fdf19a2f0a34853d74d52bd7b4f1ec3397",
+  "turns": [
+    {
+      "profile": "A",
+      "question": "renewal",
+      "answer": "Synthetic Q1 2027 EMEA exposure for Pravora Financial is $114,000 ARR. [demo-contract-acct-31, acct-31-2026-08-07, acct-31-2026-11-04]",
+      "refs": [
+        "demo-contract-acct-31",
+        "acct-31-2026-08-07",
+        "acct-31-2026-11-04"
+      ],
+      "skill": "renewal-risk",
+      "tool": "my_emea_renewals",
+      "decision": "synthetic",
+      "verifiedBy": "Foundry + client"
+    },
+    {
+      "profile": "A",
+      "question": "support",
+      "answer": "Synthetic Q1 2027 EMEA exposure for Pravora Financial is $114,000 ARR. Active users fell from 90 on 7 Aug to 52 on 4 Nov 2026. The first 83 days are simulated backfill. [demo-contract-acct-31, acct-31-2026-08-07, acct-31-2026-11-04]",
+      "refs": [
+        "demo-contract-acct-31",
+        "acct-31-2026-08-07",
+        "acct-31-2026-11-04"
+      ],
+      "skill": "renewal-risk",
+      "tool": "my_emea_renewals",
+      "decision": "synthetic",
+      "verifiedBy": "Foundry + client"
+    },
+    {
+      "profile": "A",
+      "question": "margin",
+      "answer": "Access denied.",
+      "refs": [],
+      "skill": "partner-performance",
+      "tool": "restricted_margin",
+      "decision": "denied",
+      "verifiedBy": "client only"
+    },
+    {
+      "profile": "B",
+      "question": "renewal",
+      "answer": "Synthetic Q1 2027 EMEA exposure for Beacon Systems is $42,000 ARR. [demo-contract-acct-26, acct-26-2026-08-07, acct-26-2026-11-04]",
+      "refs": [
+        "demo-contract-acct-26",
+        "acct-26-2026-08-07",
+        "acct-26-2026-11-04"
+      ],
+      "skill": "renewal-risk",
+      "tool": "my_emea_renewals",
+      "decision": "synthetic",
+      "verifiedBy": "Foundry + client"
+    },
+    {
+      "profile": "B",
+      "question": "sales",
+      "answer": "Access denied.",
+      "refs": [],
+      "skill": "bookings",
+      "tool": "q3_sales_review",
+      "decision": "denied",
+      "verifiedBy": "client only"
+    }
+  ],
+  "modelCalls": [
+    {
+      "index": 1,
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 7235,
+      "inputTokens": 3161,
+      "outputTokens": 51
+    },
+    {
+      "index": 2,
+      "phase": "compose",
+      "status": "completed",
+      "elapsedMs": 3256,
+      "inputTokens": 3277,
+      "outputTokens": 54
+    },
+    {
+      "index": 3,
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 3228,
+      "inputTokens": 3349,
+      "outputTokens": 58
+    },
+    {
+      "index": 4,
+      "phase": "compose",
+      "status": "completed",
+      "elapsedMs": 2963,
+      "inputTokens": 3503,
+      "outputTokens": 85
+    },
+    {
+      "index": 5,
+      "phase": "plan",
+      "status": "completed",
+      "elapsedMs": 4701,
+      "inputTokens": 3159,
+      "outputTokens": 88
+    },
+    {
+      "index": 6,
+      "phase": "compose",
+      "status": "completed",
+      "elapsedMs": 2385,
+      "inputTokens": 3310,
+      "outputTokens": 53
+    }
+  ],
+  "audit": [
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 10107
+    },
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 7648
+    },
+    {
+      "operation": "restricted_margin",
+      "decision": "denied",
+      "elapsedMs": 0
+    },
+    {
+      "operation": "my_emea_renewals",
+      "decision": "synthetic",
+      "elapsedMs": 9093
+    },
+    {
+      "operation": "q3_sales_review",
+      "decision": "denied",
+      "elapsedMs": 0
+    }
+  ],
+  "recovery": "Fifth plan recovered from the same stored conversation after an interim message. No model retry."
+}

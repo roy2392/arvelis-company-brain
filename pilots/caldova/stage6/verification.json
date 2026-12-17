@@ -1,0 +1,15 @@
+{
+  "agent": "nuvei-brain-pilot-s6",
+  "version": "1",
+  "distinctConversations": true,
+  "auditMatched": true,
+  "A": {
+    "answersMatched": 2,
+    "discardedInterimMessages": 0
+  },
+  "B": {
+    "answersMatched": 1,
+    "discardedInterimMessages": 1
+  },
+  "verifiedAt": "2026-12-14T09:57:55.711625+00:00"
+}

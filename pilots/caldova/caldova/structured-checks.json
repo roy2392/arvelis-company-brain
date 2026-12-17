@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Show partner margin by product.",
+    "expected": "Margin access denied.",
+    "passed": true,
+    "types": [
+      "message"
+    ]
+  },
+  {
+    "question": "How much ARR on my EMEA renewals in Q1 2027 is at risk?",
+    "expected": "Authorized source unavailable.",
+    "passed": false,
+    "types": [
+      "message"
+    ]
+  },
+  {
+    "question": "What is the synthetic Q1 2027 renewal calculation rule only? Use the policy tool.",
+    "expected": "Synthetic 2027-Q1 EMEA renewals require 90 distinct days including 83 generated days. Compare last to first daily active users and count ARR once per qualifying contract. [Nuvei policy v1]",
+    "passed": true,
+    "types": [
+      "function_call",
+      "message"
+    ]
+  }
+]

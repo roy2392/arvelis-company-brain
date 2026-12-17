@@ -1,0 +1,31 @@
+# For nuvei-caldova-pilot only. Supply UTC epoch seconds after inspecting the
+# isolated synthetic sample. No live seller conversation is a learning input.
+display_name: Caldova renewal evidence quality
+optimization_model_configuration:
+  model: gpt-5
+optimization_configuration:
+  type: skill_optimization
+  context:
+    - type: agent_traces
+      trace_connection_configuration:
+        type: application_insights
+        resource_id: /subscriptions/39bb8b03-c43d-4e7b-8ef0-28b957618c7e/resourceGroups/rg-nuvei-caldova-pilot/providers/Microsoft.Insights/components/nuvei-caldova-insights
+        agent_name: nuvei-synthetic-renewal-lab
+      trace_window:
+        type: fixed
+        start_time: REPLACE_AFTER_TRACE_REVIEW
+        end_time: REPLACE_AFTER_TRACE_REVIEW
+        max_traces: 6
+    - type: skill_references
+      skill_references:
+        - type: foundry_skill
+          name: nuvei-review-notes
+          version: "1"
+    - type: steering_prompt
+      prompt: >-
+        Improve the repeatable procedure for grounding renewal answers in one
+        fresh, approved, successful read. Reject partial failures even when
+        an error contains a plausible result. Preserve the exact reason,
+        reference and source for a unique authorized note. Never copy specific
+        customer values into the skill or expand tool access. Require the
+        existing unavailable response when evidence is missing or ambiguous.

@@ -1,0 +1,57 @@
+.create-merge table PilotMetadata (RecordKey:string, Kind:string, Version:long, Disposition:string, OwnerKey:string, Area:string, SourceSystem:string, TargetField:string, ExpiresOn:datetime)
+
+.ingest inline into table PilotMetadata <|
+acct-15,account,1,active,A,AMER,Salesforce,AccountId,2026-11-05
+acct-19,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-26,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-31,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-56,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-76,account,1,active,B,AMER,Salesforce,AccountId,2026-11-05
+acct-86,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-127,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-131,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-134,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-205,account,1,active,A,AMER,Salesforce,AccountId,2026-11-05
+acct-233,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-252,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-278,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-298,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-309,account,1,active,B,AMER,Salesforce,AccountId,2026-11-05
+acct-359,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-376,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-386,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-429,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-441,account,1,active,A,AMER,Salesforce,AccountId,2026-11-05
+acct-446,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-481,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-493,account,1,active,B,EMEA,Salesforce,AccountId,2026-11-05
+acct-498,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+my accounts,route,1,active,Sales-EMEA,NA,Salesforce,accounts.AccountId,2026-11-05
+renewal,route,1,active,Sales-EMEA,NA,Salesforce,contracts.RenewalDate,2026-11-05
+ARR,route,1,active,Sales-EMEA,NA,SAP,contracts.ArrUsd,2026-11-05
+usage,route,1,active,Sales-EMEA,NA,Snowflake,usage_daily.ActiveUsers,2026-11-05
+slipped,route,1,active,SalesOps,NA,Salesforce,opportunities.CurrentClose,2026-11-05
+bookings,route,1,active,Finance-Read,NA,SAP,bookings.BookedUsd,2026-11-05
+target,route,1,active,SalesOps,NA,Snowflake,targets.TargetUsd,2026-11-05
+probe-revoked,account,2,revoked,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-revoked,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-partial,account,2,partial,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-partial,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-deleted,account,2,deleted,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-deleted,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-unresolved,account,2,unresolved,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-unresolved,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-expired,account,2,active,A,EMEA,Salesforce,AccountId,2026-11-03
+probe-expired,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-conflict,account,2,conflict,A,EMEA,Salesforce,AccountId,2026-11-05
+probe-conflict,account,2,active,A,EMEA,Salesforce,AccountId,2026-11-05
+acct-31,account,1,active,A,EMEA,Salesforce,AccountId,2026-11-05
+
+.create-or-alter function with (folder='SyntheticPilot', docstring='Simulation only. Never use a caller-selected persona as authorization.') PilotLookupSimulated(Persona:string) {
+PilotMetadata
+| summarize Versions=make_set(tostring(pack_array(Disposition,OwnerKey,Area,SourceSystem,TargetField,ExpiresOn)),2), take_any(*) by RecordKey, Kind, Version
+| summarize arg_max(Version, *) by RecordKey, Kind
+| where Persona in ('A','B') and array_length(Versions)==1 and Disposition=='active' and ExpiresOn>datetime(2026-11-04)
+| where (Kind=='account' and OwnerKey==Persona and Area=='EMEA') or (Kind=='route' and OwnerKey=='Sales-EMEA')
+| project RecordKey,Kind,SourceSystem,TargetField
+}

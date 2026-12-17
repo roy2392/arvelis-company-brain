@@ -1,0 +1,11 @@
+{
+  "org": "https://dev.azure.com/caldova-sdlc-42017720",
+  "project": "Checkout-Release",
+  "story": 1,
+  "bug": 2,
+  "acceptance": 3,
+  "pr": 1,
+  "main": "37bdda42089668b423f22bd76fa1c658a4395d2d",
+  "candidate": "7e13ca0a4088d1b1a8bc776e3bfc8b183ea91529",
+  "branch": "fix/reuse-refund-receipt"
+}

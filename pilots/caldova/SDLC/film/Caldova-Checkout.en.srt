@@ -1,0 +1,361 @@
+1
+00:00:00,536 --> 00:00:04,104
+At Caldova, the Checkout team is getting
+ready to ship a new release.
+
+2
+00:00:04,576 --> 00:00:06,646
+Then a refund test goes wrong.
+
+3
+00:00:07,874 --> 00:00:09,717
+Imagine you ask for a refund.
+
+4
+00:00:09,916 --> 00:00:13,893
+The service issues a receipt, but the
+connection drops before your app sees it.
+
+5
+00:00:14,933 --> 00:00:17,085
+Your app tries again. Same order.
+
+6
+00:00:17,285 --> 00:00:19,900
+Same request. Now you have another receipt.
+
+7
+00:00:20,235 --> 00:00:21,761
+Did the refund happen twice?
+
+8
+00:00:23,009 --> 00:00:25,896
+Aisha, the developer, has a proposed fix.
+
+9
+00:00:26,323 --> 00:00:31,752
+Kim, the product owner, needs proof that a retry
+leaves a single entry in the ledger.
+
+10
+00:00:33,071 --> 00:00:36,230
+Before they can ship, they need a decision
+they can defend.
+
+11
+00:00:37,020 --> 00:00:38,137
+Can we ship Checkout?
+
+12
+00:00:39,477 --> 00:00:43,905
+At Caldova, the idea is to let each person
+ask through their own agent,
+
+13
+00:00:43,925 --> 00:00:45,496
+in the harness they already use.
+
+14
+00:00:46,820 --> 00:00:51,611
+Those agents connect over MCP to a shared
+Microsoft Copilot harness in
+
+15
+00:00:51,631 --> 00:00:54,972
+Foundry. Microsoft Entra identifies the
+caller.
+
+16
+00:00:56,092 --> 00:00:58,706
+The shared harness selects a release review
+skill.
+
+17
+00:00:58,860 --> 00:01:01,430
+It knows where to look for evidence and how
+to cite it.
+
+18
+00:01:02,682 --> 00:01:07,113
+In this pilot, we follow each person in a
+private Foundry Playground.
+
+19
+00:01:07,357 --> 00:01:12,106
+Aisha asks the question. She can see what the
+agent wants to read before she approves.
+
+20
+00:01:13,439 --> 00:01:16,326
+That approval covers a read of the release
+metadata,
+
+21
+00:01:16,389 --> 00:01:18,323
+the bug, and the proposed fix.
+
+22
+00:01:18,885 --> 00:01:21,409
+Azure API Management checks her access.
+
+23
+00:01:22,877 --> 00:01:24,766
+How did the agent find the right fix?
+
+24
+00:01:24,920 --> 00:01:26,536
+Let’s open Microsoft Fabric.
+
+25
+00:01:28,131 --> 00:01:33,015
+The Lakehouse groups the bug, the story, and the
+acceptance task under the same release.
+
+26
+00:01:34,654 --> 00:01:37,950
+The pull request points back to that bug
+through its work item key.
+
+27
+00:01:41,291 --> 00:01:44,950
+Here’s the model in Fabric IQ, as an
+administrator sees it.
+
+28
+00:01:46,660 --> 00:01:51,272
+Select the pull request. It targets a
+repository, includes code changes,
+
+29
+00:01:51,516 --> 00:01:52,633
+and fixes the bug.
+
+30
+00:01:53,774 --> 00:01:55,527
+The properties come from the Lakehouse.
+
+31
+00:01:55,771 --> 00:01:58,885
+The record tells us which role and read
+operation apply.
+
+32
+00:02:00,838 --> 00:02:04,587
+For the pilot, the gateway looks up live
+metadata in Eventhouse.
+
+33
+00:02:06,303 --> 00:02:10,186
+Expand the record. There’s the source
+version, the relationship to the bug,
+
+34
+00:02:10,206 --> 00:02:11,550
+and the expiry time.
+
+35
+00:02:13,686 --> 00:02:17,708
+Run the query. Aisha’s route leads to the
+bug and the draft fix.
+
+36
+00:02:18,048 --> 00:02:20,844
+Kim’s leads to the story and the acceptance
+task.
+
+37
+00:02:23,868 --> 00:02:25,938
+The code stays in Azure DevOps.
+
+38
+00:02:26,274 --> 00:02:30,432
+The gateway fetches evidence over MCP using
+Aisha’s delegated access.
+
+39
+00:02:32,199 --> 00:02:36,040
+Aisha’s answer is hold. The bug confirms a
+duplicate receipt.
+
+40
+00:02:36,205 --> 00:02:38,366
+It doesn’t prove that money moved twice.
+
+41
+00:02:39,785 --> 00:02:42,490
+The proposed fix reuses the original
+receipt.
+
+42
+00:02:42,781 --> 00:02:44,079
+It still needs code review.
+
+43
+00:02:45,526 --> 00:02:47,097
+Kim asks the same question.
+
+44
+00:02:47,296 --> 00:02:50,183
+Her agent requests the story and the
+acceptance task.
+
+45
+00:02:51,962 --> 00:02:53,215
+Kim also gets a hold.
+
+46
+00:02:53,604 --> 00:02:56,174
+A retry must leave a single ledger entry.
+
+47
+00:02:56,464 --> 00:02:58,761
+Separate partial refunds must still work.
+
+48
+00:03:00,274 --> 00:03:02,435
+She needs to record that acceptance
+decision.
+
+49
+00:03:03,467 --> 00:03:05,356
+The Confluence pages are examples.
+
+50
+00:03:05,555 --> 00:03:08,034
+Both answers here rely on Azure DevOps.
+
+51
+00:03:09,515 --> 00:03:10,995
+Checkout is still on hold.
+
+52
+00:03:11,286 --> 00:03:13,673
+But can Caldova make the next review
+clearer?
+
+53
+00:03:14,009 --> 00:03:16,125
+That’s the idea behind nightly dreaming.
+
+54
+00:03:17,628 --> 00:03:21,557
+For this pilot, we started Agent Optimizer
+in Microsoft Foundry,
+
+55
+00:03:21,577 --> 00:03:23,374
+separately for each person’s project.
+
+56
+00:03:25,201 --> 00:03:29,266
+It analyzed traces from fresh Checkout
+reviews, including what happened when
+
+57
+00:03:29,286 --> 00:03:30,993
+each person declined the read.
+
+58
+00:03:32,671 --> 00:03:36,148
+Here’s what Foundry noticed. Some replies
+started with a plan.
+
+59
+00:03:36,393 --> 00:03:38,463
+The wording after a denial varied.
+
+60
+00:03:40,148 --> 00:03:44,031
+The original skill asks for fresh evidence
+and says to withhold the answer
+
+61
+00:03:44,051 --> 00:03:45,077
+when a read fails.
+
+62
+00:03:47,059 --> 00:03:49,311
+The proposed version spells out what to do.
+
+63
+00:03:49,601 --> 00:03:51,172
+Wait for the authorized read.
+
+64
+00:03:51,280 --> 00:03:54,803
+If it fails, give one short refusal and
+stop.
+
+65
+00:03:56,303 --> 00:04:00,504
+For Aisha, it separates a duplicate receipt
+from any financial impact that
+
+66
+00:04:00,524 --> 00:04:01,550
+hasn’t been verified.
+
+67
+00:04:03,139 --> 00:04:07,433
+For Kim, it keeps the answer focused on the
+story and the acceptance decision.
+
+68
+00:04:09,114 --> 00:04:10,140
+Now look at the checks.
+
+69
+00:04:10,523 --> 00:04:12,730
+The developer security scan was incomplete.
+
+70
+00:04:13,247 --> 00:04:15,544
+The product owner’s proposal raised a
+warning.
+
+71
+00:04:17,168 --> 00:04:20,779
+There’s another problem. One example
+expects an acceptance record that
+
+72
+00:04:20,799 --> 00:04:22,915
+Aisha’s review never receives.
+
+73
+00:04:24,534 --> 00:04:28,011
+So the team can inspect both changes in a
+draft pull request.
+
+74
+00:04:28,438 --> 00:04:32,687
+Resolve the findings, then replay each role
+before asking for approval.
+
+75
+00:04:34,811 --> 00:04:37,199
+Promotion is a separate decision in
+Foundry.
+
+76
+00:04:37,308 --> 00:04:39,786
+Both agents still use the original skill.
+
+77
+00:04:41,926 --> 00:04:44,813
+And the release? Aisha still needs a code
+review.
+
+78
+00:04:45,149 --> 00:04:48,354
+Kim still needs to verify the retry and
+record her decision.
+
+79
+00:04:49,868 --> 00:04:54,205
+That’s Caldova’s Checkout review. Each
+person can see why the release is on
+
+80
+00:04:54,225 --> 00:04:56,114
+hold, and who can move it forward.

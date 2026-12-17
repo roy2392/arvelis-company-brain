@@ -1,0 +1,18 @@
+{
+  "account": "nuvei-dreaming",
+  "runbook": "Review-NuveiRenewals",
+  "schedule": "Nuvei-Nightly-Review",
+  "linked": true,
+  "sourceSha256": "756358d744f3eae2f76ffb8822e32fa53662a7d7827b214fd194fc911ce917d8",
+  "firstUtc": "2026-12-17T00:15:00+00:00",
+  "expiryUtc": "2026-12-21T23:59:00+00:00",
+  "smokeTest": "3c7535d9-83c3-4823-a5e6-0e4be3adbb42",
+  "readiness": {
+    "status": "ready",
+    "count": 6,
+    "usage": 4.1225,
+    "proposal": "Caldova nightly review 0f52cf3e747840b2"
+  },
+  "autoPromote": false,
+  "approval": "Explicit Roey approval per skill version"
+}
