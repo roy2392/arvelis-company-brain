@@ -1,0 +1,20 @@
+name: Validate event relay
+on:
+  push:
+    paths: ['integrations/event-relay/**', 'tests/test_event_relay.py', 'infra/event-relay/**', '.github/workflows/event-relay.yml']
+  pull_request:
+    paths: ['integrations/event-relay/**', 'tests/test_event_relay.py', 'infra/event-relay/**', '.github/workflows/event-relay.yml']
+permissions:
+  contents: read
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r integrations/event-relay/requirements.txt
+      - run: python -m unittest discover -s tests -p test_event_relay.py -v
+      - run: python -m unittest discover -s integrations/event-relay/tests -v
+      - run: python -m compileall -q integrations/event-relay

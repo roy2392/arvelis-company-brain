@@ -1,0 +1,17 @@
+{
+  "verified_at_utc": "2026-11-25T12:36:38.197199+00:00",
+  "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+  "eventstream_id": "4c6529f9-21a6-433a-9296-9e3c16292050",
+  "source_id": "ce7da795-1002-49b0-8b54-36489b5c43ba",
+  "transport": "Eventstream CustomEndpoint",
+  "entity_id": "synthetic-backbone-check/b47f59b9-a33d-4d49-86c5-1f8b0a3f6a74",
+  "passed": true,
+  "send_to_query_result_seconds": 12.703,
+  "result": {
+    "raw_rows": 3,
+    "unique_events": 2,
+    "latest_rows": 1,
+    "latest_version": 2
+  },
+  "limitations": "Three synthetic events only; operator identity; no real source or consumer authorization proof."
+}

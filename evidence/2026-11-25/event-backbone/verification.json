@@ -1,0 +1,67 @@
+{
+  "verifiedAtUtc": "2026-11-25T11:59:09.232966+00:00",
+  "workspaceId": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+  "eventstreamId": "4c6529f9-21a6-433a-9296-9e3c16292050",
+  "connectionId": "48cb4e0f-08e5-4caf-840c-afc6bb14fade",
+  "authentication": "WorkspaceIdentity",
+  "sourceType": "AzureEventHubExtended",
+  "startPosition": "Earliest",
+  "namespaceDisableLocalAuth": true,
+  "results": [
+    {
+      "query": "BrainEvents | where occurred_at > ago(1d) | summarize rows=count(), simulated=countif(tobool(payload.simulation)), unique_events=dcount(tostring(payload.event_id)) by source | order by source asc",
+      "rows": [
+        {
+          "source": "azure_monitor",
+          "rows": 2,
+          "simulated": 2,
+          "unique_events": 2
+        },
+        {
+          "source": "confluence",
+          "rows": 7,
+          "simulated": 7,
+          "unique_events": 7
+        },
+        {
+          "source": "dynamics365",
+          "rows": 6,
+          "simulated": 6,
+          "unique_events": 6
+        },
+        {
+          "source": "github",
+          "rows": 4,
+          "simulated": 4,
+          "unique_events": 4
+        },
+        {
+          "source": "jira",
+          "rows": 6,
+          "simulated": 6,
+          "unique_events": 6
+        },
+        {
+          "source": "sharepoint",
+          "rows": 5,
+          "simulated": 5,
+          "unique_events": 5
+        }
+      ]
+    },
+    {
+      "query": "BrainEvents | where occurred_at > ago(1d) | summarize rows=count(), unique_events=dcount(tostring(payload.event_id)), missing_acl=countif(isempty(acl)), missing_payload=countif(isempty(payload)), first_event=min(occurred_at), last_event=max(occurred_at)",
+      "rows": [
+        {
+          "rows": 30,
+          "unique_events": 30,
+          "missing_acl": 0,
+          "missing_payload": 0,
+          "first_event": "2026-11-25T11:15:31.851Z",
+          "last_event": "2026-11-25T11:15:48.992Z"
+        }
+      ]
+    }
+  ],
+  "scope": "Live Event Hubs to Eventstream to Eventhouse delivery of previously sent synthetic events; not verification of production source connectors."
+}

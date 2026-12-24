@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-11-25T12:28:15.423466+00:00",
+  "workspace_id": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+  "database_id": "5ab15222-b7e0-4920-a334-ab286e048da3",
+  "security": {
+    "operator_object_ids": [
+      "8490fec1-a895-4cf1-8a02-5d51fda72ac3",
+      "b6f82b7b-140b-4a12-a37f-63c174406b12"
+    ],
+    "mapped_group_object_ids": []
+  },
+  "status": "deployed-and-read-back",
+  "functions": [
+    "BrainEntityState",
+    "BrainEntityLatest",
+    "BrainEventsAccess",
+    "BrainBackboneHealth"
+  ],
+  "rls_enabled": true,
+  "onelake_export": false,
+  "end_user_access_verified": false,
+  "unit_tests": {
+    "passed": 16
+  },
+  "e2e_evaluation": {
+    "status": "blocked",
+    "reason": "Available Snowflake/Fabric verification report is 2026-11-07 and names a different workspace; runner rejected it without bypass"
+  },
+  "source_hashes": {
+    "scripts/brain_event_state.py": "f3edb38a51cc54653e01c996306ce774d17a0629672546fbc660732df7c0dab6",
+    "scripts/brain_consumer_preflight.py": "3f5f96c09c9efa7fe91b55cb3f3e6c7d8e0aace63c7aecf138e8ca5c2b013fa0",
+    "scripts/brain_activator_rule.py": "442cb7ec68c07328f8624d166d8f54a8a66576df1ad91e3fda75fc2b99dff713"
+  }
+}

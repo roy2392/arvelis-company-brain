@@ -1,0 +1,34 @@
+{
+  "verified_at_utc": "2026-11-25T12:45:41.953571+00:00",
+  "head_sha": "0e4542c5f85f9736b256befef70f29b8548cd1b0",
+  "branch_publish_start_utc": "2026-11-25T12:45:25.246541+00:00",
+  "source_to_observed_seconds": 11.954,
+  "latest": {
+    "entity_id": "roy2392/arvelis-company-brain#12",
+    "occurred_at": "2026-11-25T12:45:30Z",
+    "operation": "synchronize",
+    "event_id": "4ddca140261e3a84b3004919b6f265708477597c1cef5e9488ba8765ba0a39cf",
+    "delivery_id": "18c432b4-e8ce-11f1-9626-c56a93543c08",
+    "simulation": false
+  },
+  "latest_rows": 1,
+  "delivery": {
+    "guid": "18c432b4-e8ce-11f1-9626-c56a93543c08",
+    "event": "pull_request",
+    "status_code": 202,
+    "duration": 4.67,
+    "delivered_at": "2026-11-25T12:45:36.502Z"
+  },
+  "redelivery": {
+    "before": {
+      "raw_rows": 1,
+      "unique_events": 1
+    },
+    "after": {
+      "raw_rows": 2,
+      "unique_events": 1
+    },
+    "latest_rows_after": 1
+  },
+  "passed": true
+}

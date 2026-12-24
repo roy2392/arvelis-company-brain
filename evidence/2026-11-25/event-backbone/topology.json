@@ -1,0 +1,67 @@
+{
+  "sources": [
+    {
+      "id": "9df224d2-3e94-4a12-8b9d-28915effae25",
+      "name": "BrainEventHub",
+      "type": "AzureEventHubExtended",
+      "properties": {
+        "dataConnectionId": "48cb4e0f-08e5-4caf-840c-afc6bb14fade",
+        "consumerGroupName": "fabric-eventstream",
+        "startPosition": "Earliest"
+      },
+      "status": "Running"
+    },
+    {
+      "id": "ce7da795-1002-49b0-8b54-36489b5c43ba",
+      "name": "BrainIntake",
+      "type": "CustomEndpoint",
+      "properties": {},
+      "status": "Running"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "ea6c4b4d-03a6-4fbc-9c0b-2f8ffa40aff6",
+      "name": "BrainEventsDest",
+      "type": "Eventhouse",
+      "properties": {
+        "dataIngestionMode": "ProcessedIngestion",
+        "workspaceId": "e8c45168-db2c-4a66-abd3-1f30d20dd138",
+        "itemId": "5ab15222-b7e0-4920-a334-ab286e048da3",
+        "databaseName": "ArvelisBrainEvents",
+        "tableName": "BrainEvents",
+        "inputSerialization": {
+          "type": "Json",
+          "properties": {
+            "encoding": "UTF8"
+          }
+        }
+      },
+      "inputNodes": [
+        {
+          "name": "ArvelisBrainEventBackbone-stream"
+        }
+      ],
+      "status": "Running"
+    }
+  ],
+  "streams": [
+    {
+      "id": "59fc80ec-3596-4ddb-b1dc-a7e0886572cf",
+      "name": "ArvelisBrainEventBackbone-stream",
+      "type": "DefaultStream",
+      "properties": {},
+      "inputNodes": [
+        {
+          "name": "BrainEventHub"
+        },
+        {
+          "name": "BrainIntake"
+        }
+      ],
+      "status": "Running"
+    }
+  ],
+  "operators": [],
+  "compatibilityLevel": "1.0"
+}

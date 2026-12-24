@@ -1,0 +1,16 @@
+{
+  "observed": [
+    {
+      "events": 6,
+      "p1": 4,
+      "customer_tags": 6,
+      "explicit_key_customer": 0,
+      "created": 0
+    }
+  ],
+  "source_observed": true,
+  "key_customer_mapping_verified": false,
+  "recipient_configured": false,
+  "activator_created": false,
+  "definition_updated": false
+}
